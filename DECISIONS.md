@@ -5335,3 +5335,16 @@ Owner, 27–28 Nov: send the pass by hand from Gmail (BCC) instead of a mail API
 mailed batch) and hands back the addresses and one copy of the email encrypted to a certificate given as an input (the
 repository is public: an address never reaches a log or a plain artifact). The BCC copy's unsubscribe link is a reply to
 compareempire@gmail.com, since a BCC carries no per-person token.
+
+## 2026-11-28: An unpriced Display, box or case cannot cost less than what it holds
+
+ST-37 and ST-38 got TCGplayer groups this week; their Displays have no market price yet, so `plausibleSealedPrice` let any
+price through, and Ninpo Store's "Starter Deck Display ST37 (Inglés)" at EUR 19.95 (one deck) was the ST-37 Display's only
+EU row (Guf's ST-20 "Starter Deck Display" at A$29.99 the same). `sealedPriceFloors` (`lib/match.ts`) now floors a product
+with no market by the one unit of its set: a Display by its starter deck or double pack, a Display Case by its Display, a
+Booster Case by its box (0.75 of the unit's market each), a Booster Box by its pack (3 packs). A unit with no market lends
+its own floor (a new case reads its box's). Only where the set has exactly one such product and one unit (the promo set's
+several Displays get none), and only refusing: a priced product keeps the 50-300% band. The slack is for pre-release unit
+markets that run high (ST-37's deck is US$39.99) and old stock sold at RRP (an Ultra Deck display at A$149.95 against a
+US$91 deck stays). On the 28 Nov snapshot it dropped 5 of 40 offers and kept 35. The eBay screen does not read the floor:
+an eBay row there already needs a store reference.

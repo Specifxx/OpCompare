@@ -673,7 +673,8 @@ export function plausibleSinglePrice(priceUsdCents: number, marketUsdCents: numb
 }
 
 export function plausibleSealedPrice(priceUsdCents: number, marketUsdCents: number | null, floorUsdCents: number | null = null): boolean {
-  if (marketUsdCents == null) return floorUsdCents == null || priceUsdCents >= floorUsdCents;
+  // A market of 0 is no market (it would refuse every price).
+  if (marketUsdCents == null || marketUsdCents <= 0) return floorUsdCents == null || priceUsdCents >= floorUsdCents;
   return priceUsdCents >= marketUsdCents * 0.5 && priceUsdCents <= marketUsdCents * 3;
 }
 
@@ -683,32 +684,37 @@ export function plausibleSealedPrice(priceUsdCents: number, marketUsdCents: numb
  * costs. While TCGplayer has no market price for it (a new set's Display or box),
  * nothing else stops a single deck priced on the Display page: Ninpo Store's
  * "Starter Deck Display ST37 (Inglés)" at EUR 19.95 (2026-11-28; the ST-37 deck's
- * market is US$39.99), Guf's ST-20 "Starter Deck Display" at A$29.99. The floor
- * is the cheapest priced unit of the same set (a pack: four of them), so it holds
- * when a pre-release unit market runs high or a shop sells old stock at RRP (an
- * Ultra Deck display at A$149.95 against a US$91 deck market stays). It only
- * refuses, and only where the multi-unit product itself has no market.
+ * market is US$39.99), Guf's ST-20 "Starter Deck Display" at A$29.99.
+ *
+ * The floor is three quarters of one unit's market (a box: three packs), so it
+ * holds when a pre-release unit market runs high or a shop sells old stock at RRP
+ * (an Ultra Deck display at A$149.95 against a US$91 deck market stays). A unit
+ * with no market lends its own floor (a new set's case is floored by its box's).
+ * Only where the set has exactly one such product and exactly one unit: the promo
+ * set's several Displays and Display Cases are left alone. It only refuses, and
+ * only where the product itself has no market (DECISIONS.md, 2026-11-28).
  */
-const UNIT_OF: Partial<Record<SealedKind, { units: SealedKind[]; times: number }>> = {
-  Display: { units: ["Starter Deck", "Double Pack Set"], times: 1 },
-  "Booster Box": { units: ["Booster Pack"], times: 4 },
-  "Booster Case": { units: ["Booster Box"], times: 1 },
-  "Display Case": { units: ["Display"], times: 1 },
-};
+const UNIT_OF: [SealedKind, SealedKind[], number][] = [
+  // In dependency order: a case reads its box's floor, worked out just before.
+  ["Display", ["Starter Deck", "Double Pack Set"], 0.75],
+  ["Booster Box", ["Booster Pack"], 3],
+  ["Booster Case", ["Booster Box"], 0.75],
+  ["Display Case", ["Display"], 0.75],
+];
 
 export function sealedPriceFloors(rows: { id: number; kind: string; marketUsd: number | null; setKey: string | null }[]): Map<number, number> {
-  const cheapest = new Map<string, number>(); // `${setKey}|${kind}` -> lowest market
-  for (const r of rows) {
-    if (r.setKey == null || r.marketUsd == null || r.marketUsd <= 0) continue;
-    const k = `${r.setKey}|${r.kind}`;
-    cheapest.set(k, Math.min(cheapest.get(k) ?? Infinity, r.marketUsd));
-  }
+  const bySet = new Map<string, typeof rows>();
+  for (const r of rows) if (r.setKey != null) bySet.set(r.setKey, [...(bySet.get(r.setKey) ?? []), r]);
+  const priced = (m: number | null) => (m != null && m > 0 ? m : null);
   const floors = new Map<number, number>();
-  for (const r of rows) {
-    const rule = UNIT_OF[r.kind as SealedKind];
-    if (!rule || r.marketUsd != null || r.setKey == null) continue;
-    const unit = Math.min(...rule.units.map((u) => cheapest.get(`${r.setKey}|${u}`) ?? Infinity));
-    if (Number.isFinite(unit)) floors.set(r.id, Math.round(unit * rule.times));
+  for (const [kind, units, times] of UNIT_OF) {
+    for (const rs of bySet.values()) {
+      const multi = rs.filter((r) => r.kind === kind);
+      const unit = rs.filter((r) => (units as string[]).includes(r.kind));
+      if (multi.length !== 1 || unit.length !== 1 || priced(multi[0].marketUsd) != null) continue;
+      const u = priced(unit[0].marketUsd) ?? floors.get(unit[0].id) ?? null;
+      if (u != null) floors.set(multi[0].id, Math.round(u * times));
+    }
   }
   return floors;
 }

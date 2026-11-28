@@ -893,10 +893,10 @@ test("an unpriced Display, box or case cannot cost less than what it holds (Ninp
     { id: 6, kind: "Display", marketUsd: 30000, setKey: "ST-15|Starter Deck 15" },
     { id: 7, kind: "Display", marketUsd: null, setKey: null },
   ]);
-  assert.equal(floors.get(735363), 3999);
-  assert.equal(floors.get(2), 4000); // four packs
-  assert.equal(floors.has(3), false); // its box has no market either
-  assert.equal(floors.get(5), 88700);
+  assert.equal(floors.get(735363), 2999); // three quarters of one deck
+  assert.equal(floors.get(2), 3000); // three packs
+  assert.equal(floors.get(3), 2250); // its box has no market: the box's own floor
+  assert.equal(floors.get(5), 66525);
   assert.equal(floors.has(6), false); // priced: the market band decides
   assert.equal(floors.has(7), false);
   // ninpostore.com/products/starter-deck-display-st37-ingles-one-piece: EUR 19.95 (about US$21.68), one deck.
@@ -906,6 +906,14 @@ test("an unpriced Display, box or case cannot cost less than what it holds (Ninp
   // knightandday.com PRB-01 case of 10 boxes, US$1,377: kept; universetcg.com "box case 12 boxes" at EUR 44.90: refused.
   assert.equal(plausibleSealedPrice(137700, null, floors.get(5) ?? null), true);
   assert.equal(plausibleSealedPrice(4880, null, floors.get(5) ?? null), false);
-  // No floor, no market: unchanged.
+  // No floor, no market: unchanged; a market of 0 is no market.
   assert.equal(plausibleSealedPrice(100, null), true);
+  assert.equal(plausibleSealedPrice(9000, 0), true);
+  // The promo set: several Displays, so its Display Case gets no floor.
+  const promo = sealedPriceFloors([
+    { id: 10, kind: "Display", marketUsd: 45655, setKey: "P|Promo" },
+    { id: 11, kind: "Display", marketUsd: 74998, setKey: "P|Promo" },
+    { id: 12, kind: "Display Case", marketUsd: null, setKey: "P|Promo" },
+  ]);
+  assert.equal(promo.size, 0);
 });
