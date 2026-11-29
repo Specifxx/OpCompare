@@ -5352,3 +5352,14 @@ an eBay row there already needs a store reference.
 ## 2026-11-29 — The sale bar and card count their TCGplayer clicks
 
 The Cyber Weekend bar and the TCGplayer sale card linked TCGplayer with plain anchors, which the buy-click tracking never sees, so their clicks were missing from the clicker counts (Rift and OP showed TCGplayer flat while earnings rose). Their links now go through the tracked path (data-retailer), surface `bf_strip` / `bf_popup`, page `sale_bar`. Nothing about the links themselves or the tags changes. Rides the next release.
+
+## 2026-11-29: A ranked sealed row on the front pages again
+
+Merch run (the coordinator, under the owner's standing rule not to ask yes/no on growth or design), partly undoing
+"2026-11-17: no sealed shelf on the front pages". That call rested on "singles carry the traffic"; OP's own buy clicks now say
+sealed is what buyers act on: 7 days to 28 Nov, Heroines Edition Vol. 2 box 27, Dominance of God box 14 and case 7, Time of
+Battle box 12, against 9 for the most-clicked card (data/demand.json). So `HomeSealedShelf` is back on `/` and the five region
+homes, smaller (four tiles, not eight) and UNDER the popular cards, which stay first; `HomeSealedLinks` stays under it. The four
+are released, priced boxes, cases, displays and premium kinds (never pre-orders or promo packs), ranked by `rankSealed`
+(`lib/home-demand.ts`, the shared `lib/home-rank.ts` on `/sealed/<slug>` views and buy clicks). Measured on buy clickers per
+home visitor (merch experiment E12, read 3 Dec); if they fall, the row goes again. `tests/home-sealed.test.ts`.

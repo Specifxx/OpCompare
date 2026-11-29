@@ -39,7 +39,7 @@ test("the homepage leads with price comparison: popular and chase cards, a slim 
   // The heading face is the root layout's since 2026-11-14 (one voice site-wide); the wrapper keeps its tracking.
   assert.match(page, /className="rb-display-sans flex flex-col gap-10 home-flow"/);
   // The ad banners mid-page, after the deals (owner, 2026-11-25: "why are the display ads at the very bottom of the site?").
-  const order = ["<CinematicHero", "<HomePopularCards", "<HomeSealedLinks", "<HomeTopDeals", "<InlineAds", "<PriceGuideCallout", "<HomeSections", "card-surface p-6", "<EditorialHub"];
+  const order = ["<CinematicHero", "<HomePopularCards", "<HomeSealedShelf", "<HomeSealedLinks", "<HomeTopDeals", "<InlineAds", "<PriceGuideCallout", "<HomeSections", "card-surface p-6", "<EditorialHub"];
   let at = -1;
   for (const t of order) {
     const i = page.indexOf(t);
@@ -48,13 +48,13 @@ test("the homepage leads with price comparison: popular and chase cards, a slim 
   }
   const region = codeOnly(read("src/components/home/RegionHome.tsx"));
   at = -1;
-  for (const t of ["<CinematicHero", "<HomePopularCards", "<HomeSealedLinks", "<HomeTopDeals", "<HomeSections", "<EditorialHub"]) {
+  for (const t of ["<CinematicHero", "<HomePopularCards", "<HomeSealedShelf", "<HomeSealedLinks", "<HomeTopDeals", "<HomeSections", "<EditorialHub"]) {
     const i = region.indexOf(t);
     assert.ok(i > at, `region home: ${t} out of order`);
     at = i;
   }
   // The sea hero, the bob animation and the old SectionHeader sections are gone.
-  assert.doesNotMatch(page, /HomeSealedShelf|SectionHeader|animate-bob|sea-grid|MarketPills/);
+  assert.doesNotMatch(page, /SectionHeader|animate-bob|sea-grid|MarketPills/);
 });
 
 // ── Stats ────────────────────────────────────────────────────────────────────
