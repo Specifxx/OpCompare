@@ -5348,3 +5348,7 @@ several Displays get none), and only refusing: a priced product keeps the 50-300
 markets that run high (ST-37's deck is US$39.99) and old stock sold at RRP (an Ultra Deck display at A$149.95 against a
 US$91 deck stays). On the 28 Nov snapshot it dropped 5 of 40 offers and kept 35. The eBay screen does not read the floor:
 an eBay row there already needs a store reference.
+
+## 2026-11-29 — The sale bar and card count their TCGplayer clicks
+
+The Cyber Weekend bar and the TCGplayer sale card linked TCGplayer with plain anchors, which the buy-click tracking never sees, so their clicks were missing from the clicker counts (Rift and OP showed TCGplayer flat while earnings rose). Their links now go through the tracked path (data-retailer), surface `bf_strip` / `bf_popup`, page `sale_bar`. Nothing about the links themselves or the tags changes. Rides the next release.
