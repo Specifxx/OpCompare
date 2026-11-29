@@ -40,6 +40,7 @@ export function HolidayStrip({ today = new Date().toISOString().slice(0, 10) }: 
         ad: (
         <a
           href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products", "tcgplayer", "/offer-bar")}
+          data-retailer="tcgplayer" data-surface="bf_strip" data-page="sale_bar"
           rel="sponsored nofollow noopener noreferrer"
           target="_blank"
           className="underline underline-offset-2"
@@ -53,6 +54,7 @@ export function HolidayStrip({ today = new Date().toISOString().slice(0, 10) }: 
       ad={
         <a
           href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products", "tcgplayer", "/bf-mode")}
+          data-retailer="tcgplayer" data-surface="bf_strip" data-page="sale_bar"
           rel="sponsored nofollow noopener noreferrer"
           target="_blank"
           className="underline underline-offset-2"
@@ -65,9 +67,9 @@ export function HolidayStrip({ today = new Date().toISOString().slice(0, 10) }: 
     </BfModeBar>
     {/* TCGplayer's sale card (owner, 2026-11-27): once a visit, never while typing, closes for good (TcgSalePopup.tsx). */}
     <TcgSalePopup slotKey="oc_prompt_slot" dealsHref="/black-friday" offerHref={"/sealed"}>
-      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=booster+box&ProductTypeName=Sealed+Products", "tcgplayer", "/bf-popup")} rel="sponsored nofollow noopener noreferrer" target="_blank">Booster boxes</a>
-      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products", "tcgplayer", "/bf-popup")} rel="sponsored nofollow noopener noreferrer" target="_blank">All sealed</a>
-      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Cards", "tcgplayer", "/bf-popup")} rel="sponsored nofollow noopener noreferrer" target="_blank">Singles</a>
+      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=booster+box&ProductTypeName=Sealed+Products", "tcgplayer", "/bf-popup")} data-retailer="tcgplayer" data-surface="bf_popup" data-page="sale_bar" rel="sponsored nofollow noopener noreferrer" target="_blank">Booster boxes</a>
+      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products", "tcgplayer", "/bf-popup")} data-retailer="tcgplayer" data-surface="bf_popup" data-page="sale_bar" rel="sponsored nofollow noopener noreferrer" target="_blank">All sealed</a>
+      <a href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Cards", "tcgplayer", "/bf-popup")} data-retailer="tcgplayer" data-surface="bf_popup" data-page="sale_bar" rel="sponsored nofollow noopener noreferrer" target="_blank">Singles</a>
     </TcgSalePopup>
     </>
   );
