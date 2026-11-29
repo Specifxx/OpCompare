@@ -8,6 +8,7 @@ import { EditorialHub } from "@/components/home/EditorialHub";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
 import { loadHomeData } from "@/components/home/home-data";
@@ -49,6 +50,7 @@ export default async function HomePage() {
       />
       <GiveawayHomeBanner />
       <HomePopularCards data={data} storeCount={storeCount} />
+      <HomeSealedShelf items={data.sealedShelf} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} />
       {/* The ad banners mid-page (owner, 2026-11-25: the ads sat at the very bottom of the page): after the cards, sealed

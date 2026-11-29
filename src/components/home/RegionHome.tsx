@@ -8,6 +8,7 @@ import { CinematicHero } from "./CinematicHero";
 import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
+import { HomeSealedShelf } from "./HomeSealedShelf";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
 import { loadHomeData } from "./home-data";
@@ -50,6 +51,7 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
         region={{ code: region, adjective: info.adjective }}
       />
       <HomePopularCards data={data} storeCount={stat.stores} />
+      <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
