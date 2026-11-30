@@ -5444,3 +5444,12 @@ pass `priority` (eager, fetchpriority high); everything else stays lazy. Owner, 
 Bill (2026-11-30): the flashing red LAST CHANCE card was "way too salesy". The last-day card is now a large white card labelled
 "Cyber Monday · last day" with the time left as plain text: nothing flashes or moves and nothing is red. The everyday offer card
 takes the same palette, and the bar's chip no longer flashes. Same rules: once a visit, never while typing, no backdrop.
+
+## 2026-11-30 — US buy row, 50/50 from 3 Dec
+
+The owner's US-first strategy (2026-11-22; the US growth plan of 19 Nov, item 2), run with RiftCompare's (its DECISIONS.md, same
+title). OP's US visitors clicked buy 2.7 times per 100 (14-21 Nov; 4.8 the next week, much of the traffic bots). The pre-order
+page's "Cheapest box at a store" tile named a price and a store with no button. For US-market visitors (`getCountry()`), arm "row"
+adds a Buy button to that same store row under the price (`UsBoxBuy`); arm "off" is today's tile. 50/50 in localStorage `us-row`,
+nothing before 3 Dec 00:00 UTC (the ebay-pop read ends then). Events of its own: `us_row_seen {arm, page}`, `us_row_click {arm, page}`.
+The button is an ordinary `a[data-retailer]`, so its click is also a buy_click. Read 17 Dec. `tests/us-row.test.ts`.
