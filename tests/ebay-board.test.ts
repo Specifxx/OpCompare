@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { compareBoardRows, ebayJsonLdOffers, ebayRetailer, postageLine, retailerSubId } from "../src/lib/board";
-import { affiliateUrl } from "../src/lib/affiliate";
+import { affiliateUrlDirect as affiliateUrl } from "../src/lib/affiliate";
 import { sourceLabel } from "../src/lib/stores";
 import { SOURCE_RE } from "../src/lib/inbox-rules";
 
