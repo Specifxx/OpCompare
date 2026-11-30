@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { PremiumNavLink } from "./PremiumNavLink";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Avatar, readAvatarPick, type AvatarPick } from "./account/avatars";
 import { invalidateMe, useMe, type Me } from "@/lib/use-me";
 import { invalidateWatchlist } from "@/lib/use-watchlist";
 import { useDismiss } from "@/lib/use-dismiss";
@@ -32,6 +33,17 @@ export function UserMenu({ user }: { user: Me["user"] }) {
       : "/login";
 
   useDismiss(ref, open, () => setOpen(false));
+
+  // The member's chosen picture (owner, 2026-11-30), as /profile last saved it in this browser: no extra database read.
+  const email = user?.email ?? null;
+  const [pick, setPick] = useState<AvatarPick>(null);
+  useEffect(() => {
+    if (!email) return;
+    const read = () => setPick(readAvatarPick(email));
+    read();
+    window.addEventListener("op-avatar", read);
+    return () => window.removeEventListener("op-avatar", read);
+  }, [email]);
 
   if (!user) {
     return (
@@ -72,7 +84,9 @@ export function UserMenu({ user }: { user: Me["user"] }) {
       <button onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-expanded={open} className="tap-icon relative">
         <span className="relative grid h-8 w-8 place-items-center sm:h-9 sm:w-9">
           <span className="grid h-full w-full place-items-center overflow-hidden rounded-full border border-ink-600 bg-ink-800 text-xs font-bold text-white hover:border-brand-500">
-            {user.avatar ? (
+            {pick && pick !== "photo" ? (
+              <Avatar pick={pick} who={user.name} fluid className="!rounded-full" />
+            ) : user.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={user.avatar} alt="Your profile photo" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
             ) : (
