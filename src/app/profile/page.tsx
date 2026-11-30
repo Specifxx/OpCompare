@@ -9,6 +9,7 @@ import { tierOf } from "@/lib/premium";
 import { TIER_NAMES } from "@/lib/plans";
 import { watchedCardIds } from "@/lib/watchlist-server";
 import { GIVEAWAY, giveawayState } from "@/lib/giveaway";
+import { EmailPreferences } from "@/components/EmailPreferences";
 
 // RiftCompare's /profile, ported in wave 2 (2026-10-03): who you are, sign
 // out, the setup checklist, your collection and Account & security (the referral link card was removed with the reward, 2026-10-04). Membership and billing live on
@@ -82,6 +83,8 @@ export default async function ProfilePage() {
       {/* #collection — the collection-alerts track's MyCollection renders here
           once it lands (wave2-plan, Track 2 item 17). */}
       <div id="collection" />
+
+      <EmailPreferences />
 
       <div className="card-surface mt-5 p-5">
         <h2 className="font-bold text-white">Account &amp; security</h2>

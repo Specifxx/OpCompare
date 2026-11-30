@@ -5407,3 +5407,16 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 ## 2026-11-30 — The TCGplayer sale card never covers a bar at the foot of the screen
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
+
+## 2026-11-30: Unsubscribe options: member email preferences, an admin "unsubscribe everywhere", one-click on the newsletter
+
+A reader emailed asking to come off every list, and the owner asked for unsubscribe options on every site (Australian Spam Act 2003,
+CAN-SPAM). OP already had per-flow links (alerts pause, newsletter, release alerts, the 3-day pass opt-out). What was missing:
+- `/profile` now has **Email preferences** (`EmailPreferences`, `/api/account/email-prefs`): price alerts (the `AlertMute` row) and
+  news and offers (the `gp3-optout` Counter row the pass reads; off also removes the newsletter and release-alert rows). Own address
+  only, same-origin POST. Turning news back on never re-subscribes anyone. Account and billing mail always arrives.
+- `POST /api/admin/unsubscribe-email {email}` (admin only, audited) = both switches off plus the list rows removed, for a reader who
+  asks by email. Reply to confirm the same day; the legal limit is 5 working days (AU) / 10 business days (US).
+- The weekly newsletter digest had only a footer link; it and the welcome now carry `List-Unsubscribe` plus
+  `List-Unsubscribe-Post` (RFC 8058), pointing at `/api/newsletter/unsubscribe`, which already took a query token on POST.
+Every marketing send must keep a visible unsubscribe link and the header (`tests/email-preferences.test.ts`).

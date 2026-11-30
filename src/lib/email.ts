@@ -863,7 +863,14 @@ export async function sendNewsletterDigestEmail(to: string, subject: string, hea
   // so the weekly digest carries the generic account CTA. Some subscribers may
   // also hold accounts — acceptable noise for one soft block, unlike the alert
   // emails where the caller knows userId and gates it precisely.
-  return sendEmail(to, subject, emailShell(heading, inner + accountCtaBlock("newsletter"), newsletterFooter(unsubUrl)));
+  return sendEmail(to, subject, emailShell(heading, inner + accountCtaBlock("newsletter"), newsletterFooter(unsubUrl)), { headers: newsletterListHeaders(unsubUrl) });
+}
+
+// RFC 2369 + RFC 8058 on every newsletter email (2026-11-30: the digest had only a footer link): the header's URL is the API
+// route, which takes the token from the query on a POST (a mail client's one-click), while the footer link opens the confirm page.
+export function newsletterListHeaders(unsubUrl: string): Record<string, string> {
+  const oneClick = unsubUrl.replace("/newsletter/unsubscribe?", "/api/newsletter/unsubscribe?");
+  return { "List-Unsubscribe": `<${oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
 }
 
 
@@ -890,7 +897,7 @@ export function buildNewsletterWelcomeEmail(unsubUrl: string): { subject: string
 
 export async function sendNewsletterWelcomeEmail(to: string, unsubUrl: string): Promise<boolean> {
   const { subject, html } = buildNewsletterWelcomeEmail(unsubUrl);
-  return sendEmail(to, subject, html, { headers: { "List-Unsubscribe": `<${unsubUrl}>` } });
+  return sendEmail(to, subject, html, { headers: newsletterListHeaders(unsubUrl) });
 }
 
 // ─── Welcome email to a new account (one-time) ────────────────────────────────
