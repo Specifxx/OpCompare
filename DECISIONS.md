@@ -5408,6 +5408,17 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
 
+## 2026-11-30 — A real profile, and a profile picture
+
+Owner, 2026-11-30: "having a profile picture could be good as well. The profile needs to be an actual profile." The top of
+`/profile` is now `ProfileHeader`: the member's picture, name, member-since line, three figures (cards watched, days active,
+year joined), four badges and "Edit profile". The picture is `User.avatarPick`: one of the twelve drawings in `lib/avatars.ts`
+(the same ids as RiftCompare's shared account, so the set looks the same across the network) or "photo", the Google or Discord
+picture the account already has. Uploads are never accepted, so there is nothing to moderate or store. It is saved by
+`/api/profile/avatar` (POST, same origin, signed in) through `accounts.ts`; the column reaches OP3 through the daily import's
+`db-push-safe.sh`, and until it does `profileExtras` reads nothing and the save answers 503, so sign-in is never at risk. The
+header menu reads the pick from this browser (`op_avatar_v1`, keyed by the address), never from the database on every page.
+
 ## 2026-11-30: Unsubscribe options: member email preferences, an admin "unsubscribe everywhere", one-click on the newsletter
 
 A reader emailed asking to come off every list, and the owner asked for unsubscribe options on every site (Australian Spam Act 2003,

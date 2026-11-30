@@ -57,6 +57,22 @@ export async function upsertOAuthUser(provider: OAuthProvider, p: OAuthProfile, 
  * checklist's market step via /api/account/country (wave 2). One
  * select-limited update of the caller's own row; an unknown code is refused.
  */
+/** The profile's picture choice and what it shows about the account (owner, 2026-11-30). Its own query, so a database the daily
+ * import has not yet given the avatarPick column fails only this, never sign-in. */
+export async function profileExtras(userId: string): Promise<{ avatarPick: string | null; createdAt: Date | null; activeDays: number }> {
+  try {
+    const u = await prisma.user.findUnique({ where: { id: userId }, select: { avatarPick: true, createdAt: true, activeDays: true } });
+    return { avatarPick: u?.avatarPick ?? null, createdAt: u?.createdAt ?? null, activeDays: u?.activeDays ?? 0 };
+  } catch {
+    return { avatarPick: null, createdAt: null, activeDays: 0 };
+  }
+}
+
+/** Save the picture choice: a preset id, "photo" or null (lib/avatars.ts checkAvatarPick has already refused anything else). */
+export async function setAvatarPick(userId: string, pick: string | null): Promise<void> {
+  await prisma.user.update({ where: { id: userId }, data: { avatarPick: pick }, select: { id: true } });
+}
+
 export async function setPreferredCountry(userId: string, country: unknown): Promise<boolean> {
   if (!isCountry(country)) return false;
   await prisma.user.update({ where: { id: userId }, data: { preferredCountry: country }, select: { id: true } });
