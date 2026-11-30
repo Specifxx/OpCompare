@@ -5438,3 +5438,9 @@ A speed check of six sites' home pages (TCGEmpire probe-deploy.yml speed mode, f
 put OP Compare last: score 77, largest paint 5.5 s, 980 kB, against 2.7 to 3.4 s for the others. The largest paint is a card
 scan in the first tab of the popular-cards carousel, and every tile there was lazy-loaded. The first tab's first two tiles now
 pass `priority` (eager, fetchpriority high); everything else stays lazy. Owner, 2026-11-30: keep site speed clean.
+
+## 2026-11-30 — The last-day sale card is calm (owner)
+
+Bill (2026-11-30): the flashing red LAST CHANCE card was "way too salesy". The last-day card is now a large white card labelled
+"Cyber Monday · last day" with the time left as plain text: nothing flashes or moves and nothing is red. The everyday offer card
+takes the same palette, and the bar's chip no longer flashes. Same rules: once a visit, never while typing, no backdrop.
