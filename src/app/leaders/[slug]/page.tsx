@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import CardQuickLink from "@/components/CardQuickLink";
 import { CardLinkGrid } from "@/components/CardLinkGrid";
 import { CardArt } from "@/components/CardTile";
+import { PriceWatchButton } from "@/components/PriceWatchButton";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { Breadcrumbs, ColorBadge, InShort, SectionHeader, StatTile } from "@/components/ui";
 import { COUNTRIES, MARKETS } from "@/lib/country";
@@ -147,6 +148,9 @@ export default async function LeaderPage({ params }: Props) {
             <Link href={deckLink} className="btn-ghost">
               Price a deck with this Leader
             </Link>
+            {/* Job C (2026-11-30): this page earns the site's top non-brand clicks and had no way to come back for a
+                price drop. Same account/local watch the card page uses. */}
+            <PriceWatchButton cardId={base.id} slug={base.slug} name={`${base.name} ${base.number ?? ""}`.trim()} variant="full" />
           </div>
         </div>
       </div>
