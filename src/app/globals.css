@@ -1766,3 +1766,12 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
      content once it's gone — nothing here is lost by hiding it outright. */
   #nprogress { display: none !important; }
 }
+
+/* Phones: TCGplayer's sale card (TcgSalePopup) sits ABOVE the product page's quick-buy bar, never over it (Click Integrity,
+   2026-11-30). Both are fixed to the foot of the screen and the card's z-index is higher, so it hid the bar's buy button;
+   on DexCompare phone store clicks per visit fell by a third to a half while it did. */
+@media (max-width: 1023.98px) {
+  body:has([data-buybar][aria-hidden="false"]) [data-tcg-sale-popup] {
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+}
