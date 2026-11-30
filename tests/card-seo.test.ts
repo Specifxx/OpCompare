@@ -66,3 +66,15 @@ test("FAQ: no claim about a price when there is none, and pre-release is honest"
   assert.doesNotMatch(f[0].a, /US\$/);
   assert.ok(!f.some((x) => /worth it/.test(x.q)));
 });
+
+test("cardTitle: two printings that share a printing word keep their own titles (crawl audit, 2026-11-30)", () => {
+  const a = t({ number: "OP13-118", variant: "Red Super Alternate Art", printing: "parallel" });
+  const b = t({ number: "OP13-118", variant: "Super Alternate Art", printing: "parallel" });
+  assert.notEqual(a.toLowerCase(), b.toLowerCase());
+  assert.match(a, /Red Super Alt Art/);
+  const p = t({ name: "Mr. 1 (Daz.Bonez)", number: "EB01-027", variant: "Beginners Deck Party ST-23-ST-28 Participation Pack", printing: "promo" });
+  const w = t({ name: "Mr. 1 (Daz.Bonez)", number: "EB01-027", variant: "Beginners Deck Party ST-23-ST-28 Winner Pack", printing: "promo" });
+  assert.match(p, /Participation Pack EB01-027/);
+  assert.match(w, /Winner Pack EB01-027/);
+  for (const x of [a, b, p, w]) assert.ok(x.length <= TITLE_MAX, x);
+});
