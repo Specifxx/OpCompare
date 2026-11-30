@@ -5386,3 +5386,12 @@ Lunar New Year (published dates in `LUNAR_NEW_YEAR`), Valentine's Day (9 to 14 F
 chip and the TCGplayer card's headline follow it; the words still claim only TCGplayer's standing offer. A sale whose dates its
 organiser announces each year (Prime Day, Click Frenzy, EOFY, a partner's own promotion) is never guessed: a standing weekly
 watch adds it as a site's OfferEvent or a new BF_MODE once it is published.
+
+## 2026-11-30: Card titles keep a shortened variant before falling back to the printing word (crawl audit)
+
+The crawl audit found pairs of card pages with the same `<title>`. Two Luffy OP13-118 printings, "Red Super Alternate Art" and
+"Super Alternate Art", were both "Monkey.D.Luffy Parallel OP13-118 Price". Two EB01-027 promos, a Participation Pack and a
+Winner Pack, were both "Mr. 1 (Daz.Bonez) Promo EB01-027 Price". The ladder dropped the variant for its one printing word, and
+both printings in each pair share that word. `cardTitle` now tries two shorter forms of the variant first: "Alternate Art" as
+"Alt Art", then a variant of four or more words cut to its last two. The printing-word rungs still follow, so nothing gets
+longer than 60 characters. Pinned in `tests/card-seo.test.ts`.
