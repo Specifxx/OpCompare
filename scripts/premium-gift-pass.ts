@@ -10,7 +10,7 @@ async function main() {
     // leaves the runner (the repository is public: an address is never printed). Counts only in the log.
     const res = await grantGiftPassOnly({ limit: Number(process.env.LIMIT) || undefined, unsubUrl: process.env.GIFT_UNSUB_URL || "mailto:compareempire@gmail.com?subject=Unsubscribe%20OP%20Compare" });
     writeFileSync("gift-batch.json", JSON.stringify({ emails: res.emails, subject: res.subject, html: res.html }));
-    console.log("3-day pass (grant only):", JSON.stringify({ ok: res.ok, error: res.error, granted: res.granted, failed: res.failed, remaining: res.remaining }));
+    console.log("3-day pass (grant only):", JSON.stringify({ ok: res.ok, error: res.error, granted: res.granted, failed: res.failed, remaining: res.remaining, reasons: res.reasons }));
     if (!res.ok) process.exitCode = 1;
     return;
   }

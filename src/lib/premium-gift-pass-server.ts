@@ -49,14 +49,14 @@ async function grant(userId: string, now: number): Promise<{ until: number; reve
   const hadActive = current !== null && current > now;
   const until = giftPassUntil(now, current);
   await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { premiumUntil: new Date(until), ...(hadActive ? {} : { premiumTier: "premium" }) } }),
+    prisma.user.update({ where: { id: userId }, data: { premiumUntil: new Date(until), ...(hadActive ? {} : { premiumTier: "premium" }) }, select: { id: true } }),
     prisma.counter.create({ data: { key: giftPassCounterKey(userId), value: Math.floor(until / 1000) } }),
   ]);
   return {
     until,
     revert: async () => {
       await prisma.$transaction([
-        prisma.user.update({ where: { id: userId }, data: { premiumUntil: u?.premiumUntil ?? null, ...(u?.premiumTier ? { premiumTier: u.premiumTier } : {}) } }),
+        prisma.user.update({ where: { id: userId }, data: { premiumUntil: u?.premiumUntil ?? null, ...(u?.premiumTier ? { premiumTier: u.premiumTier } : {}) }, select: { id: true } }),
         prisma.counter.deleteMany({ where: { key: giftPassCounterKey(userId) } }),
       ]);
     },
@@ -115,7 +115,7 @@ export async function runGiftPassBatch(opts: { dryRun: boolean; limit?: number }
  * by hand. Same audience, Counter row and window as the mailed batch, so nobody gets it twice. A BCC copy carries no
  * per-person opt-out token, so its unsubscribe link is a reply to the sending address.
  */
-export async function grantGiftPassOnly(opts: { limit?: number; unsubUrl: string }): Promise<{ ok: boolean; error?: string; granted: number; failed: number; remaining: number; emails: string[]; subject?: string; html?: string }> {
+export async function grantGiftPassOnly(opts: { limit?: number; unsubUrl: string }): Promise<{ ok: boolean; error?: string; granted: number; failed: number; remaining: number; emails: string[]; subject?: string; html?: string; reasons?: string[] }> {
   const now = Date.now();
   if (!giftPassOpen(now)) return { ok: false, error: "the 3-day pass closed on 1 Dec 2026, 12:00 UTC", granted: 0, failed: 0, remaining: 0, emails: [] };
   const limit = Math.min(opts.limit && opts.limit > 0 ? opts.limit : GIFT_DEFAULT_BATCH, 450);
@@ -131,11 +131,18 @@ export async function grantGiftPassOnly(opts: { limit?: number; unsubUrl: string
   const a = giftAudience(rows, { optedOut, sent: sentIds, now });
   const emails: string[] = [];
   let failed = 0;
+  const reasons = new Set<string>();
   for (const r of a.pending.slice(0, limit)) {
-    const g = await grant(r.id, Date.now()).catch(() => null);
+    const g = await grant(r.id, Date.now()).catch((e: unknown) => {
+      // Why a grant failed, without any value from the row (the log is public): Prisma's code and the fields it names.
+      const pe = e as { code?: string; meta?: { target?: unknown; field_name?: unknown }; name?: string; message?: string };
+      const where = pe.meta ? JSON.stringify(pe.meta.target ?? pe.meta.field_name ?? null) : "";
+      reasons.add(`${pe.code ?? pe.name ?? "error"} ${where} ${(pe.message ?? "").split("\n").filter(Boolean).pop()?.slice(0, 160) ?? ""}`.trim());
+      return null;
+    });
     if (g) emails.push(r.email.trim());
     else failed++;
   }
   const m = buildGiftPassEmail({ siteUrl: SITE_URL, displayName: "", until: now + GIFT_PASS.days * 86_400_000, unsubUrl: opts.unsubUrl });
-  return { ok: true, granted: emails.length, failed, remaining: a.pending.length - emails.length, emails, subject: m.subject, html: m.html };
+  return { ok: true, granted: emails.length, failed, remaining: a.pending.length - emails.length, emails, subject: m.subject, html: m.html, ...(reasons.size ? { reasons: [...reasons] } : {}) };
 }
