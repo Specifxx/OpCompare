@@ -109,7 +109,7 @@ export function PopularCardsCarousel({
         active={active}
         onActiveChange={setActive}
         renderAllPanels
-        tabs={tabs.map((t) => ({
+        tabs={tabs.map((t, ti) => ({
           key: t.key,
           label: t.label,
           content: (
@@ -129,7 +129,9 @@ export function PopularCardsCarousel({
                     const pct = t.deltas?.[i];
                     return (
                       <div key={it.card.id} className="w-36 shrink-0 snap-start sm:w-44">
-                        <CardTile card={it.card} setCode={it.setCode} />
+                        {/* The home page's largest paint is the first tab's first tiles (speed check 2026-11-30: 5.5 s simulated, the
+                            worst of the six sites): load those two eagerly at high priority, the rest stay lazy. */}
+                        <CardTile card={it.card} setCode={it.setCode} priority={ti === 0 && i < 2} />
                         {pct != null && (
                           <p className={`num mt-1 text-center text-xs font-bold ${pct > 0 ? "text-up" : "text-down"}`}>
                             {pct > 0 ? "▲" : "▼"} {Math.abs(pct)}%
