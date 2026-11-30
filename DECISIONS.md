@@ -5431,3 +5431,10 @@ CAN-SPAM). OP already had per-flow links (alerts pause, newsletter, release aler
 - The weekly newsletter digest had only a footer link; it and the welcome now carry `List-Unsubscribe` plus
   `List-Unsubscribe-Post` (RFC 8058), pointing at `/api/newsletter/unsubscribe`, which already took a query token on POST.
 Every marketing send must keep a visible unsubscribe link and the header (`tests/email-preferences.test.ts`).
+
+## 2026-11-30: the home page's first two card tiles load first
+
+A speed check of six sites' home pages (TCGEmpire probe-deploy.yml speed mode, five Lighthouse runs each, mobile, simulated)
+put OP Compare last: score 77, largest paint 5.5 s, 980 kB, against 2.7 to 3.4 s for the others. The largest paint is a card
+scan in the first tab of the popular-cards carousel, and every tile there was lazy-loaded. The first tab's first two tiles now
+pass `priority` (eager, fetchpriority high); everything else stays lazy. Owner, 2026-11-30: keep site speed clean.
