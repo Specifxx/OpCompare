@@ -5418,3 +5418,16 @@ picture the account already has. Uploads are never accepted, so there is nothing
 `/api/profile/avatar` (POST, same origin, signed in) through `accounts.ts`; the column reaches OP3 through the daily import's
 `db-push-safe.sh`, and until it does `profileExtras` reads nothing and the save answers 503, so sign-in is never at risk. The
 header menu reads the pick from this browser (`op_avatar_v1`, keyed by the address), never from the database on every page.
+
+## 2026-11-30: Unsubscribe options: member email preferences, an admin "unsubscribe everywhere", one-click on the newsletter
+
+A reader emailed asking to come off every list, and the owner asked for unsubscribe options on every site (Australian Spam Act 2003,
+CAN-SPAM). OP already had per-flow links (alerts pause, newsletter, release alerts, the 3-day pass opt-out). What was missing:
+- `/profile` now has **Email preferences** (`EmailPreferences`, `/api/account/email-prefs`): price alerts (the `AlertMute` row) and
+  news and offers (the `gp3-optout` Counter row the pass reads; off also removes the newsletter and release-alert rows). Own address
+  only, same-origin POST. Turning news back on never re-subscribes anyone. Account and billing mail always arrives.
+- `POST /api/admin/unsubscribe-email {email}` (admin only, audited) = both switches off plus the list rows removed, for a reader who
+  asks by email. Reply to confirm the same day; the legal limit is 5 working days (AU) / 10 business days (US).
+- The weekly newsletter digest had only a footer link; it and the welcome now carry `List-Unsubscribe` plus
+  `List-Unsubscribe-Post` (RFC 8058), pointing at `/api/newsletter/unsubscribe`, which already took a query token on POST.
+Every marketing send must keep a visible unsubscribe link and the header (`tests/email-preferences.test.ts`).
