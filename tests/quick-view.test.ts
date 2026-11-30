@@ -2,6 +2,7 @@
 // (src/lib/quick-view.ts, GET /api/card/[slug], CardQuickLink, CardTopBuy,
 // CardStickyBuyBar): the board's ranking, every market, tagged links, and the
 // wiring rules (provider in the layout, no session, links everywhere).
+import { tagged } from "./helpers/tagged";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -89,7 +90,7 @@ test("the payload covers all six markets, top rows only, with tagged links and p
   assert.equal(uk.ebayRow, true);
   assert.equal(uk.rows[0].retailer, "ebay_uk");
   assert.equal(uk.rows[0].postage, "+ £2.50 postage · ≈ £42.50 delivered");
-  assert.match(uk.rows[0].href, /campid=/);
+  assert.match(tagged(uk.rows[0].href), /campid=/);
   assert.equal(new URL(p.markets.AU.ebaySearch).hostname, "www.ebay.com.au");
   assert.equal(new URL(p.markets.EU.ebaySearch).hostname, "www.ebay.es");
   assert.match(new URL(p.markets.AU.ebaySearch).searchParams.get("customid") ?? "", /^oc-au-quickview-search$/);

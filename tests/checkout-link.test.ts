@@ -45,7 +45,7 @@ test("affiliateUrl: an untracked Shopify store row opens checkout, tagged; the r
 
 test("a store with its own programme (partner ref, Awin) is returned before the cart rewrite", () => {
   const src = readFileSync(new URL("../src/lib/affiliate.ts", import.meta.url), "utf8");
-  const body = src.slice(src.indexOf("export function affiliateUrl("));
+  const body = src.slice(src.indexOf("export function affiliateUrlDirect("));
   const partner = body.indexOf("if (partner) return partner;");
   const awin = body.indexOf("if (awin) return awin;");
   const cart = body.indexOf("shopifyCartUrl(");

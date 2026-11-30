@@ -2,6 +2,7 @@
 // baseline market and localised in the browser by the islands of
 // components/card/CardMarket.tsx (RiftCompare's CardMarketSection model). Since
 // 2026-10-17 the copy is kept by Vercel's CDN, not ISR (the bill).
+import { tagged } from "./helpers/tagged";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -143,7 +144,7 @@ test("boardModel: open rows cheapest first with labels, tagged hrefs, eBay and p
   const [ebay, , , tcg] = m.rows;
   assert.equal(ebay.ebay, true);
   assert.equal(ebay.paid, true);
-  assert.match(ebay.href, /campid=/);
+  assert.match(tagged(ebay.href), /campid=/);
   assert.equal(ebay.retailer, "ebay_us");
   assert.match(tcg.href, /\/out\/tcgplayer\?/);
   assert.equal(m.rows[1].href, "https://shop.example/store:a?utm_source=opcompare&utm_medium=referral&utm_campaign=card", "a store's own URL, with only our utm_source");
