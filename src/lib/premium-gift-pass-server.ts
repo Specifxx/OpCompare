@@ -49,14 +49,14 @@ async function grant(userId: string, now: number): Promise<{ until: number; reve
   const hadActive = current !== null && current > now;
   const until = giftPassUntil(now, current);
   await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { premiumUntil: new Date(until), ...(hadActive ? {} : { premiumTier: "premium" }) } }),
+    prisma.user.update({ where: { id: userId }, data: { premiumUntil: new Date(until), ...(hadActive ? {} : { premiumTier: "premium" }) }, select: { id: true } }),
     prisma.counter.create({ data: { key: giftPassCounterKey(userId), value: Math.floor(until / 1000) } }),
   ]);
   return {
     until,
     revert: async () => {
       await prisma.$transaction([
-        prisma.user.update({ where: { id: userId }, data: { premiumUntil: u?.premiumUntil ?? null, ...(u?.premiumTier ? { premiumTier: u.premiumTier } : {}) } }),
+        prisma.user.update({ where: { id: userId }, data: { premiumUntil: u?.premiumUntil ?? null, ...(u?.premiumTier ? { premiumTier: u.premiumTier } : {}) }, select: { id: true } }),
         prisma.counter.deleteMany({ where: { key: giftPassCounterKey(userId) } }),
       ]);
     },
