@@ -378,6 +378,9 @@ const RAW_STORES: StoreInfo[] = [
   { key: "cardcaster", name: "Card Caster", base: "https://cardcastergames.com", country: "CA", collections: ["one-piece-singles"] },
   { key: "cardboardclassics", name: "Cardboard Classics", base: "https://cardboardclassics.ca", country: "CA", collections: ["one-piece-singles"] },
   { key: "cardboardhero", name: "Cardboard Hero", base: "https://cardboardhero.com", country: "CA", collections: ["one-piece-singles","one-piece-emperors-in-the-new-world-singles","one-piece-pillars-of-strength-singles","one-piece-paramount-war-singles","one-piece-romance-dawn-singles"] },
+  // Cardboard Hero Fredericton (NB): the same owner's second shop, separate stock; GoAffPro ref COMPAREEMPIRE and code CompEmp5
+  // (2026-11-24). Sealed only here: its One Piece singles are the main shop's.
+  { key: "cardboardherofredericton", name: "Cardboard Hero Fredericton", base: "https://www.cardboardherofredericton.com", country: "CA", collections: ["one-piece-sealed"], sealedOnly: true },
   { key: "cardera", name: "Cardera Collectibles", base: "https://carderaco.com", country: "CA", collections: ["one-piece-singles"] },
   { key: "championcitygames", name: "Champion City Games", base: "https://championcitygames.ca", country: "CA", collections: ["one-piece-singles"] },
   { key: "clawmebaby", name: "Claw Me Baby Games", base: "https://clawmebaby.ca", country: "CA", collections: ["one-piece-promo-cards","one-piece-starter-deck-cards","one-piece-singles"] },
