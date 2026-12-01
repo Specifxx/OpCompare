@@ -118,7 +118,7 @@ export function LaunchPromoPopup({ providers }: { providers: OAuthProvider[] }) 
           The first {slots} members get {PROMO_DAYS} days of Premium free
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-300">
-          Create a free account and your month starts straight away: every Deal Finder deal, Best Basket, no ads. No card, and nothing to cancel. It just ends.
+          Create a free account and your month starts straight away: every Deal Finder deal and Best Basket. No card, and nothing to cancel. It just ends.
         </p>
 
         <div className="mt-4" aria-live="polite">

@@ -67,7 +67,7 @@ const MINE_CHIPS: { key: MineFilter | null; label: string }[] = [
   { key: null, label: "All cards" },
   { key: "watch", label: "My watchlist" },
 ];
-const PLUS_GATE_LINE = "Plus shows every one, with the store filter, sorting and your watchlist, and no ads.";
+const PLUS_GATE_LINE = "Plus shows every one, with the store filter, sorting and your watchlist.";
 
 const EBAY_SEARCHES = [
   { label: "One Piece singles", query: "One Piece Card Game singles" },

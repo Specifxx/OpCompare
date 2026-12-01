@@ -117,7 +117,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/portfolio/sets", label: "Set checklist", keywords: ["set checklist", "master set", "completion", "missing cards", "set progress"] },
       { href: "/dashboard", label: "Dashboard", keywords: ["dashboard", "my account", "overview", "plus", "premium dashboard"] },
       { href: "/alerts", label: "Price Alerts", keywords: ["alerts", "price alerts", "notify me", "notifications", "price drop"] },
-      { href: "/premium", label: "Premium", keywords: ["premium", "plus", "upgrade", "subscription", "pro", "plans", "pricing", "no ads"] },
+      { href: "/premium", label: "Premium", keywords: ["premium", "plus", "upgrade", "subscription", "pro", "plans", "pricing"] },
     ],
   },
   {

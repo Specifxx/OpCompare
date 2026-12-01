@@ -139,7 +139,6 @@ export const GIFT_FEATURES: { title: string; line: string; path: string }[] = [
   { title: "Unlimited target-price alerts and sealed watches", line: "An email when a card hits your price, or sealed is back in stock.", path: "/watching" },
   { title: "Deck price watch", line: "An alert when a deck's delivered total drops.", path: "/watching" },
   { title: "Full Rising Cards and Demand Finder", line: "The cards players search for and open most, before the price moves.", path: "/tools/rising" },
-  { title: "No ads, no limits", line: "No ads on any page, and no watchlist or portfolio limit.", path: "/" },
 ];
 
 const COLOR = "#d62828";
