@@ -124,7 +124,7 @@ export default async function AlertsPage() {
           ranks — at a new low, at least 15% under market, with no target to set.
         </p>
         <p className="mt-2">
-          Plus is ad-free, too.{" "}
+          {" "}
           <Link href="/premium" className="text-brand-400 underline">
             See Plus
           </Link>

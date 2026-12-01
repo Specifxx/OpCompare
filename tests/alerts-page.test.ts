@@ -63,7 +63,7 @@ test("the page reads the recorded status, is static (revalidate a day) and quote
   assert.match(page, /alertsFaqs\(emailOn\)/);
   assert.match(page, /faqLd\(faqs\)/, "the JSON-LD is built from the same FAQ the page renders");
   assert.match(page, /One Piece Card Game Price Alerts & Watchlists \| OP Compare/);
-  assert.match(page, /Plus is ad-free/);
+  assert.doesNotMatch(page, /ad-free/);
   assert.doesNotMatch(page, /cookies\(|getCurrentUser|prisma/, "a static page reads no session and no database");
   assert.match(code("src/app/sitemap.ts"), /\/alerts/);
 });

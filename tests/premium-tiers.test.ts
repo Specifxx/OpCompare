@@ -72,7 +72,7 @@ test("the dashboard's tool list tags each tool with the tier that opens it in fu
 
 test("the dashboard never calls a Plus member Premium, and is sign-in only and noindex", () => {
   const src = read("src/app/dashboard/page.tsx");
-  assert.match(src, /isPlus \? "Plus · ad-free" : tierName/);
+  assert.match(src, /isPlus \? "Plus" : tierName/);
   assert.match(src, /redirect\("\/login\?next=\/dashboard"\)/);
   assert.match(src, /robots: \{ index: false, follow: false \}/);
   assert.match(src, /<RecentAlerts/, "OP Compare's in-app alerts have a home");

@@ -115,7 +115,7 @@ export function memberNudgeHref(kind: "deal" | "rising"): string {
 // Plus is ad-free, and every surface that describes Plus says so. While email
 // is off Plus "flags" a card at your price rather than emailing.
 export function plusGateLine(emailOn: boolean): string {
-  return `Plus shows every one with no ads, and ${emailOn ? "can email you when one hits your price" : "flags one when it hits your price"}.`;
+  return `Plus shows every one, and ${emailOn ? "can email you when one hits your price" : "flags one when it hits your price"}.`;
 }
 
 export function nudgeCopy(
@@ -141,7 +141,7 @@ export function nudgeCopy(
     const heading = `${n(c.rising, `${who[0]} is a Rising Cards pick`, `${who[1]} are Rising Cards picks`)} right now`;
     const parts = [`Ranked by demand and price-timing signals${ex?.kind === "rising" ? ` — including ${ex.name}` : ""}.`];
     if (free && c.risingFree > 0) parts.push(`${c.risingFree === c.rising ? (c.rising === 1 ? "It's" : "All are") : n(c.risingFree, "is", "are")} in your free top 3.`);
-    if (free) parts.push("Plus shows every pick, with no ads.");
+    if (free) parts.push("Plus shows every pick,.");
     return { heading, line: parts.join(" "), kind: "rising" };
   }
   return null;

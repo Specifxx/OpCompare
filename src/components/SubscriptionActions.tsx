@@ -120,7 +120,7 @@ export function SubscriptionActions({
             </button>
             <p className="mt-1 text-[11px] text-slate-500">
               Takes effect now. The unused part of this period is credited against your next invoice; Best Basket&apos;s store-by-store plan, Buy this list and
-              Demand Finder lock, and target alerts go back to {PLUS_TARGET_ALERT_LIMIT} cards. Plus stays ad-free.
+              Demand Finder lock, and target alerts go back to {PLUS_TARGET_ALERT_LIMIT} cards. 
             </p>
           </div>
         )}

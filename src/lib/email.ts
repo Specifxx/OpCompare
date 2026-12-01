@@ -933,7 +933,6 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
         <div style="font-size:13px;line-height:1.55;color:#d8cfa8">
           <strong style="color:#f3c969">Want every deal, not just the top three?</strong> Plus and Premium both come with:
           <ul style="margin:6px 0;padding-left:18px">
-            <li>No ads on any page</li>
             <li>No limit on your watchlist or portfolio, so a whole set fits in the set checklist</li>
             <li>Every deal: the full Deal Finder list</li>
             <li>An email naming the store when a card you watch hits your target price</li>
@@ -954,7 +953,7 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
     `3. Track up to ${FREE_PORTFOLIO_LIMIT} cards you own. ${SITE_URL}/portfolio`,
     `4. See what a set is missing. ${SITE_URL}/portfolio/sets`,
     "",
-    `Plus and Premium: no ads, no watchlist or portfolio limit, every deal, target-price and sealed alerts; Premium adds the store-by-store plan. ${plus} ${SITE_URL}/premium`,
+    `Plus and Premium: no watchlist or portfolio limit, every deal, target-price and sealed alerts; Premium adds the store-by-store plan. ${plus} ${SITE_URL}/premium`,
     "",
     `You're getting this once because you created an ${SITE_NAME} account.`,
   ].join("\n");

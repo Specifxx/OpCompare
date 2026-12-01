@@ -27,8 +27,8 @@ const row = (prefix: string) => {
   return r!;
 };
 
-test("eighteen rows, RiftCompare's order, Ad-free last", () => {
-  assert.equal(TIER_COMPARISON.length, 18);
+test("seventeen rows, RiftCompare's order, no ad-free row (owner, 2026-12-01)", () => {
+  assert.equal(TIER_COMPARISON.length, 17);
   assert.deepEqual(
     TIER_COMPARISON.map((r) => r.feature.split(" — ")[0]),
     [
@@ -49,7 +49,6 @@ test("eighteen rows, RiftCompare's order, Ad-free last", () => {
       "Demand Finder",
       "Sealed watches",
       "Deck price watch",
-      "Ad-free experience",
     ],
   );
   assert.ok(!TIER_COMPARISON.some((r) => /Riftbound|RiftCompare|Riot/.test(r.feature)));
@@ -69,8 +68,6 @@ test("every number in the table is the enforced constant", () => {
   assert.doesNotMatch(row("Sealed watches").feature, /RRP/, "no MSRP table, so no at-RRP promise");
   assert.equal(row("Finish this set").premium, `Store-by-store plan, up to ${SET_GAP_CHUNK} cards`);
   assert.equal(row("Deck price watch").premium, true);
-  assert.equal(row("Ad-free").account, false);
-  assert.equal(row("Ad-free").plus, true);
   // The free limits RiftCompare uses, adopted for parity (DECISIONS, wave 2).
   assert.equal(FREE_WATCHLIST_LIMIT, 10);
   assert.equal(FREE_PORTFOLIO_LIMIT, 50);
@@ -88,22 +85,22 @@ test("the dialog drops only rows with no signal, and collapses only rows both pa
   }
 });
 
-test("pricing bullets: four a card, Plus leads with no ads, numbers from the constants, prices unchanged", () => {
+test("pricing bullets: four a card, Plus leads with every deal, numbers from the constants, prices unchanged", () => {
   assert.equal(PLAN_FEATURES.plus.length, 4);
   assert.equal(PLAN_FEATURES.premium.length, 4);
-  assert.equal(PLAN_FEATURES.plus[0], "No ads on any page");
+  assert.equal(PLAN_FEATURES.plus[0], "Every Deal Finder deal, in all six markets");
   assert.ok(PLAN_FEATURES.plus.includes(`Target alerts on up to ${PLUS_TARGET_ALERT_LIMIT} cards`));
   assert.ok(PLAN_FEATURES.plus.includes(`Sealed watches on up to ${SEALED_WATCH_LIMIT_PLUS} products`));
   assert.ok(PLAN_FEATURES.premium.includes(`Deck price watch on up to ${DECK_WATCH_LIMIT} lists`));
-  assert.match(PLAN_FEATURES.premium[0], /no ads/);
-  assert.equal(PLAN_PITCH.plus, "No ads, and price watches");
+  assert.equal(PLAN_FEATURES.premium[0], "Everything in Plus");
+  assert.equal(PLAN_PITCH.plus, "Price watches and an unlimited binder");
   assert.deepEqual(PLAN_CENTS, { plus: { month: 299, year: 2399 }, premium: { month: 499, year: 3999 } });
 });
 
-test("ad-free is any paid tier, and every surface that describes Plus says so", () => {
-  assert.match(read("src/app/api/me/route.ts"), /adFree: tier != null/);
-  assert.match(read("src/app/dashboard/page.tsx"), /Plus · ad-free/);
-  assert.match(read("src/components/SubscriptionActions.tsx"), /Plus stays ad-free/);
+test("no tier is ad-free (owner, 2026-12-01): Plus and Premium see the same ads as everyone", () => {
+  assert.match(read("src/app/api/me/route.ts"), /adFree: false/);
+  assert.doesNotMatch(read("src/app/dashboard/page.tsx"), /ad-free/);
+  assert.doesNotMatch(read("src/components/SubscriptionActions.tsx"), /ad-free/);
 });
 
 test("the table renders on /premium (tinted) and compact in the dialog and slide-in", () => {
