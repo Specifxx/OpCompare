@@ -6,7 +6,8 @@ import { affiliateUrl } from "../src/lib/affiliate";
 import { bestVariant } from "../src/lib/match";
 import { buyClickProps } from "../src/lib/buy-click";
 
-// Straight to checkout, ported from RiftCompare (#340). DECISIONS.md, 2026-11-06.
+// Straight to checkout RETIRED 2026-12-02 (mobile test report, BUG-01; DECISIONS.md): affiliateUrl returns the store's product page
+// now. shopifyCartUrl stays, for the cart drawer only. (It was ported from RiftCompare (#340), DECISIONS.md 2026-11-06.)
 const PRODUCT = "https://www.cherrycollectables.com.au/products/luffy-op01-024";
 const ID = 44123456789012;
 
@@ -25,14 +26,15 @@ test("a product URL with the variant becomes the store's cart permalink", () => 
   assert.equal(shopifyCartUrl(`${PRODUCT}?variant=abc`), null);
 });
 
-test("affiliateUrl: an untracked Shopify store row opens checkout, tagged; the rest keep the product page", () => {
+test("affiliateUrl: an untracked Shopify store row keeps the product page now (checkout retired)", () => {
   const out = affiliateUrl(`${PRODUCT}?variant=${ID}`, "store:cherry", "/card/luffy");
   const u = new URL(out);
-  assert.equal(u.pathname, `/cart/${ID}:1`);
+  // Straight to checkout retired 2026-12-02 (mobile test report, BUG-01): the buy link is the product page, variant kept.
+  assert.equal(u.pathname, "/products/luffy-op01-024");
+  assert.equal(u.searchParams.get("variant"), String(ID));
   assert.equal(u.searchParams.get("utm_source"), "opcompare");
   assert.equal(u.searchParams.get("utm_campaign"), "card");
-  assert.equal(u.searchParams.get("utm_content"), "checkout");
-  assert.ok(isCheckoutLink(out));
+  assert.ok(!isCheckoutLink(out));
   assert.equal(new URL(affiliateUrl(PRODUCT, "store:cherry", "/card/luffy")).pathname, "/products/luffy-op01-024");
   // Emails keep the product page (with the variant picked).
   const mail = new URL(affiliateUrl(`${PRODUCT}?variant=${ID}`, "store:cherry", "/email-alert-drop"));
@@ -43,14 +45,14 @@ test("affiliateUrl: an untracked Shopify store row opens checkout, tagged; the r
   assert.ok(!isCheckoutLink(affiliateUrl("https://www.amazon.com/dp/B0ABCDEFGH", "amazon", "/sealed/x")));
 });
 
-test("a store with its own programme (partner ref, Awin) is returned before the cart rewrite", () => {
+test("a store with its own programme (partner ref, Awin) is returned before the plain link; no checkout rewrite", () => {
   const src = readFileSync(new URL("../src/lib/affiliate.ts", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("export function affiliateUrl("));
   const partner = body.indexOf("if (partner) return partner;");
   const awin = body.indexOf("if (awin) return awin;");
-  const cart = body.indexOf("shopifyCartUrl(");
   const email = body.indexOf('if (!page?.startsWith("email"))');
-  assert.ok(partner > 0 && awin > partner && cart > awin && email > 0 && email < cart, "partner and Awin win over checkout; never in an email");
+  assert.ok(partner > 0 && awin > partner && email > 0, "partner and Awin win; never in an email");
+  assert.ok(!body.includes("shopifyCartUrl("), "no checkout rewrite in affiliateUrl any more");
 });
 
 test("the import records the variant it priced, for in-stock Shopify rows only", () => {

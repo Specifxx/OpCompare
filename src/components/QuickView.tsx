@@ -34,7 +34,9 @@ import { LastKnownPrice } from "./LastKnownPrice";
 // from one cached GET /api/card/[slug]; the visitor's market only picks which
 // slice of it to show, so switching market needs no second request.
 /** The cheapest of the popup's rows: the pinned eBay and TCGplayer rows come first, so it is not always the first. */
-const cheapestIndex = (rows: { priceCents: number }[]) => rows.reduce((b, r, i) => (r.priceCents < rows[b].priceCents ? i : b), 0);
+// Cheapest by delivered total (item + shipping where known), matching the board's rank (mobile test report, 2026-12-02, BUG-05).
+const cheapestIndex = (rows: { priceCents: number; shippingCents?: number | null }[]) =>
+  rows.reduce((b, r, i) => (r.priceCents + (r.shippingCents ?? 0) < rows[b].priceCents + (rows[b].shippingCents ?? 0) ? i : b), 0);
 
 const PAGE = "quickview";
 
@@ -229,7 +231,7 @@ export function QuickView({
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cheapest · {co.place}</p>
                     <p className="num text-3xl font-extrabold text-accent">
-                      {best ? money(best.priceCents, country) : data.marketUsd != null ? `≈ ${money(usdCentsToCountry(data.marketUsd, country), country)}` : "—"}
+                      {best ? money(best.shippingCents != null ? best.priceCents + best.shippingCents : best.priceCents, country) : data.marketUsd != null ? `≈ ${money(usdCentsToCountry(data.marketUsd, country), country)}` : "—"}
                     </p>
                     <p className="truncate text-xs text-slate-400">
                       {best
@@ -258,21 +260,21 @@ export function QuickView({
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-semibold text-white">{r.label}</span>
                             {low ? (
-                              <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-400">Cheapest</span>
+                              <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-400">Cheapest</span>
                             ) : null}
                             {bt === "plain" ? <BestPriceTag /> : null}
                           </p>
                           {bt === "plain" ? <BestPriceNote has={{ ebay: m.rows.some((x) => x.ebay), tcgplayer: m.rows.some((x) => x.source === "tcgplayer") || Boolean(tcgExtra) }} /> : null}
-                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
                             {r.condition ? <span className="font-semibold text-slate-300">{r.condition}</span> : null}
                             {r.source === "tcgplayer" ? <span>lowest listing</span> : null}
                             <span>{r.postage}</span>
-                            <span>updated {ago(r.updatedAt)}</span>
-                            {isPaidLink(r.href) ? <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Paid link</span> : null}
+                            <span>In stock as of {ago(r.updatedAt)}</span>
+                            {isPaidLink(r.href) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}
                             <StoreCodeChip href={r.href} />
                           </p>
                         </div>
-                        <span className={`num shrink-0 ${low || pin ? "text-lg font-extrabold" : "text-sm font-bold"} ${low ? "text-accent" : "text-white"}`}>{money(r.priceCents, country)}</span>
+                        <span className={`num shrink-0 ${low || pin ? "text-lg font-extrabold" : "text-sm font-bold"} ${low ? "text-accent" : "text-white"}`}>{money(r.shippingCents != null ? r.priceCents + r.shippingCents : r.priceCents, country)}</span>
                         {/* "Add to cart" beside the buy button (owner, 2026-11-14), as on the card page: every row, TCGplayer included (2026-11-16). */}
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                         {r.url ? (
@@ -297,7 +299,7 @@ export function QuickView({
                       <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-white">Fetch TCG</p>
-                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
                             <span className="font-semibold text-slate-300">{r.condition}</span>
                             <span>postage at checkout</span>
                           </p>
@@ -315,7 +317,7 @@ export function QuickView({
                       <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-white">TCGplayer</p>
-                          <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Paid link</span> : null}</p>
+                          <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
                         </div>
                         <span className="num shrink-0 text-sm font-bold text-white">{money(usdCentsToCountry(data.marketUsd, country), country)}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">

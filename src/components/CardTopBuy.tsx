@@ -33,8 +33,9 @@ export function CardTopBuy({
     <div {...{ [TOP_BUY_ATTR]: "" }} data-best={plain ? "plain" : "loud"} className={`mt-4 rounded-lg border p-3 lg:hidden ${plain ? "border-ink-700 bg-ink-900/60" : "border-brand-500/30 bg-brand-500/[0.06]"}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{plain ? "Best price" : "Cheapest"}</p>
-          <p className={`num text-lg font-bold ${plain ? "text-white" : "text-accent"}`}>{money(best.priceCents, country)}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{plain ? "Best price" : "Cheapest"}</p>
+          {/* BUG-05: the board ranks by delivered total, so the big price here is the delivered total too (item price is in the postage line). */}
+          <p className={`num text-lg font-bold ${plain ? "text-white" : "text-accent"}`}>{money(best.shippingCents != null ? best.priceCents + best.shippingCents : best.priceCents, country)}</p>
           <p className="truncate text-xs text-slate-400">
             at {best.label} · {best.postage}
           </p>
@@ -70,10 +71,10 @@ export function CardTopBuy({
             data-paid={1}
             className="block min-w-0 flex-1 truncate py-2 font-semibold text-brand-300 hover:underline"
           >
-            or <span className="num">{money(alt.row.priceCents, country)}</span> on {altName(alt.row)}
+            or <span className="num">{money(alt.row.shippingCents != null ? alt.row.priceCents + alt.row.shippingCents : alt.row.priceCents, country)}</span> on {altName(alt.row)}
             {alt.pctMore > 0 ? ` (+${alt.pctMore}%)` : ""} →
           </a>
-          <span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+          <span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
         </div>
       ) : null}
     </div>

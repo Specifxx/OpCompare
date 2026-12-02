@@ -23,7 +23,7 @@ import type { FetchRows } from "./fetchtcg";
 export const QUICKVIEW_ROWS = 5;
 
 /**
- * The open offers in one market, cheapest first by ITEM price (compareBoardRows):
+ * The open offers in one market, cheapest first by delivered total (compareBoardRows, mobile test report 2026-12-02 BUG-05):
  * in stock, in the market's own currency. The price board's rule, verbatim.
  */
 export function marketRows<T extends Pick<OfferRow, "market" | "currency" | "inStock" | "priceCents" | "shippingCents" | "source">>(
@@ -101,7 +101,9 @@ export function paidAlternativeRow(
   const ebayRow = rows.find((r) => r.ebay && isPaid(r.href) && r.priceCents <= best.priceCents * EBAY_ALTERNATIVE_BAND);
   const row = ebayRow ?? rows.find((r) => isPaid(r.href));
   if (!row || row.priceCents > best.priceCents * PAID_ALTERNATIVE_BAND) return null;
-  const pctMore = best.priceCents > 0 ? Math.round(((row.priceCents - best.priceCents) / best.priceCents) * 100) : 0;
+  const bestTotal = best.priceCents + (best.shippingCents ?? 0);
+  const rowTotal = row.priceCents + (row.shippingCents ?? 0);
+  const pctMore = bestTotal > 0 ? Math.round(((rowTotal - bestTotal) / bestTotal) * 100) : 0;
   return { row, pctMore };
 }
 

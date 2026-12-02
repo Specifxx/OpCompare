@@ -22,6 +22,9 @@ export interface BoardRow {
   /** data-retailer for the click beacon. */
   retailer: string;
   priceCents: number;
+  /** Delivered total (item + shipping) when shipping is known, else null: the main price on the board (mobile test report,
+   *  2026-12-02, BUG-05). Null = the item price is the total as far as we know. */
+  deliveredCents: number | null;
   /** Affiliate-tagged where a partner applies; the store's own URL otherwise. */
   href: string;
   postage: string;
@@ -73,11 +76,13 @@ export function boardModel(offers: OfferRow[], country: Country, opts: { page: s
     const isEbay = isEbaySource(o.source);
     const store = storeForSource(o.source);
     const pd = played.get(`${o.source}-${o.market}`);
+    const ship = !isEbay && o.shippingCents == null && store?.shippingCents != null ? store.shippingCents : o.shippingCents;
     const row: BoardRow = {
       source: o.source,
       label: sourceLabel(o.source, country),
       retailer: isEbay ? ebayRetailer(o.source, country) : retailerSubId(o.source),
       priceCents: o.priceCents,
+      deliveredCents: ship != null ? o.priceCents + ship : null,
       href: affiliateUrl(o.url, retailerSubId(o.source), page),
       postage: postageLine(!isEbay && o.shippingCents == null && store?.shippingCents != null ? { ...o, shippingCents: store.shippingCents } : o, country),
       updatedAt: o.updatedAt,
@@ -107,6 +112,7 @@ export function boardModel(offers: OfferRow[], country: Country, opts: { page: s
       label: sourceLabel(o.source, country),
       retailer: isEbaySource(o.source) ? ebayRetailer(o.source, country) : retailerSubId(o.source),
       priceCents: o.priceCents,
+      deliveredCents: null,
       href: affiliateUrl(o.url, retailerSubId(o.source), page),
       updatedAt: o.updatedAt,
       ...(hostOf(o.url) ? { host: hostOf(o.url)! } : {}),
