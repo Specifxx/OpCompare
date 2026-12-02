@@ -65,7 +65,7 @@ export function PhoneDockAds() {
  * The phone dock (owner, 2026-11-06: "on mobile … in the best way that doesn't interrupt user experience"): the
  * tiles from the same /api/chase answer (live eBay listings only, no bare searches), eBay and TCGplayer taking turns, in one bar
  * along the foot of a narrow screen. AdDock.tsx has the rules: it yields to every ad unit ([data-ad-placement]), never shows on a
- * card page (the buy bar), for Plus/Premium (data-adfree) or in the app (its own banner); the feedback button lifts above it
+ * card page (the buy bar), or in the app (its own banner); the feedback button lifts above it
  * (globals.css, html[data-ad-dock]). Tagged dock-rail / tcgplayer_dock, data-surface ad_dock.
  */
 function PhoneDock() {

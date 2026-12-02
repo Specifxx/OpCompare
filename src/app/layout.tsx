@@ -41,7 +41,6 @@ import { CONTACT_EMAIL, DISCORD_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, BOTT
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-shared";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { OG_BASE } from "@/lib/og/meta";
-import { AD_FREE_BOOT_SCRIPT } from "@/lib/ad-free";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { AdRouteGate } from "@/components/AdRouteGate";
 import { BuyBtnArm } from "@/components/BuyBtnArm";
@@ -153,7 +152,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             from the visitor's own date, before first paint. lib/season.ts. No
             cookie or header read: the CDN-cached pages stay one copy. */}
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: AD_FREE_BOOT_SCRIPT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>
@@ -185,8 +183,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <MegaMenuProvider>
                 <Navbar />
                 <SideNav />
-                {/* The phone dock (PhoneDockAds.tsx; owner, 2026-11-06): browser-only, narrow screens, after a scroll, never on a product page;
-                    none for ad-free members. The side rails are gone (2026-11-13). */}
+                {/* The phone dock (PhoneDockAds.tsx; owner, 2026-11-06): browser-only, narrow screens, after a scroll, never on a product page. The side rails are gone (2026-11-13). */}
                 <AdRouteGate><PhoneDockAds /></AdRouteGate>
                 {/* The phone bottom nav (DECISIONS.md 2026-11-18): browser only, below 768px, hidden while any dialog (the quick views, the
                     menu, the cart) is open; BOTTOM_NAV in lib/site.ts is its rollback. Inside MegaMenuProvider: its Menu tab opens the menu. */}
