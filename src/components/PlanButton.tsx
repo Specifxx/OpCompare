@@ -57,7 +57,7 @@ export function PricingLink({
   children: React.ReactNode;
   role?: string;
   onClick?: () => void;
-  /** Hide at first paint for a returning member (the oc_adfree hint, lib/ad-free.ts). */
+  /** Tags the link as an ad placement when it is a pricing link. */
   memberHint?: boolean;
 }) {
   return (

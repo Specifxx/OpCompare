@@ -30,7 +30,8 @@ test("the phone dock: narrow screens only, never on the first screen, never besi
   assert.match(s, /railTiles\(tiles, country, "dock"\)/, "its own tags (dock-rail, tcgplayer_dock)");
   assert.match(s, /data-surface="ad_dock"/);
   assert.match(s, /yieldTo="\[data-ad-placement\]"/, "yields to every ad unit");
-  assert.match(d, /\[data-adfree\], \.capacitor-native/, "never for Plus/Premium or in the app");
+  assert.doesNotMatch(d, /data-adfree/, "members see the dock too");
+  assert.match(d, /\.capacitor-native/, "never in the app");
   assert.match(src("components/CardStickyBuyBar.tsx"), /data-buybar=""/, "never on a card page (the buy bar)");
   assert.match(src("app/globals.css"), /html\[data-ad-dock\] \.above-bottombar/, "the feedback button lifts above it");
   assert.doesNotMatch(d + s, /amazon/i, "no Amazon in the dock");

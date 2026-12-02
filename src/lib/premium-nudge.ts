@@ -112,7 +112,7 @@ export function memberNudgeHref(kind: "deal" | "rising"): string {
   return kind === "deal" ? hrefFor({ view: "tcg", buy: null, sort: "saving", page: 1, mine: "watch" }) : "/tools/rising";
 }
 
-// Plus is ad-free, and every surface that describes Plus says so. While email
+// Plus is not ad-free (owner, 2026-12-02: Premium sees all ads). While email
 // is off Plus "flags" a card at your price rather than emailing.
 export function plusGateLine(emailOn: boolean): string {
   return `Plus shows every one, and ${emailOn ? "can email you when one hits your price" : "flags one when it hits your price"}.`;

@@ -10,14 +10,13 @@ import { ADSENSE_CLIENT_ID, GUIDE_AD_TEST_START, adsenseLoaderSrc, realUnitFor }
 //     page is neither thin nor noindex;
 //   - a first-party house promo: the default (no network, no tracking);
 //   - nothing: thin or noindex pages (monetising a page we tell Google not to
-//     index is a made-for-advertising page), and for ad-free members the whole
-//     slot carries data-ad-placement, so the root's ad-free CSS hides it.
+//     index is a made-for-advertising page).
 // The frame is a fixed-height, overflow-hidden box, so whatever lands in it
 // (promo, ad, or an unfilled unit that collapses) never moves the layout.
 // Real units: the article slot only (guides and explainers, lib/adsense.ts realUnitFor).
 // There is no site-wide loader: the unit itself adds Google's script the first time it
 // mounts, so a page without a guide slot (a card, a store list, an account page) never
-// loads AdSense at all, and an ad-free member (html[data-adfree]) never loads it either.
+// loads AdSense at all.
 const HOUSE_ADS = [
   { title: "This week's biggest price moves", sub: "Risers, drops and best-value buys, updated daily", cta: "See the movers", href: "/movers" },
   { title: "Is that booster box worth opening?", sub: "Run the numbers against live singles prices", cta: "Box EV calculator", href: "/tools/box-ev" },
@@ -67,7 +66,6 @@ function AdSenseUnit({ unitId, height }: { unitId: string; height: number }) {
   const pushed = useRef(false);
   useEffect(() => {
     if (pushed.current || !ADSENSE_CLIENT_ID) return;
-    if (document.documentElement.hasAttribute("data-adfree")) return;
     pushed.current = true;
     try {
       ensureLoader(ADSENSE_CLIENT_ID);
@@ -106,14 +104,13 @@ function useNearViewport<T extends HTMLElement>(rootMargin = "200px") {
 
 // The guides ad test (DECISIONS.md "Display ads: a guides-only test", 2026-11-24): when the article slot can hold a real unit, half
 // of visitors (a coin in their own localStorage, "oc_gad") get it and the other half keep the house promo. Nobody is in the test
-// before GUIDE_AD_TEST_START, without storage, or ad-free; they keep the house promo. gad_seen and gad_buy {arm} once a visit each.
+// before GUIDE_AD_TEST_START or without storage; they keep the house promo. gad_seen and gad_buy {arm} once a visit each.
 export const GAD_STORE = "oc_gad";
 export type GadArm = "ad" | "none";
 
 export function guideAdArm(now: number = Date.now()): GadArm | null {
   try {
     if (typeof window === "undefined" || now < GUIDE_AD_TEST_START) return null;
-    if (document.documentElement.hasAttribute("data-adfree")) return null;
     let arm = window.localStorage.getItem(GAD_STORE) as GadArm | null;
     if (arm !== "ad" && arm !== "none") {
       arm = window.crypto.getRandomValues(new Uint8Array(1))[0] < 128 ? "ad" : "none";

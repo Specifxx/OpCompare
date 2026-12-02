@@ -777,13 +777,6 @@ body {
    animated must be declared before it. Keep that ordering for whatever lands
    here next. */
 
-/* A returning paid member (the ad-free hint, stamped on <html> before first
-   paint by lib/ad-free-boot.ts): the site's own ad placements are hidden from
-   the first byte instead of showing until /api/me answers. Each placement also
-   renders nothing once React knows the viewer is ad-free. */
-:root[data-adfree] [data-ad-placement] {
-  display: none !important;
-}
 /* ---------------------------------------------------------------------------
    Halloween (data-season="halloween", lib/season.ts; 16-31 October in the
    visitor's own clock, ported from RiftCompare 2026-10-24). Thriller Bark:

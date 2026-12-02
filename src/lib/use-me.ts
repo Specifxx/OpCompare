@@ -1,6 +1,6 @@
 "use client";
 
-// The visitor's account state, for the header and the ad-free switch. The
+// The visitor's account state, for the header. The
 // browser asks /api/me ONLY when the readable oc_auth hint cookie says someone
 // signed in on this device, so signed-out visitors (most of them) cost no
 // request. One fetch per page load, shared by every caller.
@@ -75,12 +75,13 @@ function listenFocus() {
   });
 }
 
-/** Keep the ad-free first-paint hint (read by AD_FREE_BOOT_SCRIPT) in step with the account. */
-function syncAdFree(adFree: boolean) {
+/** Premium members see all ads (owner, 2026-12-02): there is no ad-free state any more. Always clears the stale oc_adfree cookie
+ * and the data-adfree attribute a pre-decision build may have left, and never sets either. The `adFree` field still travels in
+ * /api/me (always false) only as the API contract; nothing gates an ad on it. */
+function syncAdFree(_adFree: boolean) {
   try {
-    if (adFree) document.cookie = `${AD_FREE_COOKIE}=1; path=/; max-age=${31 * 86400}; samesite=lax`;
-    else if (hasCookie(AD_FREE_COOKIE)) document.cookie = `${AD_FREE_COOKIE}=; path=/; max-age=0`;
-    document.documentElement.toggleAttribute("data-adfree", adFree);
+    if (hasCookie(AD_FREE_COOKIE)) document.cookie = `${AD_FREE_COOKIE}=; path=/; max-age=0`;
+    document.documentElement.removeAttribute("data-adfree");
   } catch {
     /* cookies blocked */
   }
