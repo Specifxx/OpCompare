@@ -244,6 +244,8 @@ export interface OfferRow {
   condition: string | null;
   shippingCents: number | null; // eBay only: first shipping option; null = unknown (postage at checkout)
   updatedAt: string;
+  /** Past the 72-hour fresh window (owner, 2026-12-02): the last price we have, with its last-checked time, never the best price. Only eBay and TCGplayer rows are ever stale; a store row that old reads as sold out. */
+  stale?: boolean;
 }
 
 export interface CardDetail {
