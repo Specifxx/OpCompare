@@ -86,11 +86,10 @@ export function PriceBoardView({
   const pinEbay = open.find((o) => o.ebay) ?? null;
   const pinTcg = open.find((o) => o.source === "tcgplayer") ?? null;
   const pins = pinnedOrder(pinEbay, pinTcg);
-  // Stores first, marketplaces below (owner, 2026-11-23 UX review, P1 10: "Lead with the best-price store and move marketplaces
-  // to a labelled block below"). This reverses the eBay-then-TCGplayer pin at the top (2026-11-17) on the board; the pins keep
-  // their own order (pinnedOrder) under a "Marketplaces · Ad" line, and the truly cheapest row keeps its Cheapest mark.
+  // eBay and TCGplayer lead the one table as ordinary rows (owner, 2026-12-02, reversing the 2026-11-23 "Marketplaces below" block): same
+  // layout, price, postage and buttons as a store row, the pins in their own order (pinnedOrder); the cheapest row, whichever it is, keeps its mark.
   const stores = open.filter((o) => o !== pinEbay && o !== pinTcg);
-  const ordered = [...stores, ...pins];
+  const ordered = [...pins, ...stores];
   // Outside the US only: there the page's TcgMarketPrice block steps aside (CardMarket MarketReference).
   // Fetch TCG is an ordinary store row (owner, 2026-11-12): it sits among the stores by price, after the last open store
   // row that costs no more (else after the pinned rows), with no pin, Ad or Marketplace tag.
@@ -111,11 +110,6 @@ export function PriceBoardView({
   const hasMarketRows = { ebay: true, tcgplayer: true };
   const oldest = open.length ? open.reduce((a, b) => (a.updatedAt < b.updatedAt ? a : b)).updatedAt : null;
   const newest = open.length ? open.reduce((a, b) => (a.updatedAt > b.updatedAt ? a : b)).updatedAt : null;
-  const marketHead = (
-    <li className="bg-ink-850/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 sm:px-5" data-market-head="">
-      Marketplaces <span className="ml-1 rounded border border-ink-600 px-1 text-[11px]">Ad</span>
-    </li>
-  );
 
   return (
     <>
@@ -131,99 +125,8 @@ export function PriceBoardView({
           </span>
         ) : null}
       </div>
-      {open.length ? (
-        <ol className="divide-y divide-ink-800">
-          {fetchAfter(null)}
-          {ordered.map((o, at) => {
-            const i = open.indexOf(o);
-            const pinned = o === pinEbay || o === pinTcg;
-            const tcg = o.source === "tcgplayer";
-            const isEbay = Boolean(o.ebay);
-            const surface = pinned ? "board_pinned" : "board_row";
-            // Cheapest mark (owner, 2026-11-18): loud only on a paid row; a plain store gets a small neutral tag and a note.
-            const best = bestTreatment(i === 0 && open.length > 1, o);
-            const plainBest = best === "plain";
-            return [
-              o === pins[0] ? <Fragment key="market-head">{marketHead}</Fragment> : null,
-              <li key={`${o.source}-${country}`} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className={`pb-row flex items-center gap-3 px-4 py-3 sm:px-5 ${best === "loud" ? PIN_OUTLINE.cheapest : o === pinEbay ? PIN_OUTLINE.ebay : ""}`}>
-                <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1}</span>
-                <div className="pb-info min-w-0 flex-1">
-                  <p className="pb-name flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{o.label}</span>
-                    {o.host && <StoreVote url={o.host} name={o.label} className="text-slate-400" />}
-                    {tcg ? <TcgSaleChip /> : null}
-                    {best === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-300">Cheapest</span> : null}
-                    {plainBest ? <BestPriceTag /> : null}
-                  </p>
-                  {plainBest ? <BestPriceNote has={hasMarketRows} className="mt-0.5" /> : null}
-                  {isEbay ? <p className="pb-sub mt-0.5 text-xs text-slate-400">Cheapest matching listing we found</p> : null}
-                  <p className="pb-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
-                    {o.condition ? <span className="rounded border border-ink-700 bg-ink-850 px-1.5 py-0.5 font-semibold text-slate-200">{o.condition}</span> : null}
-                    {tcg ? <span>lowest listing</span> : null}
-                    {tcg ? null : (
-                      <span className="flex items-center gap-1 text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        {/* BUG-08: a price read 12 hours ago must not read as fresh stock: "In stock as of 9 hours ago". */}
-                        In stock as of <Ago at={o.updatedAt} now={now} />
-                      </span>
-                    )}
-                    <span>{o.postage}</span>
-                    {o.policyUrl ? (
-                      <a href={o.policyUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-slate-400 underline hover:text-slate-200">
-                        shipping policy ↗
-                      </a>
-                    ) : null}
-                    {o.played ? <span className="text-slate-300">{o.played}</span> : null}
-                    {o.paid ? <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span> : null}
-                    {o.ebay ? null : <StoreCodeChip href={o.href} />}
-                  </p>
-                </div>
-                <span className="pb-price shrink-0 text-right">
-                  {/* BUG-05: the board ranks by delivered total, so the big number is the delivered total too (item price under it),
-                      else the list looks out of order — a cheaper-total row sat below a pricier-total one. */}
-                  <span className={`num block text-base font-bold sm:text-lg ${best === "loud" ? "text-accent" : "text-white"}`}>{money(o.deliveredCents ?? o.priceCents, country)}</span>
-                  {o.deliveredCents != null && o.deliveredCents !== o.priceCents ? (
-                    <span className="num block text-xs text-slate-500">{money(o.priceCents, country)} item + {money(o.deliveredCents - o.priceCents, country)} postage</span>
-                  ) : null}
-                  {pinned && i > 0 && (open[0].deliveredCents ?? open[0].priceCents) > 0 ? (
-                    <span className="num block text-xs text-slate-500">+{Math.round((((o.deliveredCents ?? o.priceCents) - (open[0].deliveredCents ?? open[0].priceCents)) / (open[0].deliveredCents ?? open[0].priceCents)) * 100)}% vs cheapest</span>
-                  ) : null}
-                </span>
-                {/* The cart list (components/cart, owner 2026-11-06): every row; TCGplayer too since 2026-11-16. */}
-                {o.host ? (
-                  <CartAddButton href={o.href} productUrl={o.productUrl} storeName={o.label} title={name ?? slug ?? "Item"} detail={o.condition ?? null} priceCents={o.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
-                ) : null}
-                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`${tcg ? "btn-tcg" : pinned || best === "loud" ? "btn-primary" : "btn-ghost"} hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48`}>
-                  {tcg ? "Buy on TCGplayer →" : isEbay ? "Buy on eBay →" : "View deal →"}
-                </a>
-                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`pb-go ${tcg ? "btn-tcg" : pinned || best === "loud" ? "btn-primary" : "btn-ghost"} shrink-0 px-3 sm:hidden`} aria-label={isEbay ? `Buy on ${o.label}` : `Buy at ${o.label}`}>
-                  →
-                </a>
-              </li>,
-              o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
-              ...fetchAfter(o),
-            ];
-          })}
-        </ol>
-      ) : (
-        <div className="px-5 py-6 text-[15px] text-slate-300">
-          <p>No {c.adjective} store we track has this in stock right now.</p>
-          {elsewhere.length ? (
-            <p className="mt-2 text-sm text-slate-400">
-              Cheapest elsewhere:{" "}
-              {elsewhere.map((e, i) => (
-                <span key={e.m}>
-                  {i ? " · " : ""}
-                  {COUNTRIES[e.m].flag} <span className="num text-slate-200">{money(e.cents, e.m)}</span>
-                </span>
-              ))}
-            </p>
-          ) : null}
-        </div>
-      )}
       {!hasEbayRow || showTcgRef || showTcgSearch || staleEbay || staleTcg ? (
-        <ol className="divide-y divide-ink-800 border-t border-ink-800">
-          {pins.length ? null : marketHead}
+        <ol className="divide-y divide-ink-800 border-b border-ink-800">
           {staleEbay ? (
             <li className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${PIN_OUTLINE.ebay}`}>
               <span className="w-5 shrink-0" />
@@ -345,6 +248,96 @@ export function PriceBoardView({
           ) : null}
         </ol>
       ) : null}
+      {open.length ? (
+        <ol className="divide-y divide-ink-800">
+          {pins.length ? null : fetchAfter(null)}
+          {ordered.map((o, at) => {
+            const i = open.indexOf(o);
+            const pinned = o === pinEbay || o === pinTcg;
+            const tcg = o.source === "tcgplayer";
+            const isEbay = Boolean(o.ebay);
+            const surface = pinned ? "board_pinned" : "board_row";
+            // Cheapest mark (owner, 2026-11-18): loud only on a paid row; a plain store gets a small neutral tag and a note.
+            const best = bestTreatment(i === 0 && open.length > 1, o);
+            const plainBest = best === "plain";
+            return [
+              <li key={`${o.source}-${country}`} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className={`pb-row flex items-center gap-3 px-4 py-3 sm:px-5 ${best === "loud" ? PIN_OUTLINE.cheapest : o === pinEbay ? PIN_OUTLINE.ebay : ""}`}>
+                <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1 - pins.length}</span>
+                <div className="pb-info min-w-0 flex-1">
+                  <p className="pb-name flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{o.label}</span>
+                    {o.host && <StoreVote url={o.host} name={o.label} className="text-slate-400" />}
+                    {tcg ? <TcgSaleChip /> : null}
+                    {best === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-300">Cheapest</span> : null}
+                    {plainBest ? <BestPriceTag /> : null}
+                  </p>
+                  {plainBest ? <BestPriceNote has={hasMarketRows} className="mt-0.5" /> : null}
+                  {isEbay ? <p className="pb-sub mt-0.5 text-xs text-slate-400">Cheapest matching listing we found</p> : null}
+                  <p className="pb-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                    {o.condition ? <span className="rounded border border-ink-700 bg-ink-850 px-1.5 py-0.5 font-semibold text-slate-200">{o.condition}</span> : null}
+                    {tcg ? <span>lowest listing</span> : null}
+                    {tcg ? null : (
+                      <span className="flex items-center gap-1 text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        {/* BUG-08: a price read 12 hours ago must not read as fresh stock: "In stock as of 9 hours ago". */}
+                        In stock as of <Ago at={o.updatedAt} now={now} />
+                      </span>
+                    )}
+                    <span>{o.postage}</span>
+                    {o.policyUrl ? (
+                      <a href={o.policyUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-slate-400 underline hover:text-slate-200">
+                        shipping policy ↗
+                      </a>
+                    ) : null}
+                    {o.played ? <span className="text-slate-300">{o.played}</span> : null}
+                    {o.paid ? <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span> : null}
+                    {o.ebay ? null : <StoreCodeChip href={o.href} />}
+                  </p>
+                </div>
+                <span className="pb-price shrink-0 text-right">
+                  {/* BUG-05: the board ranks by delivered total, so the big number is the delivered total too (item price under it),
+                      else the list looks out of order — a cheaper-total row sat below a pricier-total one. */}
+                  <span className={`num block text-base font-bold sm:text-lg ${best === "loud" ? "text-accent" : "text-white"}`}>{money(o.deliveredCents ?? o.priceCents, country)}</span>
+                  {o.deliveredCents != null && o.deliveredCents !== o.priceCents ? (
+                    <span className="num block text-xs text-slate-500">{money(o.priceCents, country)} item + {money(o.deliveredCents - o.priceCents, country)} postage</span>
+                  ) : null}
+                  {pinned && i > 0 && (open[0].deliveredCents ?? open[0].priceCents) > 0 ? (
+                    <span className="num block text-xs text-slate-500">+{Math.round((((o.deliveredCents ?? o.priceCents) - (open[0].deliveredCents ?? open[0].priceCents)) / (open[0].deliveredCents ?? open[0].priceCents)) * 100)}% vs cheapest</span>
+                  ) : null}
+                </span>
+                {/* The cart list (components/cart, owner 2026-11-06): every row; TCGplayer too since 2026-11-16. */}
+                {o.host ? (
+                  <CartAddButton href={o.href} productUrl={o.productUrl} storeName={o.label} title={name ?? slug ?? "Item"} detail={o.condition ?? null} priceCents={o.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
+                ) : null}
+                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`${tcg ? "btn-tcg" : pinned || best === "loud" ? "btn-primary" : "btn-ghost"} hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48`}>
+                  {tcg ? "Buy on TCGplayer →" : isEbay ? "Buy on eBay →" : "View deal →"}
+                </a>
+                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`pb-go ${tcg ? "btn-tcg" : pinned || best === "loud" ? "btn-primary" : "btn-ghost"} shrink-0 px-3 sm:hidden`} aria-label={isEbay ? `Buy on ${o.label}` : `Buy at ${o.label}`}>
+                  →
+                </a>
+              </li>,
+              o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
+              ...(o === pins[pins.length - 1] ? fetchAfter(null) : []),
+              ...fetchAfter(o),
+            ];
+          })}
+        </ol>
+      ) : (
+        <div className="px-5 py-6 text-[15px] text-slate-300">
+          <p>No {c.adjective} store we track has this in stock right now.</p>
+          {elsewhere.length ? (
+            <p className="mt-2 text-sm text-slate-400">
+              Cheapest elsewhere:{" "}
+              {elsewhere.map((e, i) => (
+                <span key={e.m}>
+                  {i ? " · " : ""}
+                  {COUNTRIES[e.m].flag} <span className="num text-slate-200">{money(e.cents, e.m)}</span>
+                </span>
+              ))}
+            </p>
+          ) : null}
+        </div>
+      )}
       {open.length ? (
         <div className="border-t border-ink-800">
           <ReportPriceButton key={country} productId={productId} market={country} offers={open.map((o) => ({ source: o.source, label: o.label }))} />
