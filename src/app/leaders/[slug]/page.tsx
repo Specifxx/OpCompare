@@ -47,7 +47,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // The colour leads the title (2026-11-23, Search Console): searchers name a Leader by colour ("green luffy
     // leader op18"), and two Leaders can share a name in one set. The deck phrase stays the guide's (2026-10-27).
     title: `${colorWords(l.base.colors)}${l.base.name} ${l.base.number} Leader — Prices, Printings & Cards`,
-    description: `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its life and power, and the cards that share its types.`,
+    // A Leader with a deck guide says so (2026-12-02): "leader deck" searches are the page's click source.
+    description: guidesForLeader(l.base.number).length
+      ? `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its deck guide, life and power, and the cards that share its types.`
+      : `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its life and power, and the cards that share its types.`,
     alternates: { canonical: `/leaders/${slug}` },
     openGraph: pageOg(`/leaders/${slug}`),
   };
