@@ -3,7 +3,7 @@ import { postHrefFor } from "@/lib/blog";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { getSiteStats } from "@/lib/data";
 import { breadcrumb, faqPage, ldJson, webPage } from "@/lib/jsonld";
-import { CHEAPER_ABROAD_SLUG, COUNTRY_GUIDE_SLUGS, REGION_HOME_PATH } from "@/lib/seo";
+import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PATH } from "@/lib/seo";
 import { CinematicHero } from "./CinematicHero";
 import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
@@ -85,6 +85,9 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
           </Link>
           <Link href={postHrefFor(CHEAPER_ABROAD_SLUG)} className="font-semibold text-brand-300 underline-offset-2 hover:underline">
             Is it cheaper abroad? →
+          </Link>
+          <Link href={COMPARE_PATH[region]} className="font-semibold text-brand-300 underline-offset-2 hover:underline">
+            Compare One Piece card prices in {info.place} →
           </Link>
         </div>
         <div className="mt-6 divide-y divide-ink-800 border-t border-ink-800">

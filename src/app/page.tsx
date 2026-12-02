@@ -100,6 +100,13 @@ export default async function HomePage() {
           </Link>{" "}
           lists the cards selling below TCGplayer&apos;s market price in your market right now.
         </p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-400">
+          Compare prices across every market on the{" "}
+          <Link href="/compare-one-piece-card-prices" className="text-brand-300 underline-offset-2 hover:underline">
+            Compare One Piece Card Prices
+          </Link>{" "}
+          page.
+        </p>
         <div className="mt-5 divide-y divide-ink-800 border-t border-ink-800">
           {faqs.map((f) => (
             <details key={f.q} className="group py-1">
