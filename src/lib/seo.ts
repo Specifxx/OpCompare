@@ -115,3 +115,46 @@ export function homeSocialDescription(liveStores: number | null | undefined, eba
   const s = liveStores && liveStores > 0 ? `${liveStores} stores in six markets` : "the stores we track in six markets";
   return `Compare One Piece Card Game card and sealed prices across ${s}${ebayLive ? " and eBay" : ""}, cheapest first.`;
 }
+
+// ── Compare landing pages ──────────────────────────────────────────────
+// One URL per market. US is region-less (this site has no /us route and no
+// [region] dynamic route); the head page is the canonical / x-default.
+export const COMPARE_PATH: Record<Country, string> = {
+  US: "/compare-one-piece-card-prices",
+  AU: "/au/compare-one-piece-card-prices",
+  UK: "/uk/compare-one-piece-card-prices",
+  CA: "/ca/compare-one-piece-card-prices",
+  SG: "/sg/compare-one-piece-card-prices",
+  EU: "/eu/compare-one-piece-card-prices",
+};
+
+/** Reciprocal hreflang for every compare page, head page as x-default. */
+export function compareHreflang(): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const [country, path] of Object.entries(COMPARE_PATH) as [Country, string][]) {
+    for (const tag of hreflangTags(country)) map[tag] = `${SITE_URL}${path}`;
+  }
+  map["x-default"] = `${SITE_URL}${COMPARE_PATH.US}`;
+  return map;
+}
+
+export function compareTitle(country: Country, liveStores: number | null | undefined): string {
+  const n = liveStores && liveStores > 0 ? liveStores : null;
+  const place = country === "US" ? null : TITLE_PLACE[country as Exclude<Country, "US">];
+  return firstFit([
+    ...(n && place ? [`Compare One Piece Card Prices in ${place}: ${n} Stores`] : []),
+    ...(n ? [`Compare One Piece Card Prices: ${n} Stores`] : []),
+    ...(place ? [`Compare One Piece Card Prices in ${place}`] : []),
+    "Compare One Piece Card Prices",
+  ]);
+}
+
+export function compareDescription(country: Country, cards: number | null | undefined, liveStores: number | null | undefined): string {
+  const info = COUNTRIES[country];
+  const c = cards && cards > 0 ? `${cards.toLocaleString("en-US")} cards` : "every card";
+  if (country === "US") {
+    return `Compare One Piece Card Game prices for ${c} across stores in six markets, cheapest first by item price. Singles and sealed, updated twice a day.`;
+  }
+  const s = liveStores && liveStores > 0 ? `${liveStores} ${info.adjective} stores` : "tracked stores";
+  return `Compare One Piece Card Game prices in ${info.place}: ${c} across ${s}, cheapest first. Updated twice a day.`;
+}
