@@ -5488,3 +5488,23 @@ of TCGplayer's sale through the offer calendar's Christmas phases, the TCGplayer
 Owner (1 Dec): "make the see the deals underlined and the ad the actual button for all sites". The partner link (eBay Daily Deals or
 TCGplayer's standing offer) is the yellow pill with its "Ad" label inside; our own deals page is an underlined link. Released urgently on the
 owner's go (decision card, 1 Dec 07:36 UTC).
+
+## 2026-12-02: "Is this box worth it?" on Booster Box and Booster Case pages
+
+The box value calculator (/tools/box-ev) was linked from no box page. A Booster Box or Booster Case page of a released
+booster, extra or premium set now carries one small card (`components/BoxEvCard.tsx`): the expected value of opening
+one box from the calculator's own default model (`boxEvOfSet` in `lib/box-ev.ts`: TCGplayer US market prices, the
+community pull-rate estimates, the box's pack count), converted for the visitor's market, beside the cheapest in-stock
+store box on that page, a plain verdict (and the calculator's chase-heavy caveat), and one link to
+`/tools/box-ev?set=<code>`, which now opens on that set. Under 80% of the paying pools priced (`CARD_MIN_PRICED_SHARE`,
+stricter than the calculator's 50% verdict guard) there is no card; pre-sale products get none; a case page states
+the per-box value only. It reads only the catalogue the page already loads: no new loader, cache or query. Its read is
+buy clicks from these cards by 15 Dec (`box_ev_card` event).
+
+## 2026-12-02: "Japanese edition" row on six English booster box pages (test, 2 to 16 Dec)
+
+With DexCompare's 14 set rows, the Japanese edition test (pass: 150 taps in 14 days, read 16 Dec). Six English Booster Box
+pages (`JA_ROW_SETS` in `lib/japanese-edition.ts`: OP13, OP12, OP09, OP05, OP01, PRB-01) carry one row for the same set's
+Japanese booster box: a tagged eBay SEARCH on the visitor's own eBay ("One Piece OP-13 Japanese booster box"), labelled a
+different product and a paid link, with no price. The matcher's refusal of Japanese titles stays: nothing Japanese is
+matched, priced, ranked or called the cheapest. Each tap is a `ja_edition` event. The list stays at six until 16 Dec.
