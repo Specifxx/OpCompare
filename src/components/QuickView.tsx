@@ -332,6 +332,45 @@ export function QuickView({
                 ) : (
                   <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
                 )}
+                {/* Stale marketplace rows (owner, 2026-12-02): the last price with its last-checked time, never the best
+                    price. A stale eBay row replaces the eBay search fallback below. The price is the delivered total,
+                    like the live rows (BUG-05). */}
+                {m.stale?.length ? (
+                  <ul className="divide-y divide-ink-800 border-t border-ink-800">
+                    {m.stale.map((r) => (
+                      <li key={`stale-${r.source}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
+                        <div className="min-w-0 flex-1">
+                          <p className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span className="truncate text-sm font-semibold text-white">{r.label}</span>
+                            <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+                          </p>
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+                            <span>Last known price · checked {ago(r.updatedAt)}</span>
+                            {isPaidLink(r.href) ? <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Paid link</span> : null}
+                          </p>
+                        </div>
+                        <span className="num shrink-0 text-sm font-bold text-white">{money(r.shippingCents != null ? r.priceCents + r.shippingCents : r.priceCents, country)}</span>
+                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
+                          {r.url ? (
+                            <CartAddButton href={r.href} productUrl={r.url} storeName={r.label} title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          ) : null}
+                          <a
+                            href={r.href}
+                            target="_blank"
+                            rel={outboundRel()}
+                            data-retailer={r.retailer}
+                            data-page={PAGE}
+                            data-card={data.slug}
+                            data-surface="quickview_stale"
+                            className={`${r.source === "tcgplayer" ? "btn-tcg" : "btn-primary"} min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none`}
+                          >
+                            {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
+                          </a>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {m.count > m.rows.length ? (
                   <a href={href} className="mt-1 block text-center text-xs font-semibold text-brand-400 hover:underline">
                     See all {m.count} listings →
@@ -345,7 +384,9 @@ export function QuickView({
               </div>
 
               {/* eBay: the fallback search when this market has no eBay row
-                  (RiftCompare's copy), a "more listings" strip when it has one. */}
+                  (RiftCompare's copy), a "more listings" strip when it has one.
+                  A stale eBay row above replaces the search: the last price with
+                  its last-checked time beats a search button (owner, 2026-12-02). */}
               {m.ebayRow ? (
                 <a
                   href={m.ebaySearch}
@@ -359,7 +400,7 @@ export function QuickView({
                 >
                   More listings on {ebay} →
                 </a>
-              ) : (
+              ) : m.stale?.some((r) => r.ebay) ? null : (
                 <a
                   href={m.ebaySearch}
                   target="_blank"
@@ -383,7 +424,7 @@ export function QuickView({
                   <span className="shrink-0 text-xs font-semibold text-sky-300">Search {ebay} →</span>
                 </a>
               )}
-              {!m.ebayRow ? (
+              {!m.ebayRow && !m.stale?.some((r) => r.ebay) ? (
                 <div className="mt-2 flex justify-start">
                   <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName={ebay} title={cardDisplayName(data)} detail="Search results" priceCents={0} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
                 </div>

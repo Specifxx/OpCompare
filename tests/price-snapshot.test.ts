@@ -22,6 +22,7 @@ import {
   unpack,
 } from "../src/lib/price-snapshot";
 import { ALERT_OUTAGE_MAX_MS } from "../src/lib/alert-price";
+import type { OfferRow } from "../src/lib/data";
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -52,6 +53,25 @@ test("offers are grouped by product-id RANGE (a set is one or two small files), 
   assert.equal(shardOf(694932), String(694932 % 64).padStart(2, "0"));
 });
 
+test("freshFromSnapshot: a stale eBay or TCGplayer row is kept as the last-known price, a stale store row is sold out and never stale", async () => {
+  const { freshFromSnapshot } = await import("../src/lib/price-snapshot-read");
+  const now = Date.parse("2026-10-08T00:00:00Z");
+  const row = (source: string, priceCents: number, inStock: boolean, ageH: number, market = "US", currency = "USD"): OfferRow => ({
+    source, market, priceCents, currency, url: `https://s.test/${source}`, inStock, condition: null, shippingCents: null, updatedAt: new Date(now - ageH * 3600e3).toISOString(),
+  });
+  const out = freshFromSnapshot(
+    [row("ebay", 50, true, 80), row("tcgplayer", 60, true, 100), row("store:old", 100, true, 80), row("store:a", 500, true, 1), row("ebay_us", 70, true, 1)],
+    now,
+  );
+  assert.deepEqual(
+    out.map((o) => [o.source, o.inStock, o.stale ?? false]),
+    [["ebay", false, true], ["tcgplayer", false, true], ["ebay_us", true, false], ["store:old", false, false], ["store:a", true, false]],
+    "sorted by price; only the stale marketplace rows carry the flag",
+  );
+  // Staleness is judged at read time, not when the snapshot was written: a row fresh at build time reads stale hours later.
+  assert.equal(freshFromSnapshot([row("ebay", 50, true, 71)], now + 2 * 3600e3)[0].stale, true);
+});
+
 test("the windows: pages treat a row older than 72 hours as sold out; store rows are KEPT 14 days for the alert engine", () => {
   assert.equal(SNAPSHOT_FRESH_MS, 72 * 3600 * 1000);
   assert.match(read("src/lib/data.ts"), /const STALE_MS = 72 \* 3600 \* 1000;/);
@@ -80,7 +100,7 @@ function fixture(opts: { ranges?: boolean; omit?: string[] } = {}) {
       offer("store:b", 900, true, hoursAgo(1)),
       offer("store:a", 500, true, hoursAgo(1)),
       offer("store:old", 100, true, hoursAgo(80)), // stale: shown as sold out
-      offer("ebay", 50, true, hoursAgo(80)), // stale eBay: dropped
+      offer("ebay", 50, true, hoursAgo(80)), // stale eBay: kept as the last-known price, never the best (owner, 2026-12-02)
     ],
   };
   const files: Record<string, unknown> = {
@@ -126,7 +146,7 @@ test("the readers rebuild each loader's answer from the files, with the stale ru
     assert.equal(d.set.code, "OP16");
     assert.equal("setId" in d, false);
     assert.equal("firstSeen" in d, false, "the page's CardDetail does not carry the first-seen date");
-    assert.deepEqual(d.offers.map((o) => [o.source, o.inStock]), [["store:old", false], ["store:a", true], ["store:b", true]]);
+    assert.deepEqual(d.offers.map((o) => [o.source, o.inStock, o.stale ?? false]), [["ebay", false, true], ["store:old", false, false], ["store:a", true, false], ["store:b", true, false]]);
     assert.equal(await snapCardDetail("no-such-card"), null, "a slug the snapshot does not have is null: a 404");
     assert.equal((await snapEbayPanel(130)).listings.length, 1);
     assert.deepEqual(await snapEbayPanel(999), { listings: [], graded: [] });
@@ -140,7 +160,7 @@ test("a snapshot written before the range files still reads, through the legacy 
   const { dir, card } = fixture({ ranges: false });
   await withSnapshot(dir, async () => {
     const { snapCardDetail } = await import("../src/lib/price-snapshot-read");
-    assert.equal((await snapCardDetail(card.slug))?.offers.length, 3);
+    assert.equal((await snapCardDetail(card.slug))?.offers.length, 4);
   });
 });
 
@@ -229,10 +249,11 @@ test("the snapshot holds public data only, and no page imports its writer or the
   }
 });
 
-test("the writer keeps store offers 14 days and eBay offers 72 hours, writes both layouts, and the pass's memory", () => {
+test("the writer keeps store AND marketplace offers 14 days (the reader marks the stale ones), writes both layouts, and the pass's memory", () => {
   const build = read("src/lib/price-snapshot-build.ts");
   assert.match(build, /new Date\(now - SNAPSHOT_OFFER_KEEP_MS\)/);
-  assert.match(build, /r\.source\.startsWith\("ebay"\) && r\.updatedAt\.getTime\(\) <= ebaySinceMs\) continue/);
+  assert.doesNotMatch(build, /startsWith\("ebay"\) && r\.updatedAt\.getTime\(\) <= ebaySinceMs\) continue/, "no marketplace row is dropped from the snapshot any more (owner, 2026-12-02)");
+  assert.match(build, /a marketplace row past 72 hours is kept in the snapshot/);
   assert.match(build, /`o\/\$\{key\}\.json\.gz`/);
   assert.match(build, /`offers\/\$\{key\}\.json\.gz`/);
   assert.match(build, /write\("ebay-checks\.json\.gz", checks\)/);

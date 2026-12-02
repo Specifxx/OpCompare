@@ -109,6 +109,31 @@ test("the payload is small: no card text, no stale or out-of-stock rows", () => 
   assert.ok(json.length < 16_000, `payload ${json.length} B`);
 });
 
+test("stale fallback (owner, 2026-12-02): the payload carries the last-known eBay and TCGplayer prices, never as live rows", () => {
+  const old = "2026-09-30T00:00:00.000Z";
+  const p = quickViewPayload(
+    card([
+      offer({ source: "store:a", market: "US", priceCents: 900 }),
+      offer({ source: "ebay", market: "US", priceCents: 50, inStock: false, stale: true, updatedAt: old }),
+      offer({ source: "tcgplayer", market: "US", priceCents: 60, inStock: false, stale: true, updatedAt: old }),
+      offer({ source: "store:gone", market: "US", priceCents: 1, inStock: false }),
+    ]),
+    "2026-10-03",
+  );
+  const us = p.markets.US;
+  assert.deepEqual(us.rows.map((r) => r.source), ["store:a"], "only the live row is a buy row");
+  assert.deepEqual(us.stale?.map((r) => [r.source, r.stale]), [["ebay", true], ["tcgplayer", true]], "cheapest first, marked stale");
+  assert.equal(us.stale?.[0].updatedAt, old, "the last-checked time rides along");
+  assert.equal(us.rows[0].source, "store:a", "the stale rows can never be the cheapest");
+  assert.equal(us.ebayRow, false);
+  // A live row of the same source wins: no stale slot for it.
+  const live = quickViewPayload(
+    card([offer({ source: "ebay", market: "US", priceCents: 50 }), offer({ source: "ebay", market: "US", priceCents: 40, inStock: false, stale: true, updatedAt: old })]),
+    "2026-10-03",
+  ).markets.US;
+  assert.equal(live.stale, undefined);
+});
+
 test("pre-release: a set dated after today", () => {
   assert.equal(isPreRelease("2026-11-07", "2026-10-03"), true);
   assert.equal(isPreRelease("2026-10-03", "2026-10-03"), false);

@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { isPaidLink, outboundRel } from "@/lib/affiliate";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { ago, money } from "@/lib/format";
-import { headlineOffer, offerStock, offerStockLabel, rankOffers } from "@/lib/sealed-offers";
+import { headlineOffer, isStaleMarketplaceRow, offerStock, offerStockLabel, rankOffers, staleMarketplaceFallbacks } from "@/lib/sealed-offers";
 import type { SealedQvPayload } from "@/lib/sealed-quick-view";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
 import { CartAddButton } from "./cart/CartAddButton";
@@ -131,7 +131,11 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
   const pinEbay = ranked.find((l) => l.ebay && offerStock(l) === "open") ?? null;
   const pinTcg = ranked.find((l) => l.source === "tcgplayer" && offerStock(l) === "open") ?? null;
   const pins = pinnedOrder(pinEbay, pinTcg);
-  const listings = [...pins, ...ranked.filter((l) => !pins.includes(l))];
+  // Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, cheapest first, one per
+  // retailer. They are excluded from the ranked listings, so they can never be the best price; they render below, in
+  // place of a search button.
+  const fallbacks = m ? staleMarketplaceFallbacks(m.offers) : [];
+  const listings = [...pins, ...ranked.filter((l) => !pins.includes(l) && !isStaleMarketplaceRow(l))];
   const best = headlineOffer(listings);
   const open = listings.filter((l) => offerStock(l) === "open");
   const storeCount = new Set(open.filter((l) => !l.ebay).map((l) => l.source)).size;
@@ -221,7 +225,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             ) : null}
             {/* The small eBay + TCGplayer pair (owner, 2026-10-29). */}
             <div className="mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
-            {listings.length === 0 ? (
+            {listings.length === 0 && fallbacks.length === 0 ? (
               <div className="p-4 text-center text-sm text-slate-400">
                 <p>No store is listing this in {cur.place} right now.</p>
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -232,6 +236,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                 </div>
               </div>
             ) : (
+              <>
               <ul className="divide-y divide-ink-800">
                 {listings.map((l) => {
                   const state = offerStock(l);
@@ -276,6 +281,42 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                   );
                 })}
               </ul>
+              {/* Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, never the
+                  best price. The price is not struck through and the row is not dimmed: it is the best information we
+                  have, not a dead listing. */}
+              {fallbacks.length ? (
+                <ul className="divide-y divide-ink-800 border-t border-ink-800">
+                  {fallbacks.map((l) => (
+                    <li key={`stale-${l.source}`} data-stock="unknown" data-price-row="" className="flex items-center gap-3 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-sm font-semibold text-white">{l.label}</span>
+                          <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-2 text-[11px]">
+                          <span className="text-slate-500">Last known price · checked {ago(l.lastSeen)}</span>
+                          {isPaidLink(l.href) ? <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Paid link</span> : null}
+                        </div>
+                      </div>
+                      <div className="num text-right text-sm font-bold text-white">{money(l.priceCents, country as Country)}</div>
+                      <CartAddButton href={l.href} productUrl={l.url} storeName={l.label} title={data.name} priceCents={l.priceCents} currency={COUNTRIES[country as Country].currency} image={data.imageUrl} className="text-slate-300" />
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel={outboundRel()}
+                        data-retailer={l.retailer}
+                        data-page="sealed"
+                        data-card={data.slug}
+                        data-surface="sealed_stale"
+                        className="btn-primary px-3 py-1.5 text-xs"
+                      >
+                        {l.source === "tcgplayer" ? "TCGplayer →" : l.ebay ? "eBay →" : "View →"}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              </>
             )}
             {listings.length > 0 ? (
               <p className="mt-2 border-t border-ink-800 pt-2 text-right text-[11px]">
