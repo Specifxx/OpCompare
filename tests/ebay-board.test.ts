@@ -11,9 +11,11 @@ import { SOURCE_RE } from "../src/lib/inbox-rules";
 
 const row = (source: string, priceCents: number, shippingCents: number | null = null) => ({ source, priceCents, shippingCents });
 
-test("rows rank by item price; eBay is never moved up or down for being eBay", () => {
+test("rows rank by delivered total; eBay is never moved up or down for being eBay", () => {
+  // Mobile test report, 2026-12-02, BUG-05: the list looked out of order — a cheaper-total row sat below a pricier-total one
+  // because the rank was the item price. Delivered total first, item price breaks ties.
   const rows = [row("store:a", 1200), row("ebay", 1000, 900), row("store:b", 1100)].sort(compareBoardRows);
-  assert.deepEqual(rows.map((r) => r.source), ["ebay", "store:b", "store:a"]);
+  assert.deepEqual(rows.map((r) => r.source), ["store:b", "store:a", "ebay"]);
   const tie = [row("ebay", 1000, 500), row("store:a", 1000, null), row("ebay_us", 1000, 0)].sort(compareBoardRows);
   assert.deepEqual(tie.map((r) => r.source), ["store:a", "ebay_us", "ebay"]);
 });

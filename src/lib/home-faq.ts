@@ -40,7 +40,7 @@ export function homeFaqs(opts: { ebayLive: boolean }): HomeFaq[] {
     },
     {
       q: "How do I find the cheapest One Piece card prices?",
-      a: "Search or browse the card database — every card shows the lowest live price across the stores in your market, and its page ranks every store cheapest first by item price. Where no store in your market has a card, its TCGplayer market price is shown converted to your currency and marked ≈, as a reference rather than a price you can buy at.",
+      a: "Search or browse the card database — every card shows the lowest live price across the stores in your market, and its page ranks every store cheapest first by delivered total (item price plus postage where known). Where no store in your market has a card, its TCGplayer market price is shown converted to your currency and marked ≈, as a reference rather than a price you can buy at.",
     },
     {
       q: "How do I price check a One Piece card?",
@@ -48,7 +48,7 @@ export function homeFaqs(opts: { ebayLive: boolean }): HomeFaq[] {
     },
     {
       q: "Does OP Compare include shipping costs?",
-      a: "Store prices are item prices, before postage, and stores are ranked by item price so a store without a published rate isn't pushed down unfairly. eBay listings show their postage where the listing states it. Always check the delivered total at the store's checkout.",
+      a: "The big price on each row is the delivered total (item price plus postage where known), with the item price under it, and stores are ranked by that total; a store without a published rate ranks by its item price alone. eBay listings show their postage where the listing states it. Always check the delivered total at the store's checkout.",
     },
     {
       q: "Is there a One Piece deck price calculator?",

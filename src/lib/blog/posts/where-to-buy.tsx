@@ -14,7 +14,7 @@ export const whereToBuy: Post = {
   category: "guide",
   marketData: true,
   faq: [
-    { q: "Where is the cheapest place to buy One Piece cards?", a: "It depends on the card and your market. OP Compare ranks every in-stock listing by item price on each card page, so the cheapest store for a given card is the first row; this guide compares the markets as a whole." },
+    { q: "Where is the cheapest place to buy One Piece cards?", a: "It depends on the card and your market. OP Compare ranks every in-stock listing by delivered total on each card page, so the cheapest store for a given card is the first row; this guide compares the markets as a whole." },
     { q: "Do these stores ship internationally?", a: "Generally within their own market. A price in another market is a fact about listings, not an instruction to import: postage, duty and import tax are not included, which is why Best Basket prices whole orders with each store's measured postage." },
     { q: "How often are the prices updated?", a: "Every store is read twice a day. A listing not refreshed for 72 hours is treated as sold out rather than shown as a live price." },
     { q: "Is TCGplayer counted as a store?", a: "TCGplayer's own listings are shown in the comparison and counted, because it is a real seller you can buy from. eBay listings are shown beside the stores but never counted as a store." },
@@ -141,7 +141,7 @@ export const whereToBuy: Post = {
           body: (
             <>
               <ul>
-                <li>Search the card on OP Compare and pick your market: offers are ranked cheapest first by item price.</li>
+                <li>Search the card on OP Compare and pick your market: offers are ranked cheapest first by delivered total.</li>
                 <li>Bundle cards from one store to share the postage — two cheap singles from two stores can cost more than both from one.</li>
                 <li>Check the condition: a Lightly Played copy is often a third cheaper and fine for play.</li>
                 <li>For a card no store has, the eBay button on its page searches your own eBay.</li>

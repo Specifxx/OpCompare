@@ -3,7 +3,7 @@
 // per-region variants (/au|uk|ca|sg|eu/compare-one-piece-card-prices).
 // Modelled on src/app/singles/page.tsx and src/app/price-guide/page.tsx:
 // every figure comes from this site's own loaders at render time, prices are
-// ranked cheapest first by item price (postage is added at checkout), and the
+// ranked cheapest first by delivered total (item + postage where known), and the
 // "Popular now" list is the site's own most-looked-up cards (or, while search
 // data is thin, the newest set's most valuable printings, labelled as such).
 import Link from "next/link";
@@ -45,7 +45,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
   const faqs = [
     {
       q: `How does OP Compare compare One Piece card prices in ${info.place}?`,
-      a: `We read the One Piece listings of ${market.stores} ${info.adjective} ${market.stores === 1 ? "store" : "stores"} twice a day, match each listing to its exact printing, and list every store's price cheapest first by item price. Postage is added at the store's checkout.`,
+      a: `We read the One Piece listings of ${market.stores} ${info.adjective} ${market.stores === 1 ? "store" : "stores"} twice a day, match each listing to its exact printing, and list every store's price cheapest first by delivered total (item price plus postage where known).`,
     },
     {
       q: `What is the cheapest One Piece single in ${info.place} right now?`,
@@ -61,7 +61,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
     },
     {
       q: "Do the prices include postage?",
-      a: "No. Every price on this page is the item price alone, and postage is added at the seller's checkout. Where a store publishes its postage, the card's own page shows the delivered total.",
+      a: "No. The big price on each row is the delivered total (item price plus postage where known), with the item price under it. Where a store publishes no postage, the row ranks by its item price alone.",
     },
     {
       q: "How often are prices updated?",
@@ -89,7 +89,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
         {market.stores === 1 ? "store" : "stores"}
         {country === "US" ? " in six markets" : ""}, plus TCGplayer in the US. {int(priced.length)} printings are in stock in {info.place} right now
         {sealedPriced > 0 ? `, and ${int(sealedPriced)} sealed products have a price here` : ""}. Prices are imported twice a day and ranked cheapest
-        first by item price.
+        first by delivered total.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
