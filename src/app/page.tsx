@@ -70,7 +70,7 @@ export default async function HomePage() {
         </p>
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
           Store prices come from each store&apos;s own listings, imported twice a day and matched to the exact printing, and each card&apos;s
-          comparison lists them cheapest first by item price —{" "}
+          comparison lists them cheapest first by delivered total —{" "}
           <Link href="/methodology" className="text-brand-300 underline-offset-2 hover:underline">
             how prices are collected
           </Link>{" "}
@@ -131,7 +131,7 @@ export default async function HomePage() {
               name: "OP Compare — One Piece Card Game Price Comparison",
               href: "/",
               description:
-                "One Piece Card Game prices compared across stores in the US, UK, Australia, Canada, Singapore and the EU — cheapest first by item price, in your own currency.",
+                "One Piece Card Game prices compared across stores in the US, UK, Australia, Canada, Singapore and the EU — cheapest first by delivered total, in your own currency.",
             }),
             webApplication({
               id: "#app",
@@ -139,7 +139,7 @@ export default async function HomePage() {
               href: "/",
               applicationCategory: "ShoppingApplication",
               description:
-                "Compare One Piece Card Game prices across stores in six markets: live prices for every One Piece single card and sealed product, cheapest first by item price.",
+                "Compare One Piece Card Game prices across stores in six markets: live prices for every One Piece single card and sealed product, cheapest first by delivered total.",
               featureList: [
                 "Compare live One Piece single-card prices across stores in the US, Australia, the UK, Singapore, Canada and the EU, plus TCGplayer",
                 "Every printing priced separately: standard, Parallel, Manga, SP, Treasure Rare and promo",

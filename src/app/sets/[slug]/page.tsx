@@ -297,7 +297,7 @@ export default async function SetPage({ params, searchParams }: Props) {
               </p>
             ) : null}
             <p>
-              Open any card for every store&apos;s price in {c.place}, cheapest first by item price. To cost a whole
+              Open any card for every store&apos;s price in {c.place}, cheapest first by delivered total. To cost a whole
               want-list with each store&apos;s postage, use{" "}
               <Link href="/tools/best-basket" className="text-brand-400 hover:underline">Best Basket</Link>; to weigh buying
               these singles against opening a box, the{" "}
