@@ -155,7 +155,7 @@ export function QuickView({
           </div>
           {/* A plain anchor: the URL is already /card/<slug>, so this loads the
               full server-rendered page. */}
-          <a href={href} data-quickview-fullpage className="btn-ghost mt-3 min-h-11 w-full text-sm">
+          <a href={href} data-quickview-fullpage className="btn-ghost mt-3 min-h-12 w-full text-sm">
             See full page: price history and details →
           </a>
         </div>
@@ -219,7 +219,7 @@ export function QuickView({
             <>
               {/* The visitor's market: the cheapest open listing and its store,
                   or TCGplayer's market price marked ≈ when no store has it. */}
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-3">
+              <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-4">
                 {lastKnown ? (
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">No live price · {co.place}</p>
@@ -228,7 +228,7 @@ export function QuickView({
                 ) : (
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cheapest · {co.place}</p>
-                    <p className="num text-2xl font-extrabold text-accent">
+                    <p className="num text-3xl font-extrabold text-accent">
                       {best ? money(best.priceCents, country) : data.marketUsd != null ? `≈ ${money(usdCentsToCountry(data.marketUsd, country), country)}` : "—"}
                     </p>
                     <p className="truncate text-xs text-slate-400">
@@ -253,7 +253,7 @@ export function QuickView({
                 {m.rows.length || fetchHere.length || tcgExtra ? (
                   <ol className="divide-y divide-ink-800">
                     {m.rows.map((r, i) => { const lowIdx = i === cheapestIndex(m.rows) && m.count > 1; const bt = bestTreatment(lowIdx, { ebay: r.ebay, source: r.source, paid: isPaidLink(r.href) }); const low = bt === "loud"; const pin = i < (m.pinned ?? 0); return (
-                      <li key={`${r.source}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
+                      <li key={`${r.source}-${i}`} className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${low || pin ? "py-3.5" : "py-2"} sm:flex-nowrap`}>
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-semibold text-white">{r.label}</span>
@@ -272,7 +272,7 @@ export function QuickView({
                             <StoreCodeChip href={r.href} />
                           </p>
                         </div>
-                        <span className={`num shrink-0 text-sm font-bold ${low ? "text-accent" : "text-white"}`}>{money(r.priceCents, country)}</span>
+                        <span className={`num shrink-0 ${low || pin ? "text-lg font-extrabold" : "text-sm font-bold"} ${low ? "text-accent" : "text-white"}`}>{money(r.priceCents, country)}</span>
                         {/* "Add to cart" beside the buy button (owner, 2026-11-14), as on the card page: every row, TCGplayer included (2026-11-16). */}
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                         {r.url ? (
@@ -286,7 +286,7 @@ export function QuickView({
                           data-page={PAGE}
                           data-card={data.slug}
                           data-surface={pin ? "quickview_pinned" : "quickview_row"}
-                          className={`${r.source === "tcgplayer" ? "btn-tcg" : "btn-primary"} min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none`}
+                          className={`${r.source === "tcgplayer" ? "btn-tcg" : "btn-primary"} ${low || pin ? "min-h-12 flex-1 px-4 py-2 text-sm sm:flex-none" : "min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"}`}
                         >
                           {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
                         </a>
@@ -353,7 +353,7 @@ export function QuickView({
                   data-page={PAGE}
                   data-card={data.slug}
                   data-surface="ebay_more"
-                  className="btn-ebay-ghost mt-3 min-h-10 w-full text-xs"
+                  className="btn-ebay-ghost mt-3 min-h-12 w-full text-sm"
                 >
                   More listings on {ebay} →
                 </a>
