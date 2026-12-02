@@ -73,8 +73,11 @@ export function PriceBoardView({
   thirdRow?: React.ReactNode;
 }) {
   const c = COUNTRIES[country];
-  const { rows: open, sold, elsewhere, ebaySearch: ebay } = model;
+  const { rows: open, sold, stale, elsewhere, ebaySearch: ebay } = model;
   const hasEbayRow = open.some((o) => o.ebay);
+  // Stale marketplace rows (owner, 2026-12-02): the last price with its last-checked time, in place of the search
+  // row — but only where no live row of that source exists. A live eBay row makes a stale one redundant.
+  const staleEbay = !hasEbayRow ? stale.find((o) => o.ebay) ?? null : null;
   const fetchItems = fetchRowLis(model.fetch, { country, page, slug, now, title: name, image });
   // eBay and TCGplayer first (owner, 2026-10-27), each its cheapest row here,
   // the cheaper of the two on top and TCGplayer on a tie (2026-10-27, DECISIONS:
@@ -100,7 +103,9 @@ export function PriceBoardView({
   const showTcgRef = country !== "US" && !pinTcg && tcgRef?.marketUsd != null;
   // TCGplayer's row is always there too (2026-11-19, "a row that is always there beats a perfect row that is often missing"): with
   // no TCGplayer listing and no reference price here, its tagged link stands in, the product when we know it, else a search.
-  const showTcgSearch = !pinTcg && !showTcgRef;
+  // A stale TCGplayer row stands in instead of the search (owner, 2026-12-02).
+  const staleTcg = !pinTcg ? stale.find((o) => o.source === "tcgplayer") ?? null : null;
+  const showTcgSearch = !pinTcg && !showTcgRef && !staleTcg;
   const tcgSearchHref = tcgRef?.href || affiliateUrl(`https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${encodeURIComponent(name ?? slug ?? "")}`, "tcgplayer", page === "sealed" ? "/sealed" : "/card");
   // The eBay row always exists on this board (a listing, else the pinned search row), and so does TCGplayer's.
   const hasMarketRows = { ebay: true, tcgplayer: true };
@@ -216,10 +221,36 @@ export function PriceBoardView({
           ) : null}
         </div>
       )}
-      {!hasEbayRow || showTcgRef || showTcgSearch ? (
+      {!hasEbayRow || showTcgRef || showTcgSearch || staleEbay || staleTcg ? (
         <ol className="divide-y divide-ink-800 border-t border-ink-800">
           {pins.length ? null : marketHead}
-          {hasEbayRow ? null : (
+          {staleEbay ? (
+            <li className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${PIN_OUTLINE.ebay}`}>
+              <span className="w-5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{staleEbay.label}</span>
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Last known price · checked <Ago at={staleEbay.updatedAt} now={now} />{" "}
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+                </p>
+              </div>
+              <span className="shrink-0 text-right">
+                <span className="num block text-base font-bold text-white sm:text-lg">{money(staleEbay.deliveredCents ?? staleEbay.priceCents, country)}</span>
+                {staleEbay.deliveredCents != null && staleEbay.deliveredCents !== staleEbay.priceCents ? (
+                  <span className="num block text-xs text-slate-500">{money(staleEbay.priceCents, country)} item + {money(staleEbay.deliveredCents - staleEbay.priceCents, country)} postage</span>
+                ) : null}
+              </span>
+              {staleEbay.host ? (
+                <CartAddButton href={staleEbay.href} productUrl={staleEbay.productUrl} storeName={staleEbay.label} title={name ?? slug ?? "Item"} detail={staleEbay.condition ?? null} priceCents={staleEbay.priceCents} currency={c.currency} image={image} className="text-slate-300" />
+              ) : null}
+              <a href={staleEbay.href} target="_blank" rel={outboundRel()} data-retailer={staleEbay.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-primary shrink-0 whitespace-nowrap px-3 sm:w-48">
+                Buy on eBay →
+              </a>
+            </li>
+          ) : hasEbayRow ? null : (
             <li className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${PIN_OUTLINE.ebay}`}>
               <span className="w-5 shrink-0" />
               <div className="min-w-0 flex-1">
@@ -266,7 +297,34 @@ export function PriceBoardView({
               </a>
             </li>
           ) : null}
-          {showTcgSearch ? (
+          {staleTcg ? (
+            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+              <span className="w-5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+                  <TcgSaleChip />
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Last known price · checked <Ago at={staleTcg.updatedAt} now={now} />{" "}
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+                </p>
+              </div>
+              <span className="shrink-0 text-right">
+                <span className="num block text-base font-bold text-white sm:text-lg">{money(staleTcg.deliveredCents ?? staleTcg.priceCents, country)}</span>
+                {staleTcg.deliveredCents != null && staleTcg.deliveredCents !== staleTcg.priceCents ? (
+                  <span className="num block text-xs text-slate-500">{money(staleTcg.priceCents, country)} item + {money(staleTcg.deliveredCents - staleTcg.priceCents, country)} postage</span>
+                ) : null}
+              </span>
+              {staleTcg.host ? (
+                <CartAddButton href={staleTcg.href} productUrl={staleTcg.productUrl} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail={staleTcg.condition ?? null} priceCents={staleTcg.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
+              ) : null}
+              <a href={staleTcg.href} target="_blank" rel={outboundRel()} data-retailer={staleTcg.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-tcg shrink-0 whitespace-nowrap px-3 sm:w-48">
+                Buy on TCGplayer →
+              </a>
+            </li>
+          ) : showTcgSearch ? (
             <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <span className="w-5 shrink-0" />
               <div className="min-w-0 flex-1">
