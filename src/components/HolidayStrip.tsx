@@ -33,6 +33,7 @@ export function HolidayStrip({ today = new Date().toISOString().slice(0, 10) }: 
       on={on} phase={bfPhase(now)} now={now}
       href="/black-friday"
       evergreen={{
+        tcgplayer: true,
         title: "One Piece sealed deals",
         line: "booster boxes under TCGplayer and every store today",
         href: "/sealed",
