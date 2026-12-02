@@ -153,7 +153,7 @@ export function compareDescription(country: Country, cards: number | null | unde
   const info = COUNTRIES[country];
   const c = cards && cards > 0 ? `${cards.toLocaleString("en-US")} cards` : "every card";
   if (country === "US") {
-    return `Compare One Piece Card Game prices for ${c} across stores in six markets, cheapest first by item price. Singles and sealed, updated twice a day.`;
+    return `Compare One Piece Card Game prices for ${c} across stores in six markets, cheapest first by delivered total. Singles and sealed, updated twice a day.`;
   }
   const s = liveStores && liveStores > 0 ? `${liveStores} ${info.adjective} stores` : "tracked stores";
   return `Compare One Piece Card Game prices in ${info.place}: ${c} across ${s}, cheapest first. Updated twice a day.`;
