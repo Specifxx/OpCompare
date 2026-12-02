@@ -202,6 +202,9 @@ model User {
   // Wave 2 (RiftCompare parity).
   lastActiveAt       DateTime?
   activeDays         Int       @default(0)
+  // Profile picture (owner, 2026-11-30; lib/avatars.ts): a drawing of ours by id, "photo" for avatarUrl, or null (the photo,
+  // else the initial). Never an upload. Additive and nullable; the daily import's db-push-safe adds the column.
+  avatarPick         String?
   preferredCountry   String?
   signupSource       String?
   collectionShareId  String?   @unique

@@ -41,7 +41,7 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
     },
     {
       q: "Do price alerts cost anything?",
-      a: `No. Watchlists and new-low alerts are free on up to ${FREE_WATCHLIST_LIMIT} cards and need only a free account. Plus and Premium watch unlimited cards; if you already watch more than ${FREE_WATCHLIST_LIMIT}, you keep them all and only a new card needs Plus. Setting your own target price on a card is part of Plus, which is also ad-free.`,
+      a: `No. Watchlists and new-low alerts are free on up to ${FREE_WATCHLIST_LIMIT} cards and need only a free account. Plus and Premium watch unlimited cards; if you already watch more than ${FREE_WATCHLIST_LIMIT}, you keep them all and only a new card needs Plus. Setting your own target price on a card is part of Plus.`,
     },
     {
       q: "Which price triggers the alert?",

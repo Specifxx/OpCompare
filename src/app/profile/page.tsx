@@ -9,6 +9,10 @@ import { tierOf } from "@/lib/premium";
 import { TIER_NAMES } from "@/lib/plans";
 import { watchedCardIds } from "@/lib/watchlist-server";
 import { GIVEAWAY, giveawayState } from "@/lib/giveaway";
+import { profileExtras } from "@/lib/accounts";
+import { ProfileHeader } from "@/components/account/ProfileHeader";
+import type { AvatarPick } from "@/components/account/avatars";
+import { EmailPreferences } from "@/components/EmailPreferences";
 
 // RiftCompare's /profile, ported in wave 2 (2026-10-03): who you are, sign
 // out, the setup checklist, your collection and Account & security (the referral link card was removed with the reward, 2026-10-04). Membership and billing live on
@@ -24,7 +28,7 @@ export default async function ProfilePage() {
 
   // OAuth only (Google, Discord): both ids are already on the session row.
   const tier = tierOf(user);
-  const watching = await watchedCardIds(user.id).then((r) => r.length).catch(() => null);
+  const [watching, extras] = await Promise.all([watchedCardIds(user.id).then((r) => r.length).catch(() => null), profileExtras(user.id)]);
   const giveawayOpen = giveawayState() === "open";
   // The four doors (owner, 2026-11-22: "nice profile pages"): each tile is one thing the account holds, linked to its page.
   const tiles = [
@@ -42,27 +46,18 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="card-surface overflow-hidden p-0">
-        <div aria-hidden className="profile-band h-20 sm:h-24" />
-        <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="-mt-10 flex items-end gap-4">
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.avatarUrl} alt="Your profile photo" className="h-20 w-20 rounded-2xl object-cover ring-4 ring-ink-900" referrerPolicy="no-referrer" />
-            ) : (
-              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-brand-500 text-3xl font-black text-white ring-4 ring-ink-900">{user.displayName.slice(0, 1).toUpperCase()}</div>
-            )}
-            <div className="min-w-0 pb-1">
-              <h1 className="truncate font-display text-2xl font-extrabold text-white">{user.displayName}</h1>
-              <p className="truncate text-sm text-slate-400">{user.email}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className={`chip ${tier ? "bg-brand-500/15 text-brand-400" : "bg-ink-800 text-slate-300"}`}>{tier ? `★ ${TIER_NAMES[tier]}` : "Free account"}</span>
-            <SignOutButton className="btn-ghost" />
-          </div>
-        </div>
-      </div>
+      <ProfileHeader
+        name={user.displayName}
+        email={user.email}
+        photo={user.avatarUrl}
+        pick={extras.avatarPick as AvatarPick}
+        memberSince={extras.createdAt ? extras.createdAt.toISOString() : null}
+        activeDays={extras.activeDays}
+        watching={watching}
+        plan={tier ? TIER_NAMES[tier] : "Free"}
+        premium={!!tier}
+        actions={<SignOutButton className="btn-ghost" />}
+      />
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
@@ -82,6 +77,8 @@ export default async function ProfilePage() {
       {/* #collection — the collection-alerts track's MyCollection renders here
           once it lands (wave2-plan, Track 2 item 17). */}
       <div id="collection" />
+
+      <EmailPreferences />
 
       <div className="card-surface mt-5 p-5">
         <h2 className="font-bold text-white">Account &amp; security</h2>

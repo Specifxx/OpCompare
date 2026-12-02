@@ -47,9 +47,11 @@ export default async function Methodology() {
             open most first; cards get the searches left over, since every card
             already has TCGplayer's and the stores' prices. The ones visitors search for and open most,
             and cards of US$100 and up, are refreshed every two days; the rest every
-            three days, most overdue first, within a fixed daily budget of searches. We show the
+            three days, most overdue first, within a fixed daily budget of searches. Products visitors
+            click to buy come first of all, and a search that found nothing waits a week before we try
+            it again. We show the
             cheapest matching Buy It Now listing as an asking price, never
-            re-ranked: it sits among the stores by item price. Canadian card rows
+            re-ranked: it sits in the Marketplaces block below the stores, with the other marketplaces. Canadian card rows
             are the US listing, shipped from the US. Every market also gets a
             search link to its own eBay. We are an eBay Partner Network affiliate.
           </li>
@@ -106,7 +108,7 @@ export default async function Methodology() {
       <ul>
         <li>Graded slabs, playsets, lots, live breaks, proxies and non-English cards.</li>
         <li>Prices in a currency other than the market&apos;s own: a market compares only stores that charge in its currency, and nothing is converted for ranking.</li>
-        <li>Postage inside a price: item prices are compared, and postage is shown beside each row where the store or eBay states it.</li>
+        <li>Postage inside a price: each row's big price is the delivered total (item price plus postage where known), and the stores are ranked by that total.</li>
         <li>Individual eBay sellers. We show listings, not sellers, so check a seller&apos;s feedback before you buy.</li>
         <li>Stores that have not been read recently: a listing older than the import window is shown as sold out, never as a price.</li>
       </ul>

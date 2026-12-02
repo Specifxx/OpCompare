@@ -57,6 +57,32 @@ export function headlineOffer<T extends SealedOffer>(offers: readonly T[], now: 
   return best;
 }
 
+/** A marketplace row (eBay or TCGplayer): the only rows that get a stale fallback (owner, 2026-12-02). */
+export function isMarketplaceRow(o: SealedOffer & { source: string }) {
+  return o.source.startsWith("ebay") || o.source === "tcgplayer";
+}
+
+/** A marketplace row whose last observation is past the 72-hour fresh window: its price is the last one we know, not a live offer. */
+export function isStaleMarketplaceRow(o: SealedOffer & { source: string }, now: number = Date.now()) {
+  return isMarketplaceRow(o) && offerStock(o, now) === "unknown";
+}
+
+/**
+ * Stale marketplace fallbacks, cheapest first, one per source: the last price with its last-checked time, shown in
+ * place of a search button. They are never the best price: headlineOffer is fresh-only, and the caller must exclude
+ * them from the ranked listings. A source with an open row has no stale slot: the live row is the answer.
+ */
+export function staleMarketplaceFallbacks<T extends SealedOffer & { source: string }>(offers: readonly T[], now: number = Date.now()): T[] {
+  // A source with an open row has no stale slot: the live row is the answer.
+  const liveSources = new Set(offers.filter((o) => offerStock(o, now) === "open").map((o) => o.source));
+  const bySource = new Map<string, T>();
+  for (const o of offers.filter((x) => isStaleMarketplaceRow(x, now) && !liveSources.has(x.source))) {
+    const cur = bySource.get(o.source);
+    if (!cur || o.priceCents < cur.priceCents) bySource.set(o.source, o);
+  }
+  return [...bySource.values()].sort((a, b) => a.priceCents - b.priceCents);
+}
+
 /** Distinct stores with an open offer — what "N stores taking pre-orders" may count. */
 export function openStoreCount(offers: readonly (SealedOffer & { retailer: string })[], now: number = Date.now()): number {
   return new Set(offers.filter((o) => offerStock(o, now) === "open").map((o) => o.retailer)).size;

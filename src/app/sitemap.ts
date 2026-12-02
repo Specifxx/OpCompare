@@ -27,6 +27,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The five region homes (design track), each a market-locked copy of "/".
   const regions = ["/au", "/uk", "/ca", "/sg", "/eu"].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 }));
   fixed.push(...regions);
+  // The compare landing pages: the head page and its five per-region variants.
+  const compare = [
+    "/compare-one-piece-card-prices",
+    "/au/compare-one-piece-card-prices",
+    "/uk/compare-one-piece-card-prices",
+    "/ca/compare-one-piece-card-prices",
+    "/sg/compare-one-piece-card-prices",
+    "/eu/compare-one-piece-card-prices",
+  ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 }));
+  fixed.push(...compare);
   // A post carries the day it was published, never "today" on every build: Google names re-dating pages to look fresh as
   // search-engine-first (search-engine-first audit, 2026-11-19).
   const posts = POSTS.map((p) => ({ url: `${SITE_URL}${postHref(p)}`, lastModified: new Date(`${p.date}T00:00:00Z`), changeFrequency: "weekly" as const, priority: 0.8 }));

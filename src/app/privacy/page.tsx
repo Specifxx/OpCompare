@@ -70,8 +70,7 @@ export default function Privacy() {
         <li>
           <strong>oc_session</strong> (signed in only) — keeps you signed in (30
           days, not readable by scripts); <strong>oc_auth</strong> — tells the
-          page that you are signed in; <strong>oc_adfree</strong> (members only)
-          — hides ads before the page draws; <strong>oauth_state_*</strong> and{" "}
+          page that you are signed in; <strong>oauth_state_*</strong> and{" "}
           <strong>oauth_next_*</strong> — protect a sign-in in progress and
           remember where to return (10 minutes).
         </li>

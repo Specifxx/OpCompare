@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { OFFER_STALE_H, headlineOffer, offerStock, offerStockLabel, openStoreCount, rankOffers, soldOutEverywhere } from "../src/lib/sealed-offers";
+import { OFFER_STALE_H, headlineOffer, isStaleMarketplaceRow, offerStock, offerStockLabel, openStoreCount, rankOffers, soldOutEverywhere, staleMarketplaceFallbacks } from "../src/lib/sealed-offers";
 import { sealedQuickViewPayload } from "../src/lib/sealed-quick-view";
 
 const NOW = Date.parse("2026-10-04T12:00:00Z");
@@ -14,6 +14,23 @@ test("three states: open, sold out, and unknown once a row is older than the sta
   assert.equal(offerStock(o(100, false), NOW), "soldout");
   assert.equal(offerStock(o(100, true, OFFER_STALE_H + 1), NOW), "unknown");
   assert.equal(offerStock({ priceCents: 1, inStock: true }, NOW), "open"); // no timestamp: trust the flag
+});
+
+test("stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, cheapest first, one per source, never the best", () => {
+  const rows = [
+    { ...o(5000, true, 1), source: "store:a" }, // live store: never a fallback
+    { ...o(100, true, 100), source: "ebay" }, // stale eBay: the fallback
+    { ...o(90, true, 100), source: "ebay" }, // cheaper stale eBay twin: wins the slot
+    { ...o(200, true, 100), source: "tcgplayer" }, // stale TCGplayer: the fallback
+    { ...o(6000, true, 1), source: "tcgplayer" }, // live TCGplayer: no stale slot for it
+    { ...o(50, false, 1), source: "ebay" }, // fresh sold-out eBay: not stale, not a fallback
+    { ...o(400, true, 100), source: "store:b" }, // stale store: sold out, never a fallback
+  ];
+  assert.equal(isStaleMarketplaceRow({ ...o(100, true, 100), source: "ebay" }, NOW), true);
+  assert.equal(isStaleMarketplaceRow({ ...o(100, true, 1), source: "ebay" }, NOW), false);
+  assert.equal(isStaleMarketplaceRow({ ...o(100, true, 100), source: "store:b" }, NOW), false);
+  assert.deepEqual(staleMarketplaceFallbacks(rows, NOW).map((r) => [r.source, r.priceCents]), [["ebay", 90]]);
+  assert.equal(headlineOffer(rows, NOW)?.priceCents, 5000, "the headline is the live store row, never a fallback");
 });
 
 test("the headline is the cheapest OPEN offer, never a sold-out or stale one", () => {

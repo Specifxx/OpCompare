@@ -23,7 +23,7 @@ import type { FetchRows } from "./fetchtcg";
 export const QUICKVIEW_ROWS = 5;
 
 /**
- * The open offers in one market, cheapest first by ITEM price (compareBoardRows):
+ * The open offers in one market, cheapest first by delivered total (compareBoardRows, mobile test report 2026-12-02 BUG-05):
  * in stock, in the market's own currency. The price board's rule, verbatim.
  */
 export function marketRows<T extends Pick<OfferRow, "market" | "currency" | "inStock" | "priceCents" | "shippingCents" | "source">>(
@@ -48,6 +48,8 @@ export interface BuyRow {
   ebay: boolean;
   postage: string;
   updatedAt: string;
+  /** A stale marketplace row (owner, 2026-12-02): the last price with its last-checked time, never the best price. */
+  stale?: boolean;
 }
 
 /** An offer as a BuyRow. `loc` is the page path the affiliate sub-id names. */
@@ -65,7 +67,26 @@ export function buyRow(o: OfferRow, country: Country, loc: string): BuyRow {
     ebay,
     postage: postageLine(o, country),
     updatedAt: o.updatedAt,
+    ...(o.stale ? { stale: true as const } : {}),
   };
+}
+
+/**
+ * The stale marketplace rows in one market (owner, 2026-12-02): the last price with its last-checked time, cheapest
+ * first, one per source (cheapest eBay, cheapest TCGplayer). DISPLAY ONLY: they never enter marketRows, so they can
+ * never be the cheapest, the paid alternative or a pin; the popup draws them after the live rows, in place of the
+ * eBay search fallback when there is no live eBay row. A source with a live row in this market has no stale slot.
+ */
+export function staleMarketRows(offers: OfferRow[], country: Country, loc: string): BuyRow[] {
+  const cur = COUNTRIES[country].currency;
+  // A source with a live row in this market has no stale slot: the live row is the answer.
+  const liveSources = new Set(offers.filter((x) => x.inStock && x.market === country && x.currency === cur).map((x) => x.source));
+  const bySource = new Map<string, OfferRow>();
+  for (const o of offers.filter((x) => x.stale && (isEbaySource(x.source) || x.source === "tcgplayer") && x.market === country && x.currency === cur && !liveSources.has(x.source))) {
+    const curRow = bySource.get(o.source);
+    if (!curRow || o.priceCents < curRow.priceCents) bySource.set(o.source, o);
+  }
+  return [...bySource.values()].sort((a, b) => a.priceCents - b.priceCents).map((o) => buyRow(o, country, loc));
 }
 
 /** The cheapest open offer in a market as a BuyRow, or null (CardTopBuy, the sticky bar). */
@@ -101,8 +122,21 @@ export function paidAlternativeRow(
   const ebayRow = rows.find((r) => r.ebay && isPaid(r.href) && r.priceCents <= best.priceCents * EBAY_ALTERNATIVE_BAND);
   const row = ebayRow ?? rows.find((r) => isPaid(r.href));
   if (!row || row.priceCents > best.priceCents * PAID_ALTERNATIVE_BAND) return null;
-  const pctMore = best.priceCents > 0 ? Math.round(((row.priceCents - best.priceCents) / best.priceCents) * 100) : 0;
+  const bestTotal = best.priceCents + (best.shippingCents ?? 0);
+  const rowTotal = row.priceCents + (row.shippingCents ?? 0);
+  const pctMore = bestTotal > 0 ? Math.round(((rowTotal - bestTotal) / bestTotal) * 100) : 0;
   return { row, pctMore };
+}
+
+/**
+ * The phone buy bar test's "paid" arm (lib/bar-test.ts, from 3 Dec): when the cheapest open row pays nothing, the cheapest row that
+ * pays on eBay or TCGplayer in the same market, at its real price, whatever the gap; null when the cheapest already pays
+ * or no row does. Never called the cheapest.
+ */
+export function cheapestPaidRow(offers: OfferRow[], country: Country, loc: string, isPaid: (href: string) => boolean = isPaidLink): BuyRow | null {
+  const rows = marketRows(offers, country).map((o) => buyRow(o, country, loc));
+  if (!rows[0] || isPaid(rows[0].href)) return null;
+  return rows.find((r) => (r.ebay || r.source === "tcgplayer") && isPaid(r.href)) ?? null;
 }
 
 export interface QuickViewMarket {
@@ -113,6 +147,9 @@ export interface QuickViewMarket {
   /** The card page board's order (2026-11-10, site review OP-2): its cheapest eBay row, then its cheapest TCGplayer
    *  row, pinned first, then the cheapest others, QUICKVIEW_ROWS in all (more only when the pins alone exceed it). */
   rows: BuyRow[];
+  /** Stale marketplace rows (owner, 2026-12-02): the last price with its last-checked time, never a live row. The
+   *  popup draws them after the live rows; a stale eBay row replaces the eBay search fallback. Absent when none. */
+  stale?: BuyRow[];
   /** How many of `rows` are the pinned marketplace rows (0 to 2). The cheapest row is the lowest `priceCents`. */
   pinned?: number;
   /** Affiliate-tagged eBay search for the card on this market's eBay. */
@@ -211,10 +248,12 @@ export function quickViewPayload(
     // The offers are the card page's own (getCardDetail: fresh rules applied), so lastSeen answers as there.
     const lk = !open.length && c.marketUsd == null ? decodeLastKnown(lastKnownTupleOf(lastSeen(c.offers, m), history, m), m) : null;
     if (lk) lastKnown[m] = lk;
+    const stale = staleMarketRows(c.offers, m, loc);
     markets[m] = {
       count: open.length,
       ebayRow: open.some((o) => isEbaySource(o.source)),
       ...quickRows(open, m, loc),
+      ...(stale.length ? { stale } : {}),
       ebaySearch: ebaySearchUrl(m, query, "quickview"),
       graded: graded
         .filter((g) => g.market === m)

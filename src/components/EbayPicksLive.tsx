@@ -13,8 +13,8 @@ export const MAX_TILES = 6;
 
 // The tailored eBay unit (RiftCompare's EbayPicksLive): real current listings for
 // the chase cards of the newest booster, in the visitor's market, one tile per
-// card. A snap-scrolling strip on phones and a grid from sm. Ad-free members
-// never see the tiles (data-ad-placement); a market with no fresh cached listing
+// card. A snap-scrolling strip on phones and a grid from sm. Members see the
+// tiles too (owner, 2026-12-02: Premium sees all ads); a market with no fresh cached listing
 // gets the plain eBay search CTA, so the buy path is always present.
 export function EbayPicksLive({
   cards,

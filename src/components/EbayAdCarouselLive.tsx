@@ -9,9 +9,9 @@ import { EbayWordmark } from "./AffiliateAds";
 // A native-style "eBay Ad" carousel: real current listings (image, title, price,
 // free-postage badge) captured from the SAME Browse search the price pass makes
 // (zero extra calls; lib/ebay-import.ts). Server component taking the visitor's
-// market. Ad-free members never see the carousel (data-ad-placement); they get
-// the plain EbayBuyCta search instead, and so does a market with no cached
-// listing yet: the eBay buy path is always present. Display only: these rows
+// market. Members see the carousel too (owner, 2026-12-02: Premium sees all
+// ads); a market with no cached listing yet gets the plain EbayBuyCta search
+// instead: the eBay buy path is always present. Display only: these rows
 // are never ranked into the price board, alerts or baskets.
 const symbolFor = (cur: string) => ({ USD: "US$", AUD: "A$", GBP: "£", SGD: "S$", CAD: "C$", EUR: "€" } as Record<string, string>)[cur] ?? `${cur} `;
 const fmt = (cents: number, cur: string) => `${symbolFor(cur)}${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -77,8 +77,6 @@ export function EbayAdCarouselLive({
         </div>
         {bare ? null : <AffiliateDisclosure partner="ebay" tight />}
       </div>
-      {/* Ad-free members: the same eBay route as a plain search, no "Ad" label. */}
-      <div className="hidden [:root[data-adfree]_&]:block">{cta}</div>
     </>
   );
 }

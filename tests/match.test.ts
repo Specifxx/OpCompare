@@ -21,7 +21,9 @@ import {
   matchStoreProduct,
   foreignByTags,
   isEventListing,
+  plausibleSealedPrice,
   plausibleSinglePrice,
+  sealedPriceFloors,
   setCodesIn,
   skuCardNumber,
   type PrintingRef,
@@ -876,4 +878,42 @@ test("the import and the probe hand the store's sealed-only flag and the handle 
     const src = fs.readFileSync(path.resolve(__dirname, f), "utf8");
     assert.match(src, /tags: p\.tags, productType: p\.product_type, sealedOnly: store\.sealedOnly, handle: p\.handle/, f);
   }
+});
+
+test("an unpriced Display, box or case cannot cost less than what it holds (Ninpo Store ST37 'Starter Deck Display', 2026-11-28)", () => {
+  const ST37 = "ST-37|Starter Deck 37: The Desert Princess and the Pirates";
+  const floors = sealedPriceFloors([
+    { id: 735362, kind: "Starter Deck", marketUsd: 3999, setKey: ST37 },
+    { id: 735363, kind: "Display", marketUsd: null, setKey: ST37 },
+    { id: 1, kind: "Booster Pack", marketUsd: 1000, setKey: "EB06|East Blue" },
+    { id: 2, kind: "Booster Box", marketUsd: null, setKey: "EB06|East Blue" },
+    { id: 3, kind: "Booster Case", marketUsd: null, setKey: "EB06|East Blue" },
+    { id: 4, kind: "Booster Box", marketUsd: 88700, setKey: "PRB01|Premium Booster" },
+    { id: 5, kind: "Booster Case", marketUsd: null, setKey: "PRB01|Premium Booster" },
+    { id: 6, kind: "Display", marketUsd: 30000, setKey: "ST-15|Starter Deck 15" },
+    { id: 7, kind: "Display", marketUsd: null, setKey: null },
+  ]);
+  assert.equal(floors.get(735363), 2999); // three quarters of one deck
+  assert.equal(floors.get(2), 3000); // three packs
+  assert.equal(floors.get(3), 2250); // its box has no market: the box's own floor
+  assert.equal(floors.get(5), 66525);
+  assert.equal(floors.has(6), false); // priced: the market band decides
+  assert.equal(floors.has(7), false);
+  // ninpostore.com/products/starter-deck-display-st37-ingles-one-piece: EUR 19.95 (about US$21.68), one deck.
+  assert.equal(plausibleSealedPrice(2168, null, floors.get(735363) ?? null), false);
+  // A real six-deck display stays, even under a pre-release deck market of US$39.99.
+  assert.equal(plausibleSealedPrice(9000, null, floors.get(735363) ?? null), true);
+  // knightandday.com PRB-01 case of 10 boxes, US$1,377: kept; universetcg.com "box case 12 boxes" at EUR 44.90: refused.
+  assert.equal(plausibleSealedPrice(137700, null, floors.get(5) ?? null), true);
+  assert.equal(plausibleSealedPrice(4880, null, floors.get(5) ?? null), false);
+  // No floor, no market: unchanged; a market of 0 is no market.
+  assert.equal(plausibleSealedPrice(100, null), true);
+  assert.equal(plausibleSealedPrice(9000, 0), true);
+  // The promo set: several Displays, so its Display Case gets no floor.
+  const promo = sealedPriceFloors([
+    { id: 10, kind: "Display", marketUsd: 45655, setKey: "P|Promo" },
+    { id: 11, kind: "Display", marketUsd: 74998, setKey: "P|Promo" },
+    { id: 12, kind: "Display Case", marketUsd: null, setKey: "P|Promo" },
+  ]);
+  assert.equal(promo.size, 0);
 });

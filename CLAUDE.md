@@ -72,6 +72,10 @@ read rows through `public-data.ts` / `public-db.ts` (a Prisma-shaped read-only c
   72h, most overdue first, price × (1 + demand) breaking ties. **Sealed first (owner, 2026-11-19):** every due sealed pair, most
   in-demand first, is searched before any single (tiers PH/P1 ahead of S1/S2/SU); cards get only what sealed leaves. Never rank by price alone
   again, never add a depth-by-budget floor back (`marketFloors` is gone on purpose).
+  **Buy clicks first, and nothing spent for its own sake (owner, 2026-11-26):** a product visitors clicked to buy (`buy_product` →
+  `data/demand.json`) is hot, and inside every tier the pairs that earn most (clicks × price) go first; a pair whose last search
+  found nothing waits a week (`UNMATCHED_INTERVAL_HOURS`) unless clicked; the leftover-budget top-up refreshes only clicked pairs
+  a day or more old, at most `TOPUP_MAX_CALLS`. Never go back to spending the whole day: the keyset is shared with DexCompare.
 - The budget is `min(EBAY_MAX_CALLS, remaining − EBAY_QUOTA_RESERVE)` per run
   (unknown `remaining` → daily limit minus our last-24h spend; the cap is at
   most half the spendable day); `spendable` starts at 0 and every Browse call
@@ -169,7 +173,7 @@ condition) and `/alerts/action` (a signed action token) — never from the root
 layout or a public page; `tests/app-no-db-import.test.ts` pins the set):
 `src/lib/{watchlist-server,collection-server,collection-share,set-owned,notifications,sealed-watch,deck-watch,published-decks-server}.ts`.
 The collection-alerts libraries do the same, for token- or per-request reads and writes only:
-`src/lib/{alert-routes,alert-subscribe,alert-mute,alert-actions,newsletter-signup}.ts`
+`src/lib/{alert-routes,alert-subscribe,alert-mute,alert-actions,newsletter-signup,premium-gift-pass-access}.ts`
 and `src/lib/launch-promo.ts` (called from `accounts.ts` at sign-up; the popup reads the counter
 through `/api/promo` and `getLaunchPromo()` in `data.ts`, never the table)
 (the unsubscribe and action tokens, the anonymous watch door and the newsletter signup; none imports
@@ -214,7 +218,9 @@ admin session only, audited) and the launch promotion's single claim
 (`src/lib/launch-promo.ts`: the first 50 NEW accounts get 30 days of Premium,
 taken by one atomic capped upsert on the `Counter` row `launch-promo` in the
 same transaction as the grant, called only from `upsertOAuthUser` for the row it
-just created; `tests/launch-promo.test.ts` pins it), extend-only except an
+just created; `tests/launch-promo.test.ts` pins it), the emailed 3-day pass (`src/lib/premium-gift-pass-server.ts`,
+script-side, owner 2026-11-27: 3 days extend-only just before each send, taken back if the send fails, sends closed
+after 1 Dec 2026 12:00 UTC; `tests/premium-gift-pass.test.ts`), extend-only except an
 explicit admin revoke, and
 Stripe writes only for subscriptions whose Price or metadata says
 `site=opcompare` (`src/lib/stripe-entitlement.ts`). `past_due`

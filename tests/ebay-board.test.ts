@@ -11,9 +11,11 @@ import { SOURCE_RE } from "../src/lib/inbox-rules";
 
 const row = (source: string, priceCents: number, shippingCents: number | null = null) => ({ source, priceCents, shippingCents });
 
-test("rows rank by item price; eBay is never moved up or down for being eBay", () => {
+test("rows rank by delivered total; eBay is never moved up or down for being eBay", () => {
+  // Mobile test report, 2026-12-02, BUG-05: the list looked out of order — a cheaper-total row sat below a pricier-total one
+  // because the rank was the item price. Delivered total first, item price breaks ties.
   const rows = [row("store:a", 1200), row("ebay", 1000, 900), row("store:b", 1100)].sort(compareBoardRows);
-  assert.deepEqual(rows.map((r) => r.source), ["ebay", "store:b", "store:a"]);
+  assert.deepEqual(rows.map((r) => r.source), ["store:b", "store:a", "ebay"]);
   const tie = [row("ebay", 1000, 500), row("store:a", 1000, null), row("ebay_us", 1000, 0)].sort(compareBoardRows);
   assert.deepEqual(tie.map((r) => r.source), ["store:a", "ebay_us", "ebay"]);
 });
@@ -91,4 +93,24 @@ test("JSON-LD: eBay offers carry seller eBay, shipping only when known", () => {
   assert.deepEqual(ld[0].seller, { "@type": "Organization", name: "eBay" });
   assert.ok("shippingDetails" in ld[0]);
   assert.ok(!("shippingDetails" in ld[1]));
+});
+
+test("stale fallback (owner, 2026-12-02): a stale eBay or TCGplayer row is the board's stale slot, never a live row and never sold out", async () => {
+  const { boardModel } = await import("../src/lib/board-model");
+  const offer = (source: string, priceCents: number, inStock: boolean, stale = false) => ({
+    source, market: "US", priceCents, currency: "USD", url: `https://s.test/${source}`, inStock, condition: null, shippingCents: null,
+    updatedAt: "2026-10-03T00:00:00.000Z", ...(stale ? { stale: true as const } : {}),
+  });
+  const model = boardModel(
+    [offer("store:a", 900, true), offer("ebay", 50, false, true), offer("tcgplayer", 60, false, true), offer("store:old", 100, false)],
+    "US",
+    { page: "card", ebayQuery: "One Piece Shanks" },
+  );
+  assert.deepEqual(model.rows.map((r) => r.source), ["store:a"], "only the live row is a price row");
+  assert.deepEqual(model.stale.map((r) => [r.source, r.stale]), [["ebay", true], ["tcgplayer", true]], "cheapest first, one per marketplace source");
+  assert.deepEqual(model.sold.map((r) => r.source), ["store:old"], "a stale marketplace row is not sold out");
+  // And a live row of the same source wins over its stale twin: the stale slot stays empty.
+  const live = boardModel([offer("store:a", 900, true), offer("ebay", 50, true), offer("ebay", 40, false, true)], "US", { page: "card", ebayQuery: "One Piece Shanks" });
+  assert.deepEqual(live.rows.map((r) => r.source), ["ebay", "store:a"]);
+  assert.deepEqual(live.stale, []);
 });

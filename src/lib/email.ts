@@ -863,7 +863,14 @@ export async function sendNewsletterDigestEmail(to: string, subject: string, hea
   // so the weekly digest carries the generic account CTA. Some subscribers may
   // also hold accounts — acceptable noise for one soft block, unlike the alert
   // emails where the caller knows userId and gates it precisely.
-  return sendEmail(to, subject, emailShell(heading, inner + accountCtaBlock("newsletter"), newsletterFooter(unsubUrl)));
+  return sendEmail(to, subject, emailShell(heading, inner + accountCtaBlock("newsletter"), newsletterFooter(unsubUrl)), { headers: newsletterListHeaders(unsubUrl) });
+}
+
+// RFC 2369 + RFC 8058 on every newsletter email (2026-11-30: the digest had only a footer link): the header's URL is the API
+// route, which takes the token from the query on a POST (a mail client's one-click), while the footer link opens the confirm page.
+export function newsletterListHeaders(unsubUrl: string): Record<string, string> {
+  const oneClick = unsubUrl.replace("/newsletter/unsubscribe?", "/api/newsletter/unsubscribe?");
+  return { "List-Unsubscribe": `<${oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
 }
 
 
@@ -890,7 +897,7 @@ export function buildNewsletterWelcomeEmail(unsubUrl: string): { subject: string
 
 export async function sendNewsletterWelcomeEmail(to: string, unsubUrl: string): Promise<boolean> {
   const { subject, html } = buildNewsletterWelcomeEmail(unsubUrl);
-  return sendEmail(to, subject, html, { headers: { "List-Unsubscribe": `<${unsubUrl}>` } });
+  return sendEmail(to, subject, html, { headers: newsletterListHeaders(unsubUrl) });
 }
 
 // ─── Welcome email to a new account (one-time) ────────────────────────────────
@@ -926,7 +933,6 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
         <div style="font-size:13px;line-height:1.55;color:#d8cfa8">
           <strong style="color:#f3c969">Want every deal, not just the top three?</strong> Plus and Premium both come with:
           <ul style="margin:6px 0;padding-left:18px">
-            <li>No ads on any page</li>
             <li>No limit on your watchlist or portfolio, so a whole set fits in the set checklist</li>
             <li>Every deal: the full Deal Finder list</li>
             <li>An email naming the store when a card you watch hits your target price</li>
@@ -947,7 +953,7 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
     `3. Track up to ${FREE_PORTFOLIO_LIMIT} cards you own. ${SITE_URL}/portfolio`,
     `4. See what a set is missing. ${SITE_URL}/portfolio/sets`,
     "",
-    `Plus and Premium: no ads, no watchlist or portfolio limit, every deal, target-price and sealed alerts; Premium adds the store-by-store plan. ${plus} ${SITE_URL}/premium`,
+    `Plus and Premium: no watchlist or portfolio limit, every deal, target-price and sealed alerts; Premium adds the store-by-store plan. ${plus} ${SITE_URL}/premium`,
     "",
     `You're getting this once because you created an ${SITE_NAME} account.`,
   ].join("\n");

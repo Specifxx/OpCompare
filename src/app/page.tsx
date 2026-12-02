@@ -8,6 +8,7 @@ import { EditorialHub } from "@/components/home/EditorialHub";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
+import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
 import { loadHomeData } from "@/components/home/home-data";
@@ -39,7 +40,7 @@ export default async function HomePage() {
   const faqs = homeFaqs({ ebayLive: site?.ebayLive ?? false });
   const storeCount = data.stats.statsByCountry[DEFAULT_COUNTRY].stores;
   return (
-    <div className="rb-display-sans flex flex-col gap-10">
+    <div className="rb-display-sans flex flex-col gap-10 home-flow">
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
@@ -49,12 +50,16 @@ export default async function HomePage() {
       />
       <GiveawayHomeBanner />
       <HomePopularCards data={data} storeCount={storeCount} />
+      <HomeSealedShelf items={data.sealedShelf} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} />
+      {/* The ad banners mid-page (owner, 2026-11-25: the ads sat at the very bottom of the page): after the cards, sealed
+          and deals the visitor came for, before the guides and the questions; never under the hero (2026-11-19 quality pass). */}
+      <InlineAds page="home" />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
       <HomeGuides cat={data.cat} />
-      <section className="card-surface p-6">
+      <section className="home-about card-surface p-6">
         <h2 className="text-xl font-extrabold text-white">
           One Piece card prices in the US, Australia, the UK, Singapore, Canada and the EU — all in one place
         </h2>
@@ -65,7 +70,7 @@ export default async function HomePage() {
         </p>
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
           Store prices come from each store&apos;s own listings, imported twice a day and matched to the exact printing, and each card&apos;s
-          comparison lists them cheapest first by item price —{" "}
+          comparison lists them cheapest first by delivered total —{" "}
           <Link href="/methodology" className="text-brand-300 underline-offset-2 hover:underline">
             how prices are collected
           </Link>{" "}
@@ -95,6 +100,13 @@ export default async function HomePage() {
           </Link>{" "}
           lists the cards selling below TCGplayer&apos;s market price in your market right now.
         </p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-400">
+          Compare prices across every market on the{" "}
+          <Link href="/compare-one-piece-card-prices" className="text-brand-300 underline-offset-2 hover:underline">
+            Compare One Piece Card Prices
+          </Link>{" "}
+          page.
+        </p>
         <div className="mt-5 divide-y divide-ink-800 border-t border-ink-800">
           {faqs.map((f) => (
             <details key={f.q} className="group py-1">
@@ -119,7 +131,7 @@ export default async function HomePage() {
               name: "OP Compare — One Piece Card Game Price Comparison",
               href: "/",
               description:
-                "One Piece Card Game prices compared across stores in the US, UK, Australia, Canada, Singapore and the EU — cheapest first by item price, in your own currency.",
+                "One Piece Card Game prices compared across stores in the US, UK, Australia, Canada, Singapore and the EU — cheapest first by delivered total, in your own currency.",
             }),
             webApplication({
               id: "#app",
@@ -127,7 +139,7 @@ export default async function HomePage() {
               href: "/",
               applicationCategory: "ShoppingApplication",
               description:
-                "Compare One Piece Card Game prices across stores in six markets: live prices for every One Piece single card and sealed product, cheapest first by item price.",
+                "Compare One Piece Card Game prices across stores in six markets: live prices for every One Piece single card and sealed product, cheapest first by delivered total.",
               featureList: [
                 "Compare live One Piece single-card prices across stores in the US, Australia, the UK, Singapore, Canada and the EU, plus TCGplayer",
                 "Every printing priced separately: standard, Parallel, Manga, SP, Treasure Rare and promo",
@@ -141,8 +153,6 @@ export default async function HomePage() {
           ),
         }}
       />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="home" />
     </div>
   );
 }

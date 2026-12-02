@@ -15,7 +15,7 @@ export const SITE_SHORT = "OPCompare";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://opcompare.app").replace(/\/+$/, "");
 export const SITE_TAGLINE = "One Piece Card Game prices, compared";
 export const SITE_DESCRIPTION =
-  "Compare One Piece Card Game prices across stores in the US, Australia, the UK, Singapore, Canada and the EU. Every card, every parallel and every sealed product, priced daily.";
+  "Compare One Piece Card Game prices across stores in the US, Australia, the UK, Singapore, Canada and the EU. Every card, every parallel and every sealed product, priced twice a day.";
 // The public contact address (OP Compare's own inbox). Env-overridable.
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "opcompareofficial@gmail.com";
 // The owner's other price-comparison sites, one per game, cross-linked from every

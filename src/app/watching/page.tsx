@@ -134,7 +134,7 @@ export default async function WatchingPage() {
               </>
             ) : (
               <>
-                With Plus (ad-free), set your own price on up to {PLUS_TARGET_ALERT_LIMIT} cards and hear as soon as it&apos;s met, and when one drops
+                With Plus, set your own price on up to {PLUS_TARGET_ALERT_LIMIT} cards and hear as soon as it&apos;s met, and when one drops
                 below TCGplayer market.
               </>
             )}{" "}
@@ -152,7 +152,7 @@ export default async function WatchingPage() {
                 there.
               </>
             ) : (
-              <>With Plus (ad-free), set your own price on up to {PLUS_TARGET_ALERT_LIMIT} cards and we flag it as soon as a store has it there.</>
+              <>With Plus, set your own price on up to {PLUS_TARGET_ALERT_LIMIT} cards and we flag it as soon as a store has it there.</>
             )}{" "}
             Tap the heart on any card to stop watching it.{" "}
             {!member && <>A free account watches up to {FREE_WATCHLIST_LIMIT} cards; if you already watch more, you keep them all.</>}

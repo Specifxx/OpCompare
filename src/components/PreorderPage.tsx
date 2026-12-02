@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
 import { HubFaq } from "@/components/HubFaq";
+import { UsBoxBuy } from "./UsBoxBuy";
 import { PreorderProduct } from "@/components/PreorderProduct";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { RelatedGuides } from "@/components/RelatedGuides";
@@ -171,6 +172,8 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   const priced = mainBoards.filter((b) => b.board.rows.length);
   // The summary strip: computed from the same products the page draws below.
   const summary = mainBoards.length ? preorderSummary(mainBoards, country, now) : null;
+  // The US buy-row A/B (components/UsBoxBuy.tsx): the same store row the box tile names, US market only.
+  const usBox = country === "US" ? mainBoards.find((x) => x.s.kind === "Booster Box")?.board.stores[0] ?? null : null;
 
   const faqs = [
     {
@@ -285,6 +288,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
                 <>
                   <dd className="num mt-1 text-xl font-extrabold text-accent">{money(summary.box.priceCents, country)}</dd>
                   <dd className="break-words text-xs text-slate-400">{summary.box.label}</dd>
+                  {usBox ? <UsBoxBuy href={usBox.href} retailer={usBox.retailer} label={usBox.label} page={PAGE} /> : null}
                 </>
               ) : (
                 <>
