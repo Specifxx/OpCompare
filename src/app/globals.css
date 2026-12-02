@@ -1215,7 +1215,7 @@ html[data-ad-dock] .above-bottombar {
    its clip, so a 390px phone page measured 650-960px wide: the page slid sideways and sticky bars sat off screen. With the
    scroller positioned, its own overflow clips them. :where() keeps it at zero specificity, so `sticky`/`fixed`/`absolute`
    utilities on the same element still win. Pinned by tests/scroller-clip.test.ts. */
-:where(.scroller, .overflow-x-auto, .overflow-x-scroll, .ex-scroll, .ad-scroll) {
+:where(.scroller, .overflow-x-auto, .overflow-x-scroll, .ex-scroll, .promo-scroll) {
   position: relative;
 }
 
