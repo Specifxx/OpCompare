@@ -5511,3 +5511,12 @@ pages (`JA_ROW_SETS` in `lib/japanese-edition.ts`: OP13, OP12, OP09, OP05, OP01,
 Japanese booster box: a tagged eBay SEARCH on the visitor's own eBay ("One Piece OP-13 Japanese booster box"), labelled a
 different product and a paid link, with no price. The matcher's refusal of Japanese titles stays: nothing Japanese is
 matched, priced, ranked or called the cheapest. Each tap is a `ja_edition` event. The list stays at six until 16 Dec.
+
+## 2026-12-02: Every visitor sees the ads, on every page (owner)
+
+Bill: "every single user must be able to see the ads", signed in and Premium included. The 2026-11-19 gate that hid the layout's ad
+units on Premium, account, sign-in, collection, watches and giveaway pages is gone (`AdRouteGate`, `lib/ad-free-paths.ts` deleted),
+and `footerMiniAllowed` now excludes only `/admin` (and the pages that carry the block themselves). Those pages get the same ads
+as the rest: the banner block under the content, the gutter column on wide screens, the phone dock after a scroll and the
+once-a-visit pop-up. Unchanged: one prompt per visit, never while typing, no eBay in the pop-up, no Amazon in the pop-up or strip,
+Premium keeps its ads. `tests/premium-sees-all-ads.test.ts` pins that no ad depends on the route or the visitor.

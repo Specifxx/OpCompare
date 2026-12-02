@@ -69,7 +69,7 @@ test("one block per page, in the right place, never on an article", async () => 
   const layout = read("src/app/layout.tsx");
   assert.ok(layout.indexOf("<FooterAds />") > layout.indexOf("{children}"), "the zone that places the block follows the page's content");
   const { footerMiniAllowed } = await import("../src/components/FooterMiniChase");
-  for (const p of ["/", "/au", "/card/x", "/sealed/x", "/sets/x", "/browse", "/blog/x", "/guides/x", "/account"]) assert.equal(footerMiniAllowed(p), false, p);
+  for (const p of ["/", "/au", "/card/x", "/sealed/x", "/sets/x", "/browse", "/blog/x", "/guides/x", "/admin"]) assert.equal(footerMiniAllowed(p), false, p);
   for (const p of ["/trade", "/tools/best-basket"]) assert.equal(footerMiniAllowed(p), true, p);
 });
 
