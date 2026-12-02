@@ -63,9 +63,9 @@ test("the board: eBay button, basis line, search strip relabel, disclosure on fi
   assert.match(src, /Buy on eBay →/);
   assert.match(src, /Cheapest matching listing we found/);
   assert.match(src, /More listings on \$\{ebayLabel\(country\)\} →/);
-  // Stores first, marketplaces below (owner, 2026-11-23 UX review, P1 10): the eBay search sits under the store rows.
+  // eBay and TCGplayer lead the table (owner, 2026-12-02): the eBay search row sits above the store rows.
   assert.match(src, /data-surface="ebay_fallback"[^>]*>\s*Search eBay →/);
-  assert.ok(src.indexOf('data-retailer="ebay_no_listing"') > src.indexOf("{ordered.map("), "the eBay search sits below the store rows");
+  assert.ok(src.indexOf('data-retailer="ebay_no_listing"') < src.indexOf("{ordered.map("), "the eBay search row sits above the store rows");
   assert.match(model, /isPaidLink\(o\.url\)/);
   assert.match(src, /\{o\.paid \? <span[^>]*>Paid link<\/span> : null\}/);
   assert.match(src, /eBay Partner Network affiliate/);
@@ -75,12 +75,11 @@ test("the board: eBay button, basis line, search strip relabel, disclosure on fi
   assert.match(src, /rel=\{outboundRel\(\)\}/);
 });
 
-test("the board leads with the stores, then eBay and TCGplayer (the cheaper first) under a Marketplaces · Ad line", () => {
+test("the board leads with eBay and TCGplayer as ordinary rows, then the stores (owner, 2026-12-02)", () => {
   const src = fs.readFileSync(path.resolve(__dirname, "../src/components/PriceBoardView.tsx"), "utf8");
   assert.match(src, /const pins = pinnedOrder\(pinEbay, pinTcg\);/);
-  assert.match(src, /const ordered = \[\.\.\.stores, \.\.\.pins\];/);
-  assert.match(src, /o === pins\[0\] \? <Fragment key="market-head">\{marketHead\}<\/Fragment>/);
-  assert.match(src, /Marketplaces <span[^>]*>Ad<\/span>/);
+  assert.match(src, /const ordered = \[\.\.\.pins, \.\.\.stores\];/);
+  assert.doesNotMatch(src, /marketHead|data-market-head/, "no Marketplaces label row: the marketplaces are rows of the one table");
   assert.match(src, /const i = open\.indexOf\(o\);/);
   assert.doesNotMatch(src, /Shown ?first/i, "no wording about the order (owner, 2026-10-30)");
   assert.match(src, /% vs cheapest/);

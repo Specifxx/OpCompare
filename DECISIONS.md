@@ -5520,3 +5520,15 @@ and `footerMiniAllowed` now excludes only `/admin` (and the pages that carry the
 as the rest: the banner block under the content, the gutter column on wide screens, the phone dock after a scroll and the
 once-a-visit pop-up. Unchanged: one prompt per visit, never while typing, no eBay in the pop-up, no Amazon in the pop-up or strip,
 Premium keeps its ads. `tests/premium-sees-all-ads.test.ts` pins that no ad depends on the route or the visitor.
+
+## 2026-12-02: eBay, TCGplayer and Amazon lead the one price table, as rows
+
+Owner, urgent, with screenshots: "why are ebay and tcgplayer not in the actual page price rows? ... they should behave exactly
+like the other store prices except they have an extra best price tag (if they are), are always shown on top, and have coloured
+buttons", and "why does it say best deal when ebay is the best deal". This reverses the 23 Nov / 2 Dec "Marketplaces block below
+the stores" layout on every price table: there is no separate block, no "Marketplaces · Ad" label row. eBay then TCGplayer (their
+own pin order) are the first rows of the same list, drawn like a store row (price, postage and total, freshness, shortlist, buy
+button) with the coloured buttons; Amazon (API price only, never any other number) sits right under them; the stores follow by
+delivered total, then out of stock. The cheapest row, whichever it is, wears Best price; a store row never says "Best deal" or
+"Best store price" while a marketplace is cheaper. Affiliate links, tracking and `rel=sponsored` are untouched, and the rows stay
+in the server HTML. Pinned by each repo's row-order / price-rows / board tests.
