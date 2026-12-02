@@ -12,9 +12,11 @@ export interface BoardOffer {
   shippingCents: number | null;
 }
 
-/** Item price first; delivered price only breaks ties. No source is preferred. */
+/** Delivered total first (item + shipping where known; unknown shipping counts as 0, as the old tiebreak did), item price
+ *  breaks ties (mobile test report, 2026-12-02, BUG-05: the list looked out of order — a cheaper-total row sat below a
+ *  pricier-total one because the rank was the item price while the big number read as the price). No source is preferred. */
 export function compareBoardRows(a: BoardOffer, b: BoardOffer): number {
-  return a.priceCents - b.priceCents || a.priceCents + (a.shippingCents ?? 0) - (b.priceCents + (b.shippingCents ?? 0));
+  return (a.priceCents + (a.shippingCents ?? 0)) - (b.priceCents + (b.shippingCents ?? 0)) || a.priceCents - b.priceCents;
 }
 
 /** The postage text under a row. */

@@ -16,7 +16,8 @@ import { ReportPriceButton } from "./ReportPriceButton";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
 
 // The price comparison (RiftCompare's card-page board): every open offer in one
-// market, cheapest first by ITEM price; sold-out stores folded below; eBay
+// market, cheapest first by DELIVERED total (item + shipping where known, mobile test report 2026-12-02 BUG-05);
+// sold-out stores folded below; eBay
 // listings (the eBay pass, lib/ebay-import.ts) beside the stores, ranked by item
 // price like every row and never moved because they are eBay. eBay search: a
 // "more listings" strip inside the board when an eBay row is there, else
@@ -106,8 +107,8 @@ export function PriceBoardView({
   const oldest = open.length ? open.reduce((a, b) => (a.updatedAt < b.updatedAt ? a : b)).updatedAt : null;
   const newest = open.length ? open.reduce((a, b) => (a.updatedAt > b.updatedAt ? a : b)).updatedAt : null;
   const marketHead = (
-    <li className="bg-ink-850/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 sm:px-5" data-market-head="">
-      Marketplaces <span className="ml-1 rounded border border-ink-600 px-1 text-[10px]">Ad</span>
+    <li className="bg-ink-850/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 sm:px-5" data-market-head="">
+      Marketplaces <span className="ml-1 rounded border border-ink-600 px-1 text-[11px]">Ad</span>
     </li>
   );
 
@@ -146,7 +147,7 @@ export function PriceBoardView({
                     <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{o.label}</span>
                     {o.host && <StoreVote url={o.host} name={o.label} className="text-slate-400" />}
                     {tcg ? <TcgSaleChip /> : null}
-                    {best === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">Cheapest</span> : null}
+                    {best === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-300">Cheapest</span> : null}
                     {plainBest ? <BestPriceTag /> : null}
                   </p>
                   {plainBest ? <BestPriceNote has={hasMarketRows} className="mt-0.5" /> : null}
@@ -157,7 +158,8 @@ export function PriceBoardView({
                     {tcg ? null : (
                       <span className="flex items-center gap-1 text-emerald-400">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        In stock
+                        {/* BUG-08: a price read 12 hours ago must not read as fresh stock: "In stock as of 9 hours ago". */}
+                        In stock as of <Ago at={o.updatedAt} now={now} />
                       </span>
                     )}
                     <span>{o.postage}</span>
@@ -167,17 +169,19 @@ export function PriceBoardView({
                       </a>
                     ) : null}
                     {o.played ? <span className="text-slate-300">{o.played}</span> : null}
-                    <span>
-                      updated <Ago at={o.updatedAt} now={now} />
-                    </span>
-                    {o.paid ? <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span> : null}
+                    {o.paid ? <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span> : null}
                     {o.ebay ? null : <StoreCodeChip href={o.href} />}
                   </p>
                 </div>
                 <span className="pb-price shrink-0 text-right">
-                  <span className={`num block text-base font-bold sm:text-lg ${best === "loud" ? "text-accent" : "text-white"}`}>{money(o.priceCents, country)}</span>
-                  {pinned && i > 0 && open[0].priceCents > 0 ? (
-                    <span className="num block text-[11px] text-slate-500">+{Math.round(((o.priceCents - open[0].priceCents) / open[0].priceCents) * 100)}% vs cheapest</span>
+                  {/* BUG-05: the board ranks by delivered total, so the big number is the delivered total too (item price under it),
+                      else the list looks out of order — a cheaper-total row sat below a pricier-total one. */}
+                  <span className={`num block text-base font-bold sm:text-lg ${best === "loud" ? "text-accent" : "text-white"}`}>{money(o.deliveredCents ?? o.priceCents, country)}</span>
+                  {o.deliveredCents != null && o.deliveredCents !== o.priceCents ? (
+                    <span className="num block text-xs text-slate-500">{money(o.priceCents, country)} item + {money(o.deliveredCents - o.priceCents, country)} postage</span>
+                  ) : null}
+                  {pinned && i > 0 && (open[0].deliveredCents ?? open[0].priceCents) > 0 ? (
+                    <span className="num block text-xs text-slate-500">+{Math.round((((o.deliveredCents ?? o.priceCents) - (open[0].deliveredCents ?? open[0].priceCents)) / (open[0].deliveredCents ?? open[0].priceCents)) * 100)}% vs cheapest</span>
                   ) : null}
                 </span>
                 {/* The cart list (components/cart, owner 2026-11-06): every row; TCGplayer too since 2026-11-16. */}
@@ -226,7 +230,7 @@ export function PriceBoardView({
                   {preRelease
                     ? "Not released yet: eBay sellers set their own dispatch dates, so check each listing."
                     : `No ${ebayLabel(country)} price on file for this ${noun}. Search its current listings.`}{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
                 </p>
               </div>
               {/* Every price row has an Add to cart (owner, 2026-11-17), a search row too: its line opens this tagged search and says "See today's price". */}
@@ -247,7 +251,7 @@ export function PriceBoardView({
                   <TcgSaleChip />
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
                 </p>
               </div>
               <span className="num shrink-0 text-right text-base font-bold text-white sm:text-lg">
@@ -272,7 +276,7 @@ export function PriceBoardView({
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   No TCGplayer price on file for this {noun}. See its current listings.{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
                 </p>
               </div>
               <CartAddButton href={tcgSearchHref} productUrl={tcgRef?.url ?? tcgSearchHref} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
@@ -305,7 +309,7 @@ export function PriceBoardView({
           <summary className="cursor-pointer px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-200">
             {sold.length} out-of-stock {sold.length === 1 ? "store" : "stores"}
           </summary>
-          <p className="px-5 pb-2 text-[11px] text-slate-500">Stores we have seen stock this card. A sold-out store is checked again at every import.</p>
+          <p className="px-5 pb-2 text-xs text-slate-500">Stores we have seen stock this card. A sold-out store is checked again at every import.</p>
           <ul className="divide-y divide-ink-800 border-t border-ink-800">
             {sold.map((o) => (
               <li key={`${o.source}-sold`} className="flex items-center gap-3 px-5 py-2.5 text-sm text-slate-400">

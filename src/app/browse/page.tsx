@@ -132,7 +132,8 @@ export default async function BrowsePage({
             <p>
               A tile&apos;s “from” price is the cheapest in-stock listing we
               have for that printing in {c.place}, in {c.currency} — the item
-              price, before postage. “≈” marks TCGplayer&apos;s market price
+              price, before postage; the card page ranks by the delivered total
+              (item + postage where known, mobile test report 2026-12-02 BUG-05). “≈” marks TCGplayer&apos;s market price
               converted to {c.currency} where no {c.adjective} store has it.
               Prices are read twice a day. Open a card for every store&apos;s
               price, cheapest first. For every card in one table, see the{" "}

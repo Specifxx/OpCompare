@@ -54,7 +54,7 @@ function card(offers: OfferRow[], over: Partial<CardDetail> = {}): CardDetail {
   };
 }
 
-test("marketRows: in stock, the market's own currency, cheapest by item price (the board's rule)", () => {
+test("marketRows: in stock, the market's own currency, cheapest by delivered total (the board's rule)", () => {
   const rows = marketRows(
     [
       offer({ source: "store:a", market: "AU", priceCents: 900 }),
@@ -65,7 +65,8 @@ test("marketRows: in stock, the market's own currency, cheapest by item price (t
     ],
     "AU",
   );
-  assert.deepEqual(rows.map((r) => r.source), ["ebay", "store:a"]);
+  // Mobile test report, 2026-12-02, BUG-05: eBay's $8.00 + $9.00 postage ($17.00 delivered) now ranks below store:a's $9.00.
+  assert.deepEqual(rows.map((r) => r.source), ["store:a", "ebay"]);
 });
 
 test("the payload covers all six markets, top rows only, with tagged links and per-market eBay searches", () => {
