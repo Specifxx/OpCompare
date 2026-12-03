@@ -1,7 +1,5 @@
 // The line under "Also available on eBay" on a card page (RiftCompare's
-// EbayPanelIntro). For ad-free members the Listings tab is a plain eBay link
-// rather than the live carousel, so the second sentence only describes the tabs
-// that exist.
+// EbayPanelIntro). The second sentence only describes the tabs that exist.
 export function EbayPanelIntro({ graded = true }: { graded?: boolean }) {
   return (
     <p className="mt-1 text-xs text-slate-500">

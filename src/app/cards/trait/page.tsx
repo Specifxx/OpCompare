@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRUNED_ROBOTS } from "@/lib/pruned";
 import Link from "next/link";
 import { Breadcrumbs, JsonLd } from "@/components/ui";
 import { getCardText } from "@/lib/data";
@@ -9,6 +10,7 @@ import { traitHubs } from "@/lib/traits";
 
 // /cards/trait — every card type with its own page (lib/traits.ts).
 export const metadata: Metadata = {
+  robots: PRUNED_ROBOTS,
   title: "One Piece Card Types — Straw Hat Crew, Navy, Whitebeard Pirates & More",
   description: "Every One Piece Card Game type (crew and faction) with enough cards for its own price list: Straw Hat Crew, Navy, Supernovas, Land of Wano and more.",
   alternates: { canonical: "/cards/trait" },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRUNED_ROBOTS } from "@/lib/pruned";
 import Link from "next/link";
 import { Breadcrumbs, InShort, JsonLd } from "@/components/ui";
 import { getCardText } from "@/lib/data";
@@ -8,6 +9,7 @@ import { KEYWORDS } from "@/lib/keywords";
 import { pageOg } from "@/lib/og/meta";
 
 export const metadata: Metadata = {
+  robots: PRUNED_ROBOTS,
   title: "One Piece Card Game Keywords — Rush, Blocker, Banish, Trigger & More",
   description:
     "Every One Piece Card Game keyword and timing — Rush, Blocker, Double Attack, Banish, Trigger, On Play, Activate: Main and more — what each does and every card whose text has it.",

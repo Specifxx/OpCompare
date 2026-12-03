@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next";
-import { getCardText, getCatalog, getLibraryDecks, getSealedCatalog, getTopDemand } from "@/lib/data";
+import { UNLISTED_UTILITY } from "@/lib/pruned";
+import { getCatalog, getLibraryDecks, getSealedCatalog, getTopDemand } from "@/lib/data";
 import { SITEMAP_STORE_PAGES, sitemapCards, sitemapSealed } from "@/lib/sitemap-core";
-import { traitHubs } from "@/lib/traits";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { AUTHORS, POSTS, postHref } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
 import { PREORDER_PAGES, upcomingPreorderPages } from "@/lib/preorders";
 import { getStoreStats } from "@/lib/data";
-import { leaderSlug, PRINTING_FACETS, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
-import { KEYWORDS } from "@/lib/keywords";
+import { leaderSlug, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
 import { STORES } from "@/lib/stores";
 import { thinCardIds, upcomingSetIds } from "@/lib/card-index";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
@@ -23,10 +22,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "", "/browse", "/price-guide", "/graded", "/sealed", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], new Date().toISOString().slice(0, 10)), "/embed", "/market", "/market/records", "/movers", "/stores", "/sets", "/leaders", "/colors", "/cards", "/cards/all",
     "/tools/deal-finder", "/tools/box-ev", "/tools/pack-sim", "/daily", "/tools/pull-tracker", "/tools/best-basket", "/tools/rising", "/tools/demand", "/trade", "/premium", "/release-dates", "/preorders", "/eb05-preorders", "/op18-preorders", "/stores/suggest", "/how-we-pick-stores", "/stores/partners", "/feedback", "/blog", "/authors", "/creators", "/editorial-policy", "/about", "/methodology", "/contact", "/privacy", "/terms",
     "/tools", "/deck", "/tools/selling-fees", "/tools/should-i-grade", "/tools/is-this-a-good-price", "/singles", "/keywords", "/cards/rarity", "/alerts",
-  ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.7 }));
+  ].filter((p) => !UNLISTED_UTILITY.has(p)).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.7 }));
   // The five region homes (design track), each a market-locked copy of "/".
   const regions = ["/au", "/uk", "/ca", "/sg", "/eu"].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 }));
   fixed.push(...regions);
+  // The compare landing pages: the head page and its five per-region variants.
+  const compare = [
+    "/compare-one-piece-card-prices",
+    "/au/compare-one-piece-card-prices",
+    "/uk/compare-one-piece-card-prices",
+    "/ca/compare-one-piece-card-prices",
+    "/sg/compare-one-piece-card-prices",
+    "/eu/compare-one-piece-card-prices",
+  ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 }));
+  fixed.push(...compare);
   // A post carries the day it was published, never "today" on every build: Google names re-dating pages to look fresh as
   // search-engine-first (search-engine-first audit, 2026-11-19).
   const posts = POSTS.map((p) => ({ url: `${SITE_URL}${postHref(p)}`, lastModified: new Date(`${p.date}T00:00:00Z`), changeFrequency: "weekly" as const, priority: 0.8 }));
@@ -57,8 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Thin printings are noindex (lib/card-index.ts), so never listed.
     ...sitemapCards(cat.cards, { thin: thinCardIds(cat.cards, upcoming), upcoming, demandIds }).map((c) => ({ url: `${SITE_URL}/card/${c.slug}`, lastModified: now })),
     ...toolsTrackEntries(cat, await getStoreStats().catch(() => []), now),
-    // Trait hubs (lib/traits.ts): the index and every type with enough cards.
-    ...(await getCardText().then((t) => ["/cards/trait", ...traitHubs(t).map((h) => `/cards/trait/${h.slug}`)]).catch(() => [] as string[])).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now })),
+    // Trait hubs (lib/traits.ts) are pruned from Google (lib/pruned.ts, 2026-12-03): live and linked, never listed.
     ...catalogueEntries(cat, now),
     ...(await deckEntries(now)),
   ];
@@ -80,15 +88,13 @@ async function deckEntries(now: Date): Promise<MetadataRoute.Sitemap> {
 }
 
 // The tools track's landing pages: card facets, keywords, one page per Leader
-// number and per store with stock only while SITEMAP_STORE_PAGES is on (it is off: store pages stay live, out of the sitemap).
+// number and per store with stock only while SITEMAP_STORE_PAGES is on (on again since 2026-11-20).
 function toolsTrackEntries(cat: Awaited<ReturnType<typeof getCatalog>>, stats: Awaited<ReturnType<typeof getStoreStats>>, now: Date): MetadataRoute.Sitemap {
   const leaders = new Set(cat.cards.filter((c) => c.cardType === "Leader" && c.number).map((c) => leaderSlug(c.name, c.number)));
   const stocked = new Set(stats.filter((s) => s.inStock >= 10).map((s) => s.source));
   return [
-    ...PRINTING_FACETS.map((f) => `/cards/printing/${f.slug}`),
     ...RARITY_FACETS.map((f) => `/cards/rarity/${f.slug}`),
     ...TYPE_FACETS.map((f) => `/cards/type/${f.slug}`),
-    ...KEYWORDS.map((k) => `/keywords/${k.slug}`),
     ...[...leaders].map((s) => `/leaders/${s}`),
     ...(SITEMAP_STORE_PAGES ? STORES.filter((s) => stocked.has(`store:${s.key}`)).map((s) => `/stores/${s.key}`) : []),
   ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now }));

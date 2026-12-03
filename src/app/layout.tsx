@@ -1,7 +1,7 @@
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
 import { HolidayStrip } from "@/components/HolidayStrip";
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
@@ -16,7 +16,6 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GAPageViewTracker } from "@/components/GAPageViewTracker";
 import { ConsentGatedAnalytics } from "@/components/ConsentGatedAnalytics";
 import { AiReferralTracker } from "@/components/AiReferralTracker";
-import { ReturnNudge } from "@/components/ReturnNudge";
 import { ShareArrival } from "@/components/ShareArrival";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -24,6 +23,7 @@ import QuickViewProvider from "@/components/QuickViewProvider";
 import { SealedQuickViewProvider } from "@/components/SealedQuickView";
 import { SideNav } from "@/components/SideNav";
 import { PhoneDockAds } from "@/components/PhoneDockAds";
+import { GutterAds } from "@/components/GutterAds";
 import { PlanProvider } from "@/components/PlanProvider";
 import { CommandLauncherProvider } from "@/components/CommandLauncher";
 import { MegaMenuProvider } from "@/components/MegaMenuProvider";
@@ -41,10 +41,9 @@ import { CONTACT_EMAIL, DISCORD_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, BOTT
 import { THEME_BOOT_SCRIPT } from "@/lib/theme-shared";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { OG_BASE } from "@/lib/og/meta";
-import { AD_FREE_BOOT_SCRIPT } from "@/lib/ad-free";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
-import { AdRouteGate } from "@/components/AdRouteGate";
 import { BuyBtnArm } from "@/components/BuyBtnArm";
+import { ImageRescue } from "@/components/ImageRescue";
 
 // RiftCompare's font block, verbatim (wave 2, 2026-10-03; owner: "the font and
 // everything needs to be the same"). Headings — Archivo (since 2026-11-14,
@@ -54,11 +53,13 @@ import { BuyBtnArm } from "@/components/BuyBtnArm";
 // silently keeps the system fallback whenever the font misses the ~100ms
 // first-paint window; adjustFontFallback size-matches the fallback so the
 // swap-in causes negligible layout shift.
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Empire design v2 "Ledger" (2026-11-27): Geist for words and headings, Geist Mono for figures, bundled (OFL,
+// fonts/Geist-OFL.txt) so the weekly build never fetches a font.
+const inter = localFont({ src: "./fonts/Geist-Variable.woff2", weight: "100 900", variable: "--font-sans", display: "swap" });
 // preload: false — the mono face only dresses numbers, never the H1 that is the
 // LCP, so it arrives with the stylesheet and swaps in. Inter (body) and
 // Archivo (the H1) stay preloaded.
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
+const jetbrainsMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", weight: "100 900", variable: "--font-mono", display: "swap", preload: false });
 // Client-only corner widgets, as on RiftCompare: each renders nothing on the
 // server (it needs /api/me or browser storage first), so ssr:false keeps their
 // JS off the first paint without changing the HTML.
@@ -66,17 +67,11 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mon
 // hero and the footer ad zone (#op-hero, #op-ad-zone).
 const FeedbackWidget = dynamic(() => import("@/components/FeedbackWidget").then((m) => m.FeedbackWidget), { ssr: false });
 
-// Headings: Archivo, the heavy neutral grotesque the homepage introduced
+// Headings: Geist since 2026-11-27 (design v2); before that Archivo, the heavy neutral grotesque the homepage introduced
 // (2026-11-14: one heading voice site-wide, replacing Fraunces, as RiftCompare
 // did on 2026-10-16). One family under both variables: --font-display for every
 // h1-h3 and `font-display`, --font-riftbound for the homepage's own wrapper.
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  style: ["normal"],
-  variable: "--font-display",
-  display: "swap",
-});
+const archivo = localFont({ src: "./fonts/Geist-Variable.woff2", weight: "100 900", variable: "--font-display", display: "swap" });
 
 // Impact's snippet is `<meta name='impact-site-verification' value='…'>`: a `value`
 // attribute, which React's meta typings do not list, so it is spread in.
@@ -156,7 +151,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             from the visitor's own date, before first paint. lib/season.ts. No
             cookie or header read: the CDN-cached pages stay one copy. */}
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: AD_FREE_BOOT_SCRIPT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>
@@ -188,9 +182,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <MegaMenuProvider>
                 <Navbar />
                 <SideNav />
-                {/* The phone dock (PhoneDockAds.tsx; owner, 2026-11-06): browser-only, narrow screens, after a scroll, never on a product page;
-                    none for ad-free members. The side rails are gone (2026-11-13). */}
-                <AdRouteGate><PhoneDockAds /></AdRouteGate>
+                {/* The phone dock (PhoneDockAds.tsx; owner, 2026-11-06): browser-only, narrow screens, after a scroll, never on a product page. The side rails are gone (2026-11-13). */}
+                <PhoneDockAds />
                 {/* The phone bottom nav (DECISIONS.md 2026-11-18): browser only, below 768px, hidden while any dialog (the quick views, the
                     menu, the cart) is open; BOTTOM_NAV in lib/site.ts is its rollback. Inside MegaMenuProvider: its Menu tab opens the menu. */}
                 {BOTTOM_NAV !== "off" && <BottomNav mode={BOTTOM_NAV} />}
@@ -198,14 +191,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     the content container on <main> (a pl-* and container-app's
                     px-* on one element fight over padding-left). Pages never add
                     their own outer container-app or py-*. */}
-                <div className="pl-[var(--sidenav-w)]">
+                <div className="relative pl-[var(--sidenav-w)]">
                   {/* Black Friday, then Cyber Monday (lib/holiday-strip.ts): one server-rendered line above the content. */}
                   <HolidayStrip />
                   <main id="main-content" className="container-app min-w-0 py-6">
                     {children}
                     {/* The one ad block sits below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-                    <AdRouteGate><FooterAds /></AdRouteGate>
+                    <FooterAds />
                   </main>
+                  {/* The gutter column (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window (1880px+). */}
+                  <GutterAds />
                 </div>
                 {/* No Premium slider (owner, 2026-11-03, on RiftCompare: "get rid of all
                     the sliders regarding the premium and the signups. People can do it
@@ -241,8 +236,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             ConsentGatedAnalytics); GA4 with explicit page views. */}
         <ConsentGatedAnalytics />
         <BuyBtnArm />
+        <ImageRescue />
         <AiReferralTracker />
-        <ReturnNudge />
+        {/* ReturnNudge (the floating "Still comparing?" eBay/TCGplayer card) is off: owner, 2026-11-23 UX review, P0 1, "ads must
+            never ... cover content". Its A/B ends here; the component stays for the record. */}
         <ShareArrival />
         <GAPageViewTracker />
         <ReturnBeacon />

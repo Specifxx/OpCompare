@@ -41,6 +41,7 @@ import {
   buildNameIndex,
   matchStoreProduct,
   plausibleSealedPrice,
+  sealedPriceFloors,
   skuCardNumber,
   plausibleSinglePrice,
   type SealedRef,
@@ -321,6 +322,7 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
   const ix: StoreMatchIndexes = { cards: idx, names: nameIdx, dons: donIdx, sealed: sealedRefs };
   const market = new Map<number, number | null>([...cards.map((c) => [c.id, c.marketUsd] as const), ...sealedRows.map((s) => [s.id, s.marketUsd] as const)]);
   const isSealed = new Set(sealedRows.map((s) => s.id));
+  const sealedFloor = sealedPriceFloors(sealedRows.map((s) => ({ id: s.id, kind: s.kind, marketUsd: s.marketUsd, setKey: s.set ? `${s.set.code ?? ""}|${s.set.name}` : null })));
 
   // The shared scam denylist (TCGEmpire scam sweep, owner 2026-11-16): denied stores are skipped and their offers removed.
   const deny = await loadDenylist();
@@ -382,7 +384,7 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
       if (price == null) continue;
       const usdCents = toUsdCents(price, cur);
       const mk = market.get(id) ?? null;
-      const ok = isSealed.has(id) ? plausibleSealedPrice(usdCents, mk) : plausibleSinglePrice(usdCents, mk);
+      const ok = isSealed.has(id) ? plausibleSealedPrice(usdCents, mk, sealedFloor.get(id) ?? null) : plausibleSinglePrice(usdCents, mk);
       if (!ok) {
         res.misses["implausible-price"] = (res.misses["implausible-price"] ?? 0) + 1;
         continue;

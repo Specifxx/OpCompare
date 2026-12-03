@@ -54,11 +54,14 @@ export async function snapCardsById(): Promise<Map<number, SnapshotCard>> {
   return value;
 }
 
-/** The card page's offers: the same stale rule as always (a stale store row is sold out, a stale eBay row is dropped). */
+/** The card page's offers: a stale store row is sold out; a stale eBay or TCGplayer row is kept as the last price with its last-checked time (owner, 2026-12-02), never the best price, instead of being dropped. Staleness is judged at read time from `updatedAt`, so a snapshot served hours after it was written still reads right. */
 export function freshFromSnapshot(rows: OfferRow[], now: number = Date.now()): OfferRow[] {
   return rows
-    .map((o) => ({ ...o, inStock: o.inStock && now - Date.parse(o.updatedAt) < SNAPSHOT_FRESH_MS }))
-    .filter((o) => o.inStock || !o.source.startsWith("ebay"))
+    .map((o) => {
+      const fresh = now - Date.parse(o.updatedAt) < SNAPSHOT_FRESH_MS;
+      const marketplace = o.source.startsWith("ebay") || o.source === "tcgplayer";
+      return { ...o, inStock: o.inStock && fresh, ...(marketplace && !fresh ? { stale: true } : {}) };
+    })
     .sort((a, b) => a.priceCents - b.priceCents);
 }
 

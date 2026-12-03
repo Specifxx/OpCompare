@@ -55,17 +55,17 @@ export { FREE_DEAL_ROWS };
 
 // RiftCompare's taglines (PremiumPricingCards).
 export const PLAN_PITCH: Record<Tier, string> = {
-  plus: "No ads, and price watches",
+  plus: "Price watches and an unlimited binder",
   premium: "Plans which stores to buy from",
 };
 
 // THE LINEUP — the same entitlements as TIER_COMPARISON's rows, in a few words
 // each, four bullets a card (RiftCompare's PremiumPricingCards, wave 2,
-// 2026-10-03). Plus LEADS with "No ads on any page" (tests/ad-free-tier.test.ts).
+// 2026-10-03). Premium keeps the ads (owner, 2026-12-01), so no bullet mentions them.
 // Every number is the enforced constant. Prices are unchanged.
 export const PLAN_FEATURES: Record<Tier, string[]> = {
-  plus: ["No ads on any page", "No watchlist or portfolio limit", `Target alerts on up to ${PLUS_TARGET_ALERT_LIMIT} cards`, `Sealed watches on up to ${SEALED_WATCH_LIMIT_PLUS} products`],
-  premium: ["Everything in Plus, no ads", "Best Basket: the cheapest store-by-store plan", "Full Rising Cards and Demand Finder", `Deck price watch on up to ${DECK_WATCH_LIMIT} lists`],
+  plus: ["Every Deal Finder deal, in all six markets", "No watchlist or portfolio limit", `Target alerts on up to ${PLUS_TARGET_ALERT_LIMIT} cards`, `Sealed watches on up to ${SEALED_WATCH_LIMIT_PLUS} products`],
+  premium: ["Everything in Plus", "Best Basket: the cheapest store-by-store plan", "Full Rising Cards and Demand Finder", `Deck price watch on up to ${DECK_WATCH_LIMIT} lists`],
 };
 
 // THE TIER COMPARISON — RiftCompare's TIER_COMPARISON (TierComparisonTable.tsx),
@@ -104,8 +104,9 @@ export const TIER_COMPARISON: TierRow[] = [
   { feature: "Demand Finder — most searched & viewed cards", account: `Top ${FREE_DEMAND_ROWS} searched`, plus: `Top ${FREE_DEMAND_ROWS} searched`, premium: true },
   { feature: `Sealed watches — restock and price alerts, checked ${SEALED_CHECK_CADENCE}`, account: false, plus: `Up to ${SEALED_WATCH_LIMIT_PLUS}`, premium: "Unlimited" },
   { feature: "Deck price watch — an alert when a deck's delivered total drops", account: false, plus: false, premium: true },
+  // 2026-12-03 (owner): the advanced sealed sort, visible and padlocked for free accounts (components/SealedSort.tsx).
+  { feature: "Advanced sealed sort — Most under TCGplayer market", account: false, plus: true, premium: true },
   // Kept LAST (RiftCompare): the most broadly understood reason to pay at all.
-  { feature: "Ad-free experience", account: false, plus: true, premium: true },
 ];
 
 /**

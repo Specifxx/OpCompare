@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/LineChart";
+import { MarketSectionNav } from "@/components/MarketSectionNav";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForCatalogue, setOwnGuides } from "@/lib/content/catalogue-guides";
 import { CardMarketsTable } from "@/components/CardMarketsTable";
@@ -13,7 +14,7 @@ import { TcgMarketPrice } from "@/components/TcgMarketPrice";
 import { ShareButton } from "@/components/ShareButton";
 import { SealedWatchButton } from "@/components/SealedWatchButton";
 import { Breadcrumbs, Faq, JsonLd, SectionHeader } from "@/components/ui";
-import { affiliateUrl, onePieceEbayQuery } from "@/lib/affiliate";
+import { affiliateUrl, ebayLabel, ebaySearchUrl, onePieceEbayQuery } from "@/lib/affiliate";
 import { COUNTRIES, isoCountry } from "@/lib/country";
 import { priceGap, shareText } from "@/lib/share-link";
 import { buyRow, marketRows } from "@/lib/quick-view";
@@ -27,6 +28,7 @@ import { longDate, money, usd } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { InlineAds } from "@/components/InlineAds";
 import { DiscordCta } from "@/components/DiscordCta";
+import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { AmazonCheck } from "@/components/AmazonCheck";
 import { amazonCarriesSealed } from "@/lib/amazon";
 import { headline } from "@/lib/price";
@@ -37,6 +39,14 @@ import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { isStoreSource } from "@/lib/stores";
 import { visitorHistory } from "@/lib/price-history-view";
+import { BlackFridayStrip } from "@/components/BlackFridayStrip";
+import { bfStripFor } from "@/lib/bf-strip-sealed";
+import { BoxEvCard } from "@/components/BoxEvCard";
+import { JapaneseEditionRow } from "@/components/JapaneseEditionRow";
+import { JA_ROW_SETS, jaBoxQuery, jaPrintedCode } from "@/lib/japanese-edition";
+import { BOOSTER_SET_KINDS, boxEvOfSet, cheapestBoxOffer } from "@/lib/box-ev";
+import { convertUsdCents } from "@/lib/fx";
+import { PACKS_PER_BOX } from "@/lib/pack-composition";
 
 type Props = { params: { slug: string } };
 
@@ -82,6 +92,17 @@ export default async function SealedDetailPage({ params }: Props) {
     s.packCount && s.packCount > 1 && h.cents != null
       ? Math.round(h.cents / s.packCount)
       : null;
+  // "Is this box worth it?" (components/BoxEvCard.tsx): Booster Box and Booster Case pages of a released booster set
+  // whose cards are priced well enough, from the catalogue the page already reads (lib/box-ev.ts boxEvOfSet).
+  const isCase = s.kind === "Booster Case";
+  const boxPacks =
+    (s.kind === "Booster Box" && s.packCount && s.packCount > 1 ? s.packCount : null) ??
+    all.find((x) => x.setId === s.setId && x.kind === "Booster Box" && x.packCount != null && x.packCount > 1)?.packCount ??
+    PACKS_PER_BOX;
+  const boxEv =
+    (s.kind === "Booster Box" || isCase) && set && BOOSTER_SET_KINDS.has(set.kind) && !s.presale ? boxEvOfSet(cat.cards, set.id, boxPacks) : null;
+  const boxEvLocal = boxEv ? convertUsdCents(boxEv.evBoxCents, co.currency) : null;
+  const boxStore = boxEv && !isCase ? cheapestBoxOffer(s.offers, country) : null;
   const sameSet = all
     .filter(
       (x) => x.setId === s.setId && x.id !== s.id && x.kind !== "Promo Pack",
@@ -103,6 +124,17 @@ export default async function SealedDetailPage({ params }: Props) {
     `${s.name.replace(/\s+-\s+/, " ")} English`,
   ).replace(/\bbooster box\b/i, "booster (box,display)");
 
+  // The Black Friday strip (lib/bf-strip-sealed.ts, 2026-11-19), through 1 Dec: facts this page already holds.
+  const bf = bfStripFor({
+    offers: s.offers,
+    country,
+    currentCents: h.kind === "listing" ? h.cents : null,
+    history: vh.low.points,
+    presale: s.presale,
+    releasedOn: s.releasedOn ?? set?.releasedOn ?? null,
+    name: s.name,
+    slug: s.slug,
+  });
   const ebayLd = ebayJsonLdOffers(inMarket, co.currency, isoCountry(country));
   return (
     <div>
@@ -240,7 +272,11 @@ export default async function SealedDetailPage({ params }: Props) {
               </div>
             </div>
           </div>
+          {/* Jump links (owner, 2026-11-23 UX review, P1 13: the page is long). Plain anchors in the server HTML. */}
+          <MarketSectionNav sections={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "faq", label: "Questions" }]} />
+          {bf && <BlackFridayStrip {...bf} />}
           <PriceBoard
+            id="prices"
             productId={s.id}
             offers={s.offers}
             country={country}
@@ -261,20 +297,12 @@ export default async function SealedDetailPage({ params }: Props) {
               )
             }
           />
-          {s.presale && set ? <ReleaseAlertSlot setSlug={set.slug} setName={set.name} releasedOn={set.releasedOn} source="sealed" unreleasedOnly /> : null}
-          <CardMarketsTable offers={s.offers} name={s.name} country={country} noun="price by market" />
-          {/* The Discord hub's restock and price-drop feed, under the comparison (owner, 2026-11-20). */}
-          <DiscordCta className="mt-4" />
-          {/* TCGplayer's market price: a reference under the comparison, with
-              its affiliate button — never a row in it. */}
-          <TcgMarketPrice
-            marketUsd={s.marketUsd}
-            country={country}
-            href={affiliateUrl(s.tcgplayerUrl, "tcgplayer", `/sealed/${s.slug}`)}
-            page="sealed"
-            card={s.slug}
-          />
-          <section className="card-surface p-5">
+          {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
+          <p className="!mt-2 text-xs text-slate-400">
+            Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline underline-offset-2 hover:text-slate-100">How we compare</Link>
+          </p>
+          {/* The price history sits right under the prices (owner, 2026-11-23 UX review, P1 13), above the banners. */}
+          <section id="history" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg text-white">{vh.title}</h2>
               <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate{vh.lowSince && vh.lowDays < history.length ? `; ${co.place} listing history starts ${longDate(vh.lowSince)}` : ""}</p>
@@ -288,6 +316,52 @@ export default async function SealedDetailPage({ params }: Props) {
               empty="The chart draws once there are two days of prices."
             />
           </section>
+          {s.presale && set ? <ReleaseAlertSlot setSlug={set.slug} setName={set.name} releasedOn={set.releasedOn} source="sealed" unreleasedOnly /> : null}
+          <CardMarketsTable offers={s.offers} name={s.name} country={country} noun="price by market" />
+          {s.kind === "Booster Box" && set && JA_ROW_SETS.includes(set.code) && (
+            <JapaneseEditionRow
+              href={ebaySearchUrl(country, jaBoxQuery(set.code), "sealed-ja-edition")}
+              code={jaPrintedCode(set.code)}
+              setName={set.name}
+              ebayName={ebayLabel(country)}
+              slug={s.slug}
+            />
+          )}
+          {boxEv && boxEvLocal != null && set && (
+            <BoxEvCard
+              setCode={set.code}
+              setName={set.name}
+              evText={money(boxEvLocal, country)}
+              priceText={boxStore ? money(boxStore.priceCents, country) : null}
+              ratio={boxStore && boxStore.priceCents > 0 ? boxEvLocal / boxStore.priceCents : null}
+              chaseHeavy={boxEv.chaseShare >= 0.9}
+              isCase={isCase}
+              converted={co.currency !== "USD"}
+            />
+          )}
+          {/* The Discord hub's restock and price-drop feed, under the comparison (owner, 2026-11-20). */}
+          {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the comparison, 22 Nov to 1 Dec, labelled Ad. */}
+          <TcgplayerCyberBanner
+            href={affiliateUrl(
+              `https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${encodeURIComponent(s.name)}&ProductTypeName=Sealed+Products`,
+              "tcgplayer",
+              `/sealed/${s.slug}`,
+            )}
+            at={Date.now()}
+            page="sealed"
+            slug={s.slug}
+            className="mt-4"
+          />
+          <DiscordCta className="mt-4" />
+          {/* TCGplayer's market price: a reference under the comparison, with
+              its affiliate button — never a row in it. */}
+          <TcgMarketPrice
+            marketUsd={s.marketUsd}
+            country={country}
+            href={affiliateUrl(s.tcgplayerUrl, "tcgplayer", `/sealed/${s.slug}`)}
+            page="sealed"
+            card={s.slug}
+          />
           {/* Listings tab only: no graded slabs for sealed product. */}
           <EbayCardPanel productId={s.id} country={country} query={ebayQ} name={s.name} card={s.slug} page="sealed" sealed preRelease={s.presale || isPreRelease(s.releasedOn ?? set?.releasedOn ?? null, new Date().toISOString().slice(0, 10))} />
         </div>
@@ -325,7 +399,7 @@ export default async function SealedDetailPage({ params }: Props) {
           </div>
         </section>
       ) : null}
-      <section className="mt-10">
+      <section id="faq" className="mt-10 scroll-mt-40 xl:scroll-mt-36">
         <SectionHeader title="Questions" />
         <Faq
           items={[

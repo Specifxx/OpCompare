@@ -8,7 +8,8 @@ import type { HomeStats, PopularKind } from "@/lib/home";
 import { dearFirst, FEATURE_CARD_MIN_CENTS } from "@/lib/featured-floor";
 import { movers, newestBoosterSet, upcomingSets } from "@/lib/selectors";
 import { getTopDeals, type TopDeals } from "@/lib/top-deals";
-import { rankCards } from "@/lib/home-demand";
+import { rankCards, rankSealed } from "@/lib/home-demand";
+import type { SealedShelfItem } from "./HomeSealedShelf";
 import type { TileItem } from "./PopularCardsCarousel";
 import type { TrendingCard } from "./TrendingChips";
 
@@ -26,7 +27,20 @@ export interface HomeData {
   nextSet: { name: string; code: string; slug: string; releasedOn: string | null } | null;
   newestSetName?: string;
   newestSetCode?: string;
+  sealedShelf: SealedShelfItem[];
   sealedKinds: string[];
+}
+
+// The front pages' sealed row (merch, 2026-11-29; it left on 2026-11-17): released, priced boxes, cases, displays and the
+// premium kinds, never pre-orders (their own pages) or tournament promo packs, ranked by demand (lib/home-rank.ts), four of them.
+// Why it came back: OP's own clicks, 7 days to 28 Nov: Heroines Vol. 2 box 27, Dominance of God box 14 and case 7, Time of
+// Battle box 12, against 9 for the most-clicked card. The cards stay first.
+const SHELF_KINDS = ["Booster Box", "Booster Case", "Display", "Display Case", "Premium Collection", "Double Pack Set", "Illustration Box", "Gift Collection", "Starter Deck"];
+export function sealedShelf(cat: Catalog, sealed: readonly SealedLite[], today: string, limit = 4): SealedShelfItem[] {
+  const priced = (s: SealedLite) => s.marketUsd != null || Object.values(s.low).some((v) => v != null);
+  const released = (s: SealedLite) => !s.presale && (s.releasedOn == null || s.releasedOn <= today);
+  const pool = sealed.filter((s) => SHELF_KINDS.includes(s.kind) && released(s) && priced(s));
+  return rankSealed(pool).slice(0, limit).map((s) => ({ s, setCode: s.setId != null ? cat.setById.get(s.setId)?.code ?? null : null }));
 }
 
 /** A tile's payload: only the fields CardTile reads, so the client props stay small. */
@@ -72,6 +86,7 @@ export async function loadHomeData(): Promise<HomeData> {
     nextSet: next ? { name: next.name, code: next.code, slug: next.slug, releasedOn: next.releasedOn } : null,
     newestSetName: newest?.name,
     newestSetCode: newest?.code,
+    sealedShelf: sealedShelf(cat, sealed, new Date().toISOString().slice(0, 10)),
     sealedKinds: SEALED_KINDS.filter((k) => k !== "Promo Pack" && sealed.some((s) => s.kind === k)).slice(0, 8),
   };
 }

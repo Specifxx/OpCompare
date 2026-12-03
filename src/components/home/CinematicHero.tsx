@@ -7,8 +7,8 @@ import { HeroStats } from "./HeroStats";
 import { TrendingChips, type TrendingCard } from "./TrendingChips";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HalloweenDecor } from "./HalloweenDecor";
-import { HeroSparks } from "./HeroSparks";
 import { ChristmasGifts } from "./ChristmasGifts";
+import { MascotGuide } from "@/components/MascotGuide";
 import { ThrillerBarkComing } from "./ThrillerBarkComing";
 import { CreatorsCornerBadge } from "./CreatorsCornerBadge";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
@@ -64,8 +64,7 @@ export function CinematicHero({
     <ParallaxShell>
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
         <div className="op-hero-band absolute inset-0 border-b border-ink-800 bg-ink-950" />
-        {/* The living background (owner, 2026-11-03): motes that part around the pointer, sparks on a click. */}
-        <HeroSparks />
+        {/* The motes canvas (HeroSparks, owner 2026-11-03) went with the 2026-11-27 design pass (globals.css op-ds). */}
         <HalloweenDecor />
       </div>
       {/* Foreground content: its own rail reservation (the band is full-bleed,
@@ -87,7 +86,7 @@ export function CinematicHero({
           <h1 className="mx-auto max-w-4xl text-2xl font-extrabold leading-[1.15] tracking-tight text-white sm:mt-4 sm:text-4xl lg:text-5xl">
             <span className="text-brand-400">One Piece</span> Card Prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
           </h1>
-          <p className="mx-auto mt-2 max-w-2xl text-base text-slate-300 sm:mt-4">
+          <p className="hero-sub mx-auto mt-2 max-w-2xl text-base text-slate-300 sm:mt-4">
             <strong className="block text-base font-semibold text-white sm:text-xl">Buy One Piece cards at the best price</strong>
             <span className="mt-1 block text-sm sm:mt-0 sm:inline sm:text-base">
               Price check any card and find the cheapest place to buy — live One Piece Card Game prices from every {heroAdjective} store we track, plus
@@ -99,12 +98,14 @@ export function CinematicHero({
               <CardSearch size="lg" placeholder="Search any One Piece card or sealed product…" />
             </Suspense>
           </div>
+          {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
+          <MascotGuide examples={["Luffy", "OP-13", "Booster Box"]} fallbackHref="/search?q=" />
           {/* The region chooser, with flags, straight under the search (owner,
               2026-11-02: make it prominent); under the intro on phones. */}
           <CountryHeroToggle />
           <TrendingChips cards={trendingCards} />
           <HeroStats totalCards={totalCards} statsByCountry={statsByCountry} updatedAt={updatedAt} renderedAt={renderedAt} lockCountry={region?.code} />
-          <div className="mt-6 flex flex-col items-center gap-2">
+          <div className="hero-meta mt-6 flex flex-col items-center gap-2">
             <Link
               href="/browse"
               className="tap-link rounded text-sm font-semibold text-slate-300 underline-offset-4 outline-none transition-colors hover:text-brand-400 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400"

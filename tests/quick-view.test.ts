@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import type { CardDetail, OfferRow } from "../src/lib/data";
-import { cardDisplayName, cheapestBuyRow, isPreRelease, marketRows, paidAlternativeRow, quickViewHistory, quickViewPayload, QUICKVIEW_ROWS } from "../src/lib/quick-view";
+import { cardDisplayName, cheapestBuyRow, cheapestPaidRow, isPreRelease, marketRows, paidAlternativeRow, quickViewHistory, quickViewPayload, QUICKVIEW_ROWS } from "../src/lib/quick-view";
 import { planBasket } from "../src/lib/basket";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -54,7 +54,7 @@ function card(offers: OfferRow[], over: Partial<CardDetail> = {}): CardDetail {
   };
 }
 
-test("marketRows: in stock, the market's own currency, cheapest by item price (the board's rule)", () => {
+test("marketRows: in stock, the market's own currency, cheapest by delivered total (the board's rule)", () => {
   const rows = marketRows(
     [
       offer({ source: "store:a", market: "AU", priceCents: 900 }),
@@ -65,7 +65,8 @@ test("marketRows: in stock, the market's own currency, cheapest by item price (t
     ],
     "AU",
   );
-  assert.deepEqual(rows.map((r) => r.source), ["ebay", "store:a"]);
+  // Mobile test report, 2026-12-02, BUG-05: eBay's $8.00 + $9.00 postage ($17.00 delivered) now ranks below store:a's $9.00.
+  assert.deepEqual(rows.map((r) => r.source), ["store:a", "ebay"]);
 });
 
 test("the payload covers all six markets, top rows only, with tagged links and per-market eBay searches", () => {
@@ -106,6 +107,31 @@ test("the payload is small: no card text, no stale or out-of-stock rows", () => 
   assert.ok(!json.includes("Long effect text"));
   assert.ok(!json.includes("store:gone"));
   assert.ok(json.length < 16_000, `payload ${json.length} B`);
+});
+
+test("stale fallback (owner, 2026-12-02): the payload carries the last-known eBay and TCGplayer prices, never as live rows", () => {
+  const old = "2026-09-30T00:00:00.000Z";
+  const p = quickViewPayload(
+    card([
+      offer({ source: "store:a", market: "US", priceCents: 900 }),
+      offer({ source: "ebay", market: "US", priceCents: 50, inStock: false, stale: true, updatedAt: old }),
+      offer({ source: "tcgplayer", market: "US", priceCents: 60, inStock: false, stale: true, updatedAt: old }),
+      offer({ source: "store:gone", market: "US", priceCents: 1, inStock: false }),
+    ]),
+    "2026-10-03",
+  );
+  const us = p.markets.US;
+  assert.deepEqual(us.rows.map((r) => r.source), ["store:a"], "only the live row is a buy row");
+  assert.deepEqual(us.stale?.map((r) => [r.source, r.stale]), [["ebay", true], ["tcgplayer", true]], "cheapest first, marked stale");
+  assert.equal(us.stale?.[0].updatedAt, old, "the last-checked time rides along");
+  assert.equal(us.rows[0].source, "store:a", "the stale rows can never be the cheapest");
+  assert.equal(us.ebayRow, false);
+  // A live row of the same source wins: no stale slot for it.
+  const live = quickViewPayload(
+    card([offer({ source: "ebay", market: "US", priceCents: 50 }), offer({ source: "ebay", market: "US", priceCents: 40, inStock: false, stale: true, updatedAt: old })]),
+    "2026-10-03",
+  ).markets.US;
+  assert.equal(live.stale, undefined);
 });
 
 test("pre-release: a set dated after today", () => {
@@ -269,4 +295,12 @@ test("the popup pins the board's eBay and TCGplayer rows above cheaper stores, t
   assert.equal(us.pinned, 2);
   assert.equal(us.rows.length, QUICKVIEW_ROWS);
   assert.equal(us.count, 8);
+});
+
+test("cheapestPaidRow (the buy bar test's paid arm): the cheapest eBay or TCGplayer row, any gap, only when the cheapest pays nothing", () => {
+  const tcg = (priceCents: number) => offer({ source: "tcgplayer", market: "US", priceCents, url: "https://www.tcgplayer.com/product/1" });
+  const store = (priceCents: number) => offer({ source: "store:a", market: "US", priceCents });
+  assert.equal(cheapestPaidRow([store(1000), tcg(1500)], "US", "/card/x")?.source, "tcgplayer", "past the 20% band still counts");
+  assert.equal(cheapestPaidRow([tcg(900), store(1000)], "US", "/card/x"), null, "the cheapest already pays");
+  assert.equal(cheapestPaidRow([store(1000)], "US", "/card/x"), null, "nothing paid in the market");
 });

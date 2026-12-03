@@ -3,7 +3,11 @@ import { getHomeStats, getSiteStats } from "./data";
 import { MARKETS, type Country } from "./country";
 import { pageOg, pageOgOwnImage } from "./og/meta";
 import {
+  COMPARE_PATH,
   REGION_HOME_PATH,
+  compareDescription,
+  compareHreflang,
+  compareTitle,
   homeDescription,
   homeSocialDescription,
   homeSocialTitle,
@@ -48,6 +52,20 @@ export async function regionMetadata(region: Exclude<Country, "US">): Promise<Me
     title: { absolute: title },
     description,
     alternates: { canonical: path, languages: regionHomeHreflang() },
+    openGraph: pageOg(path, { title, description }),
+  };
+}
+
+export async function compareMetadata(country: Country): Promise<Metadata> {
+  const stats = await liveStats();
+  const path = COMPARE_PATH[country];
+  const s = stats?.statsByCountry[country];
+  const title = compareTitle(country, s?.stores);
+  const description = compareDescription(country, s?.priced, s?.stores);
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path, languages: compareHreflang() },
     openGraph: pageOg(path, { title, description }),
   };
 }

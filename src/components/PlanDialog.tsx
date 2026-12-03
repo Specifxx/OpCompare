@@ -132,7 +132,7 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
               Never overpay for a One Piece card
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Plus and Premium are ad-free. Plus shows every Deal Finder deal in all six markets; Premium also plans which stores to buy your list from. Comparing prices stays free.
+              Plus shows every Deal Finder deal in all six markets; Premium also plans which stores to buy your list from. Comparing prices stays free.
             </p>
 
             <div className="mt-4 max-h-[32vh] overflow-y-auto rounded-lg border border-ink-800">

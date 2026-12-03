@@ -18,7 +18,7 @@ import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
 //     hydration, and both banners' height is reserved from the first client paint (CLS 0). A side with fewer than two tiles keeps its
 //     banner and shows the button alone.
 //   • Calm and native: the site's own card surface, hairline border and slate text; no brand colours, no pop-up, nothing fixed.
-//   • Ad-free for Plus and Premium like every ad (data-ad-placement is hidden under the data-adfree hint).
+//   • Plus and Premium see it like everyone else (owner, 2026-12-02: Premium sees all ads).
 //   • Only these two retailers, every link rel sponsored. Never a store row, a best price, a deal or an alert. One of each per page:
 //     pages place the pair once; articles and the quick views never carry it.
 
@@ -34,7 +34,7 @@ export function inlineTiles(chase: ChaseTile[], country: string): { ebay: Tile[]
 
 // One fetch per page view.
 let inflight: Promise<ChaseTile[] | null> | null = null;
-function load(): Promise<ChaseTile[] | null> {
+export function load(): Promise<ChaseTile[] | null> {
   if (!inflight) {
     inflight = fetch("/api/chase")
       .then((r) => (r.ok ? (r.json() as Promise<ChaseTile[]>) : null))
@@ -86,7 +86,6 @@ export function InlineAds({ page, className = "" }: { page: string; className?: 
   const { country } = useCountry();
   const [chase, setChase] = useState<ChaseTile[] | null | undefined>(undefined);
   useEffect(() => {
-    if (document.documentElement.hasAttribute("data-adfree")) return;
     let live = true;
     load().then((t) => live && setChase(t));
     return () => {

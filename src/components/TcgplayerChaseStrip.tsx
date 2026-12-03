@@ -15,8 +15,7 @@ const SEARCH = "https://www.tcgplayer.com/search/one-piece-card-game/product?pro
  * TCGplayer ads … with the cards there"): the same dearest chase printings as
  * the eBay strip above it, each with its art and TCGplayer's market price,
  * linking to the card on TCGplayer through the Impact link. A real price from
- * the snapshot, never a "cheapest" claim; labelled "Ad"; hidden for ad-free
- * members (data-ad-placement); the disclosure sits right under it. TCGplayer
+ * the snapshot, never a "cheapest" claim; labelled "Ad"; the disclosure sits right under it. TCGplayer
  * Direct does not ship One Piece to Australia (only Magic, Pokémon and
  * Yu-Gi-Oh! singles since 2026-10-07), so outside the US the line just says
  * it is the US marketplace.

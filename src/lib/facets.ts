@@ -117,3 +117,22 @@ export function pageSuffix(pageParam: string | undefined): string {
   const n = parseInt(pageParam ?? "1", 10);
   return Number.isFinite(n) && n > 1 ? `?page=${n}` : "";
 }
+
+/**
+ * Title and description of a /cards/rarity/[rarity] page. Commons and uncommons are searched as "one piece common
+ * cards" (61 impressions, pos 9.1, 1 click in 28 days, Search Console 23 Nov): the searcher wants to know which are
+ * worth anything, so those two lead with the most valuable; the rest keep "Prices & Full List".
+ */
+export function rarityMeta(f: Facet): { title: string; description: string } {
+  if (f.key === "C" || f.key === "UC") {
+    const noun = f.key === "C" ? "Common" : "Uncommon";
+    return {
+      title: `One Piece ${noun} Cards: Most Valuable ${noun}s & Prices`,
+      description: `${f.intro} Every One Piece ${f.label.toLowerCase()} printing, most valuable first, with live prices compared across stores in six markets.`,
+    };
+  }
+  return {
+    title: `One Piece ${f.title} — Prices & Full List`,
+    description: `${f.intro} Every One Piece ${f.label} printing with live prices compared across stores in six markets.`,
+  };
+}

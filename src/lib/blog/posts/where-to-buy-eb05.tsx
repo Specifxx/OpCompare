@@ -47,8 +47,8 @@ export const whereToBuyEb05: Post = {
   minutes: 6,
   faq: [
     {
-      q: "When does One Piece EB05 come out?",
-      a: "Bandai's English product page dates EB05, Extra Booster: One Piece Heroines Edition Vol. 2, 30 October 2026; the Japanese edition is dated 31 October 2026. Every upcoming set is on [the release dates page](/release-dates).",
+      q: "When did One Piece EB05 come out?",
+      a: "It came out on 30 October 2026 in English, by Bandai's English product page for EB05, Extra Booster: One Piece Heroines Edition Vol. 2; the Japanese edition is dated 31 October 2026. Every upcoming set is on [the release dates page](/release-dates).",
     },
     {
       q: "How much does an EB05 booster pack cost?",
@@ -68,12 +68,12 @@ export const whereToBuyEb05: Post = {
     },
     {
       q: "What comes after EB05?",
-      a: "OP-18, The Dominance of God, listed for 20 November 2026. Its pre-order prices are on [the OP18 pre-order board](/op18-preorders), and every later set is on [the release dates page](/release-dates).",
+      a: "OP-18, The Dominance of God, out on 20 November 2026 by Bandai's English product page. Its box and pack prices are on [the OP18 price page](/op18-preorders), and every later set is on [the release dates page](/release-dates).",
     },
   ],
   related: [
     { href: PREORDER_PATH, label: "EB05 pre-order prices" },
-    { href: PREORDER_PAGES.OP18, label: "OP18 pre-order prices" },
+    { href: PREORDER_PAGES.OP18, label: "OP18 booster box prices" },
     { href: "/release-dates", label: "Release dates" },
     { href: "/sealed", label: "Sealed products" },
   ],
@@ -103,6 +103,8 @@ export const whereToBuyEb05: Post = {
     const unlisted = products.filter((s) => COUNTRY_LIST.every((m) => s.low[m.code] == null));
     const marketsWith = COUNTRY_LIST.filter((m) => products.some((s) => s.low[m.code] != null));
     const others = upcomingPreorderPages(cat.sets, today).filter((l) => l.code !== CODE);
+    // The three dearest printings, linked: the chase cards searchers look for by name (Search Recovery, 2026-11-26).
+    const top = cards.filter((x) => x.marketUsd != null).sort(byMarketDesc).slice(0, 3);
     const setLink = <Link href={`/sets/${set.slug}`}>the EB05 card list</Link>;
     const boardLink = (text: string) => <Link href={PREORDER_PATH}>{text}</Link>;
 
@@ -212,6 +214,19 @@ export const whereToBuyEb05: Post = {
                 <p>
                   TCGplayer lists {plural(cards.length, "EB05 printing")} so far, alternate arts counted separately; {setLink} prices each one as stores list
                   it.
+                  {top.length ? (
+                    <>
+                      {" "}
+                      The dearest so far on TCGplayer:{" "}
+                      {top.map((x, i) => (
+                        <span key={x.id}>
+                          {i ? (i === top.length - 1 ? " and " : ", ") : ""}
+                          <Link href={`/card/${x.slug}`}>{x.name}</Link> ({[x.number, money(x.marketUsd!, "US")].filter(Boolean).join(", ")})
+                        </span>
+                      ))}
+                      .
+                    </>
+                  ) : null}
                 </p>
               ) : (
                 <p>No EB05 cards are listed on TCGplayer yet; {setLink} fills in as they are.</p>

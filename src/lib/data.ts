@@ -244,6 +244,8 @@ export interface OfferRow {
   condition: string | null;
   shippingCents: number | null; // eBay only: first shipping option; null = unknown (postage at checkout)
   updatedAt: string;
+  /** Past the 72-hour fresh window (owner, 2026-12-02): the last price we have, with its last-checked time, never the best price. Only eBay and TCGplayer rows are ever stale; a store row that old reads as sold out. */
+  stale?: boolean;
 }
 
 export interface CardDetail {
@@ -594,6 +596,21 @@ export async function getSparklines(ids: number[], days = 30): Promise<Record<nu
       .filter((v): v is number => v != null);
     if (series.length >= 2) out[id] = series.length <= 30 ? series : Array.from({ length: 30 }, (_, i) => series[Math.round((i * (series.length - 1)) / 29)]);
   }
+  return out;
+}
+
+/**
+ * Up to 120 products' last `days` of daily prices (the Black Friday pages' "furthest under their own price" list): the same bucket
+ * files the charts read (each ~50 KB, held by the data cache like every history read).
+ */
+export async function getHistories(ids: number[], days = 40): Promise<Record<number, HistoryPoint[]>> {
+  const want = [...new Set(ids)].slice(0, 120);
+  const buckets = [...new Set(want.map(bucketOf))];
+  const files = await Promise.all(buckets.map((b) => historyFile<BucketFile>(`products/${b}.json`)));
+  const byBucket = new Map(buckets.map((b, i) => [b, files[i]]));
+  const today = dayNum(new Date().toISOString());
+  const out: Record<number, HistoryPoint[]> = {};
+  for (const id of want) out[id] = chartSeries(byBucket.get(bucketOf(id))?.p[String(id)], today, days);
   return out;
 }
 

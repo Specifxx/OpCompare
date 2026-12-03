@@ -110,6 +110,18 @@ export function pageFromPath(pathname: string): string {
   return pathname.split("/")[1] || "home";
 }
 
+/**
+ * The product a buy click is for (owner, 2026-11-26: the eBay pass puts its calls on the products visitors click to buy): the link's
+ * own data-card (a card or sealed slug), else the card or sealed page the click was made on, else null (a list click names none).
+ * Sent as `buy_product { product, region }`, the event RiftCompare's /api/demand/oc counts per product into data/demand.json.
+ */
+export function buyProductKey(card: string | null, pathname: string): string | null {
+  const own = clip(card, 160);
+  if (own && /^[a-z0-9][a-z0-9-]*$/i.test(own)) return own.toLowerCase();
+  const m = /^\/(?:card|sealed)\/([a-z0-9][a-z0-9-]*)\/?$/i.exec(pathname);
+  return m ? m[1].toLowerCase() : null;
+}
+
 /** The event's properties for one clicked link, or null when it carries no retailer. */
 export function buyClickProps(attrs: { retailer: string | null; page: string | null; card: string | null; surface: string | null; href?: string | null }, pathname: string, ctx?: ClickContext): BuyClickProps | null {
   const retailer = clip(attrs.retailer, 60);
@@ -127,4 +139,16 @@ export function buyClickProps(attrs: { retailer: string | null; page: string | n
     if (ctx.gap_pct != null) out.gap_pct = ctx.gap_pct;
   }
   return out;
+}
+
+/**
+ * Vercel Web Analytics silently drops a custom event with more than 16 properties (measured on riftcompare.com, 2026-11-20: 9-16
+ * arrived, 17-19 never did; Rift's card-row buy_click had 19-21 and went uncounted from 18 Nov). Here buy_click has at most 15 (11
+ * from buyClickProps and the 4 A/B arms), so nothing is dropped today; this keeps it that way if a key is added: the first 16 keys go,
+ * in insertion order (the click's own facts first, the arms last). Fold a new arm into an existing key rather than adding one.
+ */
+export const VERCEL_MAX_PROPS = 16;
+export function forVercel<T extends Record<string, unknown>>(props: T): Partial<T> {
+  const kept = Object.entries(props).filter(([, v]) => v !== undefined && v !== null);
+  return Object.fromEntries(kept.slice(0, VERCEL_MAX_PROPS)) as Partial<T>;
 }

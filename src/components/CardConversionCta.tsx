@@ -10,8 +10,7 @@ import { PriceWatchButton } from "./PriceWatchButton";
 // pointer to Deal Finder. OP Compare's watchlist lives in the browser and
 // sends no email yet, so the copy promises only what it does: the card joins
 // the watchlist page and Best Basket. Hidden for Plus/Premium members
-// (who have the tools already, and the heart beside the title); a returning
-// member's oc_adfree hint hides it at first paint (data-ad-placement).
+// (who have the tools already, and the heart beside the title).
 export function CardConversionCta({ cardId, slug, name }: { cardId: number; slug: string; name: string }) {
   const { me } = useMe();
   if (me.tier) return null;

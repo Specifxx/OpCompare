@@ -41,10 +41,20 @@ export function cardTitle(c: CardTitleInput): string {
   const vari = c.variant ? ` (${c.variant})` : "";
   const P = c.printing !== "standard" && c.printing !== "don" ? PRINTING_SHORT[c.printing] ?? c.variant ?? "" : "";
   const printed = P ? ` ${P}` : "";
+  // Before the variant gives way to the one printing word, two shorter forms of it keep what separates two printings that
+  // share it ("Red Super Alternate Art" and "Super Alternate Art" are both Parallel; a Participation Pack and a Winner Pack
+  // are both Promo): "Alternate Art" as "Alt Art", then a long variant's last two words (crawl audit, 2026-11-30).
+  const compact = c.variant ? c.variant.replace(/Alternate Art/g, "Alt Art") : null;
+  const words = compact ? compact.split(/\s+/) : [];
+  const tail = words.length >= 4 ? words.slice(-2).join(" ") : null;
+  const shortVari = compact && compact !== c.variant ? [`${c.name} (${compact})${num} ${word}`, `${c.name} (${compact})${num}`] : [];
+  const tailVari = tail && !/^Alt(ernate)? Art$/i.test(tail) ? [`${c.name} ${tail}${num} ${word}`, `${c.name} ${tail}${num}`] : [];
   const candidates = [
     `${c.name}${vari}${num} ${word} — ${c.setName}`,
     `${c.name}${vari}${num} ${word} — ${c.setCode}`,
     `${c.name}${vari}${num} ${word}`,
+    ...shortVari,
+    ...tailVari,
     `${c.name}${printed}${num} ${word}`,
     `${c.name}${printed}${num}`,
     `${c.name}${num}`,

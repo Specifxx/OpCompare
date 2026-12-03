@@ -28,6 +28,7 @@ test("the footer's always-visible row links every page the brief names, in order
     ["/blog", "Blog"],
     ["/guides", "Guides"],
     ["/tools", "Tools"],
+    ["/compare-one-piece-card-prices", "Compare card prices"],
     ["/about", "About us"],
     ["/editorial-policy", "Editorial policy"],
     ["/methodology", "Methodology"],

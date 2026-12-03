@@ -84,7 +84,7 @@ export default async function DashboardPage() {
             <span
               className={`chip text-[10px] font-bold uppercase tracking-wider ${isFree ? "bg-ink-700 text-slate-300" : isPlus ? "bg-slate-500/15 text-slate-200" : "bg-gold/15 text-gold"}`}
             >
-              {isPlus ? "Plus · ad-free" : tierName}
+              {isPlus ? "Plus" : tierName}
             </span>
           </div>
           <p className="mt-1 text-sm text-slate-400">Your {tierName} hub — tools, portfolio and the market at a glance.</p>

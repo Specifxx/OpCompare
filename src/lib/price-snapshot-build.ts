@@ -174,7 +174,9 @@ export async function buildSnapshot(outDir: string, opts: BuildOptions): Promise
   // until they age out) and the eBay rows: one read of local rows, no carry-over.
   // A store's rows are kept for 14 days (SNAPSHOT_OFFER_KEEP_MS) though the pages show them as sold out
   // after 72 hours: the alert engine tells "sold out" from "its only scraper is down" by looking at rows
-  // that old (lib/alert-price.ts ALERT_OUTAGE_MAX_MS). eBay rows are dropped at 72 hours.
+  // that old (lib/alert-price.ts ALERT_OUTAGE_MAX_MS). eBay and TCGplayer rows are kept the same 14 days;
+  // the read marks them stale past 72 hours (owner, 2026-12-02: keep the last price with its last-checked
+  // time, never the best price, instead of an empty row or a search button).
   const since = new Date(now - SNAPSHOT_OFFER_KEEP_MS);
   const ebaySinceMs = now - SNAPSHOT_FRESH_MS;
   const offerRows = await pub.offer.findMany({
@@ -190,7 +192,8 @@ export async function buildSnapshot(outDir: string, opts: BuildOptions): Promise
   };
   const storeMap = new Map<string, { source: string; market: string; offers: number; inStock: number }>();
   for (const r of offerRows) {
-    if (r.source.startsWith("ebay") && r.updatedAt.getTime() <= ebaySinceMs) continue;
+    // Owner, 2026-12-02: a marketplace row past 72 hours is kept in the snapshot (it is marked stale on read, from
+    // its updatedAt) instead of vanishing: the last price with its last-checked time, never the best price.
     const o: OfferRow = { source: r.source, market: r.market, priceCents: r.priceCents, currency: r.currency, url: r.url, inStock: r.inStock, condition: r.condition, shippingCents: r.shippingCents, updatedAt: r.updatedAt.toISOString() };
     put(byRange, rangeOf(r.productId), r.productId, o);
     if (legacyShards()) put(byShard, shardOf(r.productId), r.productId, o);
@@ -231,9 +234,9 @@ export async function buildSnapshot(outDir: string, opts: BuildOptions): Promise
 
   // ── Last known prices (prices.json.gz `lastKnown`, additive) ──────────────
   // The card page's own rule, on the rows it will read: freshFromSnapshot (a
-  // store row older than 72 hours is sold out, a stale eBay row is gone), then
-  // lastSeen. A market whose page shows "Last seen" gets that figure and day;
-  // the others get the newest priced history day.
+  // store row older than 72 hours is sold out, a stale eBay or TCGplayer row is
+  // the last-known price), then lastSeen. A market whose page shows "Last seen"
+  // gets that figure and day; the others get the newest priced history day.
   let lastKnown: LastKnownFile | null;
   if (carried) {
     lastKnown = carried.table;

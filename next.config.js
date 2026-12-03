@@ -68,6 +68,8 @@ const nextConfig = {
       // browser. Six hours fresh plus a day stale, as the ISR life was. Only pages that read nothing per visitor may be here
       // (tests/card-isr.test.ts).
       ...CDN_PAGES.map((source) => ({ source, headers: [{ key: "Vercel-CDN-Cache-Control", value: CDN_CACHE }] })),
+      // /giveaway rolls to the next round and shows the winner by itself (owner, 2026-12-03): force-dynamic, held six hours by the CDN.
+      { source: "/giveaway", headers: [{ key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=21600, stale-while-revalidate=86400" }] },
     ];
   },
 };

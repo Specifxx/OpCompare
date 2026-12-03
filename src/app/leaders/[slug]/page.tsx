@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import CardQuickLink from "@/components/CardQuickLink";
 import { CardLinkGrid } from "@/components/CardLinkGrid";
 import { CardArt } from "@/components/CardTile";
+import { PriceWatchButton } from "@/components/PriceWatchButton";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { Breadcrumbs, ColorBadge, InShort, SectionHeader, StatTile } from "@/components/ui";
 import { COUNTRIES, MARKETS } from "@/lib/country";
@@ -32,14 +33,24 @@ function findLeader(cat: Catalog, slug: string): { base: CardLite; prints: CardL
   return { base: sorted[0], prints: sorted };
 }
 
+/** "Green " or "Red/Green " ahead of a Leader's name; nothing when the catalogue has no colour. */
+function colorWords(colors: string[]): string {
+  return colors.length ? `${colors.join("/")} ` : "";
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = await getCatalog().catch(() => null);
   const l = cat ? findLeader(cat, params.slug) : null;
   if (!l) return { title: "Leader not found" };
   const slug = leaderSlug(l.base.name, l.base.number);
   return {
-    title: `${l.base.name} ${l.base.number} Leader — Prices, Printings & Cards`,
-    description: `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its life and power, and the cards that share its types.`,
+    // The colour leads the title (2026-11-23, Search Console): searchers name a Leader by colour ("green luffy
+    // leader op18"), and two Leaders can share a name in one set. The deck phrase stays the guide's (2026-10-27).
+    title: `${colorWords(l.base.colors)}${l.base.name} ${l.base.number} Leader — Prices, Printings & Cards`,
+    // A Leader with a deck guide says so (2026-12-02): "leader deck" searches are the page's click source.
+    description: guidesForLeader(l.base.number).length
+      ? `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its deck guide, life and power, and the cards that share its types.`
+      : `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its life and power, and the cards that share its types.`,
     alternates: { canonical: `/leaders/${slug}` },
     openGraph: pageOg(`/leaders/${slug}`),
   };
@@ -140,6 +151,9 @@ export default async function LeaderPage({ params }: Props) {
             <Link href={deckLink} className="btn-ghost">
               Price a deck with this Leader
             </Link>
+            {/* Job C (2026-11-30): this page earns the site's top non-brand clicks and had no way to come back for a
+                price drop. Same account/local watch the card page uses. */}
+            <PriceWatchButton cardId={base.id} slug={base.slug} name={`${base.name} ${base.number ?? ""}`.trim()} variant="full" />
           </div>
         </div>
       </div>

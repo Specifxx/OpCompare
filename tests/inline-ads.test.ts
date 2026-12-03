@@ -33,11 +33,11 @@ test("each banner takes up to four tiles of its own, and a side with fewer than 
   assert.deepEqual(inlineTiles([tile(1)] as never, "UK"), { ebay: [], tcg: [] }, "fewer than two tiles show none");
 });
 
-test("the block is eBay and TCGplayer only, labelled, sponsored, ad-free aware, browser only", () => {
+test("the block is eBay and TCGplayer only, labelled, sponsored, browser only", () => {
   const s = code("src/components/InlineAds.tsx");
   assert.match(s, /^"use client";/);
-  assert.match(s, /data-ad-placement="inline-ads"/, "hidden under the ad-free hint, and the phone dock yields to it");
-  assert.match(s, /hasAttribute\("data-adfree"\)/);
+  assert.match(s, /data-ad-placement="inline-ads"/, "the phone dock yields to it");
+  assert.doesNotMatch(s, /data-adfree/, "members see the block too");
   assert.match(s, />Ad<\/span>/);
   assert.match(s, /data-surface="inline_ads"/);
   assert.match(s, /outboundRel\(\)/);
@@ -69,7 +69,7 @@ test("one block per page, in the right place, never on an article", async () => 
   const layout = read("src/app/layout.tsx");
   assert.ok(layout.indexOf("<FooterAds />") > layout.indexOf("{children}"), "the zone that places the block follows the page's content");
   const { footerMiniAllowed } = await import("../src/components/FooterMiniChase");
-  for (const p of ["/", "/au", "/card/x", "/sealed/x", "/sets/x", "/browse", "/blog/x", "/guides/x", "/account"]) assert.equal(footerMiniAllowed(p), false, p);
+  for (const p of ["/", "/au", "/card/x", "/sealed/x", "/sets/x", "/browse", "/blog/x", "/guides/x", "/admin"]) assert.equal(footerMiniAllowed(p), false, p);
   for (const p of ["/trade", "/tools/best-basket"]) assert.equal(footerMiniAllowed(p), true, p);
 });
 
@@ -78,5 +78,5 @@ test("the old footer leaderboards are gone: the footer zone holds only the one I
   assert.doesNotMatch(src, /AdBox|ebay_search|tcgplayer_footer|ebaySearchUrl|affiliateUrl/, "no eBay or TCGplayer leaderboard box in the footer zone");
   assert.match(src, /<FooterMiniChase\b/, "the zone still places the block on pages that do not mount it");
   assert.match(src, /BANNER_FREE/, "the policy and trust pages stay ad-free");
-  assert.match(src, /data-ad-placement="footer"/, "ad-free members still hide the zone");
+  assert.match(src, /data-ad-placement="footer"/, "the footer zone still places the block");
 });

@@ -139,16 +139,17 @@ test("boardModel: open rows cheapest first with labels, tagged hrefs, eBay and p
     offer({ source: "store:c", market: "UK", priceCents: 700 }),
   ];
   const m = boardModel(offers, "US", { page: "card", ebayQuery: "One Piece Teach OP16-119" });
-  assert.deepEqual(m.rows.map((r) => [r.source, r.priceCents]), [["ebay", 900], ["store:a", 1000], ["store:a", 1100], ["tcgplayer", 1200]]);
-  const [ebay, , , tcg] = m.rows;
+  assert.deepEqual(m.rows.map((r) => [r.source, r.priceCents]), [["store:a", 1000], ["ebay", 900], ["store:a", 1100], ["tcgplayer", 1200]]);
+  // Rows rank by delivered total (owner, 2026-12-02): eBay US$9.00 + US$1.50 postage sits between the two store rows.
+  const [, ebay, , tcg] = m.rows;
   assert.equal(ebay.ebay, true);
   assert.equal(ebay.paid, true);
   assert.match(ebay.href, /campid=/);
   assert.equal(ebay.retailer, "ebay_us");
   assert.match(tcg.href, /\/out\/tcgplayer\?/);
-  assert.equal(m.rows[1].href, "https://shop.example/store:a?utm_source=opcompare&utm_medium=referral&utm_campaign=card", "a store's own URL, with only our utm_source");
-  assert.equal(m.rows[1].ebay, undefined, "empty flags are left out of the payload");
-  assert.match(m.rows[1].played ?? "", /under the cheapest NM here/);
+  assert.equal(m.rows[0].href, "https://shop.example/store:a?utm_source=opcompare&utm_medium=referral&utm_campaign=card", "a store's own URL, with only our utm_source");
+  assert.equal(m.rows[0].ebay, undefined, "empty flags are left out of the payload");
+  assert.match(m.rows[0].played ?? "", /under the cheapest NM here/);
   assert.deepEqual(m.sold.map((s) => [s.source, s.priceCents]), [["store:b", 960]]);
   assert.deepEqual(m.elsewhere, [{ m: "UK", cents: 700 }]);
   assert.match(m.ebaySearch, /ebay\.com\/sch\/.*card-board/);

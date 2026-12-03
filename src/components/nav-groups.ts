@@ -60,6 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       { href: "/guides", label: "Guides", keywords: ["guides", "how to", "tutorials", "explainers", "rarities", "where to buy"] },
       { href: "/blog", label: "Blog", keywords: ["blog", "news", "articles", "posts", "updates", "announcements", "analysis"] },
+      { href: "/giveaway", label: "Giveaway", keywords: ["giveaway", "free", "win", "raffle", "prize", "contest", "op-18", "booster pack"] },
       { href: "/forum", label: "Community forum", keywords: ["forum", "community", "discussion", "talk", "questions"] },
       { href: "/keywords", label: "Keywords glossary", keywords: ["keywords", "glossary", "mechanics", "rules", "rush", "blocker", "banish", "trigger", "double attack", "on play", "what does"] },
       { href: "/authors", label: "Who writes this", keywords: ["authors", "team", "byline", "who writes"] },
@@ -116,7 +117,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/portfolio/sets", label: "Set checklist", keywords: ["set checklist", "master set", "completion", "missing cards", "set progress"] },
       { href: "/dashboard", label: "Dashboard", keywords: ["dashboard", "my account", "overview", "plus", "premium dashboard"] },
       { href: "/alerts", label: "Price Alerts", keywords: ["alerts", "price alerts", "notify me", "notifications", "price drop"] },
-      { href: "/premium", label: "Premium", keywords: ["premium", "plus", "upgrade", "subscription", "pro", "plans", "pricing", "no ads"] },
+      { href: "/premium", label: "Premium", keywords: ["premium", "plus", "upgrade", "subscription", "pro", "plans", "pricing"] },
     ],
   },
   {
@@ -195,6 +196,8 @@ export const RAIL_GROUPS: NavGroup[] = [
 // (tests/header-menus.test.ts). Price browses only (the 2026-10-28 minimal rule). 7 top-level items in the header row.
 export interface HeaderMenu {
   label: string;
+  /** Where a click on the label goes: the section's own page (owner, 2026-11-23). A NAV_GROUPS page. */
+  href: string;
   columns: { title: string; links: { href: string; label: string }[] }[];
 }
 const ALL_NAV_LINKS = NAV_GROUPS.flatMap((g) => g.links);
@@ -208,6 +211,7 @@ function pick(...hrefs: string[]): { href: string; label: string }[] {
 export const HEADER_MENUS: HeaderMenu[] = [
   {
     label: "Singles",
+    href: "/browse",
     columns: [
       { title: "Browse cards by", links: pick("/sets", "/leaders", "/colors", "/cards") },
       { title: "Find a card", links: pick("/browse", "/price-guide", "/graded") },
@@ -215,10 +219,12 @@ export const HEADER_MENUS: HeaderMenu[] = [
   },
   {
     label: "Sealed",
+    href: "/sealed",
     columns: [{ title: "Boxes & packs", links: pick("/sealed", "/preorders", "/release-dates") }],
   },
   {
     label: "Market",
+    href: "/market",
     columns: [
       { title: "Prices", links: pick("/market", "/market/records", "/movers") },
       { title: "Deals", links: pick("/tools/deal-finder", "/stores") },

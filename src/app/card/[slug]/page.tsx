@@ -13,6 +13,7 @@ import { DecksUsingCard } from "@/components/decks/DecksUsingCard";
 import { ShareButton } from "@/components/ShareButton";
 import { CardConversionCta } from "@/components/CardConversionCta";
 import { marketsTableData } from "@/components/CardMarketsTable";
+import { MarketSectionNav } from "@/components/MarketSectionNav";
 import { EbayPanelIntro } from "@/components/EbayPanelIntro";
 import {
   MarketAlertCta,
@@ -62,7 +63,7 @@ import { cardImage } from "@/lib/images";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { headline } from "@/lib/price";
 import { pageOg } from "@/lib/og/meta";
-import { cheapestBuyRow, isPreRelease, paidAlternativeRow } from "@/lib/quick-view";
+import { cheapestBuyRow, cheapestPaidRow, isPreRelease, paidAlternativeRow } from "@/lib/quick-view";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { isStoreSource } from "@/lib/stores";
 import { aliasesFor } from "@/lib/card-aliases";
@@ -245,6 +246,8 @@ export default async function CardPage({ params }: Props) {
     };
   });
   const best = perMarket((m) => cheapestBuyRow(card.offers, m, loc));
+  // The buy bar test (lib/bar-test.ts, from 3 Dec): the cheapest paid row, for the "paid" arm, where the cheapest pays nothing.
+  const paidBest = perMarket((m) => cheapestPaidRow(card.offers, m, loc));
   // The share message per market: the real gap between the cheapest and dearest open row (lib/share-link.ts).
   const shareTexts = perMarket((m) => shareText(title, priceGap(marketRows(card.offers, m).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, m, loc).label }))), (c) => money(c, m)));
   const paidAlt = perMarket((m) => paidAlternativeRow(card.offers, m, loc));
@@ -523,6 +526,8 @@ export default async function CardPage({ params }: Props) {
             </Link>
           </p>
 
+          {/* Jump links (owner, 2026-11-23 UX review, P1 13: long product pages). Plain anchors; no request reads. */}
+          <MarketSectionNav sections={[{ id: "price-comparison", label: "Prices" }, { id: "history", label: "History" }, { id: "faq", label: "Questions" }, { id: "printings", label: "Printings" }]} />
           <MarketNoListings states={noListings} cardId={card.id} name={title} slug={card.slug} setName={card.set.name} setSlug={card.set.slug} preRelease={preRelease} inStockPrintings={inStockPrintings} />
 
           <MarketBoard
@@ -544,7 +549,9 @@ export default async function CardPage({ params }: Props) {
           <MarketReference marketUsd={card.marketUsd} tcgHref={tcgHref} page="card" card={card.slug} />
           {cardText ? <div className="lg:hidden">{cardText}</div> : null}
 
-          <MarketHistory history={historyTuples} live={liveIn} />
+          <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
+            <MarketHistory history={historyTuples} live={liveIn} />
+          </div>
 
           <InlineSignupPrompt surface="card" title="Get the top deals in your market, free" body="A free account shows Deal Finder's three biggest savings in your market right now, and is how you get Plus or Premium when you want them." />
 
@@ -605,7 +612,7 @@ export default async function CardPage({ params }: Props) {
             </div>
           </section>
 
-          <section className="card-surface p-5">
+          <section id="faq" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
             <h2 className="font-bold text-white">Frequently asked questions</h2>
             <dl className="mt-3 space-y-4">
               <MarketFaq faqs={faqs} />
@@ -760,7 +767,7 @@ export default async function CardPage({ params }: Props) {
       <RecentlyViewed className="mt-10" record={{ slug: card.slug, name: card.name, variant: card.variant, setCode: card.set.code, number: card.number, img: card.hasImage ? cardImage.thumb(card.id) : null }} />
 
       <RelatedGuides guides={guides} className="card-surface mt-10 p-5" />
-      <MarketStickyBuyBar best={best} boardId="price-comparison" page="card" slug={card.slug} name={title} cardId={card.id} />
+      <MarketStickyBuyBar best={best} paid={paidBest} boardId="price-comparison" page="card" slug={card.slug} name={title} cardId={card.id} />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
       <InlineAds page="card" className="mt-12" />
     </div>

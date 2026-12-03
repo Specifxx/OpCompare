@@ -157,7 +157,7 @@ test("the four are published as guides at /guides/<slug>, dated 16 October 2026,
   }
   assert.match(post(SLUGS[0]).title(ctx("US")), /Green Luffy/);
   assert.match(post(SLUGS[1]).description, /Carue/, "the Carue spelling is targeted");
-  assert.match(post(SLUGS[3]).title(ctx("US")), /^What Is Rush in One Piece TCG\?/);
+  assert.match(post(SLUGS[3]).title(ctx("US")), /^Rush vs Rush: Character \(OPTCG\)/);
 });
 
 test("no placeholder survives: no [VERIFY], no [live price], no guessed slug, in the sources or the rendered posts", () => {
@@ -317,6 +317,43 @@ test("linked from the pages a reader of OP18 lands on: the set page, the pre-ord
   // One page, one phrase (2026-10-27): a Leader with a deck guide links it up top and leaves "<leader> deck" to the guide.
   assert.match(read("src/app/leaders/[slug]/page.tsx"), /Building the deck\? Read/);
   assert.match(read("src/app/leaders/[slug]/page.tsx"), /deckGuide \? `Cards that share/);
+  // The colour leads a Leader's title ("Green Monkey.D.Luffy OP18-022 Leader …", 2026-11-23); "deck" stays out of it.
+  assert.match(read("src/app/leaders/[slug]/page.tsx"), /title: `\$\{colorWords\(l\.base\.colors\)\}\$\{l\.base\.name\} \$\{l\.base\.number\} Leader — Prices, Printings & Cards`/);
   assert.match(read("src/app/keywords/page.tsx"), /href="\/guides\/one-piece-tcg-keywords-explained"/);
   assert.match(read("src/app/keywords/[slug]/page.tsx"), /href="\/guides\/one-piece-tcg-keywords-explained"/);
+});
+
+test("after OP18's release (2026-11-21): no pre-order wording, the decklist box sends the reader to the deck pricer, never a typed list", () => {
+  const out = SETS.map((s) => (s.code === "OP18" ? { ...s, releasedOn: day(-1) } : s));
+  const sealed = SEALED.map((s) => ({ ...s, presale: false }));
+  for (const slug of SLUGS.slice(0, 3)) {
+    const c = ctx("US", CARDS, out, sealed);
+    const html = render(post(slug), c);
+    assert.doesNotMatch(html, /No decklist yet|pre-order board|Pre-orders:|Pre-order boxes:|pre-order listing|Before release these/, slug);
+    assert.doesNotMatch(html, /official card list has no OP18 cards/, slug);
+    assert.match(html, /reported pre-release text, as TCGplayer listed it on 16 October 2026, before the set came out/, slug);
+    assert.match(html, /Price a [^<]+ decklist/, slug);
+    assert.match(html, /href="\/deck"/, slug);
+    assert.match(html, /href="\/decks"/, slug);
+    assert.match(html, /OP18 box and pack prices/, slug);
+    for (const m of html.matchAll(/href="([^"]+)"/g)) if (m[1].startsWith("/")) assert.ok(resolves(m[1], c.cat), `${slug}: ${m[1]}`);
+  }
+});
+
+test("green Luffy after release: the core link prices the Leader and a playset of each untap card, nothing more; none before release", async () => {
+  const { parseDeckList, decodeList } = await import("../src/lib/deck");
+  const out = SETS.map((s) => (s.code === "OP18" ? { ...s, releasedOn: day(-1) } : s));
+  const sealed = SEALED.map((s) => ({ ...s, presale: false }));
+  const html = render(post(SLUGS[0]), ctx("US", CARDS, out, sealed));
+  const m = /href="\/deck\?list=([^"]+)"/.exec(html);
+  assert.ok(m, "core link");
+  const lines = parseDeckList(decodeList(decodeURIComponent(m![1].replace(/&amp;/g, "&"))));
+  const leader = lines.filter((l) => l.leader);
+  assert.deepEqual(leader.map((l) => [l.number, l.qty]), [["OP18-022", 1]]);
+  const rest = lines.filter((l) => !l.leader);
+  assert.ok(rest.length >= 1 && rest.length <= 4, "the untap cards only");
+  assert.ok(rest.every((l) => l.qty === 4 && ["OP18-024", "OP18-025", "OP18-028", "OP18-031"].includes(l.number!)));
+  assert.match(html, /not a full deck/);
+  const pre = render(post(SLUGS[0]), ctx("US"));
+  assert.doesNotMatch(pre, /href="\/deck\?list=/);
 });

@@ -13,6 +13,8 @@ import {
   shouldAsk,
 } from "@/lib/site-reviews";
 import { RatingForm } from "./RatingForm";
+import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
+import { claimPromptSlot, promptSlotHolder } from "@/lib/prompt-slot";
 
 // The rate-us corner card, mounted once in the root layout. When it asks on
 // its own is lib/site-reviews.ts (never on arrival, after real use or a store
@@ -20,6 +22,9 @@ import { RatingForm } from "./RatingForm";
 // A small card, not a modal: the page stays usable under it, and ✕, Escape
 // and "Not now" all close it.
 
+/** Off (owner, 2026-11-27: "the feedback pop-up … can be taken down … we already have enough feedback"): the card never asks on its
+    own any more; "Rate us" links still open it. */
+const AUTO_ASK = false;
 const SHOW_DELAY_MS = 8_000;
 /** Owner, 2026-11-03: "we don't run ads right now so the least you could do is leave us a review". Shown only while no ad script is on the page, so it is never untrue. */
 export const NO_ADS_LINE = "We don't run banner ads, so if this helped, please leave us a review.";
@@ -50,11 +55,13 @@ function askedThisVisit(): boolean {
   }
 }
 
-/** Another dialog is open, or they are typing: not the moment. */
+/** Another dialog is open, they are typing (or typed in the last 5 s), or another card already had this visit's one prompt
+ *  (owner, 2026-11-23 UX review, P0 1): not the moment. */
 function busy(): boolean {
-  if (document.querySelector('[aria-modal="true"]')) return true;
-  const a = document.activeElement;
-  return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT");
+  watchTyping();
+  if (visitorBusy()) return true;
+  const holder = promptSlotHolder();
+  return !!holder && holder !== "rate-card";
 }
 
 export function RateCard() {
@@ -72,6 +79,7 @@ export function RateCard() {
 
   // Ask on its own after real use.
   useEffect(() => {
+    if (!AUTO_ASK) return;
     if (openRef.current) return;
     const pages = sessionPages(path);
     const ask = () => !askedThisVisit() && shouldAsk(loadState(), Date.now(), window.location.pathname, { pages });
@@ -84,6 +92,7 @@ export function RateCard() {
 
   // The moment it has earned: back from a store tab opened here.
   useEffect(() => {
+    if (!AUTO_ASK) return;
     let armed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const onClick = (e: MouseEvent) => {
@@ -139,6 +148,7 @@ export function RateCard() {
   }, [open]);
 
   function show() {
+    if (!claimPromptSlot("rate-card")) return;
     const s = loadState();
     saveState({ ...s, asks: s.asks + 1 });
     try {

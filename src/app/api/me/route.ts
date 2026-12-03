@@ -44,7 +44,7 @@ export async function GET() {
     {
       user: user ? { name: user.displayName, email: user.email, avatar: user.avatarUrl } : null,
       tier,
-      adFree: tier != null,
+      adFree: false, // Premium and Plus keep the ads (owner, 2026-12-01)
       until: user?.premiumUntil?.toISOString() ?? null,
       admin: user?.isAdmin === true,
       // When the account was made: the Plus/Premium slide-in waits until an

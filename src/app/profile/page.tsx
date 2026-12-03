@@ -5,6 +5,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { SignOutButton } from "@/components/PricingCards";
 import { WelcomeChecklist } from "@/components/WelcomeChecklist";
 import { touchActivity } from "@/lib/activity";
+import { tierOf } from "@/lib/premium";
+import { TIER_NAMES } from "@/lib/plans";
+import { watchedCardIds } from "@/lib/watchlist-server";
+import { closesShort, currentGiveaway, roundState } from "@/lib/giveaway";
+import { profileExtras } from "@/lib/accounts";
+import { ProfileHeader } from "@/components/account/ProfileHeader";
+import type { AvatarPick } from "@/components/account/avatars";
+import { EmailPreferences } from "@/components/EmailPreferences";
 
 // RiftCompare's /profile, ported in wave 2 (2026-10-03): who you are, sign
 // out, the setup checklist, your collection and Account & security (the referral link card was removed with the reward, 2026-10-04). Membership and billing live on
@@ -19,6 +27,18 @@ export default async function ProfilePage() {
   touchActivity(user);
 
   // OAuth only (Google, Discord): both ids are already on the session row.
+  const tier = tierOf(user);
+  const [watching, extras] = await Promise.all([watchedCardIds(user.id).then((r) => r.length).catch(() => null), profileExtras(user.id)]);
+  const giveawayOpen = roundState(currentGiveaway()) === "open";
+  // The four doors (owner, 2026-11-22: "nice profile pages"): each tile is one thing the account holds, linked to its page.
+  const tiles = [
+    { href: "/dashboard", label: "Dashboard", value: "Today", sub: "Alerts, tools and your watchlist" },
+    { href: "/watching", label: "Watching", value: watching == null ? "–" : String(watching), sub: watching ? "cards with your start price" : "Tap ♥ on any card" },
+    { href: "/portfolio", label: "Binder", value: "Collection", sub: "What you own, valued daily" },
+    giveawayOpen
+      ? { href: "/giveaway", label: "Giveaway", value: "Enter free", sub: `${currentGiveaway().prizeShort} · closes ${closesShort()}` }
+      : { href: "/premium", label: "Membership", value: tier ? TIER_NAMES[tier] : "Free", sub: tier ? "Billing and perks" : "See what Premium adds" },
+  ];
   const methods = [
     { label: "Google", on: !!user.googleId },
     { label: "Discord", on: !!user.discordId },
@@ -26,20 +46,30 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="card-surface flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-center gap-4">
-          {user.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatarUrl} alt="Your profile photo" className="h-14 w-14 rounded-full object-cover" referrerPolicy="no-referrer" />
-          ) : (
-            <div className="grid h-14 w-14 place-items-center rounded-full bg-brand-500 text-2xl font-black text-white">{user.displayName.slice(0, 1).toUpperCase()}</div>
-          )}
-          <div>
-            <h1 className="text-xl font-extrabold text-white">{user.displayName}</h1>
-            <p className="text-sm text-slate-400">{user.email}</p>
-          </div>
-        </div>
-        <SignOutButton className="btn-ghost" />
+      <ProfileHeader
+        name={user.displayName}
+        email={user.email}
+        photo={user.avatarUrl}
+        pick={extras.avatarPick as AvatarPick}
+        memberSince={extras.createdAt ? extras.createdAt.toISOString() : null}
+        activeDays={extras.activeDays}
+        watching={watching}
+        plan={tier ? TIER_NAMES[tier] : "Free"}
+        premium={!!tier}
+        actions={<SignOutButton className="btn-ghost" />}
+      />
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((t) => (
+          <Link key={t.href} href={t.href} className="card-surface group flex min-h-[7.5rem] flex-col p-4 transition hover:border-brand-500/60">
+            <span className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-400">
+              {t.label}
+              <span aria-hidden className="text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-white">→</span>
+            </span>
+            <span className="mt-2 font-display text-xl font-extrabold text-white">{t.value}</span>
+            <span className="mt-auto pt-1 text-xs text-slate-400">{t.sub}</span>
+          </Link>
+        ))}
       </div>
 
       <WelcomeChecklist />
@@ -47,6 +77,8 @@ export default async function ProfilePage() {
       {/* #collection — the collection-alerts track's MyCollection renders here
           once it lands (wave2-plan, Track 2 item 17). */}
       <div id="collection" />
+
+      <EmailPreferences />
 
       <div className="card-surface mt-5 p-5">
         <h2 className="font-bold text-white">Account &amp; security</h2>

@@ -15,8 +15,7 @@ const fmt = (cents: number, cur: string) => `${symbolFor(cur)}${(cents / 100).to
  * the visitor's market (price, image from eBay) when the script-side eBay pass
  * has a fresh one, and otherwise the card's art with an affiliate eBay SEARCH
  * link, so the strip is useful before the eBay keys exist. Client-side market
- * pick keeps the host pages static. Never calls eBay; labelled "Ad"; hidden for
- * ad-free members (data-ad-placement); the disclosure sits right under it.
+ * pick keeps the host pages static. Never calls eBay; labelled "Ad"; the disclosure sits right under it.
  */
 export function EbayChaseStrip({
   tiles,
