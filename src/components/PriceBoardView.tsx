@@ -182,6 +182,7 @@ export function PriceBoardView({
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
                   <TcgSaleChip />
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
@@ -206,6 +207,7 @@ export function PriceBoardView({
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
                   <TcgSaleChip />
                   <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
                 </p>
@@ -233,6 +235,7 @@ export function PriceBoardView({
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
                   <TcgSaleChip />
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
