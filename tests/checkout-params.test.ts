@@ -41,8 +41,8 @@ test("the route validates both before Stripe sees them, and records the start", 
   assert.match(admin, /Started checkout by surface/);
 });
 
-test("the 14-day trial: a first-time buyer gets it, an earlier Stripe customer never does", () => {
-  assert.equal(checkoutParams(base).subscription_data.trial_period_days, 14);
+test("no trial since 2026-12-03: checkout charges the plan at once, for a first-time buyer too", () => {
+  assert.equal("trial_period_days" in checkoutParams(base).subscription_data, false);
   const again = checkoutParams({ ...base, user: { ...base.user, stripeCustomerId: "cus_1" } });
   assert.equal("trial_period_days" in again.subscription_data, false);
 });

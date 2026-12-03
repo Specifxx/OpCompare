@@ -10,7 +10,7 @@ import { PremiumPlans } from "./PremiumPlans";
 
 export const metadata: Metadata = {
   title: "Plus & Premium — Every Deal, a Store Plan for Your List",
-  description: `Comparing One Piece card prices on ${SITE_NAME} is free. 14 days free the first time. Plus (${planPrice("plus", "month")}/mo) shows every Deal Finder deal; Premium (${planPrice("premium", "month")}/mo) plans which stores to buy your list from.`,
+  description: `Comparing One Piece card prices on ${SITE_NAME} is free. Plus (${planPrice("plus", "month")}/mo) shows every Deal Finder deal; Premium (${planPrice("premium", "month")}/mo) plans which stores to buy your list from.`,
   alternates: { canonical: "/premium" },
   openGraph: pageOg("/premium"),
 };
@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial?",
-    a: "Yes, 14 days on Plus or Premium the first time you subscribe. Stripe takes your card at checkout and charges nothing until day 15; cancel before then from your account page and you pay nothing.",
+    a: "No. Plus and Premium are charged when you subscribe, and you can cancel any time from your account page and keep access to the end of the period you paid for. Anyone already in a trial keeps it to the end.",
   },
   {
     q: "How do I cancel?",
@@ -79,7 +79,7 @@ export default function Premium() {
       />
       <Breadcrumbs trail={[{ name: "Plus & Premium" }]} />
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-gold">First time? 14 days free · cancel any time</p>
+        <p className="text-[11px] font-bold uppercase tracking-widest text-gold">Cancel any time from your account page</p>
         <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">Your binder, its value, and every deal.</h1>
         <p className="mt-1.5 text-sm text-slate-300 sm:text-[15px]">
           Comparing prices is free, and so is your binder. Plus adds price watches and an unlimited binder; Premium plans which stores to buy your list from.

@@ -1,6 +1,6 @@
 // The Stripe Checkout Session for a subscription, as a pure function so
 // tests/premium.test.ts and tests/checkout-params.test.ts can pin it. Ported
-// from RiftCompare without its intro-offer branch; the trial came back on 2026-11-19 (TRIAL_DAYS).
+// from RiftCompare without its intro-offer branch; the trial came back on 2026-11-19 and went again on 2026-12-03 (TRIAL_DAYS = 0).
 //
 // Wave 2 (2026-10-03): checkout ATTRIBUTION and the RETURN PATH. `surface` (the
 // wall, nudge or limit that sent the buyer, validated by isPlanClickSurface)
@@ -10,11 +10,11 @@
 import { STRIPE_SITE, TIER_NAMES, type Interval, type Tier } from "./plans";
 
 /**
- * The free trial (owner, 2026-11-19: Premium "very easy to get … a free trial", reversing "Premium: ported, minus the trial"): 14 days,
- * card taken by Stripe Checkout, charged on day 15 unless cancelled. Only for a buyer who has never been a Stripe customer of ours (no
- * stripeCustomerId), so one person gets one trial. `trialing` already entitles (stripe-entitlement.ts ENTITLED_STATUSES).
+ * NO TRIAL since 2026-12-03 (owner: the trial converted badly and the free 3-day pass already gives a taste, so "just get rid of
+ * the trial"). It was 14 days, card taken by Stripe Checkout, from 2026-11-19. 0 means checkout charges the plan at once. Trials
+ * already running live on their Stripe subscriptions and are untouched (`trialing` still entitles, stripe-entitlement.ts).
  */
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 0;
 
 export interface CheckoutInput {
   priceId: string;
@@ -42,7 +42,7 @@ export function checkoutParams(i: CheckoutInput) {
     subscription_data: {
       metadata: meta,
       description: `OP Compare ${TIER_NAMES[i.tier]}`,
-      ...(i.user.stripeCustomerId ? {} : { trial_period_days: TRIAL_DAYS }),
+      ...(TRIAL_DAYS > 0 && !i.user.stripeCustomerId ? { trial_period_days: TRIAL_DAYS } : {}),
     },
     allow_promotion_codes: true,
     success_url: `${i.siteUrl}/premium/welcome?session_id={CHECKOUT_SESSION_ID}${backQ}`,

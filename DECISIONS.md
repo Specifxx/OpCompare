@@ -5571,3 +5571,10 @@ RiftCompare's `GIVEAWAYS` entries. The next round opens 15 Dec 2026 00:00 Sydney
 
 Revision, same day (owner, 2026-12-03): this site runs NO next giveaway (it is not doing well). `GIVEAWAY_ROUNDS` holds only the December round, so
 the page keeps showing its winner and the timeline after the close, and `nextGiveaway()` is null. RiftCompare still draws and runs the claim flow.
+
+## 2026-12-03: OP Compare's 14-day Premium trial is off (owner)
+
+Owner, 3 Dec: the trial converts poorly and the emailed 3-day pass already gives a taste, so the trial goes (RiftCompare's
+growth report that day: network-wide 32 trials started, 11 paid, a small sample; OP has had 0 Stripe subscriptions to date).
+`TRIAL_DAYS` in `lib/checkout-params.ts` is 0, so checkout charges the plan at once; the `/premium` FAQ and heading say so.
+Trials already running stay on their Stripe subscriptions (`trialing` still entitles). Prices and the pass are unchanged.
