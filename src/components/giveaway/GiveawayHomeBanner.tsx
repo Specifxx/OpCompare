@@ -1,8 +1,9 @@
-import { GIVEAWAY as G, giveawayState } from "@/lib/giveaway";
+import { currentGiveaway, giveawayState, closesShort } from "@/lib/giveaway";
 
 // The home page's giveaway banner (owner, 2026-11-22: "feature it on our homepage"). Shown only while entries are open; the page's
 // CDN copy lasts a day, so it can outlive the close by a day at most, and /giveaway then says entries have closed.
 export function GiveawayHomeBanner() {
+  const G = currentGiveaway();
   if (giveawayState() !== "open") return null;
   return (
     <a
@@ -12,7 +13,7 @@ export function GiveawayHomeBanner() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={G.imageUrl} alt={G.prize} width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg bg-white object-contain p-1" />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-gold">Free giveaway · worldwide · closes 14 Dec</span>
+        <span className="block text-xs font-semibold uppercase tracking-wide text-gold">Free giveaway · worldwide · closes {closesShort()}</span>
         <span className="block font-semibold">{G.title}</span>
         <span className="mt-0.5 block text-sm opacity-80">Free: confirm your email. 50 points free, +5 every day you check in, +25 for each friend.</span>
       </span>

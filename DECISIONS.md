@@ -5560,6 +5560,18 @@ feedback, embed, trade, alerts, premium, pull tracker, demand, daily, keywords i
 Every URL stays live and linked. Don't add new page types until impressions recover; read again 17 Dec. Reverse by
 removing `PRUNED_ROBOTS` and `UNLISTED_UTILITY`. `tests/pruned.test.ts`.
 
+## 2026-12-03: Giveaway rounds, winners spotlight and next giveaway (OP)
+
+Owner (2026-12-03): winners get a spotlight, the next giveaway starts as soon as this one closes, and the rules say what happens
+if a winner does not reply. RiftCompare holds the entries, the draw, the claim form and the automatic redraws (TCGEmpire PR "Giveaway
+winners spotlight..."); this site keeps a copy of the rounds (`GIVEAWAY`, `GIVEAWAY_NEXT`, `currentGiveaway` in `lib/giveaway.ts`) that must match
+RiftCompare's `GIVEAWAYS` entries. The next round opens 15 Dec 2026 00:00 Sydney, closes 14 Feb 2027 23:59, drawn 15 Feb. `/giveaway` is now
+`force-dynamic` with a six-hour CDN header (`next.config.js`) so it rolls over and shows the winner (read from RiftCompare's
+`/api/giveaway/winners`, chosen name only) without a deploy. Never show an address, email or real name there.
+
+Revision, same day (owner, 2026-12-03): this site runs NO next giveaway (it is not doing well). `GIVEAWAY_ROUNDS` holds only the December round, so
+the page keeps showing its winner and the timeline after the close, and `nextGiveaway()` is null. RiftCompare still draws and runs the claim flow.
+
 ## 2026-12-03: OP Compare's 14-day Premium trial is off (owner)
 
 Owner, 3 Dec: the trial converts poorly and the emailed 3-day pass already gives a taste, so the trial goes (RiftCompare's
