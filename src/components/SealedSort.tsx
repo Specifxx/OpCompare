@@ -2,16 +2,32 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { SEALED_SORTS } from "@/lib/sealed-query";
+import { usePlanDialog } from "@/components/PlanProvider";
+import { useMe } from "@/lib/use-me";
 
 // The /sealed sort select (RiftCompare's SealedSort), on OP's `sort` values.
 export function SealedSort() {
   const router = useRouter();
   const params = useSearchParams();
   const current = params.get("sort") ?? "featured";
+  // "Most under TCGplayer market" is Premium's (owner, 2026-12-03): visible with a padlock for everyone else; choosing it opens the
+  // plan dialog on gate:sealed-under-market (upgrade measured per surface). Until /api/me has answered nobody sees a lock.
+  const dialog = usePlanDialog();
+  const { me, loaded } = useMe();
+  const lockedUi = loaded && !me.tier;
+  const shown = current === "under-market" && !me.tier && loaded ? "featured" : current;
   return (
     <select
-      value={current in SEALED_SORTS ? current : "featured"}
+      value={shown in SEALED_SORTS ? shown : "featured"}
       onChange={(e) => {
+        if (e.target.value === "under-market") {
+          if (!loaded) return;
+          if (!me.tier) {
+            if (dialog) dialog.open("gate:sealed-under-market", { tier: "plus" });
+            else window.location.assign("/premium");
+            return;
+          }
+        }
         const next = new URLSearchParams(Array.from(params.entries()));
         next.delete("page");
         if (e.target.value !== "featured") next.set("sort", e.target.value);
@@ -24,7 +40,7 @@ export function SealedSort() {
     >
       {(Object.entries(SEALED_SORTS) as [string, string][]).map(([v, l]) => (
         <option key={v} value={v}>
-          Sort: {l}
+          Sort: {l}{v === "under-market" && lockedUi ? " · Premium" : ""}
         </option>
       ))}
     </select>

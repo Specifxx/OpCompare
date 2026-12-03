@@ -27,8 +27,8 @@ const row = (prefix: string) => {
   return r!;
 };
 
-test("seventeen rows, RiftCompare's order, no ad-free row (owner, 2026-12-01)", () => {
-  assert.equal(TIER_COMPARISON.length, 17);
+test("eighteen rows, RiftCompare's order plus the advanced sealed sort (owner, 2026-12-03), no ad-free row (owner, 2026-12-01)", () => {
+  assert.equal(TIER_COMPARISON.length, 18);
   assert.deepEqual(
     TIER_COMPARISON.map((r) => r.feature.split(" — ")[0]),
     [
@@ -49,6 +49,7 @@ test("seventeen rows, RiftCompare's order, no ad-free row (owner, 2026-12-01)", 
       "Demand Finder",
       "Sealed watches",
       "Deck price watch",
+      "Advanced sealed sort",
     ],
   );
   assert.ok(!TIER_COMPARISON.some((r) => /Riftbound|RiftCompare|Riot/.test(r.feature)));
