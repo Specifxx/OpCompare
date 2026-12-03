@@ -5578,3 +5578,11 @@ Owner, 3 Dec: the trial converts poorly and the emailed 3-day pass already gives
 growth report that day: network-wide 32 trials started, 11 paid, a small sample; OP has had 0 Stripe subscriptions to date).
 `TRIAL_DAYS` in `lib/checkout-params.ts` is 0, so checkout charges the plan at once; the `/premium` FAQ and heading say so.
 Trials already running stay on their Stripe subscriptions (`trialing` still entitles). Prices and the pass are unchanged.
+
+## 2026-12-03: "Most under TCGplayer market" sort is Premium (owner), visible and padlocked
+
+Owner: make the advanced filters users asked for Premium on every site. On /sealed the **Most under TCGplayer market** sort is Plus/Premium's (any paid tier). A free or signed-out visitor sees it in the sort list marked "Premium"; choosing it opens the plan dialog on `gate:sealed-under-market` (the surface rides into checkout, so the purchase is attributed) and the sort does not change. Nothing opens on page load; until `/api/me` has answered nobody sees the mark.
+
+- **Free and unchanged:** every price row, the cheapest price, Featured, price both ways, per pack, newest, name, and every filter. The Deal Finder's own gates are untouched.
+- **Limit, said plainly:** /sealed sorts on the server from `?sort=`, a cached page that reads no session (egress rules), so the gate is the control, not the URL: a hand-typed `?sort=under-market` still sorts. Making it a hard gate needs a session read on a cached page, which this repo does not do.
+- /premium and the dialog list it through `TIER_COMPARISON`.

@@ -104,6 +104,8 @@ export const TIER_COMPARISON: TierRow[] = [
   { feature: "Demand Finder — most searched & viewed cards", account: `Top ${FREE_DEMAND_ROWS} searched`, plus: `Top ${FREE_DEMAND_ROWS} searched`, premium: true },
   { feature: `Sealed watches — restock and price alerts, checked ${SEALED_CHECK_CADENCE}`, account: false, plus: `Up to ${SEALED_WATCH_LIMIT_PLUS}`, premium: "Unlimited" },
   { feature: "Deck price watch — an alert when a deck's delivered total drops", account: false, plus: false, premium: true },
+  // 2026-12-03 (owner): the advanced sealed sort, visible and padlocked for free accounts (components/SealedSort.tsx).
+  { feature: "Advanced sealed sort — Most under TCGplayer market", account: false, plus: true, premium: true },
   // Kept LAST (RiftCompare): the most broadly understood reason to pay at all.
 ];
 
