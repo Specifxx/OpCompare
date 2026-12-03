@@ -44,7 +44,15 @@ export function railTiles(tiles: ChaseTile[], country: string, where: "inline" |
   return { ebay, tcg };
 }
 
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
+export const PHONE_DOCK_ADS_ON = false;
+
 export function PhoneDockAds() {
+  if (!PHONE_DOCK_ADS_ON) return null;
+  return <PhoneDockAdsOn />;
+}
+
+function PhoneDockAdsOn() {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia(`(min-width: ${MIN_WIDTH}px)`);

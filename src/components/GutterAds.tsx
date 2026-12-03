@@ -28,7 +28,15 @@ export function pastBanner<T>(tiles: T[]): T[] {
   return (rest.length >= MAX / 2 ? rest : tiles).slice(0, MAX);
 }
 
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
+export const GUTTER_ADS_ON = false;
+
 export function GutterAds() {
+  if (!GUTTER_ADS_ON) return null;
+  return <GutterAdsOn />;
+}
+
+function GutterAdsOn() {
   const { country } = useCountry();
   const [wide, setWide] = useState(false);
   const [chase, setChase] = useState<ChaseTile[] | null>(null);
