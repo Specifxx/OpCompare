@@ -81,7 +81,15 @@ function Banner({ brand, tag, headline, cta, ctaHref, ctaRetailer, tiles, note, 
   );
 }
 
-export function InlineAds({ page, className = "" }: { page: string; className?: string }) {
+/** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
+export const INLINE_ADS_ON = false;
+
+export function InlineAds(props: { page: string; className?: string }) {
+  if (!INLINE_ADS_ON) return null;
+  return <InlineAdsOn {...props} />;
+}
+
+function InlineAdsOn({ page, className = "" }: { page: string; className?: string }) {
   useEffect(() => applyAdLook(), []);
   const { country } = useCountry();
   const [chase, setChase] = useState<ChaseTile[] | null | undefined>(undefined);
