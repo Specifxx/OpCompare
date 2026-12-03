@@ -5547,3 +5547,15 @@ whether eBay earns more, so it is 50/50 by visitor, not a switch (RiftCompare DE
   `ebay_empty`. The last-day Cyber Monday card is never part of it.
 - Measured with `popup_shown {arm, site, market}` and `popup_click {arm, site, kind}` (3 properties each) and the networks' own
   custom id per placement; read on 6 Dec (first) and 10 Dec (earnings per exposed visitor). Keep eBay: `popupArm()` returns `ebay`.
+
+## 2026-12-03 — Prune the thinnest templates from Google after the site-wide demotion
+
+OP Compare fell from about 400 Google impressions a day to about 8 from 20 Nov 2026: it now shows for its own name only.
+Top pages (/leaders/monkey-d-luffy-op18-022, 17 impressions a day) went "Crawled - currently not indexed" without a recrawl,
+and there is no manual action, so this is a site-wide quality verdict on a six-week-old domain. 47% of the 1,337 sitemap
+URLs earned no impression in 90 days (TCGEmpire maintenance task `gsc-trend`). Owner's standing rule (take the
+recommended option; reversible): trait hubs, keyword pages and printing facets, the templates that earned least, are
+now noindex,follow and out of the sitemap (`src/lib/pruned.ts`), and thirteen utility pages (suggest a store, partners,
+feedback, embed, trade, alerts, premium, pull tracker, demand, daily, keywords index, authors, support) leave the sitemap.
+Every URL stays live and linked. Don't add new page types until impressions recover; read again 17 Dec. Reverse by
+removing `PRUNED_ROBOTS` and `UNLISTED_UTILITY`. `tests/pruned.test.ts`.
