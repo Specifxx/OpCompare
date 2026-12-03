@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRUNED_ROBOTS } from "@/lib/pruned";
 import { notFound } from "next/navigation";
 import { CardFacetPage } from "@/components/CardFacetPage";
 import { getCatalog } from "@/lib/data";
@@ -16,6 +17,7 @@ export function generateMetadata({ params, searchParams }: Props): Metadata {
   return {
     title: `One Piece ${f.title} — Prices & Full List`,
     description: `${f.intro} Every One Piece ${f.label} printing with live prices compared across stores in six markets.`,
+    robots: PRUNED_ROBOTS,
     alternates: { canonical: `/cards/printing/${f.slug}${pageSuffix(searchParams.page)}` },
     openGraph: pageOg(`/cards/printing/${f.slug}${pageSuffix(searchParams.page)}`),
   };
