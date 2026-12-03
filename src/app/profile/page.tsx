@@ -8,7 +8,7 @@ import { touchActivity } from "@/lib/activity";
 import { tierOf } from "@/lib/premium";
 import { TIER_NAMES } from "@/lib/plans";
 import { watchedCardIds } from "@/lib/watchlist-server";
-import { GIVEAWAY, giveawayState } from "@/lib/giveaway";
+import { closesShort, currentGiveaway, roundState } from "@/lib/giveaway";
 import { profileExtras } from "@/lib/accounts";
 import { ProfileHeader } from "@/components/account/ProfileHeader";
 import type { AvatarPick } from "@/components/account/avatars";
@@ -29,14 +29,14 @@ export default async function ProfilePage() {
   // OAuth only (Google, Discord): both ids are already on the session row.
   const tier = tierOf(user);
   const [watching, extras] = await Promise.all([watchedCardIds(user.id).then((r) => r.length).catch(() => null), profileExtras(user.id)]);
-  const giveawayOpen = giveawayState() === "open";
+  const giveawayOpen = roundState(currentGiveaway()) === "open";
   // The four doors (owner, 2026-11-22: "nice profile pages"): each tile is one thing the account holds, linked to its page.
   const tiles = [
     { href: "/dashboard", label: "Dashboard", value: "Today", sub: "Alerts, tools and your watchlist" },
     { href: "/watching", label: "Watching", value: watching == null ? "–" : String(watching), sub: watching ? "cards with your start price" : "Tap ♥ on any card" },
     { href: "/portfolio", label: "Binder", value: "Collection", sub: "What you own, valued daily" },
     giveawayOpen
-      ? { href: "/giveaway", label: "Giveaway", value: "Enter free", sub: `${GIVEAWAY.prizeShort} · closes 14 Dec` }
+      ? { href: "/giveaway", label: "Giveaway", value: "Enter free", sub: `${currentGiveaway().prizeShort} · closes ${closesShort()}` }
       : { href: "/premium", label: "Membership", value: tier ? TIER_NAMES[tier] : "Free", sub: tier ? "Billing and perks" : "See what Premium adds" },
   ];
   const methods = [

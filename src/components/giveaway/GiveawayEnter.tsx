@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
-import { GIVEAWAY_SERVICE, giveawayState } from "@/lib/giveaway";
+import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 
 // OP Compare's adapter for the entry panel (owner, 2026-11-22). OP Compare's accounts are its own, so the giveaway confirms the
 // entrant's email through RiftCompare, which runs the draw: the form asks RiftCompare to mail a link back to /giveaway#c=<code>,
@@ -115,7 +115,7 @@ export function GiveawayEnter() {
   return (
     <GiveawayPanel
       api={api}
-      closesText="14 Dec, 11:59 pm Sydney"
+      closesText={closesLine()}
       watchHint={null}
       signIn={<EmailForm />}
       after={
