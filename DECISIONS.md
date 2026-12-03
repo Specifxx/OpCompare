@@ -5559,3 +5559,10 @@ now noindex,follow and out of the sitemap (`src/lib/pruned.ts`), and thirteen ut
 feedback, embed, trade, alerts, premium, pull tracker, demand, daily, keywords index, authors, support) leave the sitemap.
 Every URL stays live and linked. Don't add new page types until impressions recover; read again 17 Dec. Reverse by
 removing `PRUNED_ROBOTS` and `UNLISTED_UTILITY`. `tests/pruned.test.ts`.
+
+## 2026-12-03: OP Compare's 14-day Premium trial is off (owner)
+
+Owner, 3 Dec: the trial converts poorly and the emailed 3-day pass already gives a taste, so the trial goes (RiftCompare's
+growth report that day: network-wide 32 trials started, 11 paid, a small sample; OP has had 0 Stripe subscriptions to date).
+`TRIAL_DAYS` in `lib/checkout-params.ts` is 0, so checkout charges the plan at once; the `/premium` FAQ and heading say so.
+Trials already running stay on their Stripe subscriptions (`trialing` still entitles). Prices and the pass are unchanged.
