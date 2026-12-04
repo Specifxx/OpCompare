@@ -21,6 +21,7 @@ import {
   matchStoreProduct,
   foreignByTags,
   isEventListing,
+  isFrenchEventWords,
   plausibleSealedPrice,
   plausibleSinglePrice,
   sealedPriceFloors,
@@ -811,12 +812,31 @@ test("an event entry is never a product, on any path (BeachesTCG lists one in it
   assert.equal(isEventListing("One Piece Store Tournaments Sundays @ 1:00pm"), true);
   assert.equal(isEventListing("Beaches TCG League Challenge - 10am Start - Rego Open 9am - 1 November"), true);
   assert.equal(isEventListing("Riftbound 1v1 Nexus Nights", "Event Entry"), true);
+  // gamesavenue.fr (2026-12-04), its handle "tournoi-one-piece-card-game-st37-38-event-samedi-19-decembre-a-16h", was
+  // priced on the ST-37 starter deck at EUR 20: a French day or time says event too.
+  assert.equal(isEventListing("Tournoi One Piece Card Game ST37/38 Event - Samedi 19 décembre à 16h"), true);
+  assert.equal(isEventListing("Tournoi One Piece - samedi 19 décembre"), true);
+  assert.equal(isEventListing("Tournoi OP-14 14h30"), true);
+  assert.deepEqual(
+    matchStoreProduct("Tournoi One Piece Card Game ST37/38", [], ix, { handle: "tournoi-one-piece-card-game-st37-38-event-samedi-19-decembre-a-16h" }),
+    { miss: "event" },
+    "the day in the handle alone says so",
+  );
+  assert.deepEqual(matchStoreProduct("Tournoi One Piece OP-14", [], ix, { handle: "tournoi-one-piece-op14-a-16h" }), { miss: "event" }, "a time in the handle");
+  assert.equal(isEventListing("Tournoi One Piece ST-37 (à 16h)"), true);
+  assert.equal(isEventListing("Tournoi OP14 -à 16h30"), true);
+  // Not an event: an English "pm" in a handle, and words that only contain the letters.
+  assert.equal(isFrenchEventWords("one piece op 09 4 pm promo"), false);
+  assert.equal(isFrenchEventWords("one piece display op 14 fr"), false);
+  assert.equal(isEventListing("Gamma 16h Booster"), false);
   // A booster box named in an entry's title stays an entry.
   assert.deepEqual(matchStoreProduct("OP-13 Booster Box Battle - Sat 1:00 PM", [], ix), { miss: "event" });
   assert.deepEqual(matchStoreProduct("OP-13 Booster Box Draft", [], ix, { productType: "Tournament Entry" }), { miss: "event" });
   // Not an event: product types and titles stores really use, and release-event PRINTINGS.
   assert.equal(isEventListing("Royal Blood OP-10 - Booster Box", "One Piece"), false);
   assert.equal(isEventListing("Op13 booster box English", ""), false);
+  assert.equal(isEventListing("One Piece Card Game - Display 24 boosters OP-14 - FR"), false);
+  assert.equal(isEventListing("Starter Deck ST-21 Gear 5 - Deck de démarrage"), false);
   assert.equal(isEventListing("Monet - Legacy of the Master Release Event Cards Foil", "Event Pack"), false);
   assert.ok("id" in matchStoreProduct("Shanks (OP12-007) [Legacy of the Master]", [], ix));
 });

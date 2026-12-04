@@ -5626,3 +5626,11 @@ So `offerBarDue` (lib/offer-calendar.ts) now decides whether the bar shows at al
 on a named sale day (Black Friday, Cyber Monday, Boxing Day), or, on a TCGplayer site, while TCGplayer's Christmas
 order-by date is still ahead. Any other day there is no bar. `offerBarPaid` allows the paid button only beside that
 order-by date. The TCGplayer sale card (pop-up) is unchanged. This replaces the 28 Nov rule that the bar runs all year.
+
+## 2026-12-04: a French event entry is an event too
+
+Games Avenue (gamesavenue.fr) listed a tournament entry, "tournoi-one-piece-card-game-st37-38-event-samedi-19-decembre-a-16h",
+in its One Piece collection, and it was priced on the ST-37 starter deck at EUR 20 (here and, through the snapshot, on TCG
+Prices). `isEventListing` read only English times ("1:00 PM"). It now also reads the French ones ("à 16h", "14h30") and a
+French weekday with a day number ("samedi 19"), in the title or in the handle. Refuse-only, with the real title in
+`tests/match.test.ts`.
