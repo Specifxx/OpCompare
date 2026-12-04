@@ -850,12 +850,16 @@ const EVENT_PRODUCT_TYPE = /^(?:(?:event|tournament)s?\s+(?:entry|entries|ticket
 const TIME_OF_DAY = /\b\d{1,2}(?::[0-5]\d)?\s?[ap]\.?m\b/i;
 // The French way to state an event's time and day (Games Avenue, gamesavenue.fr, 2026-12-04: "Tournoi One Piece
 // Card Game ST37/38 Event - Samedi 19 décembre à 16h", priced on the ST-37 deck): "à 16h", "14h30", "samedi 19".
-const FRENCH_TIME = /(?:^|\s)à\s?(?:[01]?\d|2[0-3])\s?h(?:[0-5]\d)?\b|\b(?:[01]?\d|2[0-3])h[0-5]\d\b/i;
+// A handle drops the accent ("a-16h"), so "a" is read too, never inside a word.
+const FRENCH_TIME = /(?:^|[^\p{L}\d])[aà]\s?(?:[01]?\d|2[0-3])\s?h(?:[0-5]\d)?(?![\p{L}\d])|(?<![\p{L}\d])(?:[01]?\d|2[0-3])h[0-5]\d(?![\p{L}\d])/iu;
 const FRENCH_DAY = /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+\d{1,2}\b/i;
 
 export function isEventListing(title: string, productType?: string | null): boolean {
-  return EVENT_PRODUCT_TYPE.test((productType ?? "").trim()) || TIME_OF_DAY.test(title) || FRENCH_TIME.test(title) || FRENCH_DAY.test(title);
+  return EVENT_PRODUCT_TYPE.test((productType ?? "").trim()) || TIME_OF_DAY.test(title) || isFrenchEventWords(title);
 }
+
+/** The French day or time alone: the only event words read from a handle (an English "4-pm" there can be a promo name). */
+export const isFrenchEventWords = (s: string) => FRENCH_TIME.test(s) || FRENCH_DAY.test(s);
 
 /** The miss a sealed-only store reports for a title the sealed path refused. */
 function sealedOnlyMiss(miss: string): string {
@@ -882,7 +886,7 @@ export function matchStoreProduct(
   if (foreignByTags(meta.tags, meta.productType)) return { miss: "foreign" };
   if (gradedByListing(meta.handle, meta.tags, meta.productType)) return { miss: "graded" };
   // The handle too: a shop can keep the day and time only there ("...-event-samedi-19-decembre-a-16h").
-  if (isEventListing(title, meta.productType) || (meta.handle && isEventListing(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
+  if (isEventListing(title, meta.productType) || (meta.handle && isFrenchEventWords(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
   if (meta.sealedOnly) {
     const s = matchSealedTitle(title, ix.sealed);
     return "id" in s ? { id: s.id, path: "sealed" } : { miss: sealedOnlyMiss(s.miss) };

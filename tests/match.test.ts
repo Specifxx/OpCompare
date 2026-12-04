@@ -21,6 +21,7 @@ import {
   matchStoreProduct,
   foreignByTags,
   isEventListing,
+  isFrenchEventWords,
   plausibleSealedPrice,
   plausibleSinglePrice,
   sealedPriceFloors,
@@ -821,6 +822,13 @@ test("an event entry is never a product, on any path (BeachesTCG lists one in it
     { miss: "event" },
     "the day in the handle alone says so",
   );
+  assert.deepEqual(matchStoreProduct("Tournoi One Piece OP-14", [], ix, { handle: "tournoi-one-piece-op14-a-16h" }), { miss: "event" }, "a time in the handle");
+  assert.equal(isEventListing("Tournoi One Piece ST-37 (à 16h)"), true);
+  assert.equal(isEventListing("Tournoi OP14 -à 16h30"), true);
+  // Not an event: an English "pm" in a handle, and words that only contain the letters.
+  assert.equal(isFrenchEventWords("one piece op 09 4 pm promo"), false);
+  assert.equal(isFrenchEventWords("one piece display op 14 fr"), false);
+  assert.equal(isEventListing("Gamma 16h Booster"), false);
   // A booster box named in an entry's title stays an entry.
   assert.deepEqual(matchStoreProduct("OP-13 Booster Box Battle - Sat 1:00 PM", [], ix), { miss: "event" });
   assert.deepEqual(matchStoreProduct("OP-13 Booster Box Draft", [], ix, { productType: "Tournament Entry" }), { miss: "event" });
