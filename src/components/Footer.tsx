@@ -41,6 +41,8 @@ export function Footer({ newsletter = null }: { newsletter?: React.ReactNode }) 
           <Link href="/authors" className="tap-link text-slate-300 hover:text-brand-400">Who writes this</Link>
           <Link href="/creators" className="tap-link text-slate-300 hover:text-brand-400">Creators</Link>
           <Link href="/contact" className="tap-link text-slate-300 hover:text-brand-400">Contact &amp; feedback</Link>
+          {/* Suggest a store (owner, 2026-12-04: "make sure suggest a store is visible"). */}
+          <Link href="/stores/suggest" prefetch={false} className="tap-link text-slate-300 hover:text-brand-400">Suggest a store</Link>
           <Link href="/feedback" className="tap-link text-slate-300 hover:text-brand-400">Send feedback</Link>
           <Link href="/privacy" className="tap-link text-slate-300 hover:text-brand-400">Privacy policy</Link>
           <Link href="/terms" className="tap-link text-slate-300 hover:text-brand-400">Terms of service</Link>
