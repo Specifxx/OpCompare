@@ -252,9 +252,15 @@ export function QuickView({
 
               <div className="mt-4">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Price comparison</p>
-                {m.rows.length || fetchHere.length || tcgExtra ? (
-                  <ol className="divide-y divide-ink-800">
-                    {m.rows.map((r, i) => { const lowIdx = i === cheapestIndex(m.rows) && m.count > 1; const bt = bestTreatment(lowIdx, { ebay: r.ebay, source: r.source, paid: isPaidLink(r.href) }); const low = bt === "loud"; const pin = i < (m.pinned ?? 0); return (
+                {!m.rows.length && !fetchHere.length && !tcgExtra ? (
+                  <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
+                ) : null}
+                {/* Paid rows on top (owner, 2026-12-05): eBay, then TCGplayer, then the stores, all in this one list, styled as
+                    store rows. A live row keeps its place; with none, the eBay search (or the last known price) and TCGplayer's
+                    converted or last known row stand in at the top. The stores keep their price order. */}
+                <ol className="divide-y divide-ink-800">
+                  {(() => {
+                    const renderRow = (r: (typeof m.rows)[number], i: number) => {  const lowIdx = i === cheapestIndex(m.rows) && m.count > 1; const bt = bestTreatment(lowIdx, { ebay: r.ebay, source: r.source, paid: isPaidLink(r.href) }); const low = bt === "loud"; const pin = i < (m.pinned ?? 0); return (
                       <li key={`${r.source}-${i}`} className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${low || pin ? "py-3.5" : "py-2"} sm:flex-nowrap`}>
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -294,50 +300,8 @@ export function QuickView({
                         </a>
                         </div>
                       </li>
-                    ); })}
-                    {fetchHere.map((r) => (
-                      <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-white">Fetch TCG</p>
-                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-                            <span className="font-semibold text-slate-300">{r.condition}</span>
-                            <span>postage at checkout</span>
-                          </p>
-                        </div>
-                        <span className="num shrink-0 text-sm font-bold text-white">{money(r.priceCents, country)}</span>
-                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
-                          <CartAddButton href={r.url} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={r.url} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface="quickview_row" className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
-                            View on Fetch TCG →
-                          </a>
-                        </div>
-                      </li>
-                    ))}
-                    {tcgExtra && data.marketUsd != null ? (
-                      <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-white">TCGplayer</p>
-                          <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
-                        </div>
-                        <span className="num shrink-0 text-sm font-bold text-white">{money(usdCentsToCountry(data.marketUsd, country), country)}</span>
-                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
-                          <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={usdCentsToCountry(data.marketUsd, country)} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-tcg min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
-                            Buy on TCGplayer →
-                          </a>
-                        </div>
-                      </li>
-                    ) : null}
-                  </ol>
-                ) : (
-                  <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
-                )}
-                {/* Stale marketplace rows (owner, 2026-12-02): the last price with its last-checked time, never the best
-                    price. A stale eBay row replaces the eBay search fallback below. The price is the delivered total,
-                    like the live rows (BUG-05). */}
-                {m.stale?.length ? (
-                  <ul className="divide-y divide-ink-800 border-t border-ink-800">
-                    {m.stale.map((r) => (
+                    ); };
+                    const staleRow = (r: (typeof m.rows)[number]) => (
                       <li key={`stale-${r.source}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -368,9 +332,75 @@ export function QuickView({
                           </a>
                         </div>
                       </li>
-                    ))}
-                  </ul>
-                ) : null}
+                    );
+                    const pinnedN = m.pinned ?? 0;
+                    const ebayIdx = m.rows.findIndex((r) => r.ebay);
+                    const tcgIdx = m.rows.findIndex((r) => r.source === "tcgplayer");
+                    const ebayStale = ebayIdx < 0 ? m.stale?.find((r) => r.ebay) ?? null : null;
+                    const tcgStale = tcgIdx < 0 && !tcgExtra ? m.stale?.find((r) => r.source === "tcgplayer") ?? null : null;
+                    const tcgExtraRow = tcgExtra && data.marketUsd != null ? (
+                      <li key="tcg-extra" className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-white">TCGplayer</p>
+                          <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
+                        </div>
+                        <span className="num shrink-0 text-sm font-bold text-white">{money(usdCentsToCountry(data.marketUsd, country), country)}</span>
+                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
+                          <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={usdCentsToCountry(data.marketUsd, country)} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-tcg min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                            Buy on TCGplayer →
+                          </a>
+                        </div>
+                      </li>
+                    ) : null;
+                    const ebaySearchRow = (
+                      <li key="ebay-search" data-ebay-search-row className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3.5 sm:flex-nowrap">
+                        <div className="min-w-0 flex-1">
+                          <p className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span className="truncate text-sm font-semibold text-white">{ebay}</span>
+                            <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Ad</span>
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {data.preRelease ? "This set hasn't released yet: eBay sellers set their own dispatch dates, so check each listing." : `No ${ebay} price on file for this card right now. Search its current listings.`}
+                          </p>
+                        </div>
+                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
+                          <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName={ebay} title={cardDisplayName(data)} detail="Search results" priceCents={0} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={PAGE} data-card={data.slug} data-surface="ebay_fallback" className="btn-ebay min-h-10 px-3 py-1.5 text-xs sm:flex-none">
+                            Search eBay →
+                          </a>
+                        </div>
+                      </li>
+                    );
+                    const ebaySlot = ebayIdx >= 0 ? (ebayIdx < pinnedN ? renderRow(m.rows[ebayIdx], ebayIdx) : null) : ebayStale ? staleRow(ebayStale) : ebaySearchRow;
+                    const tcgSlot = tcgIdx >= 0 ? (tcgIdx < pinnedN ? renderRow(m.rows[tcgIdx], tcgIdx) : null) : tcgExtraRow ?? (tcgStale ? staleRow(tcgStale) : null);
+                    const otherStale = (m.stale ?? []).filter((r) => !r.ebay && r.source !== "tcgplayer");
+                    return [
+                      ebaySlot,
+                      tcgSlot,
+                      ...m.rows.map((r, i) => (i < pinnedN ? null : renderRow(r, i))),
+                      ...otherStale.map((r) => staleRow(r)),
+                      ...fetchHere.map((r) => (
+                      <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-white">Fetch TCG</p>
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
+                            <span className="font-semibold text-slate-300">{r.condition}</span>
+                            <span>postage at checkout</span>
+                          </p>
+                        </div>
+                        <span className="num shrink-0 text-sm font-bold text-white">{money(r.priceCents, country)}</span>
+                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
+                          <CartAddButton href={r.url} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          <a href={r.url} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface="quickview_row" className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                            View on Fetch TCG →
+                          </a>
+                        </div>
+                      </li>
+                    ))
+                    ];
+                  })()}
+                </ol>
                 {m.count > m.rows.length ? (
                   <a href={href} className="mt-1 block text-center text-xs font-semibold text-brand-400 hover:underline">
                     See all {m.count} listings →
@@ -383,10 +413,6 @@ export function QuickView({
                 ) : null}
               </div>
 
-              {/* eBay: the fallback search when this market has no eBay row
-                  (RiftCompare's copy), a "more listings" strip when it has one.
-                  A stale eBay row above replaces the search: the last price with
-                  its last-checked time beats a search button (owner, 2026-12-02). */}
               {m.ebayRow ? (
                 <a
                   href={m.ebaySearch}
@@ -400,34 +426,6 @@ export function QuickView({
                 >
                   More listings on {ebay} →
                 </a>
-              ) : m.stale?.some((r) => r.ebay) ? null : (
-                <a
-                  href={m.ebaySearch}
-                  target="_blank"
-                  rel={outboundRel()}
-                  data-retailer="ebay_no_listing"
-                  data-page={PAGE}
-                  data-card={data.slug}
-                  data-surface="ebay_fallback"
-                  className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-ink-800 p-3 transition-colors hover:border-ink-600"
-                >
-                  <span className="min-w-0 flex-1 basis-44 text-xs text-slate-300">
-                    <span className="block font-semibold text-white">
-                      Search {ebay} for {display(data)}
-                    </span>
-                    <span className="block">
-                      {data.preRelease
-                        ? "This set hasn't released yet — eBay sellers set their own dispatch dates, so check each listing."
-                        : `We have no ${ebay} price on file for this card right now — eBay sellers may still list it.`}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-xs font-semibold text-sky-300">Search {ebay} →</span>
-                </a>
-              )}
-              {!m.ebayRow && !m.stale?.some((r) => r.ebay) ? (
-                <div className="mt-2 flex justify-start">
-                  <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName={ebay} title={cardDisplayName(data)} detail="Search results" priceCents={0} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                </div>
               ) : null}
 
               {/* The eBay ad carousel (owner, 2026-11-18: "ads can show in the quick view"): the card page's live listings in
