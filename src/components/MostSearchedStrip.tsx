@@ -91,7 +91,7 @@ export function MostSearchedStrip({ rows, coveredDays }: { rows: MostSearchedRow
                 data-retailer="ebay_search"
                 data-page="movers"
                 data-card={c.slug}
-                className="btn-ebay-ghost min-h-11 shrink-0 px-2.5 text-xs"
+                className="btn-ghost min-h-11 shrink-0 px-2.5 text-xs"
               >
                 eBay<span className="sr-only"> search for {c.name} on {ebayLabel(country)}</span>
               </a>

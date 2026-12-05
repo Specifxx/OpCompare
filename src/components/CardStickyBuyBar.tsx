@@ -109,7 +109,7 @@ export function CardStickyBuyBar({
           data-page={page}
           data-card={slug}
           data-surface="sticky_buy_bar"
-          className={`${row.ebay ? "btn-ebay" : "btn-primary"} shrink-0`}
+          className={`${row.ebay ? "btn-soft" : "btn-primary"} shrink-0`}
         >
           Buy →
         </a>

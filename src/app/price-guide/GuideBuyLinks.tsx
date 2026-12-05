@@ -52,7 +52,7 @@ export function GuideBuyLinks({
         data-page="price-guide"
         data-card={slug}
         data-surface="price_guide_ebay"
-        className="btn-ebay-ghost min-h-8 w-full gap-1 whitespace-nowrap px-2 py-1 text-[11px] xl:w-auto"
+        className="btn-ghost min-h-8 w-full gap-1 whitespace-nowrap px-2 py-1 text-[11px] xl:w-auto"
         aria-label={`Search eBay for ${name}${variant ? ` (${variant})` : ""}`}
       >
         <span className="font-extrabold">eBay</span>

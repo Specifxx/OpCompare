@@ -176,7 +176,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
           {families.map((x) => (
             <div key={x.q} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-700 bg-ink-900/60 px-3 py-2.5">
               <span className="text-sm font-semibold text-white">{x.label}</span>
-              <a href={ebaySearchUrl(country, x.q, "sealed-page")} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-surface="ebay_family" className="btn-ebay-ghost px-2.5 py-1 text-xs">
+              <a href={ebaySearchUrl(country, x.q, "sealed-page")} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-surface="ebay_family" className="btn-ghost px-2.5 py-1 text-xs">
                 eBay →
               </a>
             </div>

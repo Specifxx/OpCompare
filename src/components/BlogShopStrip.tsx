@@ -45,7 +45,7 @@ export function BlogShopStrip({
       data-retailer="ebay_search"
       data-page="blog"
       aria-label={`Search ${ebayLabel(country)} for ${label}`}
-      className="btn-ebay-ghost min-h-9 w-full shrink-0 px-3 text-xs sm:w-auto"
+      className="btn-ghost min-h-9 w-full shrink-0 px-3 text-xs sm:w-auto"
     >
       Search eBay →
     </a>

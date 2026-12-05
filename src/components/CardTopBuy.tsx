@@ -52,7 +52,7 @@ export function CardTopBuy({
           data-rank={1}
           data-gap={0}
           data-paid={best.ebay || best.source.startsWith("tcgplayer") ? 1 : 0}
-          className={`${best.ebay ? "btn-ebay" : plain ? "btn-ghost" : "btn-primary"} shrink-0`}
+          className={`${best.ebay ? "btn-soft" : plain ? "btn-ghost" : "btn-primary"} shrink-0`}
         >
           Buy →
         </a>
