@@ -44,7 +44,7 @@ test("every surface goes through bestTreatment, and the green edge is only worn 
     assert.match(src, /bestTreatment\(/, f);
   }
   const board = fs.readFileSync("src/components/PriceBoardView.tsx", "utf8");
-  assert.match(board, /best === "loud" \? PIN_OUTLINE\.cheapest/);
+  assert.doesNotMatch(board, /PIN_OUTLINE\.cheapest/, "a paid row is never outlined (owner, 2026-12-05): the Best price tag alone");
   const sealed = fs.readFileSync("src/components/SealedQuickView.tsx", "utf8");
-  assert.match(sealed, /bt === "loud" && listings\.length > 1 \?/);
+  assert.doesNotMatch(sealed, /rowOutline\(/, "a paid row is never outlined (owner, 2026-12-05)");
 });

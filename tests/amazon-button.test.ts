@@ -12,10 +12,10 @@ test(".btn-amazon is amber with dark ink in both themes", () => {
   assert.match(css, /\.btn-amazon \{\s*@apply btn border border-\[#B7791F\] bg-\[#F5A524\] text-\[#111111\] hover:bg-\[#DC8A0B\]/);
 });
 
-test("the Amazon row's buttons use .btn-amazon, keep rel and tracking", () => {
+test("the Amazon row's buttons are a store's own button (.btn-ghost), keep rel and tracking (owner, 2026-12-05)", () => {
   const src = read("src/components/AmazonLiveSlot.tsx");
-  assert.equal((src.match(/btn-amazon/g) ?? []).length, 2);
-  assert.doesNotMatch(src, /btn-primary/);
+  assert.equal((src.match(/btn-ghost/g) ?? []).length, 2);
+  assert.doesNotMatch(src, /btn-primary|btn-amazon/);
   assert.match(src, /rel=\{AMAZON_REL\}/);
   assert.match(src, /data-retailer/);
 });

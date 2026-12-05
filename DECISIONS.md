@@ -5634,3 +5634,7 @@ in its One Piece collection, and it was priced on the ST-37 starter deck at EUR 
 Prices). `isEventListing` read only English times ("1:00 PM"). It now also reads the French ones ("à 16h", "14h30") and a
 French weekday with a day number ("samedi 19"), in the title or in the handle. Refuse-only, with the real title in
 `tests/match.test.ts`.
+
+## 2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows
+
+The owner's call: in the card and sealed price boards and in the quick view, eBay, TCGplayer and Amazon rows sit at the top as ordinary rows, the same size, price size and button as a store row. The only extras are the "Best price" tag on the cheapest row and the small "Ad" tag. So: every row's button is a store's (`btn-ghost` on the boards, `btn-primary` in the quick view, as its store rows), the cheapest paid row is never outlined or given a coloured price, the Amazon row's button is the store's own (`AmazonLiveSlot`; the row still needs a real Amazon price), and the eBay-button and eBay stand-out arms no longer colour or enlarge anything (CSS removed; the arms still assign and count). The quick view's sealed rows draw every row at the compact size.

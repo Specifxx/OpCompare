@@ -246,7 +246,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                   const bt = bestTreatment(isBest, { ebay: Boolean(l.ebay), source: l.source, paid: isPaidLink(l.href) });
                   // Bigger quick-view rows (2026-12-02, as on RiftCompare): a pinned marketplace row, and the cheapest row, are the
                   // ads the visitor decides on - larger row, larger price, larger CTA. Other rows stay compact.
-                  const big = isBest || pins.includes(l);
+                  const big = false; // every row is the same size as a store row (owner, 2026-12-05)
                   return (
                     <li key={l.source} data-stock={state} data-price-row="" data-cents={isOpen && l.priceCents > 0 ? l.priceCents : undefined} data-paid={l.ebay || l.source === "tcgplayer" ? 1 : 0} className={`flex items-center gap-3 ${big ? "py-3.5" : "py-2.5"} ${isOpen ? "" : "opacity-55"} ${bt === "loud" && listings.length > 1 ? `-mx-1 rounded-md px-1 ${PIN_OUTLINE.cheapest}` : ""}`}>
                       <div className="min-w-0 flex-1">
@@ -260,7 +260,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                       </div>
                       {isBest && bt !== "plain" ? <span className="chip shrink-0 bg-gold/20 text-gold">Best price</span> : null}
                       {bt === "plain" ? <BestPriceTag className="shrink-0" /> : null}
-                      <div className={`num text-right ${big ? "text-lg font-extrabold" : "text-sm font-bold"} ${isBest && bt !== "plain" ? "text-accent" : "text-white"} ${!isOpen ? "text-slate-500 line-through" : ""}`}>{money(l.priceCents, country as Country)}</div>
+                      <div className={`num text-right ${big ? "text-lg font-extrabold" : "text-sm font-bold"} text-white ${!isOpen ? "text-slate-500 line-through" : ""}`}>{money(l.priceCents, country as Country)}</div>
                       {/* "Add to cart" beside the buy button (owner, 2026-11-14): every open row, TCGplayer's too (2026-11-17). */}
                       {isOpen ? (
                         <CartAddButton href={l.href} productUrl={l.url} storeName={l.label} title={data.name} priceCents={l.priceCents} currency={COUNTRIES[country as Country].currency} image={data.imageUrl} className="text-slate-300" />
