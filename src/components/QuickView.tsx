@@ -261,7 +261,7 @@ export function QuickView({
                 <ol className="divide-y divide-ink-800">
                   {(() => {
                     const renderRow = (r: (typeof m.rows)[number], i: number) => {  const lowIdx = i === cheapestIndex(m.rows) && m.count > 1; const bt = bestTreatment(lowIdx, { ebay: r.ebay, source: r.source, paid: isPaidLink(r.href) }); const low = bt === "loud"; const pin = i < (m.pinned ?? 0); return (
-                      <li key={`${r.source}-${i}`} className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${low || pin ? "py-3.5" : "py-2"} sm:flex-nowrap`}>
+                      <li key={`${r.source}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-semibold text-white">{r.label}</span>
@@ -280,7 +280,7 @@ export function QuickView({
                             <StoreCodeChip href={r.href} />
                           </p>
                         </div>
-                        <span className={`num shrink-0 ${low || pin ? "text-lg font-extrabold" : "text-sm font-bold"} ${low ? "text-accent" : "text-white"}`}>{money(r.shippingCents != null ? r.priceCents + r.shippingCents : r.priceCents, country)}</span>
+                        <span className="num shrink-0 text-sm font-bold text-white">{money(r.shippingCents != null ? r.priceCents + r.shippingCents : r.priceCents, country)}</span>
                         {/* "Add to cart" beside the buy button (owner, 2026-11-14), as on the card page: every row, TCGplayer included (2026-11-16). */}
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                         {r.url ? (
@@ -294,7 +294,7 @@ export function QuickView({
                           data-page={PAGE}
                           data-card={data.slug}
                           data-surface={pin ? "quickview_pinned" : "quickview_row"}
-                          className={`${r.source === "tcgplayer" ? "btn-tcg" : "btn-primary"} ${low || pin ? "min-h-12 flex-1 px-4 py-2 text-sm sm:flex-none" : "min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"}`}
+                          className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"
                         >
                           {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
                         </a>
@@ -326,7 +326,7 @@ export function QuickView({
                             data-page={PAGE}
                             data-card={data.slug}
                             data-surface="quickview_stale"
-                            className={`${r.source === "tcgplayer" ? "btn-tcg" : "btn-primary"} min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none`}
+                            className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"
                           >
                             {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
                           </a>
@@ -347,7 +347,7 @@ export function QuickView({
                         <span className="num shrink-0 text-sm font-bold text-white">{money(usdCentsToCountry(data.marketUsd, country), country)}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                           <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={usdCentsToCountry(data.marketUsd, country)} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-tcg min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
                             Buy on TCGplayer →
                           </a>
                         </div>
@@ -366,7 +366,7 @@ export function QuickView({
                         </div>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                           <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName={ebay} title={cardDisplayName(data)} detail="Search results" priceCents={0} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={PAGE} data-card={data.slug} data-surface="ebay_fallback" className="btn-ebay min-h-10 px-3 py-1.5 text-xs sm:flex-none">
+                          <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={PAGE} data-card={data.slug} data-surface="ebay_fallback" className="btn-primary min-h-10 px-3 py-1.5 text-xs sm:flex-none">
                             Search eBay →
                           </a>
                         </div>
@@ -422,7 +422,7 @@ export function QuickView({
                   data-page={PAGE}
                   data-card={data.slug}
                   data-surface="ebay_more"
-                  className="btn-ebay-ghost mt-3 min-h-12 w-full text-sm"
+                  className="btn-ghost mt-3 min-h-10 w-full text-sm"
                 >
                   More listings on {ebay} →
                 </a>
