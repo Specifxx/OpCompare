@@ -354,7 +354,7 @@ export function QuickView({
                       </li>
                     ) : null;
                     const ebaySearchRow = (
-                      <li key="ebay-search" data-ebay-search-row className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3.5 sm:flex-nowrap">
+                      <li key="ebay-search" data-ebay-search-row className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="flex min-w-0 flex-wrap items-center gap-1.5">
                             <span className="truncate text-sm font-semibold text-white">{ebay}</span>
