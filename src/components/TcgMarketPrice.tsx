@@ -59,7 +59,7 @@ export function TcgMarketPrice({
           data-page={page}
           data-card={card}
           data-surface="tcg_reference"
-          className={`btn-tcg shrink-0 ${compact ? "min-h-10 px-3 text-xs" : ""}`}
+          className={`btn-buy shrink-0 ${compact ? "min-h-10 px-3 text-xs" : ""}`}
         >
           Buy on TCGplayer →
         </a>

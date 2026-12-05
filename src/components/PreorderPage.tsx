@@ -323,7 +323,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
           <span className="min-w-0 flex-1 text-sm text-slate-300">
             <span className="font-semibold text-white">Prefer a marketplace?</span> Search eBay for {L} booster boxes and displays. Not part of the store ranking below.
           </span>
-          <a href={ebaySearchUrl(country, boxQuery, "preorders-strip")} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={PAGE} data-surface="preorder_strip" className="btn-ebay">
+          <a href={ebaySearchUrl(country, boxQuery, "preorders-strip")} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={PAGE} data-surface="preorder_strip" className="btn-soft">
             Search eBay →
           </a>
         </div>
