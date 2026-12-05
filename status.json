@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "site": "opcompare.app",
+ "at": "2026-12-05T09:49:57.364Z",
+ "overall": "fail",
+ "checks": [
+  {
+   "name": "Neon network transfer",
+   "status": "unknown",
+   "detail": "Not connected: Neon's counters have not been read."
+  },
+  {
+   "name": "Neon compute hours",
+   "status": "unknown",
+   "detail": "Not connected: Neon's counters have not been read."
+  },
+  {
+   "name": "Database size",
+   "status": "ok",
+   "detail": "16 MB of 512 MB (3%)"
+  },
+  {
+   "name": "Price import",
+   "status": "warn",
+   "detail": "Last successful import 18 h ago."
+  },
+  {
+   "name": "GitHub price snapshot",
+   "status": "warn",
+   "detail": "Last snapshot 13 h ago."
+  },
+  {
+   "name": "Family feed (sister sites)",
+   "status": "ok",
+   "detail": "Last family feed 13 h ago."
+  },
+  {
+   "name": "eBay pass",
+   "status": "ok",
+   "detail": "Last run 13 h ago."
+  },
+  {
+   "name": "eBay run health",
+   "status": "ok",
+   "detail": "Last run spent 789 of a 2500-call budget; 703 of 788 searches found a listing."
+  },
+  {
+   "name": "eBay quota use",
+   "status": "warn",
+   "detail": "Spent 0 calls so far this quota day and 789 the day before (ceiling 2500; eBay showed 2830 of 5000 left at the start of the last run)."
+  },
+  {
+   "name": "Store scrapers",
+   "status": "warn",
+   "detail": "6 of 514 stores failed their last read."
+  },
+  {
+   "name": "Store partner codes",
+   "status": "ok",
+   "detail": "2 partner codes, none due for a re-check this week."
+  },
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "4 pages answered normally (slowest 0.6 s)."
+  },
+  {
+   "name": "Amazon prices (Creators API)",
+   "status": "ok",
+   "detail": "Off by the owner's choice (2026-11-19: the Amazon API allowance goes to ScentCompare); the rows are search links."
+  },
+  {
+   "name": "Fetch TCG row (card pages)",
+   "status": "ok",
+   "detail": "The Fetch TCG row is on /card/roronoa-zoro-op01-001."
+  },
+  {
+   "name": "Price import",
+   "status": "fail",
+   "detail": "The last run failed 8 h ago; the last good one was 18 h ago."
+  },
+  {
+   "name": "Price freshness",
+   "status": "warn",
+   "detail": "No successful run for 6 h (expected every 6 h)."
+  },
+  {
+   "name": "eBay pass",
+   "status": "ok",
+   "detail": "Last run 13 h ago: success."
+  },
+  {
+   "name": "Email outbox",
+   "status": "ok",
+   "detail": "Last run 2 h ago: success."
+  },
+  {
+   "name": "Weekly newsletter",
+   "status": "ok",
+   "detail": "Last run 7 h ago: success."
+  },
+  {
+   "name": "Weekly deploy",
+   "status": "ok",
+   "detail": "Last run 4 h ago: success."
+  },
+  {
+   "name": "Shipping rates",
+   "status": "ok",
+   "detail": "Last run 2 days ago: success."
+  },
+  {
+   "name": "IndexNow",
+   "status": "ok",
+   "detail": "Last run 17 h ago: success."
+  },
+  {
+   "name": "Search Console report",
+   "status": "ok",
+   "detail": "Last run 18 h ago: success."
+  },
+  {
+   "name": "Inbox audit",
+   "status": "unknown",
+   "detail": "No finished run in GitHub's recent history."
+  },
+  {
+   "name": "Tests (CI)",
+   "status": "ok",
+   "detail": "Last run 6 h ago: success."
+  },
+  {
+   "name": "Email delivery",
+   "status": "ok",
+   "detail": "Email is off, by your choice (1 Nov: no Resend account). Alerts land in members' in-app notifications; red health checks reach you on Empire HQ and as a GitHub issue."
+  },
+  {
+   "name": "Inbox",
+   "status": "ok",
+   "detail": "2 waiting (2 store suggestions); the oldest has waited 29 h."
+  }
+ ],
+ "inbox": 2
+}
