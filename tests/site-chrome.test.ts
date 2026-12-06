@@ -87,7 +87,7 @@ test("the root layout reads no cookie, header or session, and mounts RiftCompare
   const layout = codeOnly(read("src/app/layout.tsx"));
   assert.doesNotMatch(layout, /getCountry|cookies\(\)|headers\(\)|getCurrentUser/);
   assert.match(layout, /<CountryProvider initial=\{DEFAULT_COUNTRY\}>/);
-  const order = ["<PlanProvider", "<CountryProvider", "<QuickViewProvider", "<CommandLauncherProvider", "<MegaMenuProvider", "<Navbar />", "<SideNav />"];
+  const order = ["<PlanProvider", "<CountryProvider", "<QuickViewProvider", "<CommandLauncherProvider", "<MegaMenuProvider", "<Navbar />"];
   let at = -1;
   for (const tag of order) {
     const i = layout.indexOf(tag);

@@ -83,12 +83,6 @@
   --native-banner-h: 0px;
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --sidenav-w: 17rem;
-  }
-}
-
 /* ── Palette: LIGHT ──────────────────────────────────────────────────────
    Opt-in via the header toggle (ThemeToggle.tsx), stamped on <html> before
    first paint by THEME_BOOT_SCRIPT. Same variables, inverted lightness:
@@ -1716,6 +1710,53 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
     bottom: calc(76px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* rift-home-hero:start — RiftCompare's home hero entrance and its six ways in (ported 2026-12-06; the same rules as
+   TCGEmpire globals.css "THE HERO'S ENTRANCE AND ITS WAYS IN"). Off under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .rb-rise {
+    animation: rb-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--rise, 0) * 80ms + 60ms);
+  }
+}
+@keyframes rb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rb-way {
+  display: flex;
+  min-height: 4.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid rgb(var(--c-ink-700) / 0.8);
+  border-radius: 12px;
+  background: rgb(var(--c-ink-900) / 0.55);
+  padding: 0.6rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgb(var(--c-slate-200));
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+.rb-way svg {
+  color: rgb(var(--c-brand-400));
+}
+.rb-way:hover,
+.rb-way:focus-visible {
+  border-color: rgb(var(--c-brand-400) / 0.6);
+  background: rgb(var(--c-ink-800) / 0.8);
+  color: rgb(var(--c-white, 255 255 255));
+}
+@media (min-width: 640px) {
+  .rb-way {
+    font-size: 0.8125rem;
+  }
+}
+/* rift-home-hero:end */
 
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }

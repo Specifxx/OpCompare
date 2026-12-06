@@ -21,7 +21,6 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import QuickViewProvider from "@/components/QuickViewProvider";
 import { SealedQuickViewProvider } from "@/components/SealedQuickView";
-import { SideNav } from "@/components/SideNav";
 import { PhoneDockAds } from "@/components/PhoneDockAds";
 import { GutterAds } from "@/components/GutterAds";
 import { PlanProvider } from "@/components/PlanProvider";
@@ -181,7 +180,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <CommandLauncherProvider>
               <MegaMenuProvider>
                 <Navbar />
-                <SideNav />
                 {/* The phone dock (PhoneDockAds.tsx; owner, 2026-11-06): browser-only, narrow screens, after a scroll, never on a product page. The side rails are gone (2026-11-13). */}
                 <PhoneDockAds />
                 {/* The phone bottom nav (DECISIONS.md 2026-11-18): browser only, below 768px, hidden while any dialog (the quick views, the
@@ -191,7 +189,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     the content container on <main> (a pl-* and container-app's
                     px-* on one element fight over padding-left). Pages never add
                     their own outer container-app or py-*. */}
-                <div className="relative pl-[var(--sidenav-w)]">
+                <div className="relative">
                   {/* Black Friday, then Cyber Monday (lib/holiday-strip.ts): one server-rendered line above the content. */}
                   <HolidayStrip />
                   <main id="main-content" className="container-app min-w-0 py-6">

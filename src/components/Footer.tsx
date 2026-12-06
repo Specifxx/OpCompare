@@ -18,7 +18,7 @@ import { DiscordCta } from "@/components/DiscordCta";
 // own gap, so nothing dangles at a line end on a phone.
 export function Footer({ newsletter = null }: { newsletter?: React.ReactNode }) {
   return (
-    <footer className="border-t border-ink-800 py-8 pl-[var(--sidenav-w)] text-center text-xs text-slate-500">
+    <footer className="border-t border-ink-800 py-8 text-center text-xs text-slate-500">
       {/* "Was this page useful?" (owner, 2026-11-18: more feedback). One inline line, never a pop-up. */}
       <div className="container-app mb-6 flex justify-center text-left text-sm text-slate-300"><FeedbackAsk email={CONTACT_EMAIL} /></div>
       <div className="container-app">

@@ -4,12 +4,12 @@ import { ParallaxRoot } from "./ParallaxRoot";
 import { CountryHeroToggle } from "@/components/CountryHeroToggle";
 import { CardSearch } from "@/components/CardSearch";
 import { HeroStats } from "./HeroStats";
-import { TrendingChips, type TrendingCard } from "./TrendingChips";
+import { NavIcon, type NavIconName } from "@/components/NavIcon";
+import type { TrendingCard } from "./TrendingChips";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HalloweenDecor } from "./HalloweenDecor";
 import { ChristmasGifts } from "./ChristmasGifts";
 import { MascotGuide } from "@/components/MascotGuide";
-import { ThrillerBarkComing } from "./ThrillerBarkComing";
 import { CreatorsCornerBadge } from "./CreatorsCornerBadge";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
 import type { MarketStat } from "@/lib/home";
@@ -43,6 +43,25 @@ function otherMarketsList(exclude: Country): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
+// THE WAYS IN (ported from RiftCompare's hero, 2026-12-06): six doors to the things people come for, each a real route,
+// drawn with the site's own line icons. The same six on every region home.
+const WAYS: { href: string; label: string; icon: NavIconName }[] = [
+  { href: "/browse", label: "Card database", icon: "browse" },
+  { href: "/sealed", label: "Sealed", icon: "collection" },
+  { href: "/tools/deal-finder", label: "Deals", icon: "deals" },
+  { href: "/sets", label: "Sets", icon: "news" },
+  { href: "/price-guide", label: "Price guide", icon: "prices" },
+  { href: "/decks", label: "Decks", icon: "decks" },
+];
+
+/** The entrance order of one part of the hero (globals.css `.rb-rise`): each part rises 80ms after the one before. */
+const riseAt = (i: number) => ({ "--rise": i }) as React.CSSProperties;
+
+// RiftCompare's hero, ported (2026-12-06, owner: "adopt the RiftCompare engine, especially the home page"). Top to bottom,
+// centred: the christmas eyebrow, the logo row (sm+), the h1 (word for word as before), the buy phrase, the card search
+// (sm+; the header carries one below that), Penny, the market switch, the six ways in, the creators pill and the stats.
+// The h1, the copy and every link keep their URLs and text; only the arrangement changed. The hero is a server component:
+// the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
 export function CinematicHero({
   totalCards,
   statsByCountry,
@@ -64,67 +83,68 @@ export function CinematicHero({
     <ParallaxShell>
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
         <div className="op-hero-band absolute inset-0 border-b border-ink-800 bg-ink-950" />
-        {/* The motes canvas (HeroSparks, owner 2026-11-03) went with the 2026-11-27 design pass (globals.css op-ds). */}
         <HalloweenDecor />
       </div>
-      {/* Foreground content: its own rail reservation (the band is full-bleed,
-          so container-app would otherwise centre under the fixed rail), and
-          w-full because it is the flex row's only in-flow item. */}
-      <div className="w-full pl-[var(--sidenav-w)]">
-        <div className="container-app relative z-10 w-full py-5 text-center sm:py-10">
-          {/* The creators hub, above the fold: top-right corner from sm, a centred
-              pill above the headline on a phone (owner, 2026-11-03). */}
-          <CreatorsCornerBadge />
-          <ThrillerBarkComing />
+      <div className="op-hero-content container-app relative z-10 w-full py-8 text-center sm:py-14 lg:py-16">
+        <CreatorsCornerBadge />
+        <div className="rb-rise hero-gift" style={riseAt(0)}>
           <ChristmasGifts />
-          <div className="hidden items-center justify-center gap-2 sm:flex">
-            <BrandLogo className="h-8 w-8" />
-            <span className="text-lg font-extrabold tracking-tight text-white">
-              OP<span className="text-brand-400">Compare</span>
-            </span>
-          </div>
-          <h1 className="mx-auto max-w-4xl text-2xl font-extrabold leading-[1.15] tracking-tight text-white sm:mt-4 sm:text-4xl lg:text-5xl">
-            <span className="text-brand-400">One Piece</span> Card Prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
-          </h1>
-          <p className="hero-sub mx-auto mt-2 max-w-2xl text-base text-slate-300 sm:mt-4">
-            <strong className="block text-base font-semibold text-white sm:text-xl">Buy One Piece cards at the best price</strong>
-            <span className="mt-1 block text-sm sm:mt-0 sm:inline sm:text-base">
-              Price check any card and find the cheapest place to buy — live One Piece Card Game prices from every {heroAdjective} store we track, plus
-              five more markets in their own currency: {otherMarkets}, updated twice a day.
-            </span>
-          </p>
-          <div className="relative z-20 mx-auto mt-6 hidden max-w-2xl sm:block">
-            <Suspense fallback={<div className="input mx-auto h-12 max-w-2xl" />}>
-              <CardSearch size="lg" placeholder="Search any One Piece card or sealed product…" />
-            </Suspense>
-          </div>
-          {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-          <MascotGuide examples={["Luffy", "OP-13", "Booster Box"]} fallbackHref="/search?q=" />
-          {/* The region chooser, with flags, straight under the search (owner,
-              2026-11-02: make it prominent); under the intro on phones. */}
+        </div>
+        <div className="hidden items-center justify-center gap-2 sm:flex">
+          <BrandLogo className="h-8 w-8" />
+          <span className="text-lg font-extrabold tracking-tight text-white">
+            OP<span className="text-brand-400">Compare</span>
+          </span>
+        </div>
+        <h1 className="mx-auto max-w-4xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white sm:mt-4 sm:text-5xl lg:text-6xl">
+          <span className="text-brand-400">One Piece</span> Card Prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
+        </h1>
+        <p className="rb-rise hero-sub mx-auto mt-4 max-w-4xl text-slate-300 sm:mt-5" style={riseAt(1)}>
+          <strong className="block text-lg font-semibold text-white sm:text-xl">Buy One Piece cards at the best price</strong>
+          <span className="mt-1.5 block text-sm leading-relaxed sm:text-base">
+            Price check any card and find the cheapest place to buy — live One Piece Card Game prices from every {heroAdjective} store we track, plus
+            five more markets in their own currency: {otherMarkets}, updated twice a day.
+          </span>
+        </p>
+        <div className="rb-rise relative z-20 mx-auto mt-7 hidden max-w-2xl sm:block" style={riseAt(2)}>
+          <Suspense fallback={<div className="input mx-auto h-14 max-w-2xl" />}>
+            <CardSearch size="lg" placeholder="Search any One Piece card or sealed product…" />
+          </Suspense>
+        </div>
+        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
+        <MascotGuide examples={["Luffy", "OP-13", "Booster Box"]} fallbackHref="/search?q=" />
+        <div className="rb-rise hero-markets" style={riseAt(3)}>
           <CountryHeroToggle />
-          <TrendingChips cards={trendingCards} />
-          <HeroStats totalCards={totalCards} statsByCountry={statsByCountry} updatedAt={updatedAt} renderedAt={renderedAt} lockCountry={region?.code} />
-          <div className="hero-meta mt-6 flex flex-col items-center gap-2">
-            <Link
-              href="/browse"
-              className="tap-link rounded text-sm font-semibold text-slate-300 underline-offset-4 outline-none transition-colors hover:text-brand-400 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400"
-            >
-              All {totalCards.toLocaleString("en-US")} cards in the database →
+        </div>
+        <nav aria-label="Start here" className="rb-rise hero-ways mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:mt-8 sm:grid-cols-6 sm:gap-3" style={riseAt(4)}>
+          {WAYS.map((w) => (
+            <Link key={w.href} href={w.href} prefetch={false} className="rb-way">
+              <NavIcon name={w.icon} className="h-5 w-5" />
+              <span>{w.label}</span>
             </Link>
-          </div>
+          ))}
+        </nav>
+        <div className="rb-rise" style={riseAt(5)}>
+          <HeroStats totalCards={totalCards} statsByCountry={statsByCountry} updatedAt={updatedAt} renderedAt={renderedAt} lockCountry={region?.code} />
+        </div>
+        <div className="hero-meta mt-6 flex flex-col items-center gap-2">
+          <Link
+            href="/browse"
+            className="tap-link rounded text-sm font-semibold text-slate-300 underline-offset-4 outline-none transition-colors hover:text-brand-400 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400"
+          >
+            All {totalCards.toLocaleString("en-US")} cards in the database →
+          </Link>
         </div>
       </div>
     </ParallaxShell>
   );
 }
 
+// The breakout to the window's edges: the layout no longer reserves a side rail, so the hero is centred by half its
+// own width (Rift's shell).
 function ParallaxShell({ children }: { children: React.ReactNode }) {
   return (
-    <ParallaxRoot
-      id="op-hero"
-      className="relative z-10 left-1/2 -mt-6 flex min-h-[30vh] w-screen translate-x-[calc(-50%-var(--sidenav-w)/2)] items-center"
-    >
+    <ParallaxRoot id="op-hero" className="relative z-10 left-1/2 -mt-6 flex min-h-[30vh] w-screen -translate-x-1/2 items-center">
       {children}
     </ParallaxRoot>
   );
