@@ -165,6 +165,8 @@ export default async function SealedDetailPage({ params }: Props) {
             : {}),
         }}
       />
+      {/* Phones: the trail is hidden to put the price rows on the first screen (2026-12-06); still in the HTML for search. */}
+      <div className="hidden sm:block">
       <Breadcrumbs
         trail={[
           { href: "/sealed", name: "Sealed" },
@@ -172,8 +174,9 @@ export default async function SealedDetailPage({ params }: Props) {
           { name: s.name },
         ]}
       />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="card-surface h-fit bg-white/95 p-4">
+        <div className="card-surface h-fit w-28 justify-self-center bg-white/95 p-2 sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-4">
           {s.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -233,7 +236,7 @@ export default async function SealedDetailPage({ params }: Props) {
                 <ShareButton responsive name={s.name} medium="sealed" text={shareText(s.name, priceGap(marketRows(s.offers, country).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, country, `/sealed/${s.slug}`).label }))), (c) => money(c, country))} />
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-5 hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Cheapest · {co.place}
