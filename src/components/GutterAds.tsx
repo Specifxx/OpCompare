@@ -21,9 +21,9 @@ import { railTiles, type Tile } from "./PhoneDockAds";
 /** The narrowest window the rails are mounted at: the menu, two rails of about 110px and the 1400px page with its 14px clear gaps. */
 export const GUTTER_MIN = 1880;
 const BANNER = 4;
-const MAX = 8;
+const MAX = 10;
 /** Tiles per side. */
-export const PER_SIDE = 3;
+export const PER_SIDE = 5;
 
 /** The tiles after the banner's four, so a page never shows the same card twice side by side; all of them when too few are left. Pure. */
 export function pastBanner<T>(tiles: T[]): T[] {
