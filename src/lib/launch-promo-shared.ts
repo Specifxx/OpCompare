@@ -4,7 +4,8 @@
 // lib/launch-promo.ts.
 export const PROMO_KEY = "launch-promo"; // the Counter row that counts claimed slots
 /** The one switch: false stops new grants AND hides the popup (the status route answers "none left"). */
-export const LAUNCH_PROMO_ENABLED = true;
+// Off 6 Dec 2026 (owner: the only way to get Premium is to purchase it). A hard constant: no env value reopens it.
+export const LAUNCH_PROMO_ENABLED = false;
 export const PROMO_SLOTS = 50;
 export const PROMO_DAYS = 30;
 export const PROMO_SOURCE = "launch_promo"; // the whitelisted signup source the popup stamps
