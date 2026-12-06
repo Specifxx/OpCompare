@@ -16,8 +16,9 @@ test("QuickView renders the compact alert with its own placement, after the eBay
   assert.match(qv, /<PriceDropAlertCta\s+compact\s+placement="quickview_alert"/);
   const ebay = qv.indexOf('data-surface="ebay_fallback"');
   const at = qv.indexOf("<PriceDropAlertCta");
-  const markets = qv.indexOf("Cheapest in every market");
-  assert.ok(ebay > 0 && at > ebay && markets > at, "after the eBay buy path, above the market grid");
+  // The all-markets grid was removed from the quick view (owner, 2026-12-06: one market, no clutter), so the alert sits right after the buy path.
+  assert.ok(ebay > 0 && at > ebay, "after the eBay buy path");
+  assert.equal(qv.indexOf("Cheapest in every market"), -1, "the all-markets grid stays off the quick view");
   assert.match(qv, /<PriceWatchButton cardId=\{data\.id\} slug=\{data\.slug\} name=\{display\(data\)\} variant="full" limitInline \/>/);
 });
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { sendCardView } from "@/lib/card-views";
-import { COUNTRIES, MARKETS } from "@/lib/country";
+import { COUNTRIES } from "@/lib/country";
 import { ebayAffiliateUrl, ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
@@ -469,27 +469,6 @@ export function QuickView({
                 </div>
               ) : null}
 
-              {/* Every market's cheapest open listing, the visitor's own marked. */}
-              <div className="mt-4">
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">Cheapest in every market</p>
-                <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                  {MARKETS.map((mk) => {
-                    const r = data.markets[mk].rows[0];
-                    return (
-                      <li
-                        key={mk}
-                        className={`rounded-md border px-2.5 py-1.5 ${mk === country ? "border-brand-500/60 bg-brand-500/10" : "border-ink-800 bg-ink-950/40"}`}
-                      >
-                        <p className="text-[11px] font-semibold text-slate-400">
-                          {COUNTRIES[mk].flag} {COUNTRIES[mk].code}
-                        </p>
-                        <p className={`num text-sm font-bold ${r ? "text-white" : "text-slate-500"}`}>{r ? money(r.priceCents, mk) : "—"}</p>
-                        <p className="truncate text-[10px] text-slate-500">{r ? r.label : "not in stock"}</p>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
 
               <div className="mt-4">
                 <TcgMarketPrice marketUsd={data.marketUsd} country={country} href={data.tcgHref} page={PAGE} card={data.slug} compact disclosure={false} />
