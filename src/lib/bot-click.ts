@@ -15,7 +15,7 @@
 // the flood's exact fingerprint with no sign of a click on our page. Without Vercel's x-vercel-ja4-digest (dev, tests, another
 // host) the rule does nothing. Our own audit crawler is deliberately NOT a bot here: affiliate-gap-audit reads the tagged redirect.
 const BOT_UA =
-  /bot\b|bot\/|crawl|spider|slurp|scrape|headless|phantom|puppeteer|playwright|selenium|python|curl|wget|httpx|okhttp|axios|node-fetch|undici|go-http|java\/|libwww|aiohttp|scrapy|feedfetcher|facebookexternalhit|bytespider|gptbot|claudebot|ccbot|perplexity|amazonbot|petalbot|semrush|ahrefs|mj12|dotbot/i;
+  /bot\b|bot\/|crawl|spider|slurp|scrape|headless|phantom|puppeteer|playwright|selenium|python|curl|wget|httpx|okhttp|axios|node-fetch|undici|go-http|java\/|libwww|aiohttp|scrapy|feedfetcher|facebookexternalhit|bytespider|gptbot|claudebot|ccbot|perplexity|amazonbot|petalbot|semrush|ahrefs|mj12|dotbot|whatsapp/i;
 
 /** A self-declared crawler or script, or a script's TLS (scriptTls): the ONLY reasons a link is sent untagged. Pure and edge-safe. */
 export function looksLikeBot(headers: Headers): boolean {
