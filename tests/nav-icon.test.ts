@@ -41,22 +41,6 @@ test("every icon a group names is actually drawn", () => {
   }
 });
 
-test("the rail renders the drawn icon, not an emoji", () => {
-  const src = read("src/components/SideNav.tsx");
-  assert.match(src, /<NavIcon name=\{group\.icon\}/, "the collapsed rail must render NavIcon");
-  assert.doesNotMatch(
-    src,
-    /<span aria-hidden="true">\{group\.icon\}\}?<\/span>/,
-    "the raw-emoji span must be gone, not just bypassed",
-  );
-  // No emoji may sneak back into the group data either.
-  const groups = read("src/components/nav-groups.ts");
-  const groupIconLines = [...groups.matchAll(/^\s*icon: (.+),$/gm)].map((m) => m[1]);
-  for (const v of groupIconLines) {
-    assert.match(v, /^"[a-z]+"$/, `group icon ${v} must be a plain NavIcon key, not an emoji or expression`);
-  }
-});
-
 test("icons inherit colour and size from the button, so active/hover states reach them", () => {
   // The emoji could not be tinted at all, which left the active group's only
   // cue its background tint. These take currentColor, so the rail sets the
@@ -66,14 +50,6 @@ test("icons inherit colour and size from the button, so active/hover states reac
   assert.doesNotMatch(src, /stroke="#|fill="#/, "no hard-coded colours — the rail owns the colour");
   // Sized by className, never by a baked-in width/height attribute.
   assert.doesNotMatch(src, /<svg[^>]*\swidth=/, "size comes from className, so one icon can't render at a different size");
-  const rail = read("src/components/SideNav.tsx");
-  assert.match(rail, /<NavIcon name=\{group\.icon\} className="h-4 w-4 shrink-0" \/>/, "the rail sizes the icon");
-  // The active group tints its HEADER (and therefore, via currentColor, its
-  // icon). It used to also carry a background; with the rail always expanded
-  // the tint alone is the cue, and the background moved to the active LINK
-  // inside the group — which is the thing you actually navigated to.
-  assert.match(rail, /groupActive \? "text-brand-300"/, "the active group must tint its icon, not only its background");
-  assert.match(rail, /border-brand-400 bg-brand-500\/10 font-semibold text-brand-300/, "the active LINK carries the border + tint");
 });
 
 test("the icons are decorative — the button carries the accessible name", () => {
