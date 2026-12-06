@@ -23,7 +23,7 @@ export const GUTTER_MIN = 1880;
 const BANNER = 4;
 const MAX = 8;
 /** Tiles per side. */
-export const PER_SIDE = 2;
+export const PER_SIDE = 3;
 
 /** The tiles after the banner's four, so a page never shows the same card twice side by side; all of them when too few are left. Pure. */
 export function pastBanner<T>(tiles: T[]): T[] {
