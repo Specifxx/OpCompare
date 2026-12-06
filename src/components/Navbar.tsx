@@ -18,7 +18,7 @@ import { HEADER_MENUS } from "./nav-groups";
 // The top bar — RiftCompare's Navbar, a SERVER component with client islands.
 // NavbarShell owns the scroll state; everything in here renders once.
 //
-// Left: the logo (below lg, where the rail is hidden), "Database", Pricing
+// Left: the logo and name (always, a link home; the name from lg), "Database", Pricing
 // (400px up to lg) and, from xl, the card search inline. Right: Sealed and Blog
 // (lg), Tools (xl), Pricing (lg), Discord (lg, only when DISCORD_URL is set),
 // the theme (lg), the market (360px up), the account corner, the watchlist (sm
@@ -29,7 +29,7 @@ export function Navbar() {
       <div className="mx-auto w-full px-2 sm:px-6">
        <div className="flex h-16 w-full items-center justify-between gap-1 sm:gap-4">
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-3">
-          <Link href="/" className="tap-link min-w-11 shrink-0 gap-2 lg:hidden" aria-label="OP Compare home">
+          <Link href="/" className="tap-link min-w-11 shrink-0 gap-2" aria-label="OP Compare home">
             <BrandLogo cap />
             <span className="hidden text-lg font-extrabold tracking-tight text-white lg:block">
               OP<span className="text-brand-400">Compare</span>
