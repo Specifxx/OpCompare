@@ -5646,3 +5646,6 @@ The owner's call: in the card and sealed price boards and in the quick view, eBa
 The gutter column is replaced by two rails: two TCGplayer tiles on the left and two on the right of a wide window, from the same CDN-held picks as before (no new request, no eBay, no Amazon). Blended into the page (no card, no border, no background), the "Ad" label in 8px print, absolutely placed so nothing moves (CLS 0), browser only (no server markup change), never on phones or in the app. `GUTTER_ADS_ON` is back on (owner, 2026-12-06), overriding the 2026-12-03 switch-off.
 
 The gate stays where the page leaves room: 1900px here (1392px content), not the 1440px asked for, because at 1440px the rails would have to overlap the content.
+
+## 2026-12-06: HEAD probes always untagged; WhatsApp is a bot (PR #310's real gap)
+Compared #310 with main. Main already covers the flood, the no-ALPN rule and the crawler list, and deliberately keeps a missing Accept-Language tagged (30 Nov), so #310's Accept-Language rule and its raw-link redirect are NOT ported. The two gaps left were: a HEAD request on `/out/tcgplayer` went through the GET rule (a browser UA was tagged), and a WhatsApp preview UA was not in the bot list. Both now untagged; `tests/out-head-untagged.test.ts` pins them.

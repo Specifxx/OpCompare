@@ -10,6 +10,15 @@ export const dynamic = "force-dynamic";
 const HEADERS = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer-when-downgrade" };
 
 export function GET(req: Request) {
+  return redirectFor(req, false);
+}
+
+// A HEAD request is a link checker or a crawler probing the link, never a click: always untagged (PR #310's rule, ported 2026-12-06).
+export function HEAD(req: Request) {
+  return redirectFor(req, true);
+}
+
+function redirectFor(req: Request, alwaysBot: boolean) {
   const q = new URL(req.url).searchParams;
   let dest: URL;
   try {
@@ -21,6 +30,6 @@ export function GET(req: Request) {
     return new Response(null, { status: 302, headers: { ...HEADERS, Location: "/" } });
   }
   const sid = (q.get("sharedid") ?? "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 80);
-  const location = looksLikeBot(req.headers) || !sid ? dest.toString() : impactUrl(dest.toString(), sid);
+  const location = alwaysBot || looksLikeBot(req.headers) || !sid ? dest.toString() : impactUrl(dest.toString(), sid);
   return new Response(null, { status: 302, headers: { ...HEADERS, Location: location } });
 }
