@@ -303,8 +303,10 @@ test("linked from the pages a reader of OP18 lands on: the set page, the pre-ord
   const own = setOwnGuides("OP18").map((g) => g.href);
   assert.deepEqual(own, ["/guides/op18-green-luffy-leader-deck-guide", "/guides/karoo-leader-guide-op18", "/guides/saint-gunko-leader-guide-op18"]);
   assert.deepEqual(guidesForSet("OP18").map((g) => g.href), own);
-  assert.deepEqual(guidesForSet("OP16"), guidesForCatalogue("sets"), "a set without its own guides keeps the generic list");
+  assert.deepEqual(guidesForSet("OP15"), guidesForCatalogue("sets"), "a set without its own guides keeps the generic list");
   assert.equal(guidesForSet("OP17")[0].href, "/guides/op17-booster-box-price");
+  assert.equal(guidesForSet("OP16")[0].href, "/guides/op16-booster-box-price");
+  assert.equal(guidesForSet("OP19")[0].href, "/guides/op19-booster-box-price");
   assert.deepEqual(setOwnGuides("EB05"), []);
   assert.equal(guidesForLeader("OP18-001")[0]?.href, "/guides/karoo-leader-guide-op18");
   assert.equal(guidesForLeader("OP18-022")[0]?.href, "/guides/op18-green-luffy-leader-deck-guide");

@@ -48,6 +48,8 @@ export type CatalogueGuideRoute = keyof typeof CATALOGUE_GUIDES;
  * none keeps the generic "sets" list.
  */
 export const SET_GUIDES: Record<string, readonly Ref[]> = {
+  OP16: [{ slug: "op16-booster-box-price", reason: "What an OP16 booster box costs in each market, and the cards behind its price" }],
+  OP19: [{ slug: "op19-booster-box-price", reason: "What an OP19 booster box costs to pre-order in each market" }],
   OP17: [{ slug: "op17-booster-box-price", reason: "What an OP17 booster box costs in each market, and the cards behind its price" }],
   OP18: [
     { slug: "op18-green-luffy-leader-deck-guide", reason: "The mono-green Monkey.D.Luffy Leader: its attack-twice effect and the green cards that untap it" },
