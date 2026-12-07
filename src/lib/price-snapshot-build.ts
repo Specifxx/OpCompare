@@ -295,7 +295,18 @@ export async function buildSnapshot(outDir: string, opts: BuildOptions): Promise
     take: 40,
     select: { id: true, slug: true, name: true, number: true, variant: true, printing: true, rarity: true, marketUsd: true },
   });
-  const chase = chaseCards.filter(isChasePrinting).slice(0, 12);
+  // A chase printing is rare, so a set can have fewer than 12 priced ones; top the strip up with the most valuable
+  // priced cards of any printing (owner, 2026-12-07: the side rails must always find enough cards).
+  const printingChase = chaseCards.filter(isChasePrinting).slice(0, 12);
+  const topUp = printingChase.length < 12
+    ? await pub.card.findMany({
+        where: { marketUsd: { gt: 0 }, hasImage: true, id: { notIn: printingChase.map((c) => c.id) } },
+        orderBy: { marketUsd: "desc" },
+        take: 12 - printingChase.length,
+        select: { id: true, slug: true, name: true, number: true, variant: true, printing: true, rarity: true, marketUsd: true },
+      })
+    : [];
+  const chase = [...printingChase, ...topUp];
   const chaseListings = chase.length
     ? await pub.ebayListing.findMany({
         where: { productId: { in: chase.map((c) => c.id) }, rank: 0, imageUrl: { not: null }, updatedAt: { gte: pickSince } },
