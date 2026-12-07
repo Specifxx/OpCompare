@@ -5649,3 +5649,14 @@ The gate stays where the page leaves room: 1900px here (1392px content), not the
 
 ## 2026-12-06: HEAD probes always untagged; WhatsApp is a bot (PR #310's real gap)
 Compared #310 with main. Main already covers the flood, the no-ALPN rule and the crawler list, and deliberately keeps a missing Accept-Language tagged (30 Nov), so #310's Accept-Language rule and its raw-link redirect are NOT ported. The two gaps left were: a HEAD request on `/out/tcgplayer` went through the GET rule (a browser UA was tagged), and a WhatsApp preview UA was not in the bot list. Both now untagged; `tests/out-head-untagged.test.ts` pins them.
+
+## 2026-12-07: the sealed page's priced Amazon row links Amazon's own vended URL, unchanged
+Amazon sets a Creators API credential's daily limit, after its first 30 days (the US one ends about 8 December), from the
+shipped revenue "from orders resulting from clicks through links you created using Creators API", and only when we "retain
+all the URL parameters that the API returns". ScentCompare and KaeYoung (2026-11-29), then DexCompare, MTG Compare and
+Compare Empire, already link the API's `detailPageURL` as returned; OP Compare and RiftCompare still built their own
+`/dp/<asin>?tag=&ascsubtag=` link for the live sealed row. `amazonLivePrice` now returns the vended link when it is https,
+on the market's own Amazon, for the picked ASIN and carries our own tag (`amazonVendedUrl`, `lib/amazon-live.ts`);
+otherwise our tagged item link stands in as before. Nothing is appended, so a priced click loses `ascsubtag`. The live
+price itself is still off (owner, 2026-11-19), so the page does not change until the owner turns it back on.
+`tests/amazon-api.test.ts`.
