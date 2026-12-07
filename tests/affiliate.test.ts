@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affiliateUrl, cardEbayQuery, ebaySearchUrl, isPaidLink, onePieceEbayQuery } from "../src/lib/affiliate";
+import { affiliateUrl, cardEbayQuery, ebaySearchUrl, ebaySoldUrl, isPaidLink, onePieceEbayQuery } from "../src/lib/affiliate";
 
 test("eBay searches are tagged with our campaign and an oc- custom id", () => {
   const u = new URL(ebaySearchUrl("AU", "One Piece Shanks OP01-120", "card-board"));
@@ -31,4 +31,24 @@ test("TCGplayer links go through Impact with an oc- shared id; store links carry
   assert.equal(affiliateUrl("https://store.example/products/x", "store"), "https://store.example/products/x?utm_source=opcompare&utm_medium=referral&utm_campaign=home");
   assert.equal(isPaidLink("https://store.example/products/x"), false);
   assert.equal(isPaidLink("https://www.ebay.com/sch/i.html?_nkw=x"), true);
+});
+
+test("ebaySoldUrl: eBay's sold listings on the visitor's marketplace, tagged like any search (owner, 2026-12-07)", () => {
+  const u = new URL(ebaySoldUrl("UK", "One Piece Portgas.D.Ace OP13-119 Super Alternate Art", "card-sold"));
+  assert.equal(u.hostname, "www.ebay.co.uk");
+  assert.equal(u.searchParams.get("LH_Sold"), "1");
+  assert.equal(u.searchParams.get("LH_Complete"), "1", "eBay applies Sold only with Completed");
+  assert.equal(u.searchParams.get("campid"), new URL(ebaySearchUrl("UK", "x")).searchParams.get("campid"));
+  assert.equal(u.searchParams.get("mkevt"), "1");
+  assert.match(u.searchParams.get("customid") ?? "", /^oc-uk-card-sold/);
+});
+
+test("the card page's eBay panel carries the two sold-sales links, labelled Ad, on single cards only", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/components/EbayCardPanelLive.tsx", import.meta.url), "utf8");
+  assert.match(src, /\{showGraded && \(\s+<p[^>]*data-sold-links/);
+  assert.match(src, /ebaySoldUrl\(country, query, `\$\{page\}-sold`\)/);
+  assert.match(src, /ebaySoldUrl\(country, `\$\{query\} PSA`, `\$\{page\}-sold-graded`\)/);
+  assert.equal((src.match(/rel=\{outboundRel\(\)\}/g) ?? []).length, 2);
+  assert.match(src, />Ad<\/span>/);
 });
