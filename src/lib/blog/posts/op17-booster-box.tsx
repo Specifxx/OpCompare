@@ -186,3 +186,23 @@ export const op18BoosterBox = boxPost({
   chase: { href: "/blog/op18-chase-cards", label: "OP18 chase cards list" },
   preorders: "/op18-preorders",
 });
+
+// 2026-12-07 (owner: more guides on what buyers click). OP16's box is the third most clicked sealed product in
+// data/demand.json, and OP19 is the next main set (5 Mar 2027 by its TCGplayer listing), so its page exists before
+// buyers search it, as OP18's did. Neither has a chase-cards post, so the last section links the set's own card list.
+export const op16BoosterBox = boxPost({
+  code: "OP16",
+  name: "The Time of Battle",
+  slug: "op16-booster-box-price",
+  date: "2026-12-07",
+  chase: { href: "/sets/op16-the-time-of-battle", label: "The OP16 card list, priced" },
+});
+
+export const op19BoosterBox = boxPost({
+  code: "OP19",
+  name: "Come In, World",
+  slug: "op19-booster-box-price",
+  date: "2026-12-07",
+  chase: { href: "/sets/op19-op19-come-in-world", label: "The OP19 card list" },
+  preorders: "/preorders/op19",
+});

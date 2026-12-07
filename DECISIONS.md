@@ -5682,3 +5682,10 @@ eBay sales · Graded (PSA) sales", labelled Ad: tagged searches of eBay's own so
 (`ebaySoldUrl`, `LH_Sold=1&LH_Complete=1`, sub-ids `card-sold` and `card-sold-graded`, `data-retailer="ebay_sold"`). No Browse
 call, no price of ours, never on a sealed page. Read `ebay_sold` buy clicks and OP's eBay earnings on 14 and 21 Dec; under 1 click
 per 100 card-page visitors after two weeks, remove it.
+
+## 2026-12-07: OP16 and OP19 booster box price guides (owner: more guides on what buyers click)
+
+Two more specs of the existing box-price guide (`posts/op17-booster-box.tsx`): `/guides/op16-booster-box-price` (The Time of Battle's
+box is the third most clicked sealed product in `data/demand.json`) and `/guides/op19-booster-box-price` (the next main set, 5 March
+2027 by its TCGplayer listing, so the page exists before buyers search it, as OP18's did). No new page type: the same template, every
+figure from the snapshot. Each is linked first on its set page (`SET_GUIDES`).
