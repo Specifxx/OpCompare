@@ -5660,3 +5660,14 @@ on the market's own Amazon, for the picked ASIN and carries our own tag (`amazon
 otherwise our tagged item link stands in as before. Nothing is appended, so a priced click loses `ascsubtag`. The live
 price itself is still off (owner, 2026-11-19), so the page does not change until the owner turns it back on.
 `tests/amazon-api.test.ts`.
+
+## 2026-12-07: Amazon's live price on the sealed row is on again
+The owner turned it off on 2026-11-19 to save the network's shared Creators API allowance for ScentCompare and KaeYoung
+("card buyers do not buy on Amazon"). Two things changed. DexCompare and MTG Compare, which kept priced Amazon rows, draw
+about 90 Amazon clicks a week each, while OP Compare's unpriced row draws none; and the API backlog the allowance was
+saved for is empty. The owner chose "Turn on for Rift and OP" on 2026-12-07. `AMAZON_LIVE_ON` is true. The cap is
+unchanged: the route's answer sits in the CDN six hours, so four calls a day per product and market at most, and only for
+pages people open. Every other rule of 2026-11-05 stands (never a board row, the cheapest, a deal, an alert, a basket,
+history or the quick view; a price shown with its time for 24 hours). If Amazon rate-limits the shared account (the
+watchdog's `amazon-prices` reads "refused"), set the switch false again: card sites are cut before ScentCompare and
+DexCompare. `tests/amazon-api.test.ts`.
