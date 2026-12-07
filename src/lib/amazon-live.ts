@@ -55,6 +55,26 @@ export function amazonItemUrl(asin: string, country: Country, placement: string)
 }
 
 /**
+ * Amazon's own vended link to an item the Creators API priced (its detailPageURL), EXACTLY as returned (2026-12-07; the
+ * sister sites since 2026-11-29). Amazon counts only clicks on vended links ("retain all the URL parameters", "do not
+ * edit"; linkCode=ogi marks them) toward the shipped revenue that sets our daily API limit after a credential's first
+ * 30 days (the US one ends about 8 December), so nothing is added, not even ascsubtag. Kept only when it is https, on
+ * the market's own Amazon, for this ASIN and carries our own tag; otherwise null and the caller keeps amazonItemUrl.
+ */
+export function amazonVendedUrl(country: Country, asin: string, url: string | undefined): string | null {
+  const a = amazonFor(country);
+  if (!a || !url || !/^[A-Z0-9]{10}$/.test(asin)) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.host !== a.host || !new RegExp(`/dp/${asin}(?:[/?]|$)`).test(u.pathname) || u.searchParams.get("tag") !== a.tag) return null;
+  return url;
+}
+
+/**
  * The first search result whose title the sealed matcher reads as THIS product (a wrong product is worse than no
  * price), priced new and in stock in the market's currency, and within 60%–160% of the market's in-stock store median
  * (a case or a single pack behind a similar title, or a marketplace seller's fantasy, is dropped).
@@ -90,7 +110,8 @@ export async function amazonLivePrice(
       median(product.storePricesCents),
     );
     if (!pick) return { status: "none" };
-    const url = amazonItemUrl(pick.asin, country, placement);
+    // Amazon's vended link, untouched, when it is safely ours; else our own tagged item link.
+    const url = amazonVendedUrl(country, pick.asin, items.find((it) => it.asin === pick.asin)?.detailPageURL) ?? amazonItemUrl(pick.asin, country, placement);
     if (!url) return { status: "no-store" };
     return { status: "ok", url, asin: pick.asin, priceCents: pick.cents, currency: market.currency, at: new Date().toISOString() };
   } catch (e) {
