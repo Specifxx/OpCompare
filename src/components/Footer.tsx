@@ -36,6 +36,7 @@ export function Footer({ newsletter = null }: { newsletter?: React.ReactNode }) 
           <Link href="/tools" className="tap-link text-slate-300 hover:text-brand-400">Tools</Link>
           <Link href="/compare-one-piece-card-prices" className="tap-link text-slate-300 hover:text-brand-400">Compare card prices</Link>
           <Link href="/about" className="tap-link text-slate-300 hover:text-brand-400">About us</Link>
+          <Link href="/advertise" prefetch={false} className="tap-link text-slate-300 hover:text-brand-400">Advertise</Link>
           <Link href="/editorial-policy" className="tap-link text-slate-300 hover:text-brand-400">Editorial policy</Link>
           <Link href="/methodology" className="tap-link text-slate-300 hover:text-brand-400">Methodology</Link>
           <Link href="/authors" className="tap-link text-slate-300 hover:text-brand-400">Who writes this</Link>
