@@ -5689,3 +5689,20 @@ Two more specs of the existing box-price guide (`posts/op17-booster-box.tsx`): `
 box is the third most clicked sealed product in `data/demand.json`) and `/guides/op19-booster-box-price` (the next main set, 5 March
 2027 by its TCGplayer listing, so the page exists before buyers search it, as OP18's did). No new page type: the same template, every
 figure from the snapshot. Each is linked first on its set page (`SET_GUIDES`).
+
+## 2026-12-07 — Advertise with us: Bronze, Silver and Gold packages for companies
+
+Owner: "an advertise with us page and tiers for companies ... priced appropriately for pretty much all of our websites ...
+connected with Stripe". He approved the prices the same day.
+
+- `/advertise` (in the footer and the sitemap) is the companies' page: this site's real 30-day audience, the one ad format,
+  the three packages with their prices, the rules and the questions, with FAQPage, Service and BreadcrumbList data. It
+  links no other site of ours.
+- This site stores nothing and takes no payment: the forms post to RiftCompare's shared service (as the price alerts do),
+  which opens Stripe Checkout, holds the card until the owner approves the ad, and publishes approved ads in a feed.
+- `components/advertise/` and `lib/advertise/` are copies of RiftCompare's files (`Specifxx/TCGEmpire`,
+  `components/advertise/`, `lib/sister-ads/`): prices and audience numbers change there first, then here. The charge is
+  always RiftCompare's price, shown again on Stripe.
+- One advertisers' box above the footer (`SponsorAds`), drawn in the browser from that feed, nothing while there are no
+  ads: Bronze on browse pages, Silver also on the home page, Gold also on product pages and first. Always labelled Ad,
+  never in a price table, never a best price or a deal, never changing store order.

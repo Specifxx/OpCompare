@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageOg } from "@/lib/og/meta";
+
+// ADVERTISE WITH US (owner, 2026-12-07): the companies' page. Static copy and numbers; the forms talk to
+// RiftCompare's shared service, which holds the orders and the Stripe checkout. DECISIONS.md, "Advertise with us".
+export const revalidate = 86400;
+
+const TITLE = `Advertise on ${SITE_NAME}: reach One Piece Card Game buyers`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: `Put your shop, product or event in front of people comparing One Piece Card Game prices on ${SITE_NAME}. Bronze, Silver and Gold ad packages at fixed prices, reviewed before they run, paid by card through Stripe.`,
+  alternates: { canonical: "/advertise" },
+  openGraph: pageOg("/advertise"),
+};
+
+export default function AdvertisePage() {
+  return <AdvertiseKit site="op" contactEmail={CONTACT_EMAIL} origin={SITE_URL} />;
+}

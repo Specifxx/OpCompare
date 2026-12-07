@@ -1,3 +1,4 @@
+import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
 import { HolidayStrip } from "@/components/HolidayStrip";
 import type { Metadata, Viewport } from "next";
@@ -196,6 +197,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     {children}
                     {/* The one ad block sits below the page's own content, never above it (2026-11-19, core-update quality pass). */}
                     <FooterAds />
+                    {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
+                    <SponsorAds site="op" sealedIsProduct />
                   </main>
                   {/* The gutter column (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window (1880px+). */}
                   <GutterAds />
