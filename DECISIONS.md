@@ -5671,3 +5671,14 @@ pages people open. Every other rule of 2026-11-05 stands (never a board row, the
 history or the quick view; a price shown with its time for 24 hours). If Amazon rate-limits the shared account (the
 watchdog's `amazon-prices` reads "refused"), set the switch false again: card sites are cut before ScentCompare and
 DexCompare. `tests/amazon-api.test.ts`.
+
+## 2026-12-07: "See recent eBay sales" on the card page (owner Bill: build it)
+
+In the week to 6 Dec the most-viewed card page was the Ace OP13-119 super alternate art (181 views; TCGplayer market about
+US$1,023, two US stores, no eBay listing found in any market) and it had no buy click at all; the Shanks SP and Wanted Poster
+printings, Zoro OP01-025 parallel and Law OP05-069 alternate art were the same. Those visitors are checking what a card is worth,
+not shopping a store row. The eBay panel of a single card's page now ends with one line: "What did it actually sell for? See recent
+eBay sales · Graded (PSA) sales", labelled Ad: tagged searches of eBay's own sold listings on the visitor's marketplace
+(`ebaySoldUrl`, `LH_Sold=1&LH_Complete=1`, sub-ids `card-sold` and `card-sold-graded`, `data-retailer="ebay_sold"`). No Browse
+call, no price of ours, never on a sealed page. Read `ebay_sold` buy clicks and OP's eBay earnings on 14 and 21 Dec; under 1 click
+per 100 card-page visitors after two weeks, remove it.

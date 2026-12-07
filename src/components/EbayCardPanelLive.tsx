@@ -1,3 +1,4 @@
+import { ebaySoldUrl, outboundRel } from "@/lib/affiliate";
 import type { Country } from "@/lib/country";
 import type { EbayPanelData } from "@/lib/listing-panel";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
@@ -49,6 +50,39 @@ export function EbayCardPanelLive({
   return (
     <div className={className} data-card={card}>
       <EbayTabs tabs={tabs} label="eBay listings and graded copies" />
+      {/* What it actually sold for (owner, 2026-12-07): a single card's page only (showGraded). eBay's sold listings, raw and
+          graded, as two tagged text links under the listings; never a price of ours. */}
+      {showGraded && (
+        <p className="mt-3 text-sm text-slate-400" data-sold-links>
+          What did it actually sell for?{" "}
+          <a
+            href={ebaySoldUrl(country, query, `${page}-sold`)}
+            target="_blank"
+            rel={outboundRel()}
+            data-retailer="ebay_sold"
+            data-page={page}
+            data-card={card}
+            data-surface="sold"
+            className="font-semibold text-brand-400 hover:underline"
+          >
+            See recent eBay sales →
+          </a>{" "}
+          <span aria-hidden="true">·</span>{" "}
+          <a
+            href={ebaySoldUrl(country, `${query} PSA`, `${page}-sold-graded`)}
+            target="_blank"
+            rel={outboundRel()}
+            data-retailer="ebay_sold"
+            data-page={page}
+            data-card={card}
+            data-surface="sold_graded"
+            className="font-semibold text-brand-400 hover:underline"
+          >
+            Graded (PSA) sales →
+          </a>{" "}
+          <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">Ad</span>
+        </p>
+      )}
       {/* One disclosure for the whole panel: every tab is affiliate-tagged. */}
       <AffiliateDisclosure partner="ebay" tight />
     </div>

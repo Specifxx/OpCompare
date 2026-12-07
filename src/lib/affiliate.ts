@@ -134,6 +134,17 @@ export function ebaySearchUrl(country: Country, query: string, source?: string):
   return ebayAffiliateUrl(url, source);
 }
 
+/**
+ * An affiliate-tagged search of eBay's own SOLD listings on the visitor's marketplace (owner, 2026-12-07). The card pages that
+ * get the most views and no buy click are the dear chase cards (the Ace OP13-119 super alternate art: 181 views, 0 buy clicks in
+ * the week to 6 Dec): their visitors are checking what the card is worth, and eBay's completed listings are the public record of
+ * what it sold for. No API call, no price of ours: the link names what it opens and eBay shows its own figures.
+ */
+export function ebaySoldUrl(country: Country, query: string, source?: string): string {
+  const url = `https://www.${ebayDomain(country)}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+  return ebayAffiliateUrl(url, source);
+}
+
 /** Our own redirect to TCGplayer through Impact (src/app/out/tcgplayer/route.ts). */
 export const OUT_TCGPLAYER_PATH = "/out/tcgplayer";
 
