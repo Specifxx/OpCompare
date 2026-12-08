@@ -5760,3 +5760,16 @@ card tiles of the footer and strips) is untouched.
 Follow-up to the entry above (owner: "most popular first"): the rails' order is now page views + buy clicks × CLICK_WEIGHT from
 data/demand.json, highest first. The home-rank value (price, stock, newness) only breaks ties and orders products nobody has viewed
 yet, so a dear or new product no longer jumps a more viewed one.
+
+## 2026-12-08 — A TCGplayer strip for phones (sealed, most popular first)
+
+Owner, 2026-12-08: "TCGPlayer earnings have dropped and I think it's because the ads aren't showing on mobile phone." True of the ad
+blocks: the side rails (GutterAds) mount only from 1880px, and the banners and the phone dock have been off since 2026-12-03, so a
+phone saw TCGplayer only in the price rows and the quick view. Now, under the rails' width, the existing InlineAds mount points (below
+each page's content, never above it) show ONE TCGplayer block: the rails' own sealed picks (`/api/rail-sealed`, one shared request),
+most popular first, up to 8, small "Ad" label, rel sponsored, TCGplayer only (no eBay, no Amazon), height reserved in the server HTML
+and hidden from 1880px by CSS (CLS 0), nothing fetched on a wide window, not fixed, no prompt. Tagged `tcg_phone`, retailer
+`tcgplayer_phone`, surface `phone_tcg_ads` (`PHONE_TCG_ON` in `components/InlineAds.tsx`; `tests/phone-tcg-ads.test.ts`).
+Read 22 Dec: `tcgplayer_phone` buy_click per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week);
+off again by setting `PHONE_TCG_ON = false` if it does not earn. The 8 Dec Impact read put most of the drop on the end of TCGplayer's
+Black Friday sale (orders steady at about 7.5 a day), so this adds reach rather than fixing a fault.
