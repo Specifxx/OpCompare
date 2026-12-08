@@ -289,3 +289,27 @@ export function quickViewPayload(
 export function cardDisplayName(c: { name: string; variant: string | null; number: string | null }): string {
   return `${c.name}${c.variant ? ` (${c.variant})` : ""}${c.number ? ` ${c.number}` : ""}`;
 }
+
+/**
+ * The sealed page's buy button (components/SealedBuyHero.tsx, lib/sealed-buy-test.ts "buy" arm, 2026-12-08). `best`: the market's
+ * cheapest open row that is not an eBay listing (a store or TCGplayer; an eBay listing is an advert and never the best price).
+ * `paid`: when `best` pays nothing, the cheapest eBay or TCGplayer row that pays in the same market, at its real price, with how
+ * much more it costs delivered; never called the cheapest, never reordered. Null when the market has no open non-eBay row.
+ */
+export function sealedHeroRows(
+  offers: OfferRow[],
+  country: Country,
+  loc: string,
+  isPaid: (href: string) => boolean = isPaidLink,
+): { best: BuyRow; paid: { row: BuyRow; pctMore: number } | null } | null {
+  const rows = marketRows(offers, country).map((o) => buyRow(o, country, loc));
+  const best = rows.find((r) => !r.ebay);
+  if (!best) return null;
+  if (isPaid(best.href)) return { best, paid: null };
+  const row = rows.find((r) => r !== best && (r.ebay || r.source.startsWith("tcgplayer")) && isPaid(r.href));
+  if (!row) return { best, paid: null };
+  const bestTotal = best.priceCents + (best.shippingCents ?? 0);
+  const rowTotal = row.priceCents + (row.shippingCents ?? 0);
+  const pctMore = bestTotal > 0 ? Math.max(0, Math.round(((rowTotal - bestTotal) / bestTotal) * 100)) : 0;
+  return { best, paid: { row, pctMore } };
+}
