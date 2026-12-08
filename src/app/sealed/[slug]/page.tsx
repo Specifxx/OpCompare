@@ -17,7 +17,8 @@ import { Breadcrumbs, Faq, JsonLd, SectionHeader } from "@/components/ui";
 import { affiliateUrl, ebayLabel, ebaySearchUrl, onePieceEbayQuery } from "@/lib/affiliate";
 import { COUNTRIES, isoCountry } from "@/lib/country";
 import { priceGap, shareText } from "@/lib/share-link";
-import { buyRow, marketRows } from "@/lib/quick-view";
+import { buyRow, marketRows, sealedHeroRows } from "@/lib/quick-view";
+import { SealedBuyBoot, SealedBuyHero } from "@/components/SealedBuyHero";
 import {
   getCatalog,
   getProductHistory,
@@ -136,6 +137,8 @@ export default async function SealedDetailPage({ params }: Props) {
     slug: s.slug,
   });
   const ebayLd = ebayJsonLdOffers(inMarket, co.currency, isoCountry(country));
+  // The sealed buy test (lib/sealed-buy-test.ts): the "buy" arm's button for this market's best price.
+  const hero = sealedHeroRows(s.offers, country, `/sealed/${s.slug}`);
   return (
     <div>
       <SealedViewBeacon slug={s.slug} productId={s.id} />
@@ -232,10 +235,15 @@ export default async function SealedDetailPage({ params }: Props) {
                   block's note ran to its max-w-xs and pushed the Share button
                   past the screen edge (2026-11-03 phone audit). */}
               <div className="flex min-w-0 items-start gap-2">
-                <SealedWatchButton sealedId={s.id} slug={s.slug} name={s.name} className="min-w-0 max-w-xs" />
+                {/* The sealed buy test (lib/sealed-buy-test.ts): "watch" keeps this Watch button as the primary action; "buy"
+                    shows the heart instead and the buy button below. The boot script picks the arm before paint. */}
+                <SealedBuyBoot />
+                <SealedWatchButton sealedId={s.id} slug={s.slug} name={s.name} className={`min-w-0 max-w-xs${hero ? " sb-watch" : ""}`} />
+                {hero ? <span className="sb-heart"><SealedWatchButton compact sealedId={s.id} slug={s.slug} name={s.name} /></span> : null}
                 <ShareButton responsive name={s.name} medium="sealed" text={shareText(s.name, priceGap(marketRows(s.offers, country).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, country, `/sealed/${s.slug}`).label }))), (c) => money(c, country))} />
               </div>
             </div>
+            {hero ? <SealedBuyHero best={hero.best} paid={hero.paid} country={country} slug={s.slug} presale={s.presale} /> : null}
             <div className="mt-5 hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">

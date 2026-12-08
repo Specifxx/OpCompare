@@ -1757,6 +1757,23 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
   }
 }
 /* rift-home-hero:end */
+/* The sealed buy test (lib/sealed-buy-test.ts, 2026-12-08). Without the boot script's mark (control, no script, before the start)
+   the page is today's: the Watch button, no buy button. html[data-sb="buy"] shows the buy button and the heart instead. Set before
+   first paint, so nothing moves. Outside a layer, so a utility on the same element cannot override it. */
+.sb-buy,
+.sb-heart {
+  display: none;
+}
+html[data-sb="buy"] .sb-buy {
+  display: flex;
+}
+html[data-sb="buy"] .sb-heart {
+  display: inline-flex;
+}
+html[data-sb="buy"] .sb-watch {
+  display: none;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -1774,3 +1791,4 @@ table tbody tr:hover { background: rgb(var(--c-ink-850) / 0.7); }
      content once it's gone — nothing here is lost by hiding it outright. */
   #nprogress { display: none !important; }
 }
+

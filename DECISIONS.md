@@ -5723,3 +5723,13 @@ November (with the hop) and 4.8 a day on 1-14 November (without it); the drop is
 
 Risk accepted by the owner: declared crawlers that follow links now reach Impact as our clicks. If Impact or TCGplayer raise
 click quality, put the hop back (one line in `affiliate.ts`) and add a Vercel Firewall rate limit on `/out/*`.
+
+## 2026-12-08 — The sealed buy button test
+
+The owner's earnings review (8 Dec) found OP turned 668 buy clicks a week into A$10, and the sealed page's one coloured button was
+"Watch this product" where DexCompare puts a large buy button. The sealed page now runs a 50/50 test (`lib/sealed-buy-test.ts`):
+"watch" is today's header; "buy" shows a large button for the market's best price (never an eBay listing) and, when that store pays
+nothing, the cheapest eBay or TCGplayer row beside it at its real price with "+N%" and a small "Ad" tag, never called the cheapest
+(`sealedHeroRows`, `components/SealedBuyHero.tsx`). Watch shrinks to the heart. An inline boot script picks the arm before paint and
+CSS shows one block, so nothing moves. Counted by `sealed_buy` {k: "<arm>:seen|paid|store"}. Read 28 Dec 2026 (two weeks after the
+14 Dec release): paid and all buy clickers per 100 seen visits per arm, sealed watch taps as the guard.
