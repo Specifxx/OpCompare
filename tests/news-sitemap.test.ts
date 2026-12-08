@@ -37,5 +37,6 @@ test("llms-full lists only what the data has", () => {
   assert.match(out, /United States \(USD\): 12 stores/);
   assert.match(out, /Singapore \(SGD\): 0 stores/);
   assert.match(out, /Index was 1042\.4 on 2026-10-04/);
+  assert.match(out, /\[Price file \(JSON\)\]\(https:\/\/x\.test\/prices\.json\)/); // AEO, 2026-12-08
   assert.match(out, /\[G\]\(https:\/\/x\.test\/guides\/g\): about g/);
 });

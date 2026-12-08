@@ -5733,3 +5733,13 @@ nothing, the cheapest eBay or TCGplayer row beside it at its real price with "+N
 (`sealedHeroRows`, `components/SealedBuyHero.tsx`). Watch shrinks to the heart. An inline boot script picks the arm before paint and
 CSS shows one block, so nothing moves. Counted by `sealed_buy` {k: "<arm>:seen|paid|store"}. Read 28 Dec 2026 (two weeks after the
 14 Dec release): paid and all buy clickers per 100 seen visits per arm, sealed watch taps as the guard.
+
+## 2026-12-08: answer-engine signals (AEO plan, NOW list)
+
+Small changes for AI answer engines, none touching a URL, title, H1, canonical or robots rule. `/about` carries an `AboutPage`
+whose Organization (the layout's `#org`) names the founders exactly as the page text does (Bill and George, first names only),
+and a `Dataset` with one `DataDownload` for the existing `/prices.json` (described on `/embed#price-data`; no price in the
+JSON-LD). `/llms-full.txt` gets the same "Citing these prices" lines as `/llms.txt`, with the price file. The sealed page shows
+"Prices checked 8 Dec 2026" above the board: the newest non-eBay listing in the page's market, from the offers already loaded,
+in the server HTML. The AI-referral classifier counts Microsoft 365 Copilot (`copilot.cloud.microsoft`, `m365.cloud.microsoft`).
+The plan's Instagram `sameAs` was not added: this repo has no Instagram value, and nothing is invented.

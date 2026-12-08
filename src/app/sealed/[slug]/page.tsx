@@ -25,7 +25,7 @@ import {
   getSealedCatalog,
   getSealedDetail,
 } from "@/lib/data";
-import { longDate, money, usd } from "@/lib/format";
+import { longDate, money, shortDate, usd } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { InlineAds } from "@/components/InlineAds";
 import { DiscordCta } from "@/components/DiscordCta";
@@ -89,6 +89,11 @@ export default async function SealedDetailPage({ params }: Props) {
   const inMarket = s.offers.filter((o) => o.market === country && o.inStock);
   // "N stores" counts real stores only; the TCGplayer and eBay rows are listings, not stores.
   const inStores = inMarket.filter((o) => isStoreSource(o.source));
+  // AEO (2026-12-08): the day the newest non-eBay listing in this market was read, shown as an absolute date above the
+  // board so a crawler reading the server HTML can quote when the price was checked. From the offers already loaded.
+  const newestCheck = s.offers
+    .filter((o) => o.market === country && isStoreSource(o.source) && o.updatedAt)
+    .reduce<string | null>((m, o) => (m == null || o.updatedAt > m ? o.updatedAt : m), null);
   const perPack =
     s.packCount && s.packCount > 1 && h.cents != null
       ? Math.round(h.cents / s.packCount)
@@ -286,6 +291,11 @@ export default async function SealedDetailPage({ params }: Props) {
           {/* Jump links (owner, 2026-11-23 UX review, P1 13: the page is long). Plain anchors in the server HTML. */}
           <MarketSectionNav sections={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "faq", label: "Questions" }]} />
           {bf && <BlackFridayStrip {...bf} />}
+          {newestCheck && shortDate(newestCheck) && (
+            <p className="mb-2 text-xs text-slate-400" data-prices-checked="">
+              Prices checked <time dateTime={newestCheck}>{shortDate(newestCheck)}</time>
+            </p>
+          )}
           <PriceBoard
             id="prices"
             productId={s.id}
