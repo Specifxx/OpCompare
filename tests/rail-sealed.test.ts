@@ -48,3 +48,10 @@ test("the rails read sealed products, not the chase cards, and keep their tag", 
   assert.match(t.price, /123\.45/);
   assert.match(read("src/app/api/rail-sealed/route.ts"), /railSealed\(/);
 });
+
+test("strict popularity: views and buy clicks only, the value order breaks ties (owner, 2026-12-08)", () => {
+  const s = read("src/lib/rail-sealed.ts");
+  assert.match(s, /demandOf\(/);
+  assert.match(s, /views \+ clicks \* CLICK_WEIGHT/);
+  assert.match(s, /\.sort\(\(a, b\) => b\.p - a\.p\)/);
+});
