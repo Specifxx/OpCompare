@@ -3,7 +3,8 @@
 // presale), most popular first: lib/home-demand.ts `rankSealed` (their /sealed page's views and buy clicks from data/demand.json,
 // times what a click can earn), with exploration off so the order is plain popularity. Pure.
 import type { SealedLite } from "./data";
-import { rankSealed } from "./home-demand";
+import { HOME_DEMAND, rankSealed } from "./home-demand";
+import { CLICK_WEIGHT, demandOf } from "./home-rank";
 
 export const RAIL_MAX = 10;
 
@@ -19,7 +20,16 @@ export interface RailSealed {
 
 export function railSealed(items: readonly SealedLite[], max = RAIL_MAX): RailSealed[] {
   const ok = items.filter((s) => !s.presale && (s.marketUsd ?? 0) > 0 && !!s.imageUrl && !!s.tcgplayerUrl);
+  // Strict popularity (owner, 2026-12-08: "most popular first"): /sealed page views + buy clicks × CLICK_WEIGHT, highest first; the
+  // value order only breaks ties and orders products nobody has viewed yet. A stable sort keeps it.
+  const pop = (s: SealedLite) => {
+    const [views, clicks] = demandOf({ paths: [`/sealed/${s.slug}`], clickKey: s.slug }, HOME_DEMAND);
+    return views + clicks * CLICK_WEIGHT;
+  };
   return rankSealed(ok, { explore: false })
+    .map((s) => ({ s, p: pop(s) }))
+    .sort((a, b) => b.p - a.p)
+    .map(({ s }) => s)
     .slice(0, max)
     .map((s) => ({ id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl!, marketUsd: s.marketUsd!, tcgplayerUrl: s.tcgplayerUrl }));
 }
