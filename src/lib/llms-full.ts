@@ -5,6 +5,7 @@
 import type { CardLite, SetLite } from "./data";
 import { money } from "./format";
 import { COUNTRIES, MARKETS } from "./country";
+import { PRICE_API_PATH } from "./price-api";
 
 export interface LlmsFullInput {
   siteName: string;
@@ -34,6 +35,13 @@ export function llmsFull(i: LlmsFullInput): string {
     "## How prices are made",
     `- Each store is read twice a day and every listing is matched to ONE printing or left out; a listing not refreshed for 72 hours counts as sold out. See ${u("/methodology")}.`,
     "- A card has one row per printing (standard, Parallel, Manga, SP, Treasure Rare, reprint, promo); each is priced separately.",
+    "",
+    // AEO (2026-12-08): the same citing lines as /llms.txt, so an engine that reads only this file still finds the free
+    // price file and how to credit a price.
+    "## Citing these prices",
+    `- [Price file (JSON)](${u(PRICE_API_PATH)}): the cheapest in-stock store price per card printing and sealed product in each market, in that market's own currency (never eBay, never converted). Free for any use, including commercial, with a visible link to ${i.siteUrl}; open to every origin.`,
+    "- Every card and sealed page shows each store's price with the date it was read; quote the date and the market.",
+    `- Suggested credit: "Source: ${i.siteName} (${i.siteUrl}), prices as of <date>", linking the page the price came from.`,
     "",
     "## Stores per market",
     ...MARKETS.map((m) => `- ${COUNTRIES[m].label} (${COUNTRIES[m].currency}): ${i.storesByMarket[m] ?? 0} stores`),
