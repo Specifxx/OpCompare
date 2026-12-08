@@ -19,9 +19,10 @@ export const rankCards = (cards: readonly CardLite[]): CardLite[] =>
   );
 
 /** Sealed products, most likely to earn first: their /sealed page's views and buy clicks, US stores in stock, TCGplayer's market price. */
-export const rankSealed = (items: readonly SealedLite[]): SealedLite[] =>
+export const rankSealed = (items: readonly SealedLite[], o?: { explore?: boolean }): SealedLite[] =>
   rankItems(
     items,
     (s) => ({ paths: [`/sealed/${s.slug}`], clickKey: s.slug, priceCents: s.marketUsd, inStock: s.stores?.[DEFAULT_COUNTRY] ?? 0, marketplace: s.marketUsd != null, paidRows: s.marketUsd != null ? 1 : 0, releaseDate: s.releasedOn }),
     HOME_DEMAND,
+    o,
   );
