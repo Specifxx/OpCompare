@@ -7,6 +7,9 @@ import type { ChaseTile } from "@/lib/listing-panel";
 import type { Country } from "@/lib/country";
 import { useCountry } from "./CountryProvider";
 import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
+import { GUTTER_MIN, loadSealed } from "./GutterAds";
+import { usd } from "@/lib/format";
+import type { RailSealed } from "@/lib/rail-sealed";
 
 // The two big ad banners (owner, 2026-11-14: "separate big ad banners for TCGplayer and eBay", replacing the one mixed block of
 // 2026-11-13): one banner for eBay and one for TCGplayer, side by side from lg and stacked below it, each with its own "Ad" label, a
@@ -85,7 +88,7 @@ function Banner({ brand, tag, headline, cta, ctaHref, ctaRetailer, tiles, note, 
 export const INLINE_ADS_ON = false;
 
 export function InlineAds(props: { page: string; className?: string }) {
-  if (!INLINE_ADS_ON) return null;
+  if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} className={props.className} /> : null;
   return <InlineAdsOn {...props} />;
 }
 
@@ -137,5 +140,87 @@ function InlineAdsOn({ page, className = "" }: { page: string; className?: strin
         page={page}
       />
     </div>
+  );
+}
+
+// The phone TCGplayer strip (owner, 2026-12-08: "TCGplayer earnings have dropped … the ads aren't showing on mobile phone"). The side
+// rails (GutterAds) need GUTTER_MIN px, so phones, tablets and laptops saw no TCGplayer ad block at all once the banners and the dock
+// went off on 2026-12-03. Under GUTTER_MIN this renders, in the banners' own mount points (below the page's content, never above it):
+//
+//   • ONE TCGplayer block: SEALED products on TCGplayer, most popular first (the rails' own picks, /api/rail-sealed, lib/rail-sealed.ts,
+//     the same shared request), up to PHONE_TCG_MAX, scrolling sideways, and a "Browse" button.
+//   • Small "Ad" label; rel sponsored (outboundRel); tagged tcg_phone, data-retailer tcgplayer_phone, surface phone_tcg_ads, so its
+//     clicks read on their own (read 22 Dec).
+//   • Not a pop-up, not fixed, never over the page, no prompt. Its height is reserved in the server HTML (an empty box, no content, no
+//     SEO change) and hidden from GUTTER_MIN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
+//   • TCGplayer only: no eBay, no Amazon. Plus and Premium see it like everyone (owner, 2026-12-02).
+export const PHONE_TCG_ON = true;
+export const PHONE_TCG_MAX = 8;
+/** The block's height: padding 24 + head 40 + gap 10 + tiles 164 + gap 6 + note 14. */
+export const PHONE_TCG_H = 262;
+
+/** The strip's tiles: sealed TCGplayer picks with a photo and a price, most popular first, tagged tcg_phone; none under two. Pure. */
+export function phoneTcgTiles(items: RailSealed[]): Tile[] {
+  const tiles = items
+    .filter((s) => s.imageUrl && s.marketUsd > 0)
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcg_phone", "/phone-ads"), image: s.imageUrl, name: s.name, price: usd(s.marketUsd), retailer: "tcgplayer_phone", card: s.slug }));
+  return tiles.length >= 2 ? tiles.slice(0, PHONE_TCG_MAX) : [];
+}
+
+function PhoneTcgAds({ page, className = "" }: { page: string; className?: string }) {
+  const { country } = useCountry();
+  const [narrow, setNarrow] = useState<boolean | null>(null);
+  const [items, setItems] = useState<RailSealed[] | null | undefined>(undefined);
+  useEffect(() => {
+    if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
+    const mq = window.matchMedia(`(min-width: ${GUTTER_MIN}px)`);
+    const update = () => setNarrow(!mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (!narrow) return;
+    let live = true;
+    loadSealed().then((t) => live && setItems(t));
+    return () => {
+      live = false;
+    };
+  }, [narrow]);
+  const tiles = items ? phoneTcgTiles(items) : [];
+  if (narrow === false || items === null || (items && tiles.length === 0)) return null;
+  const box = `phone-tcg-ads min-[1880px]:hidden ${className}`;
+  if (!items) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
+  const pg = `phone-${page}`;
+  return (
+    <aside data-ad-placement="phone-tcg-ads" aria-label="Ad: One Piece sealed on TCGplayer" className={`${box} card-surface flex min-w-0 flex-col overflow-hidden p-3`} style={{ height: PHONE_TCG_H }}>
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5">
+            <span className="text-[10px] leading-3 text-slate-500">Ad</span>
+            <span className="text-sm font-bold tracking-tight text-white">Popular sealed on TCGplayer</span>
+          </p>
+          <p className="truncate text-[11px] text-slate-400">Most popular first · TCGplayer prices{country !== "US" ? " in US$" : ""}</p>
+        </div>
+        <a href={affiliateUrl(TCG_SEARCH, "tcg_phone", `/${pg}`)} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_phone" data-page={pg} data-surface="phone_tcg_ads" className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-950 hover:bg-slate-200">
+          Browse →
+        </a>
+      </div>
+      <ul role="list" className="mt-2.5 flex h-[164px] shrink-0 snap-x gap-3 overflow-x-auto overflow-y-hidden">
+        {tiles.map((t, i) => (
+          <li key={`phone-${t.key}`} className="w-[112px] shrink-0 snap-start">
+            <a href={t.href} target="_blank" rel={outboundRel()} data-retailer={t.retailer} data-page={pg} data-card={t.card} data-surface="phone_tcg_ads" aria-label={`${t.name}, ${t.price}, on TCGplayer (sponsored)`} className="group flex h-full flex-col">
+              <span className="relative block h-[104px] w-full overflow-hidden rounded-md border border-ink-700 bg-ink-950">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.image} alt={t.name} width={112} height={104} loading={i < 3 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
+              </span>
+              <span className="mt-1 line-clamp-2 block h-8 text-[11px] font-semibold leading-4 text-slate-200 group-hover:text-white">{t.name}</span>
+              <span className="num block h-[18px] truncate text-sm font-bold leading-[18px] text-white">{t.price}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-auto h-3.5 truncate text-[10px] leading-[14px] text-slate-500">Affiliate links: OP Compare may earn a commission.</p>
+    </aside>
   );
 }

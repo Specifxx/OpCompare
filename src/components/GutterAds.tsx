@@ -45,7 +45,8 @@ export function sealedRailTiles(items: RailSealed[]): Tile[] {
 }
 
 let inflight: Promise<RailSealed[] | null> | null = null;
-function loadSealed(): Promise<RailSealed[] | null> {
+/** One CDN-held request a page view, shared by the rails and the phone strip (InlineAds.tsx). */
+export function loadSealed(): Promise<RailSealed[] | null> {
   inflight ??= fetch("/api/rail-sealed")
     .then((r) => (r.ok ? (r.json() as Promise<RailSealed[]>) : null))
     .catch(() => null);
