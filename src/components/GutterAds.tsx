@@ -1,7 +1,8 @@
 "use client";
 // The side rails (owner, 2026-12-06: "two TCGplayer cards on the left and two on the right of the page, in the empty side space,
-// blending into the background, the Ad label in extremely small fine print"). Two of the import's own TCGplayer tiles on the left and
-// two on the right of a wide window: the same /api/chase answer the banners and the dock read (one CDN-held request a page view, shared).
+// blending into the background, the Ad label in extremely small fine print"). TCGplayer tiles on the left and the right of a wide
+// window: SEALED products, most popular first at the top of both sides (owner, 2026-12-08: "all be sealed products instead of cards"),
+// from /api/rail-sealed (lib/rail-sealed.ts; one CDN-held request a page view).
 // The left rail sits in the gap between the menu (SideNav) and the page, never over the menu.
 //
 //   • Only where it fits: from GUTTER_MIN px wide, sized to the empty space either side of the page (globals.css `.gutter-ads`), never
@@ -12,29 +13,43 @@
 //   • Outbound links through outboundRel, tagged tcgplayer_gutter, surface gutter_ads. TCGplayer only, never Amazon. Plus and Premium see it too.
 //   • Static: nothing animates, opens or covers anything.
 import { useEffect, useState } from "react";
-import { outboundRel } from "@/lib/affiliate";
-import type { ChaseTile } from "@/lib/listing-panel";
-import { useCountry } from "./CountryProvider";
-import { load } from "./InlineAds";
-import { railTiles, type Tile } from "./PhoneDockAds";
+import { affiliateUrl, outboundRel } from "@/lib/affiliate";
+import { usd } from "@/lib/format";
+import type { RailSealed } from "@/lib/rail-sealed";
+import type { Tile } from "./PhoneDockAds";
 
 /** The narrowest window the rails are mounted at: the menu, two rails of about 110px and the 1400px page with its 14px clear gaps. */
 export const GUTTER_MIN = 1880;
-const BANNER = 4;
-const MAX = 10;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
-/** The tiles after the banner's four, so a page never shows the same card twice side by side; all of them when too few are left. Pure. */
-export function pastBanner<T>(tiles: T[]): T[] {
-  const rest = tiles.slice(BANNER);
-  return (rest.length >= MAX / 2 ? rest : tiles).slice(0, MAX);
+/**
+ * Most popular first at the top of BOTH rails (owner, 2026-12-08): the tiles come ranked and are dealt alternately, the best top
+ * left, the second top right, the third second left, and so on, up to PER_SIDE each. Pure, for the tests.
+ */
+export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
+  const left: T[] = [];
+  const right: T[] = [];
+  tiles.forEach((t, i) => {
+    const side = i % 2 === 0 ? left : right;
+    if (side.length < PER_SIDE) side.push(t);
+  });
+  return { left, right };
 }
 
-/** Left then right, sharing the tiles evenly (the left takes the extra one) up to PER_SIDE each, so a short pool never leaves one side empty. Pure, for the tests. */
-export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
-  const left = Math.min(PER_SIDE, Math.ceil(tiles.length / 2));
-  return { left: tiles.slice(0, left), right: tiles.slice(left, left + PER_SIDE) };
+/** The rails' tiles from /api/rail-sealed (already most popular first): TCGplayer's market price, tagged tcgplayer_gutter. Pure. */
+export function sealedRailTiles(items: RailSealed[]): Tile[] {
+  return items
+    .filter((s) => s.imageUrl && s.marketUsd > 0)
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: usd(s.marketUsd), retailer: "tcgplayer_gutter", card: s.slug }));
+}
+
+let inflight: Promise<RailSealed[] | null> | null = null;
+function loadSealed(): Promise<RailSealed[] | null> {
+  inflight ??= fetch("/api/rail-sealed")
+    .then((r) => (r.ok ? (r.json() as Promise<RailSealed[]>) : null))
+    .catch(() => null);
+  return inflight;
 }
 
 /** ON since 2026-12-06 (owner Bill: the two-and-two side rails on the empty wide-screen sides). Off again only by the owner's word. */
@@ -46,9 +61,8 @@ export function GutterAds() {
 }
 
 function GutterAdsOn() {
-  const { country } = useCountry();
   const [wide, setWide] = useState(false);
-  const [chase, setChase] = useState<ChaseTile[] | null>(null);
+  const [items, setItems] = useState<RailSealed[] | null>(null);
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return;
     const mq = window.matchMedia(`(min-width: ${GUTTER_MIN}px)`);
@@ -60,13 +74,13 @@ function GutterAdsOn() {
   useEffect(() => {
     if (!wide) return;
     let live = true;
-    load().then((t) => live && setChase(t));
+    loadSealed().then((t) => live && setItems(t));
     return () => {
       live = false;
     };
   }, [wide]);
-  if (!wide || !chase) return null;
-  const tcg = pastBanner(railTiles(chase, country, "gutter").tcg.filter((t) => t.image));
+  if (!wide || !items) return null;
+  const tcg = sealedRailTiles(items);
   const { left, right } = splitSides(tcg);
   if (left.length < 1 || right.length < 1) return null;
   return (

@@ -5743,3 +5743,14 @@ JSON-LD). `/llms-full.txt` gets the same "Citing these prices" lines as `/llms.t
 "Prices checked 8 Dec 2026" above the board: the newest non-eBay listing in the page's market, from the offers already loaded,
 in the server HTML. The AI-referral classifier counts Microsoft 365 Copilot (`copilot.cloud.microsoft`, `m365.cloud.microsoft`).
 The plan's Instagram `sameAs` was not added: this repo has no Instagram value, and nothing is invented.
+
+## 2026-12-08: TCGplayer side rails show sealed products, most popular first
+
+Owner, 8 Dec: "for the TCGplayer banner ads can we have it all be sealed products instead of cards? And make it most popular first
+at the top for both sides … opcompare only has cards." The live TCGplayer ad is the pair of side rails (`GutterAds.tsx`; the
+banners and the phone dock are off since 3 Dec). The rails now read `/api/rail-sealed` (`lib/rail-sealed.ts`): sealed products with
+TCGplayer's market price and a photo, no presale, ordered by `rankSealed` (their /sealed page's views and buy clicks from
+data/demand.json times what a click can earn) with exploration off, ten at most. The tiles are dealt alternately (`splitSides`): first
+top left, second top right, five a side; none is held back for the switched-off banners. Link (`affiliateUrl` of the product's
+TCGplayer URL), tag `tcgplayer_gutter`, surface `gutter_ads`, the tiny Ad label and the width gate are unchanged. `/api/chase` (the
+card tiles of the footer and strips) is untouched.
