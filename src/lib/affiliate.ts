@@ -172,11 +172,10 @@ export function affiliateUrl(url: string | null | undefined, subId = "opcompare"
     if (/(?:^|\.)ebay\./i.test(u.hostname)) return ebayAffiliateUrl(url, affiliateSubId(subId, page));
     if (TCGPLAYER_IMPACT_LINK && /(?:^|\.)tcgplayer\.com$/i.test(u.hostname)) {
       const sid = affiliateSubId("oc", subId, page);
-      // Pages link to OUR /out/tcgplayer, never straight to Impact: a crawler that follows a link would otherwise reach the
-      // network as our click (2026-11-17, "Bot clicks on TCGplayer" in DECISIONS.md). The route sends a person on to Impact
-      // and a bot to TCGplayer, untagged. An email keeps the direct link: a mail client's click arrives cross-site.
-      if (page?.startsWith("email")) return impactUrl(url, sid);
-      return `${SITE_URL}${OUT_TCGPLAYER_PATH}?u=${encodeURIComponent(url)}&sharedid=${encodeURIComponent(sid)}`;
+      // Straight to the Impact deep link (owner, 2026-12-08: "focus on increasing conversion for real human traffic", "lets not
+      // worry about bots for now"). The old hop through our /out/tcgplayer added a redirect for every buyer and stopped few bots.
+      // /out/tcgplayer stays for links already on cached pages. DECISIONS.md, 2026-12-08.
+      return impactUrl(url, sid);
     }
     // A store partner's commission parameter (lib/store-partner-deals.ts).
     const partner = partnerRefUrl(u);

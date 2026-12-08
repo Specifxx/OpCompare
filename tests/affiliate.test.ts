@@ -24,7 +24,7 @@ test("One Piece appears in an eBay query exactly once", () => {
 
 test("TCGplayer links go through Impact with an oc- shared id; store links carry only our utm_source", () => {
   const t = affiliateUrl("https://www.tcgplayer.com/product/453506", "tcgplayer", "/card/x");
-  assert.match(t, /\/out\/tcgplayer\?u=/);
+  assert.match(t, /partner\.tcgplayer\.com\/c\/[^?]*\?u=/);
   assert.match(t, /sharedid=oc-tcgplayer-card/);
   assert.equal(isPaidLink(t), true);
   assert.match(affiliateUrl("https://www.tcgplayer.com/product/453506", "tcgplayer", "/email-alert"), /^https:\/\/partner\.tcgplayer\.com\//, "an email keeps the direct Impact link");
