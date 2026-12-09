@@ -5773,3 +5773,11 @@ and hidden from 1880px by CSS (CLS 0), nothing fetched on a wide window, not fix
 Read 22 Dec: `tcgplayer_phone` buy_click per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week);
 off again by setting `PHONE_TCG_ON = false` if it does not earn. The 8 Dec Impact read put most of the drop on the end of TCGplayer's
 Black Friday sale (orders steady at about 7.5 a day), so this adds reach rather than fixing a fault.
+## Store spotlight under the product price table (2026-12-09)
+
+Owner, 9 Dec ("create that feature on our website and a method for him to pay"). A store that bought the Store spotlight on
+RiftCompare's shared ad service (TCGEmpire `lib/sister-ads/spotlight.ts`, its own feed `/api/sister-ads/op/spotlights`) gets ONE
+labelled box under a sealed product's price board (`components/advertise/StoreSpotlight.tsx`, the same file on Dex and MTG), only
+for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
+tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
+MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
