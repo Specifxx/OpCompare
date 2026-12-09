@@ -5790,3 +5790,16 @@ pause left 2,100 a day unspent on the Compare Empire app; OP (about 1,100 a day)
 `EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` to the Compare Empire app's and the repository variable `EBAY_MAX_CALLS` to 1,900, so OP plus
 Compare Empire's fixed 2,900 stay under 5,000 (OP still sizes each run from eBay's live remaining count). The watchdog's "eBay showed
 R of L left" now reads Compare Empire's spend, not Dex's. The marketplace-deletion route stays deployed as before.
+
+## 2026-12-09: Long price boards: the cheapest ten stores, then the tools
+
+Owner, 2026-12-09: products with dozens of price rows need a way to filter, with eBay, Amazon and TCGplayer kept in view. Ported
+from DexCompare (CompareEmpire #525) and RiftCompare: a board with 13 or more open store rows (`folds`, `lib/row-filter.ts`) shows
+the pinned eBay and TCGplayer rows as before, then a tools bar (Find a store, a count line with the open price range), the cheapest
+ten stores, and "Show all N stores". The ten always include the open store with the lowest item price (`withCheapest`), because the
+board ranks by delivered total and a store with dear postage would otherwise fold away. No In stock chip: sold-out stores are
+already folded apart. Pinned rows carry no index and can never be hidden.
+
+Every row stays in the HTML (Google's spam update runs 8-22 Dec 2026, and the Product markup counts the offers): `RowFoldBoard`
+hides folded rows with one CSS rule on their `data-r` index, written with `dangerouslySetInnerHTML` (React escapes quotes in
+`<style>` text) and holding only digits and a `useId` value. URLs, titles and JSON-LD are unchanged. `tests/board-row-fold.test.ts`.

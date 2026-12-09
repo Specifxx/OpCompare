@@ -14,6 +14,8 @@ import { StoreVote } from "./StoreVote";
 import { CartAddButton } from "./cart/CartAddButton";
 import { ReportPriceButton } from "./ReportPriceButton";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
+import { RowFoldBoard, RowFoldLine, RowFoldTools } from "./RowFoldBoard";
+import { openRange } from "@/lib/row-filter";
 
 // The price comparison (RiftCompare's card-page board): every open offer in one
 // market, cheapest first by DELIVERED total (item + shipping where known, mobile test report 2026-12-02 BUG-05);
@@ -108,6 +110,10 @@ export function PriceBoardView({
   const tcgSearchHref = tcgRef?.href || affiliateUrl(`https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${encodeURIComponent(name ?? slug ?? "")}`, "tcgplayer", page === "sealed" ? "/sealed" : "/card");
   // The eBay row always exists on this board (a listing, else the pinned search row), and so does TCGplayer's.
   const hasMarketRows = { ebay: true, tcgplayer: true };
+  // Long lists fold to the cheapest ten stores (owner, 2026-12-09; lib/row-filter.ts, RowFoldBoard): the pinned eBay and TCGplayer
+  // rows never fold, the open store with the lowest item price is always among the ten, and every row stays in the HTML.
+  const foldRows = stores.map((o) => ({ name: o.label, host: o.host ?? o.source, open: true, ship: o.deliveredCents != null ? { max: o.deliveredCents - o.priceCents } : null, cents: o.priceCents }));
+  const foldRange = openRange(stores.map((o) => ({ open: true, cents: o.priceCents, price: money(o.priceCents, country) })));
   const oldest = open.length ? open.reduce((a, b) => (a.updatedAt < b.updatedAt ? a : b)).updatedAt : null;
   const newest = open.length ? open.reduce((a, b) => (a.updatedAt > b.updatedAt ? a : b)).updatedAt : null;
 
@@ -252,8 +258,10 @@ export function PriceBoardView({
         </ol>
       ) : null}
       {open.length ? (
+        <RowFoldBoard rows={foldRows} range={foldRange}>
         <ol className="divide-y divide-ink-800">
           {pins.length ? null : fetchAfter(null)}
+          {pins.length ? null : <RowFoldTools />}
           {ordered.map((o, at) => {
             const i = open.indexOf(o);
             const pinned = o === pinEbay || o === pinTcg;
@@ -264,7 +272,7 @@ export function PriceBoardView({
             const best = bestTreatment(i === 0 && open.length > 1, o);
             const plainBest = best === "plain";
             return [
-              <li key={`${o.source}-${country}`} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className="pb-row flex items-center gap-3 px-4 py-3 sm:px-5">
+              <li key={`${o.source}-${country}`} data-r={pinned ? undefined : at - pins.length} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className="pb-row flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1 - pins.length}</span>
                 <div className="pb-info min-w-0 flex-1">
                   <p className="pb-name flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -321,10 +329,13 @@ export function PriceBoardView({
               </li>,
               o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
               ...(o === pins[pins.length - 1] ? fetchAfter(null) : []),
+              o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
               ...fetchAfter(o),
             ];
           })}
         </ol>
+        <RowFoldLine />
+        </RowFoldBoard>
       ) : (
         <div className="px-5 py-6 text-[15px] text-slate-300">
           <p>No {c.adjective} store we track has this in stock right now.</p>
