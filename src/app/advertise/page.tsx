@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AdvertiseKit } from "@/components/advertise/AdvertiseKit";
+import { SpotlightSignup } from "@/components/advertise/SpotlightSignup";
+import { adSite } from "@/lib/advertise/packages";
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageOg } from "@/lib/og/meta";
 
@@ -17,5 +19,12 @@ export const metadata: Metadata = {
 };
 
 export default function AdvertisePage() {
-  return <AdvertiseKit site="op" contactEmail={CONTACT_EMAIL} origin={SITE_URL} />;
+  return (
+    <>
+      <AdvertiseKit site="op" contactEmail={CONTACT_EMAIL} origin={SITE_URL} />
+      <div className="adv" style={{ ["--adv-accent" as string]: adSite("op")?.accent }}>
+        <SpotlightSignup contactEmail={CONTACT_EMAIL} />
+      </div>
+    </>
+  );
 }
