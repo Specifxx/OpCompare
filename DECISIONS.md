@@ -5781,3 +5781,12 @@ labelled box under a sealed product's price board (`components/advertise/StoreSp
 for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
 tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
 MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
+
+## 2026-12-09 — OP Compare's eBay pass moves to the Compare Empire app
+
+Owner: "give dexcompare and mtgcompare these spare calls ... in the best strategic way that maximises the quota". SportsCardCompare's
+pause left 2,100 a day unspent on the Compare Empire app; OP (about 1,100 a day) moves there so DexCompare has its own app alone
+(4,800). One keyset per site: never two apps behind one site. The owner's `set-ebay-quota-moves.ps1` sets this repo's
+`EBAY_CLIENT_ID`/`EBAY_CLIENT_SECRET` to the Compare Empire app's and the repository variable `EBAY_MAX_CALLS` to 1,900, so OP plus
+Compare Empire's fixed 2,900 stay under 5,000 (OP still sizes each run from eBay's live remaining count). The watchdog's "eBay showed
+R of L left" now reads Compare Empire's spend, not Dex's. The marketplace-deletion route stays deployed as before.
