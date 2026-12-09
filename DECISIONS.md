@@ -5781,3 +5781,16 @@ labelled box under a sealed product's price board (`components/advertise/StoreSp
 for visitors in the store's own market and only where that store has the product in stock here. It links to that store's row,
 tagged utm_medium=spotlight, says "Ad", and never enters the table, the best price or the order. US$49 per four weeks for Dex,
 MTG and OP together; paid on RiftCompare (card held at Stripe Checkout, charged on the owner's approval).
+
+## 2026-12-09: Long price boards: the cheapest ten stores, then the tools
+
+Owner, 2026-12-09: products with dozens of price rows need a way to filter, with eBay, Amazon and TCGplayer kept in view. Ported
+from DexCompare (CompareEmpire #525) and RiftCompare: a board with 13 or more open store rows (`folds`, `lib/row-filter.ts`) shows
+the pinned eBay and TCGplayer rows as before, then a tools bar (Find a store, a count line with the open price range), the cheapest
+ten stores, and "Show all N stores". The ten always include the open store with the lowest item price (`withCheapest`), because the
+board ranks by delivered total and a store with dear postage would otherwise fold away. No In stock chip: sold-out stores are
+already folded apart. Pinned rows carry no index and can never be hidden.
+
+Every row stays in the HTML (Google's spam update runs 8-22 Dec 2026, and the Product markup counts the offers): `RowFoldBoard`
+hides folded rows with one CSS rule on their `data-r` index, written with `dangerouslySetInnerHTML` (React escapes quotes in
+`<style>` text) and holding only digits and a `useId` value. URLs, titles and JSON-LD are unchanged. `tests/board-row-fold.test.ts`.
