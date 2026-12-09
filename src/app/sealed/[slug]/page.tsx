@@ -1,3 +1,4 @@
+import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { ebayJsonLdOffers } from "@/lib/board";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -318,6 +319,8 @@ export default async function SealedDetailPage({ params }: Props) {
               )
             }
           />
+          {/* A store's paid spotlight (owner, 2026-12-09): under the board, never in it; only where that store has it in stock here. */}
+          <StoreSpotlight site="op" market={country} rows={s.offers.filter((o) => o.market === country && isStoreSource(o.source)).map((o) => ({ url: o.url, inStock: o.inStock }))} />
           {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
           <p className="!mt-2 text-xs text-slate-400">
             Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline underline-offset-2 hover:text-slate-100">How we compare</Link>
