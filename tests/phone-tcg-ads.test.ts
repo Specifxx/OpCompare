@@ -35,3 +35,24 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
   assert.doesNotMatch(strip, /amazon|ebay|\bfixed\b|sticky/i);
   assert.match(s, /if \(!INLINE_ADS_ON\) return PHONE_TCG_ON \? <PhoneTcgAds/);
 });
+
+test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
+  const s = code("src/components/PhoneTopAd.tsx");
+  assert.match(s, /PHONE_TOP_ON = true/);
+  assert.match(s, /md:hidden/, "phones only; the lower strip takes over from md");
+  assert.match(s, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
+  assert.match(s, /loadSealed\(\)/);
+  assert.match(s, />Ad<\/span>/);
+  assert.match(s, /rel=\{outboundRel\(\)\}/);
+  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
+  const strip = code("src/components/InlineAds.tsx");
+  assert.ok(strip.slice(strip.indexOf("function PhoneTcgAds")).includes("max-md:hidden"), "the lower strip starts at md");
+  const layout = code("src/app/layout.tsx");
+  assert.ok(layout.indexOf("<PhoneTopAd />") > -1 && layout.indexOf("<PhoneTopAd />") < layout.indexOf("{children}"), "above the page");
+  const { phoneTopTiles } = await import("../src/components/PhoneTopAd");
+  const item = (i: number) => ({ id: `i${i}`, slug: `s${i}`, name: `Box ${i}`, imageUrl: i === 2 ? "" : `https://img/${i}.jpg`, marketUsd: 10 * i, tcgplayerUrl: `https://www.tcgplayer.com/product/${i}` });
+  const t = phoneTopTiles([1, 2, 3, 4].map(item) as never);
+  assert.deepEqual(t.map((x) => x.name), ["Box 1", "Box 3", "Box 4"]);
+  assert.match(t[1].href, /product%2F3|product\/3/);
+  assert.match(t[1].href, /tcg_phone_top/);
+});

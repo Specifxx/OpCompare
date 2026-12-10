@@ -5803,3 +5803,12 @@ already folded apart. Pinned rows carry no index and can never be hidden.
 Every row stays in the HTML (Google's spam update runs 8-22 Dec 2026, and the Product markup counts the offers): `RowFoldBoard`
 hides folded rows with one CSS rule on their `data-r` index, written with `dangerouslySetInnerHTML` (React escapes quotes in
 `<style>` text) and holding only digits and a `useId` value. URLs, titles and JSON-LD are unchanged. `tests/board-row-fold.test.ts`.
+
+## Phone ads at the top, in the first screen (2026-12-10)
+
+Owner: "Mobile phone ads for our websites must be near the top … not near the bottom … should appear without having to scroll."
+The phone TCGplayer strip of 2026-12-08 sat under each page's content, so phones saw it only after scrolling. Below md (768px) it is
+now a compact 116px row at the top of `<main>` on every page (`components/PhoneTopAd.tsx`): the rails' sealed picks from the same
+`/api/rail-sealed` request, most popular first, small Ad label, rel sponsored, tagged `tcg_phone_top` / surface `phone_tcg_top`,
+height reserved in the server HTML (CLS 0), never fixed, no Amazon. The lower strip now starts at md, so a phone sees one TCGplayer
+block. Placement only (Google's spam update runs to about 22 Dec). Read with the 22 Dec phone read.
