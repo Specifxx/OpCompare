@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageOg } from "@/lib/og/meta";
 import {
-  BONUS_POINTS,
+  bonusShown,
   CHECKIN_POINTS,
   ENTRY_POINTS,
   CLAIM_REMINDER_DAYS,
@@ -46,7 +46,7 @@ export function generateMetadata(): Metadata {
 
 const WAYS = [
   { pts: `+${ENTRY_POINTS}`, title: "Enter", text: "Sign in free and press Enter. That's your first 10 tickets." },
-  { pts: `+${BONUS_POINTS}`, title: "Free bonus", text: "One tap for every entrant, free." },
+  { pts: `+${bonusShown()}`, title: "Free bonus", text: "One tap for every entrant, free." },
   { pts: `+${CHECKIN_POINTS}`, title: "Check in daily", text: "One tap a day while the giveaway is open. It adds up fast." },
   { pts: `+${REFERRAL_POINTS}`, title: "Invite friends", text: `Each friend who joins with your link and confirms their email, up to ${MAX_REFERRALS}. ${STAR_REFERRAL_POINTS} for a friend who checks in on ${STAR_FRIEND_CHECKINS} days.` },
 ];
@@ -164,8 +164,8 @@ export default function GiveawayPage() {
             .
           </li>
           <li>
-            <strong>No purchase necessary.</strong> Entry is free. RiftCompare Premium members receive a {BONUS_POINTS}-point bonus automatically; every free account
-            can receive the same {BONUS_POINTS} points, free, by pressing &quot;Claim the free bonus&quot; (or by watching a price on RiftCompare).
+            <strong>No purchase necessary.</strong> Entry is free. RiftCompare Premium members receive a {bonusShown()}-point bonus automatically; every free account
+            can receive the same {bonusShown()} points, free, by pressing &quot;Claim the free bonus&quot; (or by watching a price on RiftCompare).
             Buying anything, by you or a friend you invite, never gives more points than free activity can.
           </li>
           <li>
@@ -176,7 +176,7 @@ export default function GiveawayPage() {
           <li>
             <strong>How to enter.</strong> Between now and {G.closesText}, confirm your email address on this page (we email you a link)
             and press &quot;Enter the giveaway&quot;. One entry per person. Each entry earns {ENTRY_POINTS} points for
-            entering, a {BONUS_POINTS}-point bonus (rule 2), {CHECKIN_POINTS} points for each day it checks in on this page while the giveaway is open
+            entering, a {bonusShown()}-point bonus (rule 2), {CHECKIN_POINTS} points for each day it checks in on this page while the giveaway is open
             (one a day, by Sydney date), and {REFERRAL_POINTS} points for each friend who creates a new account with its invite link during the
             giveaway and confirms their email, up to {MAX_REFERRALS} friends. A friend counts {STAR_REFERRAL_POINTS} points instead of {REFERRAL_POINTS} once they also have RiftCompare Premium or have checked in on {STAR_FRIEND_CHECKINS} days of this giveaway, so a friend&apos;s free activity counts exactly as much as a friend&apos;s purchase. Points made with more than one account by the same person, invites to your
             own or fake accounts, and points made by automated means are void, and we may remove them.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { bonusShown } from "@/lib/giveaway";
 
 // The giveaway entry panel (owner, 2026-11-22: "a point system ... as nice and aesthetic and usable and user friendly as possible").
 // Portable on purpose: it knows nothing about sessions or tokens. A copy of RiftCompare's (Specifxx/TCGEmpire); OP Compare's
@@ -265,7 +266,7 @@ export function GiveawayPanel({
 
           {/* The bonus: Premium automatically, free by a watch or a claim */}
           <div className="rounded-xl border border-white/10 p-3">
-            <p className="font-semibold">Bonus · +40</p>
+            <p className="font-semibold">Bonus · +{bonusShown()}</p>
             {b.bonus > 0 ? (
               <p className="mt-0.5 text-sm opacity-80">
                 ✓ Yours{b.bonusVia === "premium" ? " as a RiftCompare Premium member" : b.bonusVia === "watch" ? " for watching a price" : ""}.
@@ -276,7 +277,7 @@ export function GiveawayPanel({
                   {watchHint ? <>Free: {watchHint}, or claim it here.</> : <>Free for every entrant: claim it here.</>} {premiumHref ? <a href={premiumHref} className="underline">RiftCompare Premium</a> : "RiftCompare Premium"} members get it automatically.
                 </p>
                 <button type="button" onClick={() => run("claim-bonus")} disabled={!!busy} className="mt-2 w-full rounded-lg bg-gold px-3 py-2 text-sm font-semibold text-black hover:brightness-110">
-                  {busy === "claim-bonus" ? "Claiming…" : "Claim the free bonus · +40"}
+                  {busy === "claim-bonus" ? "Claiming…" : `Claim the free bonus · +${bonusShown()}`}
                 </button>
               </>
             )}
