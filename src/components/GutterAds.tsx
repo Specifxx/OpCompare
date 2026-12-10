@@ -14,7 +14,8 @@
 //   • Static: nothing animates, opens or covers anything.
 import { useEffect, useState } from "react";
 import { affiliateUrl, outboundRel } from "@/lib/affiliate";
-import { usd } from "@/lib/format";
+import { adPriceFromUsd, AD_FX_NOTE } from "@/lib/fx";
+import { useCountry } from "./CountryProvider";
 import type { RailSealed } from "@/lib/rail-sealed";
 import type { Tile } from "./PhoneDockAds";
 
@@ -38,10 +39,10 @@ export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
 }
 
 /** The rails' tiles from /api/rail-sealed (already most popular first): TCGplayer's market price, tagged tcgplayer_gutter. Pure. */
-export function sealedRailTiles(items: RailSealed[]): Tile[] {
+export function sealedRailTiles(items: RailSealed[], country = "US"): Tile[] {
   return items
     .filter((s) => s.imageUrl && s.marketUsd > 0)
-    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: usd(s.marketUsd), retailer: "tcgplayer_gutter", card: s.slug }));
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country), retailer: "tcgplayer_gutter", card: s.slug }));
 }
 
 let inflight: Promise<RailSealed[] | null> | null = null;
@@ -62,6 +63,7 @@ export function GutterAds() {
 }
 
 function GutterAdsOn() {
+  const { country } = useCountry();
   const [wide, setWide] = useState(false);
   const [items, setItems] = useState<RailSealed[] | null>(null);
   useEffect(() => {
@@ -81,21 +83,21 @@ function GutterAdsOn() {
     };
   }, [wide]);
   if (!wide || !items) return null;
-  const tcg = sealedRailTiles(items);
+  const tcg = sealedRailTiles(items, country);
   const { left, right } = splitSides(tcg);
   if (left.length < 1 || right.length < 1) return null;
   return (
     <>
-      <Rail side="left" tiles={left} />
-      <Rail side="right" tiles={right} />
+      <Rail side="left" tiles={left} note={country !== "US" ? AD_FX_NOTE : undefined} />
+      <Rail side="right" tiles={right} note={country !== "US" ? AD_FX_NOTE : undefined} />
     </>
   );
 }
 
-function Rail({ side, tiles }: { side: "left" | "right"; tiles: Tile[] }) {
+function Rail({ side, tiles, note }: { side: "left" | "right"; tiles: Tile[]; note?: string }) {
   return (
     <div className={`gutter-ads gutter-ads-${side}`} data-ad-placement="gutter-ads" >
-      <p className="gutter-ad-label">Ad</p>
+      <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => (
           <li key={`${t.retailer}-${t.key}`}>

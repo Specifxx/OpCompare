@@ -1,7 +1,7 @@
 "use client";
 
 import { affiliateUrl, outboundRel } from "@/lib/affiliate";
-import { usd } from "@/lib/format";
+import { adPriceFromUsd } from "@/lib/fx";
 import type { ChaseTile } from "@/lib/listing-panel";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
 import { useCountry } from "./CountryProvider";
@@ -55,7 +55,7 @@ export function TcgplayerChaseStrip({
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-bold leading-tight text-white">{heading}</p>
           <p className="truncate text-[11px] text-slate-400">
-            {country === "US" ? "Market prices from thousands of US sellers" : "US marketplace · prices in US$"}
+            {country === "US" ? "Market prices from thousands of US sellers" : "US marketplace · prices ≈ converted from US$"}
           </p>
         </div>
         <span className="rounded bg-ink-950/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Ad</span>
@@ -88,7 +88,7 @@ export function TcgplayerChaseStrip({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.imageUrl} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5 transition group-hover:scale-[1.03]" />
                 <span className="num absolute bottom-1.5 right-1.5 rounded-md bg-[#1f6fe5] px-1.5 py-0.5 text-xs font-black text-white shadow">
-                  {usd(t.marketUsd)}
+                  {adPriceFromUsd(t.marketUsd, country)}
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-0.5 p-2">

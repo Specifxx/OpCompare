@@ -26,9 +26,9 @@ export const PHONE_TOP_H = 116;
 const PHONE_MAX = 767;
 
 /** The lower strip's tiles (same picks, same order, none under two), linked under this strip's own tag, tcg_phone_top. Pure. */
-export function phoneTopTiles(items: RailSealed[]) {
+export function phoneTopTiles(items: RailSealed[], country = "US") {
   const shown = items.filter((s) => s.imageUrl && s.marketUsd > 0);
-  return phoneTcgTiles(items).map((t, i) => ({ ...t, href: affiliateUrl(shown[i].tcgplayerUrl, "tcg_phone_top", "/phone-top") }));
+  return phoneTcgTiles(items, country).map((t, i) => ({ ...t, href: affiliateUrl(shown[i].tcgplayerUrl, "tcg_phone_top", "/phone-top") }));
 }
 
 export function PhoneTopAd() {
@@ -53,7 +53,7 @@ export function PhoneTopAd() {
     };
   }, [phone]);
   if (!PHONE_TOP_ON || !PHONE_TCG_ON || path.startsWith("/admin")) return null;
-  const tiles = items ? phoneTopTiles(items) : [];
+  const tiles = items ? phoneTopTiles(items, country) : [];
   if (phone === false || items === null || (items && tiles.length === 0)) return null;
   const box = "phone-tcg-top mb-4 md:hidden";
   if (!items) return <div className={box} style={{ height: PHONE_TOP_H }} aria-hidden="true" />;
@@ -63,7 +63,7 @@ export function PhoneTopAd() {
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-slate-500">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight text-white">
-          Popular sealed on TCGplayer{country !== "US" ? <span className="font-normal text-slate-400"> · US$</span> : null}
+          Popular sealed on TCGplayer{country !== "US" ? <span className="font-normal text-slate-400"> · ≈ from US$</span> : null}
         </span>
         <a href={affiliateUrl(TCG_SEARCH, "tcg_phone_top", `/${pg}`)} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_phone_top" data-page={pg} data-surface="phone_tcg_top" className="shrink-0 text-xs font-semibold text-white hover:underline">
           Browse →
