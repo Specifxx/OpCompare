@@ -8,7 +8,7 @@ import type { Country } from "@/lib/country";
 import { useCountry } from "./CountryProvider";
 import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
 import { GUTTER_MIN, loadSealed } from "./GutterAds";
-import { usd } from "@/lib/format";
+import { adPriceFromUsd, AD_FX_NOTE } from "@/lib/fx";
 import type { RailSealed } from "@/lib/rail-sealed";
 
 // The two big ad banners (owner, 2026-11-14: "separate big ad banners for TCGplayer and eBay", replacing the one mixed block of
@@ -136,7 +136,7 @@ function InlineAdsOn({ page, className = "" }: { page: string; className?: strin
         ctaHref={tcgHref}
         ctaRetailer="tcgplayer_inline"
         tiles={tcg}
-        note={`Affiliate links: OP Compare may earn a commission, at no extra cost to you.${country !== "US" ? " Prices in US$." : ""}`}
+        note={`Affiliate links: OP Compare may earn a commission, at no extra cost to you.${country !== "US" ? ` ${AD_FX_NOTE}` : ""}`}
         page={page}
       />
     </div>
@@ -160,10 +160,10 @@ export const PHONE_TCG_MAX = 8;
 export const PHONE_TCG_H = 262;
 
 /** The strip's tiles: sealed TCGplayer picks with a photo and a price, most popular first, tagged tcg_phone; none under two. Pure. */
-export function phoneTcgTiles(items: RailSealed[]): Tile[] {
+export function phoneTcgTiles(items: RailSealed[], country = "US"): Tile[] {
   const tiles = items
     .filter((s) => s.imageUrl && s.marketUsd > 0)
-    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcg_phone", "/phone-ads"), image: s.imageUrl, name: s.name, price: usd(s.marketUsd), retailer: "tcgplayer_phone", card: s.slug }));
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcg_phone", "/phone-ads"), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country), retailer: "tcgplayer_phone", card: s.slug }));
   return tiles.length >= 2 ? tiles.slice(0, PHONE_TCG_MAX) : [];
 }
 
@@ -187,7 +187,7 @@ function PhoneTcgAds({ page, className = "" }: { page: string; className?: strin
       live = false;
     };
   }, [narrow]);
-  const tiles = items ? phoneTcgTiles(items) : [];
+  const tiles = items ? phoneTcgTiles(items, country) : [];
   if (narrow === false || items === null || (items && tiles.length === 0)) return null;
   // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10).
   const box = `phone-tcg-ads max-md:hidden min-[1880px]:hidden ${className}`;
@@ -201,7 +201,7 @@ function PhoneTcgAds({ page, className = "" }: { page: string; className?: strin
             <span className="text-[10px] leading-3 text-slate-500">Ad</span>
             <span className="text-sm font-bold tracking-tight text-white">Popular sealed on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-slate-400">Most popular first · TCGplayer prices{country !== "US" ? " in US$" : ""}</p>
+          <p className="truncate text-[11px] text-slate-400">Most popular first · TCGplayer{country !== "US" ? " · prices ≈ converted from US$" : " prices"}</p>
         </div>
         <a href={affiliateUrl(TCG_SEARCH, "tcg_phone", `/${pg}`)} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_phone" data-page={pg} data-surface="phone_tcg_ads" className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-950 hover:bg-slate-200">
           Browse →
