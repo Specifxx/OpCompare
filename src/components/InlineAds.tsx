@@ -189,7 +189,8 @@ function PhoneTcgAds({ page, className = "" }: { page: string; className?: strin
   }, [narrow]);
   const tiles = items ? phoneTcgTiles(items) : [];
   if (narrow === false || items === null || (items && tiles.length === 0)) return null;
-  const box = `phone-tcg-ads min-[1880px]:hidden ${className}`;
+  // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10).
+  const box = `phone-tcg-ads max-md:hidden min-[1880px]:hidden ${className}`;
   if (!items) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const pg = `phone-${page}`;
   return (
