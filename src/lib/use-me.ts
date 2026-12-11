@@ -12,6 +12,8 @@ export interface Me {
   tier: Tier | null;
   adFree: boolean;
   until: string | null;
+  /** Where the Premium comes from: a one-off pass ("pass", it just ends), a plan or grant ("subscription"), or none. */
+  source: "pass" | "subscription" | null;
   admin: boolean; // the caller's own flag, only to show the menu's "Admin" link
   createdAt: string | null; // the account's creation time (ISO), for the slide-in's 48-hour rule
   // Wave 2 (member track; RiftCompare's /api/me fields):
@@ -29,6 +31,7 @@ export const SIGNED_OUT: Me = {
   tier: null,
   adFree: false,
   until: null,
+  source: null,
   admin: false,
   createdAt: null,
   trialing: false,

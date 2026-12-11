@@ -9,6 +9,8 @@
 export const SIGNUP_SOURCE_COOKIE = "oc_signup_src";
 
 export const SIGNUP_SOURCES = new Set<string>([
+  // A one-off Premium pass's "Sign in to buy" on /premium (2026-12-11, lib/premium-pass.ts).
+  "premium_pass",
   "navbar",
   "header",
   "home",

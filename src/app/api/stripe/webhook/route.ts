@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { stampFromSubscription } from "@/lib/premium";
 import { stripe } from "@/lib/stripe";
 import { subscriptionIdFromInvoice } from "@/lib/stripe-entitlement";
+import { passPaid } from "@/lib/premium-pass-server";
+import type Stripe from "stripe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +13,8 @@ export const dynamic = "force-dynamic";
 //   checkout.session.completed, checkout.session.async_payment_succeeded,
 //   invoice.paid, invoice.payment_succeeded,
 //   customer.subscription.created, customer.subscription.updated
-// Every path re-reads the live subscription and stamps it extend-only, so
+// A one-off pass's checkout.session.completed (metadata kind "premium_pass", lib/premium-pass.ts) grants its time once per
+// session. Every subscription path re-reads the live subscription and stamps it extend-only, so
 // duplicates and out-of-order deliveries are harmless. A failure returns 500 so
 // Stripe retries; the daily reconcile (/api/cron/stripe-reconcile) backs it up.
 export async function POST(req: Request) {
@@ -32,6 +35,11 @@ export async function POST(req: Request) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const meta = (obj.metadata ?? {}) as Record<string, string>;
+        // A one-off pass (lib/premium-pass.ts): no subscription, the time is granted here, once per session.
+        if (meta.kind === "premium_pass") {
+          console.log(`[stripe] ${event.type} pass ${String(obj.id)}: ${await passPaid(obj as unknown as Stripe.Checkout.Session)}`);
+          break;
+        }
         if (meta.kind !== "oc_premium" || typeof obj.subscription !== "string") break;
         const sub = await stripe().subscriptions.retrieve(obj.subscription);
         const r = await stampFromSubscription(sub, meta.userId ?? (obj.client_reference_id as string | null));

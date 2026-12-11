@@ -5823,3 +5823,18 @@ check, the box is labelled Ad, sits under the price table, never changes the ord
 List your store page now says so (free listing, three months of trading, a shop we can read, link back within 14 days, the
 Spotlight and its form), and the how-we-make-money copy names the Spotlight. RiftCompare's shared service
 (`lib/sister-ads/spotlight.ts` `SPOTLIGHT_SITES`) holds the list; every site's box is the same `StoreSpotlight.tsx`.
+
+## 2026-12-11: One-off Premium passes, and no trial copy
+
+Owner (11 Dec): "once-off premium access, like one day premium access for like $1 … 1 day access, 1 week access … like gym
+memberships … on all of our compare websites", and no trial on any subscription. `lib/premium-pass.ts`, the same passes and
+prices as RiftCompare's shared Premium, on OP Compare's own accounts and Stripe: a **Day Pass US$0.99** (24 hours), **Week Pass
+US$2.99** (7 days) and **Month Pass US$6.99** (30 days) of Premium (the top tier), for any signed-in member not on a subscription,
+as often as they like, the time added to the end (extend-only). One-off Checkout (`mode: "payment"`, inline `price_data`, no Price
+object, no owner step) from `/api/premium/pass`; the webhook's `checkout.session.completed` branch for `kind: "premium_pass"`
+grants it once per session (Counter `pass:s:<session>`) and records the end it gave (`pass:end:<id>`). While `premiumUntil` is no
+later than that end, /api/me says `source: "pass"`: /premium shows the end, the time left and "doesn't renew", no Manage
+subscription, and more time to buy. A pass holder may subscribe (`passMayCheckout`); the subscription's extend-only stamp keeps the
+later end. Access ends when `premiumUntil` passes (`tierOf` reads the clock), nothing to run. The checkout has had no trial since
+3 Dec (`TRIAL_DAYS` 0); trials already running live on their Stripe subscriptions and run out by themselves.
+Roll back: take `<PremiumPasses>` out of `PremiumPlans.tsx`; passes already bought run out.

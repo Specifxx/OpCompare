@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Is there a free trial?",
-    a: "No. Plus and Premium are charged when you subscribe, and you can cancel any time from your account page and keep access to the end of the period you paid for. Anyone already in a trial keeps it to the end.",
+    a: "No. Plus and Premium are charged when you subscribe, and you can cancel any time from your account page and keep access to the end of the period you paid for. Anyone already in a trial keeps it to the end. Rather not subscribe? A one-off Day (US$0.99), Week (US$2.99) or Month (US$6.99) pass gives every Premium feature for that time, charged once, and never renews.",
   },
   {
     q: "How do I cancel?",
