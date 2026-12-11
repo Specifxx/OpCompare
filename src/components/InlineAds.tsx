@@ -10,6 +10,7 @@ import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
 import { GUTTER_MIN, loadSealed } from "./GutterAds";
 import { adPriceFromUsd, AD_FX_NOTE } from "@/lib/fx";
 import type { RailSealed } from "@/lib/rail-sealed";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
 // The two big ad banners (owner, 2026-11-14: "separate big ad banners for TCGplayer and eBay", replacing the one mixed block of
 // 2026-11-13): one banner for eBay and one for TCGplayer, side by side from lg and stacked below it, each with its own "Ad" label, a
@@ -190,7 +191,7 @@ function PhoneTcgAds({ page, className = "" }: { page: string; className?: strin
   const tiles = items ? phoneTcgTiles(items, country) : [];
   if (narrow === false || items === null || (items && tiles.length === 0)) return null;
   // Phones (below md) have the top strip instead (components/PhoneTopAd.tsx, owner 2026-12-10).
-  const box = `phone-tcg-ads max-md:hidden min-[1880px]:hidden ${className}`;
+  const box = CORE_QUIET ? `phone-tcg-ads min-[1880px]:hidden ${className}` : `phone-tcg-ads max-md:hidden min-[1880px]:hidden ${className}`; // core-quiet: phones see this strip while the top strip is off
   if (!items) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const pg = `phone-${page}`;
   return (
