@@ -28,7 +28,10 @@ export function isTypingTarget(el: Element | null): boolean {
 /** True while the visitor is typing, has a text field focused or a dialog is open: nothing may open over them now. */
 export function visitorBusy(now = Date.now()): boolean {
   if (typeof document === "undefined") return true;
-  if (document.querySelector('[aria-modal="true"], dialog[open]')) return true;
+  // Only an OPEN dialog counts. The nav menu and the cart drawer stay mounted, aria-modal but inert and aria-hidden while closed:
+  // counting them made every visitor "busy" for ever, so no self-opening card could open at all (found 2026-12-11, the smart ad
+  // test's bar never drew). The same rule as BottomNav and AdDock.
+  if ([...document.querySelectorAll('[aria-modal="true"], dialog[open]')].some((d) => !d.closest("[inert], [aria-hidden='true']"))) return true;
   if (isTypingTarget(document.activeElement)) return true;
   return now - lastKey < QUIET_MS;
 }

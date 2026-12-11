@@ -1778,11 +1778,19 @@ html[data-sb="buy"] .sb-watch {
 /* The smart ad test (lib/smart-ads.ts, owner 2026-12-11). The boot script marks <html data-oa> before first paint; only the two
    inline arms reserve the slot's height, so the row draws into space that is already there (CLS 0). The bar arm reserves nothing:
    its bar is fixed at the foot of the screen, above the phone bottom nav, never over it. */
-.oa-slot { display: block; }
-html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 292px; margin-top: 1rem; margin-bottom: 1rem; }
-@media (min-width: 1024px) { html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 156px; } }
+/* An empty slot takes no room at all (display: none): as an empty block it still drew its parent's space-y gap twice, in every arm. */
+.oa-slot { display: none; }
+html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { display: block; min-height: 322px; margin-top: 1rem; margin-bottom: 1rem; }
+/* The drawn row's own height, measured in a production build (2026-12-11): 322px in two columns, 330px from 640px (its padding
+   grows), 192px in four columns. Every line of a tile has a fixed height (SmartAds.tsx), so these hold for any product. */
+@media (min-width: 640px) { html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 330px; } }
+@media (min-width: 1024px) { html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 192px; } }
+/* "fit" draws nothing on the home page: no reserve there, or it would open and then close a gap (measured 2026-12-11). */
+html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
 .oa-bar { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 28; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
-html[data-bottomnav] .oa-bar { bottom: calc(var(--bn-space) + 8px); }
+/* Below 1024px the bar always sits where the bottom nav's top edge is, nav showing or not: it never covers the nav, and never slides
+   under the feedback button in the corner (which covered its close button while the nav was away; measured 2026-12-11). */
+@media (max-width: 1023px) { .oa-bar { bottom: calc(var(--bn-space) + 8px); } }
 .oa-bar-in { pointer-events: auto; display: flex; align-items: center; gap: 0.6rem; width: 100%; max-width: 640px; padding: 0.5rem 0.6rem; box-shadow: 0 10px 28px rgb(0 0 0 / 0.28); animation: oa-up 0.22s ease-out; }
 @keyframes oa-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
