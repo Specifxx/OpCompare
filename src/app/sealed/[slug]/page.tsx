@@ -1,3 +1,4 @@
+import { SmartAds } from "@/components/SmartAds";
 import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
 import { ebayJsonLdOffers } from "@/lib/board";
 import type { Metadata } from "next";
@@ -325,6 +326,18 @@ export default async function SealedDetailPage({ params }: Props) {
           <p className="!mt-2 text-xs text-slate-400">
             Every store we track is listed, whether it pays us or not, in price order. <Link href="/methodology" className="underline underline-offset-2 hover:text-slate-100">How we compare</Link>
           </p>
+          {/* The smart ad test (lib/smart-ads.ts, owner 2026-12-11): an empty, height-reserved slot; the visitor's arm draws in the browser. */}
+          <SmartAds
+            ctx={{
+              kind: "sealed",
+              setId: s.setId,
+              key: `s${s.id}`,
+              self:
+                !s.presale && s.marketUsd && s.marketUsd > 0 && s.imageUrl && s.tcgplayerUrl
+                  ? { k: `s${s.id}`, name: s.name, img: s.imageUrl, usd: s.marketUsd, tcg: s.tcgplayerUrl, q: ebayQ }
+                  : null,
+            }}
+          />
           {/* The price history sits right under the prices (owner, 2026-11-23 UX review, P1 13), above the banners. */}
           <section id="history" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

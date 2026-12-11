@@ -11,6 +11,7 @@
 // release): paid clickers per 100 seen visits and buy clickers per 100, per arm; watch taps from Vercel's watch events as the guard.
 // Keep "buy": make the boot script always set "buy". Drop it: delete this file, SealedBuyHero and the boot script.
 import { track } from "@vercel/analytics";
+import { trackWhenReady } from "./track-ready";
 
 export const SEALED_BUY_KEY = "sealed-buy";
 export const SEALED_BUY_START = Date.parse("2026-12-08T00:00:00Z");
@@ -32,7 +33,8 @@ export function sealedBuyArm(): SealedBuyArm | null {
 export function sealedBuySeen(): void {
   const arm = sealedBuyArm();
   if (!arm) return;
-  once(SEEN, () => track("sealed_buy", { k: `${arm}:seen` }));
+  // Sent when Vercel Analytics exists (lib/track-ready.ts): sent on mount it was dropped before Analytics mounted (2026-12-11).
+  once(SEEN, () => trackWhenReady("sealed_buy", { k: `${arm}:seen` }));
 }
 
 /** A buy click (ConsentGatedAnalytics' listener): the visit's first paid and first store click on a sealed page, never in the quick view. */

@@ -1,3 +1,4 @@
+import { SmartAds } from "@/components/SmartAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareOtherTcgs } from "@/components/CompareOtherTcgs";
@@ -51,6 +52,8 @@ export default async function HomePage() {
       <GiveawayHomeBanner />
       <HomePopularCards data={data} storeCount={storeCount} />
       <HomeSealedShelf items={data.sealedShelf} />
+      {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
+      <SmartAds ctx={{ kind: "home" }} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} />
       {/* The ad banners mid-page (owner, 2026-11-25: the ads sat at the very bottom of the page): after the cards, sealed

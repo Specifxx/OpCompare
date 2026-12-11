@@ -1775,6 +1775,18 @@ html[data-sb="buy"] .sb-watch {
 }
 
 
+/* The smart ad test (lib/smart-ads.ts, owner 2026-12-11). The boot script marks <html data-oa> before first paint; only the two
+   inline arms reserve the slot's height, so the row draws into space that is already there (CLS 0). The bar arm reserves nothing:
+   its bar is fixed at the foot of the screen, above the phone bottom nav, never over it. */
+.oa-slot { display: block; }
+html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 292px; margin-top: 1rem; margin-bottom: 1rem; }
+@media (min-width: 1024px) { html[data-oa="fit"] .oa-slot, html[data-oa="picks"] .oa-slot { min-height: 156px; } }
+.oa-bar { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 28; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+html[data-bottomnav] .oa-bar { bottom: calc(var(--bn-space) + 8px); }
+.oa-bar-in { pointer-events: auto; display: flex; align-items: center; gap: 0.6rem; width: 100%; max-width: 640px; padding: 0.5rem 0.6rem; box-shadow: 0 10px 28px rgb(0 0 0 / 0.28); animation: oa-up 0.22s ease-out; }
+@keyframes oa-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
   *, *::before, *::after {
@@ -1791,4 +1803,5 @@ html[data-sb="buy"] .sb-watch {
      content once it's gone — nothing here is lost by hiding it outright. */
   #nprogress { display: none !important; }
 }
+
 
