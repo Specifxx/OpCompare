@@ -13,6 +13,17 @@ export async function premiumSourceFor(u: { id: string; premiumUntil: Date | nul
   return premiumSource({ premiumUntil: u.premiumUntil ? u.premiumUntil.getTime() : null, passEnd: await passEnd(u.id), now });
 }
 
+/**
+ * A renewing plan now holds this account's Premium: forget the pass's end, so the account reads as a subscriber from here on
+ * (no pass offered, the billing button shown, no second subscription). Without this, a member whose pass time ran past the
+ * plan's first period (two Month Passes, then a monthly plan) kept premiumUntil at the pass's end and still read as a pass
+ * holder while Stripe renewed them. Called by stampFromSubscription for a subscription that is entitled now; never fails it.
+ */
+export async function passSupersededBySubscription(userId: string, entitledUntil: Date, now: number = Date.now()): Promise<void> {
+  if (entitledUntil.getTime() <= now) return;
+  await prisma.counter.deleteMany({ where: { key: passEndKey(userId) } }).catch(() => {});
+}
+
 /** May an entitled account start a subscription checkout? Yes while a pass is its only Premium. */
 export async function passMayCheckout(userId: string): Promise<boolean> {
   const u = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, premiumUntil: true } }).catch(() => null);

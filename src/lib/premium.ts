@@ -7,6 +7,7 @@
 import { prisma } from "./db";
 import { TIER_RANK, isTier, type Tier } from "./plans";
 import { customerIdOf, entitledUntilFromSubscription, extendedPremiumUntil, isOurSubscription, tierOfSubscription, userIdFromSubscription } from "./stripe-entitlement";
+import { passSupersededBySubscription } from "./premium-pass-server";
 
 export interface EntitlementFields {
   isAdmin: boolean;
@@ -44,6 +45,8 @@ export async function stampFromSubscription(sub: unknown, hintUserId?: string | 
     (customerId ? await prisma.user.findFirst({ where: { stripeCustomerId: customerId }, select: { id: true, premiumUntil: true, premiumTier: true, stripeCustomerId: true } }) : null);
   if (!user) return "no-user";
   const tier = tierOfSubscription(sub);
+  // A plan is paying for this account now, so its Premium is no longer a one-off pass's (lib/premium-pass-server.ts).
+  await passSupersededBySubscription(user.id, until);
   const next = extendedPremiumUntil(user.premiumUntil, until);
   const linkCustomer = Boolean(customerId && !user.stripeCustomerId);
   const tierChange = user.premiumTier !== tier;
