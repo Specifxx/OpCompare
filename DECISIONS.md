@@ -5847,3 +5847,36 @@ pass's end, so the subscriber still read as a pass holder: passes offered, "does
 `stampFromSubscription` now calls `passSupersededBySubscription` (`lib/premium-pass-server.ts`), which forgets `pass:end:<id>` for
 a subscription that is entitled now; the time left then reads as a subscription's. The paid pass time is kept.
 `tests/premium-pass.test.ts`.
+
+## 2026-12-11: The smart ad test: three calm ad formats against a holdout, four weeks
+
+Owner (11 Dec): MTG Compare and DexCompare test a deliberately intrusive eBay and TCGplayer pop-up for two weeks, RiftCompare is the
+untouched control, and "for other websites like OP Compare, we can test other ad types … more subtle … more smart … more attention
+gathering, but doesn't affect the usability". `lib/smart-ads.ts`, `components/SmartAds.tsx`, `/api/smart-ads`. Four arms, 25% each,
+sticky per browser (`oc-ads`), picked before first paint by an inline boot script (`<html data-oa>`):
+
+- **hold**: today's site (the control).
+- **fit** (contextual): under the price comparison of a card page, its set's booster box ("Pull it yourself") and the set's other
+  dear cards; of a sealed page, the three dearest cards in its set ("Worth pulling") and the set's box. Each tile: TCGplayer's market
+  price and a "Search eBay" link.
+- **picks** (tailored): "Picked for you" on card, sealed and home pages, from the sets this browser looked at (`op:ad-sets` in
+  localStorage, written on every card and sealed page, never sent anywhere): each set's box and dearest card, popular sealed after.
+- **bar** (the right moment): one slim bar at the foot of the screen, once a visit, only after the visitor read the price comparison
+  and scrolled past it with no buy click (or half the home page), 10 s in; this product on TCGplayer plus an eBay search, ✕ to close.
+  It takes the visit's one prompt slot, never opens while typing or over a dialog, sits above the phone bottom nav, and stays off a
+  phone's card page (its own buy bar is there).
+
+TCGplayer through Impact and eBay through EPN campaign 5339155912, tagged `smart_<arm>`; small "Ad" label, rel sponsored, no Amazon,
+no eBay price of ours, never "the cheapest", shown to Premium too. The inline arms reserve the slot's height in CSS from the boot
+mark (CLS 0); the server HTML holds an empty slot only (no SEO change during Google's December updates).
+
+**Counting:** one event `op_ads`, k = `<arm>:<stage>` (seen once a visit on any page, shown, ad, and the visit's first paid / any buy
+click anywhere), read by RiftCompare's A/B reader as three lines (op-fit, op-picks, op-bar: each arm against hold), deciding goal
+**paid clickers per 100 visits**. **Why four weeks (14 Dec to 10 Jan, read 11 Jan):** OP has about 2,300 visits a week, so each arm
+gets about 575 a week; at an assumed 6 paid clickers per 100 visits (not measured per visit yet; 2,722 buy clicks on 9,769 visits in the 30 days of the advertise page) two weeks could only show a lift of about +45%, four weeks about
++30-35%. Christmas falls in it for every arm alike. Keep a winner: hand everyone that arm in the boot script. End early: move
+`SMART_ADS_END` to the past.
+
+**Also fixed:** the sealed buy test's `sealed_buy` "seen" was sent on mount, often before Vercel Analytics exists, and `track()` drops such
+events (the 7 Dec pitfall on DexCompare and MTG Compare). It now goes through `trackWhenReady` (`lib/track-ready.ts`), so from this
+release its seen counts rise in both arms alike; read its 28 Dec rates on the days after 14 Dec.

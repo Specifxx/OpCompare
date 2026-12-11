@@ -1,3 +1,5 @@
+import { SMART_ADS_BOOT } from "@/lib/smart-ads";
+import { SmartAdsBeacon } from "@/components/SmartAds";
 import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
 import { HolidayStrip } from "@/components/HolidayStrip";
@@ -152,6 +154,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             from the visitor's own date, before first paint. lib/season.ts. No
             cookie or header read: the CDN-cached pages stay one copy. */}
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
+        {/* The smart ad test (lib/smart-ads.ts, 14 Dec 2026 to 10 Jan 2027): the visitor's arm on <html data-oa>, before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: SMART_ADS_BOOT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>
@@ -218,6 +222,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <SignupWelcome />
                 {/* ?ref= and the first-touch traffic bucket (client-only, renders nothing). */}
                 <ReferralCapture />
+                {/* The smart ad test's per-visit "seen" (lib/smart-ads-track.ts); renders nothing. */}
+                <SmartAdsBeacon />
               </MegaMenuProvider>
             </CommandLauncherProvider>
             </SealedQuickViewProvider>

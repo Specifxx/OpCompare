@@ -53,6 +53,7 @@ import { COUNTRIES, DEFAULT_COUNTRY, isoCountry, type Country } from "@/lib/coun
 import { getCardDetail, getCardText, getCatalog, getEbayPanel, getEmailStatus, getProductHistory } from "@/lib/data";
 import { traitHref, traitHubs } from "@/lib/traits";
 import { InlineAds } from "@/components/InlineAds";
+import { SmartAds } from "@/components/SmartAds";
 import type { EbayPanelData } from "@/lib/listing-panel";
 import { boardModel } from "@/lib/board-model";
 import { fetchRowsFor } from "@/lib/fetchtcg";
@@ -547,6 +548,18 @@ export default async function CardPage({ params }: Props) {
               reference with its affiliate button, then the card's eBay banner
               and TCGplayer's (ads: hidden for Plus and Premium members). */}
           <MarketReference marketUsd={card.marketUsd} tcgHref={tcgHref} page="card" card={card.slug} />
+          {/* The smart ad test (lib/smart-ads.ts, owner 2026-12-11): an empty, height-reserved slot; the visitor's arm draws in the browser. */}
+          <SmartAds
+            ctx={{
+              kind: "card",
+              setId: card.set.id,
+              key: `c${card.id}`,
+              self:
+                card.marketUsd && card.marketUsd > 0 && card.tcgplayerUrl && card.hasImage
+                  ? { k: `c${card.id}`, name: title, img: cardImage.thumb(card.id), usd: card.marketUsd, tcg: card.tcgplayerUrl, q: ebayQuery }
+                  : null,
+            }}
+          />
           {cardText ? <div className="lg:hidden">{cardText}</div> : null}
 
           <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
