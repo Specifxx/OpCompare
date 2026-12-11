@@ -25,7 +25,8 @@
 // op-picks, op-bar): "seen" once a visit on any page, "shown" the first time the visit's format draws, "ad" the visit's first click
 // on the format, "paid" / "buy" the visit's first paid / any buy click anywhere on the site. The decision is paid clickers per 100
 // visits, each arm against "hold". Read: 11 Jan 2027 (four weeks: OP's ~2,300 visits a week give each arm ~2,300 visits, enough
-// for a +30-35% lift on paid clickers; two weeks could only see +45%). Keep a winner: make ARMS hand everyone that arm. End: set
+// for a +33% lift on paid clickers at 6 per 100 visits and +40% at 4 per 100, as one comparison; smaller lifts read as "no
+// difference". DECISIONS.md, 2026-12-11 review). Keep a winner: make ARMS hand everyone that arm. End: set
 // SMART_ADS_END to the past (everyone back to "hold", the slot stays empty).
 import type { CardLite, SetLite, SealedLite } from "./data";
 
@@ -81,7 +82,9 @@ export interface SmartAdIndex {
 
 export const CHASE_MIN_USD = 500;
 export const CHASE_PER_SET = 3;
-const TCG_CARD_SEARCH = "https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=";
+// A card's id is its TCGplayer product id (the same id its thumbnail uses): the tile opens THAT printing, the one whose market price it
+// shows, never a search that lists every printing of the name.
+const TCG_PRODUCT = "https://www.tcgplayer.com/product/";
 
 // Never a case (US$1,000+ beside a single card); a set with no box offers its double pack, starter deck or pack.
 const BOX_ORDER = ["Booster Box", "Double Pack Set", "Starter Deck", "Booster Pack", "Display"];
@@ -95,7 +98,7 @@ export function cardItem(c: CardLite, thumb: (id: number) => string): AdItem | n
   if (!c.hasImage || !(c.marketUsd && c.marketUsd >= CHASE_MIN_USD)) return null;
   const label = `${c.name}${c.number ? ` ${c.number}` : ""}`;
   const v = c.variant ? ` ${c.variant.replace(/·/g, " ").replace(/\s+/g, " ")}` : "";
-  return { k: `c${c.id}`, name: `${label}${c.variant ? ` (${c.variant})` : ""}`, img: thumb(c.id), usd: c.marketUsd, tcg: TCG_CARD_SEARCH + encodeURIComponent(label), q: `One Piece ${label}${v}` };
+  return { k: `c${c.id}`, name: `${label}${c.variant ? ` (${c.variant})` : ""}`, img: thumb(c.id), usd: c.marketUsd, tcg: `${TCG_PRODUCT}${c.id}`, q: `One Piece ${label}${v}` };
 }
 
 /** The set's main box: a Booster Box first, else the first kind in BOX_ORDER, the dearest of that kind. */

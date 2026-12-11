@@ -13,6 +13,7 @@ import {
   barDue,
   barItem,
   buildIndex,
+  cardItem,
   fitTiles,
   parseAdSets,
   pickTiles,
@@ -95,7 +96,7 @@ test("the index holds each set's three dearest pictured cards of US$5 or more, a
   assert.equal(IDX.sets["3"], undefined);
   assert.deepEqual(IDX.popular.map((p) => p.k), ["s10", "s21"]);
   const c = IDX.sets["1"].chase[0];
-  assert.match(c.tcg, /^https:\/\/www\.tcgplayer\.com\/search\/one-piece-card-game\/product\?/);
+  assert.match(c.tcg, /^https:\/\/www\.tcgplayer\.com\/product\/\d+$/);
   assert.match(c.q, /^One Piece /);
 });
 
@@ -177,4 +178,28 @@ test("the pages mount the slot and the layout runs the boot script and the visit
   // Sent through trackWhenReady: an on-load event sent before Vercel Analytics exists is dropped.
   assert.match(read("src/lib/smart-ads-track.ts"), /trackWhenReady\(SMART_ADS_EVENT/);
   assert.match(read("src/lib/sealed-buy-test.ts"), /trackWhenReady\("sealed_buy"/);
+});
+
+// ── The 11 Dec review (Fable): what a production build and a browser showed. ───────────────────────────────────────────────────
+test("review: a closed, mounted dialog does not make the visitor busy (the bar could never open)", () => {
+  const busy = fs.readFileSync("src/lib/visitor-busy.ts", "utf8");
+  assert.match(busy, /closest\("\[inert\], \[aria-hidden='true'\]"\)/);
+  assert.doesNotMatch(busy, /if \(document\.querySelector\('\[aria-modal="true"\], dialog\[open\]'\)\) return true/);
+});
+
+test("review: a card tile opens its own TCGplayer product (the printing whose price it shows), never a name search", () => {
+  const it = cardItem({ id: 454666, name: "Shanks", number: "OP01-120", variant: "Manga", hasImage: true, marketUsd: 399874, setId: 1 } as never, (id: number) => `t${id}`);
+  assert.equal(it?.tcg, "https://www.tcgplayer.com/product/454666");
+});
+
+test("review: the reserve is the drawn height, an empty slot takes no room, and the bar clears the nav and the feedback button", () => {
+  const css = fs.readFileSync("src/app/globals.css", "utf8");
+  assert.match(css, /\.oa-slot \{ display: none; \}/);
+  assert.match(css, /min-height: 322px/);
+  assert.match(css, /\(min-width: 640px\) \{[^}]*min-height: 330px/);
+  assert.match(css, /\(min-width: 1024px\) \{[^}]*min-height: 192px/);
+  assert.match(css, /html\[data-oa="fit"\] \.oa-slot\[data-k="home"\] \{ display: none; \}/);
+  assert.match(css, /\(max-width: 1023px\) \{ \.oa-bar \{ bottom: calc\(var\(--bn-space\) \+ 8px\); \} \}/);
+  const src = fs.readFileSync("src/components/SmartAds.tsx", "utf8");
+  assert.match(src, /a === "fit" && ctx\.kind !== "home"/);
 });

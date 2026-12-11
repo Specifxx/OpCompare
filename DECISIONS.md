@@ -5880,3 +5880,42 @@ gets about 575 a week; at an assumed 6 paid clickers per 100 visits (not measure
 **Also fixed:** the sealed buy test's `sealed_buy` "seen" was sent on mount, often before Vercel Analytics exists, and `track()` drops such
 events (the 7 Dec pitfall on DexCompare and MTG Compare). It now goes through `trackWhenReady` (`lib/track-ready.ts`), so from this
 release its seen counts rise in both arms alike; read its 28 Dec rates on the days after 14 Dec.
+
+## 2026-12-11: The smart ad test, reviewed in a production build before it starts (six fixes)
+
+Owner's rule (8 Dec): a big change is built by one model and tested by another. The review ran `next build`, opened the home, a card
+and a sealed page in each arm at 390 and 1440 px with the clock moved into the test window, and measured. What it found and fixed:
+
+- **The bar could never open.** `visitorBusy()` counted every `[aria-modal="true"]` in the page, and the nav menu and the cart drawer
+  stay mounted (inert, aria-hidden) while closed, so every visitor was "busy" for ever: the bar arm would have been a second holdout.
+  Only an open dialog counts now (BottomNav's and AdDock's rule). Side effect, wanted: the rate-us card (the other self-opening card)
+  can open again; it shares the visit's one prompt slot with the bar, in every arm alike.
+- **The reserved height was too short** (292 / 156 px against a drawn 325 / 194), so the row pushed the page down 33 to 38 px as it
+  drew. Every line of a tile now has a fixed height and the reserve is the measured height: 322 px (two columns), 330 px from 640 px,
+  192 px (four columns). Layout shift per arm now equals the holdout's on all six page and screen pairs.
+- **"fit" on the home page** reserved 292 px, asked for the index, drew nothing and closed the gap. No reserve and no request there.
+- **The empty slot doubled its parent's gap** (an empty block inside `space-y`) in every arm, and the page jumped 24 px when the bar
+  opened. An empty slot is `display: none`; the bar no longer swaps an in-flow element for a fixed one.
+- **Phones:** the tile's "why" line and price were cut off beside the picture ("PULL IT YOU…", a US$2,728.89 running out of the
+  tile): each now has the tile's width. The bar slid under the feedback button, which covered its close button while the bottom nav
+  was away: below 1024 px it always sits at the nav's top edge. Its picture sits in a fixed 40 px box (a failed image drew 124 px).
+- **A card tile opened a TCGplayer name search** under one printing's price; it opens that printing's product page (the card's id is
+  TCGplayer's product id).
+
+Checked and sound: four arms from one coin before first paint; eBay campaign 5339155912 with `oc-<market>-smart_<arm>-<page>`,
+TCGplayer through Impact with `oc-smart_<arm>-<page>`; rel sponsored; a small "Ad"; no Amazon; no eBay price; one prompt a visit; never
+while typing; never on a phone's card page; `op_ads` seen, shown, ad, paid and buy each once a visit, in the holdout too; `sealed_buy`
+seen now sent in both arms. On a phone the bar takes the phone dock's place while it is open (the dock yields to every ad unit), so
+on phones the bar arm swaps one foot-of-screen ad for another.
+
+**What four weeks can show (honest power).** About 2,300 counted visits an arm (if every visit allows analytics and Christmas traffic
+holds; fewer otherwise). Two-sided 5%, 80% power, one arm against the holdout: a lift of **+33%** in paid clickers at 6 per 100 visits,
+**+40%** at 4 per 100, **+47%** at 3 per 100; with the three comparisons corrected (Bonferroni) +38%, +47%, +54%. And the lift is
+measured over ALL of an arm's visits while a format reaches only part of them (the bar: visits that read the prices, scroll on and
+stay 10 s; "fit": card and sealed pages), so a format seen on a third of visits must lift those visits by about +100% to read as
++33%. So: this test can prove a format does no harm and can find a large win; "no difference" on 11 Jan will NOT mean a format is
+worthless. Read the `ad` stage (clicks on the format per `shown`) beside the verdict, and treat a p under 0.05 on one of three lines
+with care.
+
+Not checked here: the live site with real images and the phone dock (the container cannot load TCGplayer's or eBay's images or reach
+the site). Look once after the 14 Dec release.

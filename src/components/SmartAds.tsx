@@ -60,18 +60,19 @@ export function SmartAds({ ctx }: { ctx: AdContext }) {
     rememberSet(ctx.setId);
     const a = smartArm();
     setArm(a);
-    if (a === "fit" || a === "picks" || a === "bar") {
+    // "fit" has nothing to fit on the home page: no index is asked for and no height is reserved there (globals.css).
+    if ((a === "fit" && ctx.kind !== "home") || a === "picks" || a === "bar") {
       let live = true;
       loadIndex().then((i) => live && setIdx(i));
       return () => {
         live = false;
       };
     }
-  }, [ctx.setId]);
-  if (arm === "fit" || arm === "picks") return <InlineSlot arm={arm} ctx={ctx} idx={idx} seen={seen} />;
+  }, [ctx.setId, ctx.kind]);
+  if ((arm === "fit" && ctx.kind !== "home") || arm === "picks") return <InlineSlot arm={arm} ctx={ctx} idx={idx} seen={seen} />;
   if (arm === "bar" && idx) return <DealBar ctx={ctx} idx={idx} seen={seen} />;
   // Every other case: the empty reserve (CSS sizes it only for the inline arms).
-  return <div className="oa-slot" aria-hidden="true" />;
+  return <div className="oa-slot" data-k={ctx.kind} aria-hidden="true" />;
 }
 
 function pageOf(ctx: AdContext): string {
@@ -87,7 +88,7 @@ function InlineSlot({ arm, ctx, idx, seen }: { arm: "fit" | "picks"; ctx: AdCont
     if (drawn) smartOnce("shown");
   }, [drawn]);
   // Still loading: keep the reserve. Nothing to show (no set data, "fit" on the home page): give the space back.
-  if (tiles === undefined) return <div className="oa-slot" aria-hidden="true" />;
+  if (tiles === undefined) return <div className="oa-slot" data-k={ctx.kind} aria-hidden="true" />;
   if (!tiles) return null;
   const title = arm === "fit" ? (ctx.kind === "card" ? "Goes with this card" : "Cards worth pulling from this set") : picks?.tailored ? "Picked for you" : "Popular with One Piece buyers";
   const sub = arm === "picks" && picks?.tailored ? "From the sets you looked at" : "TCGplayer market prices";
@@ -114,20 +115,22 @@ function Tile({ t, arm, page, country, eager }: { t: AdTile; arm: SmartArm; page
   const price = adPriceFromUsd(t.item.usd, country);
   return (
     <li className="flex min-w-0 flex-col rounded-md border border-ink-700 p-2 hover:border-slate-500">
-      <a href={tcg} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_smart" data-page={page} data-surface={surface} aria-label={`${t.item.name}, ${price} on TCGplayer (ad)`} className="group flex min-w-0 items-center gap-2">
-        <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded bg-ink-950">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={t.item.img} alt={t.item.name} width={64} height={64} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">{t.why}</span>
-          <span className="line-clamp-2 text-xs font-semibold leading-4 text-slate-200 group-hover:text-white">{t.item.name}</span>
-          <span className="num mt-0.5 text-sm font-bold text-white">
-            {price} <span className="text-[10px] font-normal text-slate-400">TCGplayer</span>
+      {/* The "why" and the price each take the tile's whole width: beside a 64px picture on a phone both were cut off ("PULL IT YOU…",
+          a US$2,728.89 running out of the tile; measured 2026-12-11). Every line has one fixed height, so the reserve is one number. */}
+      <a href={tcg} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_smart" data-page={page} data-surface={surface} aria-label={`${t.item.name}, ${price} on TCGplayer (ad)`} className="group flex min-w-0 flex-col">
+        <span className="block h-4 truncate text-[11px] leading-4 text-slate-400">{t.why}</span>
+        <span className="mt-1 flex min-w-0 items-center gap-2">
+          <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded bg-ink-950">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={t.item.img} alt={t.item.name} width={48} height={48} loading={eager ? "eager" : "lazy"} decoding="async" className="absolute inset-0 h-full w-full object-contain p-0.5" />
           </span>
+          <span className="line-clamp-2 min-h-[2rem] min-w-0 flex-1 text-xs font-semibold leading-4 text-slate-200 group-hover:text-white">{t.item.name}</span>
+        </span>
+        <span className="num mt-1 block h-5 truncate text-sm font-bold leading-5 text-white">
+          {price} <span className="text-[10px] font-normal text-slate-400">TCGplayer</span>
         </span>
       </a>
-      <a href={ebay} target="_blank" rel={outboundRel()} data-retailer="ebay_smart" data-page={page} data-surface={surface} className="mt-1.5 self-start text-[11px] font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline">
+      <a href={ebay} target="_blank" rel={outboundRel()} data-retailer="ebay_smart" data-page={page} data-surface={surface} className="mt-1 h-4 self-start text-[11px] font-semibold leading-4 text-slate-300 underline-offset-2 hover:text-white hover:underline">
         Search eBay →
       </a>
     </li>
@@ -192,7 +195,7 @@ function DealBar({ ctx, idx, seen }: { ctx: AdContext; idx: SmartAdIndex; seen: 
       /* refused: the prompt slot still holds the visit */
     }
   }, [open]);
-  if (!item || !open || closed) return <div className="oa-slot" aria-hidden="true" />;
+  if (!item || !open || closed) return null;
   const page = pageOf(ctx);
   const tcg = affiliateUrl(item.tcg, "smart_bar", `/${page}`);
   const ebay = ebaySearchUrl(country as Country, item.q, affiliateSubId("smart_bar", page));
@@ -201,8 +204,10 @@ function DealBar({ ctx, idx, seen }: { ctx: AdContext; idx: SmartAdIndex; seen: 
     <aside data-ad-placement="smart-bar" aria-label="Ad: today's price on TCGplayer and eBay" className="oa-bar">
       <div className="oa-bar-in card-surface">
         <span className="text-[10px] leading-3 text-slate-500">Ad</span>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={item.img} alt={item.name} width={40} height={40} className="h-10 w-10 shrink-0 rounded bg-ink-950 object-contain p-0.5" />
+        <span className="relative block h-10 w-10 shrink-0 overflow-hidden rounded bg-ink-950">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={item.img} alt={item.name} width={40} height={40} className="absolute inset-0 h-full w-full object-contain p-0.5" />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-semibold text-slate-200">{item.name}</span>
           <span className="num block truncate text-sm font-bold text-white">
