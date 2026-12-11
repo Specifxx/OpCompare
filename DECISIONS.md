@@ -5838,3 +5838,12 @@ subscription, and more time to buy. A pass holder may subscribe (`passMayCheckou
 later end. Access ends when `premiumUntil` passes (`tierOf` reads the clock), nothing to run. The checkout has had no trial since
 3 Dec (`TRIAL_DAYS` 0); trials already running live on their Stripe subscriptions and run out by themselves.
 Roll back: take `<PremiumPasses>` out of `PremiumPlans.tsx`; passes already bought run out.
+
+## 2026-12-11: A plan that starts while pass time is left takes the account over
+
+Review of the one-off passes (same day). A pass holder may subscribe and the plan's extend-only stamp keeps the later end. When
+the pass time left was longer than the plan's first period (two Month Passes, then a monthly plan), `premiumUntil` stayed at the
+pass's end, so the subscriber still read as a pass holder: passes offered, "doesn't renew" shown, a second subscription allowed.
+`stampFromSubscription` now calls `passSupersededBySubscription` (`lib/premium-pass-server.ts`), which forgets `pass:end:<id>` for
+a subscription that is entitled now; the time left then reads as a subscription's. The paid pass time is kept.
+`tests/premium-pass.test.ts`.

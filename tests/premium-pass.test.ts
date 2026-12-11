@@ -43,3 +43,15 @@ test("one payment, never a subscription, granted once per session by the webhook
   assert.match(server, /session\.payment_status !== "paid"/);
   assert.match(readFileSync("src/app/api/premium/checkout/route.ts", "utf8"), /passMayCheckout\(user\.id\)/);
 });
+
+test("a plan that starts while pass time is left takes the account over: the pass's end is forgotten when a subscription stamps", () => {
+  // Two Month Passes (60 days) then a monthly plan: premiumUntil stays at the pass's end, and without this the subscriber read
+  // as a pass holder (passes offered, no billing button, a second subscription allowed).
+  const server = readFileSync("src/lib/premium-pass-server.ts", "utf8");
+  assert.match(server, /export async function passSupersededBySubscription[\s\S]{0,260}deleteMany\(\{ where: \{ key: passEndKey\(userId\) \} \}\)/);
+  assert.match(readFileSync("src/lib/premium.ts", "utf8"), /await passSupersededBySubscription\(user\.id, until\);\s+const next = extendedPremiumUntil/);
+  const end = now + 60 * DAY;
+  assert.equal(premiumSource({ premiumUntil: end, passEnd: end, now }), "pass");
+  assert.equal(premiumSource({ premiumUntil: end, passEnd: null, now }), "subscription");
+  assert.equal(mayBuyPass({ signedIn: true, admin: false, source: "subscription" }), false);
+});
