@@ -116,7 +116,7 @@ export default async function Methodology() {
       <p>
         Links to eBay and TCGplayer (and some partner stores and Amazon) are affiliate links, marked as paid links:
         if you buy through one we may earn a commission at no extra cost to you. Stores do not pay to be listed or to rank, and a
-        commission never changes the order of the stores. The people behind the site are on{" "}
+        commission never changes the order of the stores. A store we already list can buy the Store spotlight, a box labelled Ad under the price table; it never changes the order of the stores and is never called the cheapest. The people behind the site are on{" "}
         <Link href="/authors">Who writes OP Compare</Link>, and the rules for guides are in the{" "}
         <Link href="/editorial-policy">editorial policy</Link>.
       </p>
