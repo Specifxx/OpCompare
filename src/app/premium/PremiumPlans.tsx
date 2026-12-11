@@ -7,6 +7,7 @@ import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton"
 import { SubscriptionActions } from "@/components/SubscriptionActions";
 import { TIER_NAMES, planPrice, type Interval, type Tier } from "@/lib/plans";
 import { useMe } from "@/lib/use-me";
+import { PassReturn, PassTimeLeft, PremiumPasses } from "@/components/PremiumPasses";
 
 // The top of /premium: the pricing cards for everyone who is not a member,
 // and, once /api/me says the visitor IS Plus or Premium, their subscription
@@ -27,11 +28,18 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "n
 
 export function PremiumPlans({ checkoutOpen }: { checkoutOpen: boolean }) {
   const { me, loaded } = useMe();
-  if (!loaded || !me.tier) return <PricingCards checkoutOpen={checkoutOpen} />;
-  return <MemberView tier={me.tier} until={me.until} admin={me.admin} checkoutOpen={checkoutOpen} />;
+  if (!loaded || !me.tier)
+    return (
+      <>
+        <PassReturn />
+        <PricingCards checkoutOpen={checkoutOpen} />
+        {checkoutOpen && loaded && <PremiumPasses signedIn={!!me.user} />}
+      </>
+    );
+  return <MemberView tier={me.tier} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} />;
 }
 
-function MemberView({ tier, until, admin, checkoutOpen }: { tier: Tier; until: string | null; admin: boolean; checkoutOpen: boolean }) {
+function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; until: string | null; admin: boolean; onPass: boolean; checkoutOpen: boolean }) {
   const [sub, setSub] = useState<Sub | null>(null);
   const [settled, setSettled] = useState(false);
   const [reload, setReload] = useState(0);
@@ -55,6 +63,7 @@ function MemberView({ tier, until, admin, checkoutOpen }: { tier: Tier; until: s
 
   return (
     <div className="mx-auto max-w-3xl" data-member-view>
+      <PassReturn />
       <div className="mx-auto mt-2 max-w-md rounded-xl border border-ink-700 bg-ink-900 px-5 py-4 text-center">
         <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Your subscription</div>
         {!settled ? (
@@ -86,6 +95,16 @@ function MemberView({ tier, until, admin, checkoutOpen }: { tier: Tier; until: s
           </div>
         ) : admin ? (
           <p className="mt-2 text-sm text-slate-300">Admin access — every Premium feature, no subscription required.</p>
+        ) : onPass && until ? (
+          // A one-off pass (lib/premium-pass.ts): it simply ends. The exact end, the time left, and more time below.
+          <div className="mt-2 space-y-1 text-sm text-slate-300" data-pass-member>
+            <p className="font-semibold text-white">Premium pass · doesn&apos;t renew</p>
+            <p>
+              Ends {new Date(until).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} ·{" "}
+              <PassTimeLeft until={until} />
+            </p>
+            <p className="text-xs text-slate-400">Nothing to cancel. Buy another pass to add time, or subscribe to keep Premium going.</p>
+          </div>
         ) : until ? (
           <p className="mt-2 text-sm text-slate-300">
             {TIER_NAMES[tier]} until {day(until)}
@@ -125,8 +144,9 @@ function MemberView({ tier, until, admin, checkoutOpen }: { tier: Tier; until: s
         <Link href="/portfolio/sets" className="btn-ghost">
           Set checklist
         </Link>
-        {checkoutOpen && !sub && settled && !admin ? <ManageSubscriptionButton /> : null}
+        {checkoutOpen && !sub && settled && !admin && !onPass ? <ManageSubscriptionButton /> : null}
       </div>
+      {checkoutOpen && onPass && !sub && <PremiumPasses signedIn heading="Add more time" />}
     </div>
   );
 }

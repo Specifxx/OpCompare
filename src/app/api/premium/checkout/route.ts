@@ -7,6 +7,7 @@ import { isPlanClickSurface } from "@/lib/nudge-surface";
 import { isInterval, isTier } from "@/lib/plans";
 import { isPremium } from "@/lib/premium";
 import { giftPassMayCheckout } from "@/lib/premium-gift-pass-access";
+import { passMayCheckout } from "@/lib/premium-pass-server";
 import { planInterval, sanitizeBackPath } from "@/lib/premium-start";
 import { SITE_URL } from "@/lib/site";
 import { priceIdFor, stripe, stripeEnabled } from "@/lib/stripe";
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
   if (!stripeEnabled()) return NextResponse.json({ error: "Subscriptions aren't open yet." }, { status: 503 });
   // A member changes plan in place (/premium's member card), never with a second subscription.
   // The emailed 3-day pass (lib/premium-gift-pass.ts) is a gift: its holder may still subscribe while it is their only Premium.
-  if (isPremium(user) && !user.isAdmin && !(await giftPassMayCheckout(user.id))) return NextResponse.json({ error: "You're already a member — change your plan from the membership page." }, { status: 409 });
+  // So may a one-off pass holder (lib/premium-pass.ts); the subscription's extend-only stamp keeps the later end.
+  if (isPremium(user) && !user.isAdmin && !(await giftPassMayCheckout(user.id)) && !(await passMayCheckout(user.id))) return NextResponse.json({ error: "You're already a member — change your plan from the membership page." }, { status: 409 });
   const body = (await req.json().catch(() => ({}))) as { tier?: unknown; interval?: unknown; plan?: unknown; surface?: unknown; back?: unknown };
   const tier = isTier(body.tier) ? body.tier : "premium";
   const interval = isInterval(body.interval) ? body.interval : body.plan === "annual" || body.plan === "monthly" ? planInterval(body.plan) : "month";

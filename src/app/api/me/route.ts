@@ -1,3 +1,4 @@
+import { premiumSourceFor } from "@/lib/premium-pass-server";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { rateLimit, tooManyRequests } from "@/lib/rate-limit";
@@ -35,10 +36,12 @@ export async function GET() {
   }
   const tier = tierOf(user);
   if (user) touchActivity(user);
-  const [billing, unread, email] = await Promise.all([
+  const [billing, unread, email, source] = await Promise.all([
     billingStateFor(user, tier === "plus"),
     user ? unreadCount(user.id).catch(() => 0) : Promise.resolve(0),
     getEmailStatus(),
+    // Where a member's Premium comes from (lib/premium-pass.ts): a one-off pass ends and has nothing to bill.
+    user && tier && !user.isAdmin ? premiumSourceFor(user).catch(() => null) : Promise.resolve(null),
   ]);
   return NextResponse.json(
     {
@@ -46,6 +49,7 @@ export async function GET() {
       tier,
       adFree: false, // Premium and Plus keep the ads (owner, 2026-12-01)
       until: user?.premiumUntil?.toISOString() ?? null,
+      source,
       admin: user?.isAdmin === true,
       // When the account was made: the Plus/Premium slide-in waits until an
       // account is 48 hours old (lib/nudge-gate.ts).
