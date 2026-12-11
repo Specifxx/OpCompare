@@ -19,8 +19,10 @@ import { useCountry } from "./CountryProvider";
 import { loadSealed } from "./GutterAds";
 import { PHONE_TCG_ON, phoneTcgTiles } from "./InlineAds";
 import { TCG_SEARCH } from "./PhoneDockAds";
+import { CORE_QUIET } from "@/lib/core-quiet";
 
-export const PHONE_TOP_ON = true;
+/** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
+export const PHONE_TOP_ON = !CORE_QUIET;
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 const PHONE_MAX = 767;
