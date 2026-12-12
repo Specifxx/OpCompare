@@ -10,6 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 import { useMe } from "@/lib/use-me";
 import { ManageSubscriptionButton } from "./ManageSubscriptionButton";
 import { PassRows } from "./PremiumPasses";
+import { PriceRiseNote } from "./PriceRiseNote";
 
 export { ManageSubscriptionButton };
 
@@ -73,6 +74,7 @@ export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: bo
 
   return (
     <div>
+      {checkoutOpen && <PriceRiseNote className="mx-auto mb-3 max-w-md" />}
       <div role="tablist" aria-label="Billing cycle" className="mx-auto flex max-w-md items-stretch gap-1 rounded-xl border border-ink-700 bg-ink-900/70 p-1">
         {INTERVALS.map((iv) => (
           <button

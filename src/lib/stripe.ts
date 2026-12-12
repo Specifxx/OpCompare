@@ -6,7 +6,7 @@
 // daily reconcile matches every subscription in its account by email, so an OP
 // Compare subscriber sharing that account could be granted RiftCompare Premium.
 import Stripe from "stripe";
-import { INTERVALS, TIERS, lookupKey, type Interval, type Tier } from "./plans";
+import { INTERVALS, TIERS, baseLookupKey, lookupKey, type Interval, type Tier } from "./plans";
 
 let client: Stripe | null = null;
 
@@ -20,17 +20,18 @@ export function stripe(): Stripe {
   return client;
 }
 
-// Price ids by lookup key (opcompare_plus_month …), read from Stripe and kept
+// Price ids by lookup key (opcompare_plus_month …, and the risen opcompare_premium_month_2027 …), read from Stripe and kept
 // for ten minutes. No price-id env vars to keep in sync by hand.
 let priceCache: { at: number; ids: Map<string, string> } | null = null;
 
 export async function priceIdFor(tier: Tier, interval: Interval): Promise<string | null> {
   if (!priceCache || Date.now() - priceCache.at > 10 * 60 * 1000) {
-    const keys = TIERS.flatMap((t) => INTERVALS.map((i) => lookupKey(t, i)));
+    const keys = [...new Set(TIERS.flatMap((t) => INTERVALS.flatMap((i) => [baseLookupKey(t, i), lookupKey(t, i, Number.MAX_SAFE_INTEGER)])))];
     const res = await stripe().prices.list({ lookup_keys: keys, active: true, limit: keys.length });
     priceCache = { at: Date.now(), ids: new Map(res.data.filter((p) => p.lookup_key).map((p) => [p.lookup_key!, p.id])) };
   }
-  return priceCache.ids.get(lookupKey(tier, interval)) ?? null;
+  // After the Premium rise the risen Price; if it was never created, the old one rather than no checkout at all.
+  return priceCache.ids.get(lookupKey(tier, interval)) ?? priceCache.ids.get(baseLookupKey(tier, interval)) ?? null;
 }
 
 // The Customer Portal configuration scripts/stripe-setup.ts creates (metadata
