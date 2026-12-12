@@ -4,7 +4,7 @@
 // Prices are RiftCompare's (Plus $2.99/mo or $23.99/yr, Premium $4.99/mo or
 // $39.99/yr). scripts/stripe-setup.ts creates the Stripe Prices FROM this table,
 // with lookup keys, so what the page says and what Stripe charges cannot drift.
-// To change a price: edit PLAN_CENTS and re-run the "Stripe setup" workflow; it
+// The 1 Jan 2027 Premium rise is PLAN_CENTS_RISE below. To change a price: edit PLAN_CENTS and re-run the "Stripe setup" workflow; it
 // creates new Prices and moves the lookup keys onto them. Subscribers already
 // on the old Price keep it (its metadata still names its tier).
 import {
@@ -29,14 +29,37 @@ export const TIER_NAMES: Record<Tier, string> = { plus: "Plus", premium: "Premiu
 export const TIER_RANK: Record<Tier, number> = { plus: 1, premium: 2 };
 
 export const PLAN_CURRENCY = "usd";
+/** The prices sold before the rise (and kept by everyone who subscribes before it). */
 export const PLAN_CENTS: Record<Tier, Record<Interval, number>> = {
   plus: { month: 299, year: 2399 },
   premium: { month: 499, year: 3999 },
 };
 
+// THE PREMIUM PRICE RISE (owner, 2026-12-12: "Yes, same rise on OP", RiftCompare's of 2026-12-08). From 1 Jan 2027 00:00
+// Sydney NEW Premium subscribers pay US$5.99/month or US$49.99/year. Plus is unchanged. Existing subscribers stay on
+// their own Stripe Price: nothing re-prices a subscription. The risen Prices have their OWN lookup keys
+// (opcompare_premium_<interval>_2027), created beside the old ones by scripts/stripe-setup.ts, so the switch happens
+// at the cutover with no Stripe or Vercel step on the day; until they exist checkout keeps selling the old Price.
+export const PREMIUM_RISE_CUTOVER_MS = Date.UTC(2026, 11, 31, 13, 0); // 2027-01-01 00:00 AEDT
+export const PLAN_CENTS_RISE: Record<Tier, Record<Interval, number>> = {
+  plus: PLAN_CENTS.plus,
+  premium: { month: 599, year: 4999 },
+};
+export const premiumRisen = (now = Date.now()) => now >= PREMIUM_RISE_CUTOVER_MS;
+/** The note "Price increasing soon" shows only before the cutover. */
+export const premiumRiseAnnounced = (now = Date.now()) => !premiumRisen(now);
+/** What a NEW subscriber pays now. Read per call, so a long-lived server instance switches at the cutover. */
+export const planCents = (tier: Tier, interval: Interval, now = Date.now()) => (premiumRisen(now) ? PLAN_CENTS_RISE : PLAN_CENTS)[tier][interval];
+
 /** Stripe metadata every OP Compare Price and subscription carries. */
 export const STRIPE_SITE = "opcompare";
-export const lookupKey = (tier: Tier, interval: Interval) => `opcompare_${tier}_${interval}`;
+/** The lookup key of the Price sold before the rise (Plus: always). */
+export const baseLookupKey = (tier: Tier, interval: Interval) => `opcompare_${tier}_${interval}`;
+/** The lookup key of the risen Premium Price. */
+export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027`;
+/** The lookup key a NEW subscriber is sold now. */
+export const lookupKey = (tier: Tier, interval: Interval, now = Date.now()) =>
+  tier === "premium" && premiumRisen(now) ? riseLookupKey(interval) : baseLookupKey(tier, interval);
 
 export function isTier(v: unknown): v is Tier {
   return v === "plus" || v === "premium";
@@ -46,9 +69,9 @@ export function isInterval(v: unknown): v is Interval {
 }
 
 export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-export const planPrice = (tier: Tier, interval: Interval) => usd(PLAN_CENTS[tier][interval]);
-export const perMonth = (tier: Tier) => usd(Math.round(PLAN_CENTS[tier].year / 12));
-export const annualSavingPct = (tier: Tier) => Math.round((1 - PLAN_CENTS[tier].year / (PLAN_CENTS[tier].month * 12)) * 100);
+export const planPrice = (tier: Tier, interval: Interval) => usd(planCents(tier, interval));
+export const perMonth = (tier: Tier) => usd(Math.round(planCents(tier, "year") / 12));
+export const annualSavingPct = (tier: Tier) => Math.round((1 - planCents(tier, "year") / (planCents(tier, "month") * 12)) * 100);
 
 /** Rows a free account sees in Deal Finder; signed-out visitors see none (defined in lib/tier-limits.ts). */
 export { FREE_DEAL_ROWS };
