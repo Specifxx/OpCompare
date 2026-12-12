@@ -6,14 +6,13 @@ import { trackEvent } from "@/lib/analytics";
 
 // One-off Premium passes on /premium (owner, 2026-12-11; lib/premium-pass.ts): Day, Week and Month, charged once, never
 // renewed. Shown to everyone not on a subscription (PremiumPlans decides); a signed-out visitor signs in first and comes back.
-export function PremiumPasses({ signedIn, heading = "Rather not subscribe? Buy a pass" }: { signedIn: boolean; heading?: string }) {
+function usePassBuy(signedIn: boolean, back: string) {
   const [busy, setBusy] = useState<PassKind | null>(null);
   const [note, setNote] = useState("");
-
   async function buy(kind: PassKind) {
     trackEvent("premium_pass_click", { pass: kind, signed_in: signedIn });
     if (!signedIn) {
-      location.href = `/login?next=${encodeURIComponent("/premium#passes")}&src=premium_pass`;
+      location.href = `/login?next=${encodeURIComponent(back)}&src=premium_pass`;
       return;
     }
     setBusy(kind);
@@ -31,33 +30,53 @@ export function PremiumPasses({ signedIn, heading = "Rather not subscribe? Buy a
     }
     setBusy(null);
   }
+  return { busy, note, buy };
+}
 
+const SPAN: Record<string, string> = { day: "24 hours", week: "7 days", month: "30 days" };
+
+/**
+ * The passes as stacked rows (owner, 2026-12-11: "another tab here that says one off passes"; the side-by-side cards squashed
+ * the price into the name): name and length left, one button carrying the price right. Used by the plan cards' "One-off
+ * pass" tab and by a pass holder's "Add more time".
+ */
+export function PassRows({ signedIn, back = "/premium?tab=passes" }: { signedIn: boolean; back?: string }) {
+  const { busy, note, buy } = usePassBuy(signedIn, back);
   return (
-    <section id="passes" aria-label="One-off Premium passes" className="mx-auto mt-8 max-w-3xl scroll-mt-24" data-premium-passes>
-      <h2 className="text-center text-lg font-bold text-white">{heading}</h2>
-      <p className="mt-1 text-center text-sm text-slate-400">Every Premium feature for a set time. Charged once, never renews, nothing to cancel.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+    <div data-pass-rows>
+      <ul className="space-y-2">
         {OPEN_PASSES.map((k) => {
           const p = PASSES[k];
           return (
-            <div key={k} className="rounded-xl border border-ink-700 bg-ink-900 p-4">
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-white">{p.title}</span>
-                <span className="text-xl font-extrabold text-white">{p.label}</span>
-              </p>
-              <p className="mt-1 text-sm text-slate-400">{p.line}</p>
-              <button type="button" className="btn-ghost mt-3 w-full justify-center" disabled={busy !== null} onClick={() => buy(k)}>
-                {busy === k ? "Opening secure checkout…" : signedIn ? p.cta : "Sign in to buy"}
+            <li key={k} className="flex items-center justify-between gap-3 rounded-xl border border-ink-700 bg-ink-900 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-semibold text-white">{p.title}</span>
+                <span className="block text-xs text-slate-400">{SPAN[k]}</span>
+              </span>
+              <button type="button" className="btn-primary shrink-0 px-4 py-2 text-sm" disabled={busy !== null} onClick={() => buy(k)} aria-label={`${p.cta}, ${p.label}`}>
+                {busy === k ? "Opening…" : p.label}
               </button>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
+      <p className="mt-2 text-xs text-slate-400">Every Premium feature for that time. Charged once, never renews, nothing to cancel.{signedIn ? "" : " You sign in first, then pay with Stripe."}</p>
       {note && (
-        <p className="mt-3 text-center text-sm text-rose-400" role="alert">
+        <p className="mt-2 text-sm text-rose-400" role="alert">
           {note}
         </p>
       )}
+    </div>
+  );
+}
+
+export function PremiumPasses({ signedIn, heading = "Rather not subscribe? Buy a pass" }: { signedIn: boolean; heading?: string }) {
+  return (
+    <section id="passes" aria-label="One-off Premium passes" className="mx-auto mt-8 max-w-md scroll-mt-24" data-premium-passes>
+      <h2 className="text-center text-lg font-bold text-white">{heading}</h2>
+      <div className="mt-3">
+        <PassRows signedIn={signedIn} back="/premium#passes" />
+      </div>
     </section>
   );
 }

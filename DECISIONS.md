@@ -5919,3 +5919,14 @@ with care.
 
 Not checked here: the live site with real images and the phone dock (the container cannot load TCGplayer's or eBay's images or reach
 the site). Look once after the 14 Dec release.
+
+## 2026-12-11: One-off passes are the plan cards' third tab, on the first screen
+
+- **Owner, 11 Dec:** "there should also be one off passes - it should look like how riftcompare does it … the actual prices and
+  plan … at the very top so people can see it without scrolling".
+- `PricingCards` now has **Monthly / Annual / One-off pass** tabs. The third shows the Day, Week and Month passes as stacked
+  rows (`PassRows`: name and length left, one button with the price right) where the two cards were, and under the cards
+  "Rather not subscribe? One-off Premium passes from US$0.99" opens it. `?tab=passes` opens it after sign-in. The separate
+  passes section under the cards is gone for visitors; a pass holder keeps "Add more time" (now rows too).
+- **No price-rise note here:** RiftCompare's rise to US$5.99/US$49.99 on 1 January 2027 is for the shared Premium service;
+  OP's own prices (`lib/plans.ts`, its own Stripe) have no decided rise, so the page does not claim one.
