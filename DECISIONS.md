@@ -5931,6 +5931,20 @@ the site). Look once after the 14 Dec release.
 - **No price-rise note here:** RiftCompare's rise to US$5.99/US$49.99 on 1 January 2027 is for the shared Premium service;
   OP's own prices (`lib/plans.ts`, its own Stripe) have no decided rise, so the page does not claim one.
 
+## 2026-12-12 — Premium rises to US$5.99 / US$49.99 on 1 Jan 2027, as on RiftCompare (owner)
+
+Owner, on the card "Should OP Compare's Premium also rise to $5.99 on 1 January?": "Yes, same rise on OP".
+
+- From `PREMIUM_RISE_CUTOVER_MS` (1 Jan 2027 00:00 Sydney, RiftCompare's cutover) NEW Premium subscribers pay US$5.99/month or
+  US$49.99/year (`PLAN_CENTS_RISE`, `planCents`). Plus stays US$2.99 / US$23.99. Nobody already subscribed is re-priced: they stay on
+  their own Stripe Price.
+- The risen Prices get their own lookup keys (`opcompare_premium_<interval>_2027`), created beside the current ones by
+  `scripts/stripe-setup.ts`, so nothing has to be done on the day. `lookupKey` and `planCents` read the clock per call. If the risen
+  Price was never created, `priceIdFor` falls back to the current Price: selling at the old price beats a broken checkout.
+- The billing portal keeps offering only the current Prices: no subscriber is shown the higher Price there.
+- The plan card shows "Premium price increasing soon: lock in US$4.99/month now" above the tabs until the cutover
+  (`PriceRiseNote`, checked in the browser, so a CDN copy from before the cutover never shows it after). This replaces the
+  2026-12-11 entry's "no rise note on OP".
 ## 2026-12-12: Premium page review fixes (the plan stays on a phone's first screen; the card follows the price rise)
 
 Review of the 11 Dec change that put the plan card, the passes and the price-rise note at the top of `/premium` (owner: "at the very top so people can see it without scrolling"), run at 390px and 1440px.

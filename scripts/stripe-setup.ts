@@ -10,7 +10,7 @@
 // The webhook endpoint is made in the Dashboard (its signing secret must go to
 // Vercel), and this script reports whether it exists.
 import Stripe from "stripe";
-import { INTERVALS, PLAN_CENTS, PLAN_CURRENCY, STRIPE_SITE, TIERS, TIER_NAMES, lookupKey } from "../src/lib/plans";
+import { INTERVALS, PLAN_CENTS, PLAN_CENTS_RISE, PLAN_CURRENCY, STRIPE_SITE, TIERS, TIER_NAMES, baseLookupKey, riseLookupKey } from "../src/lib/plans";
 
 const SITE = (process.env.SITE_URL || "https://opcompare.app").replace(/\/+$/, "");
 const EVENTS = [
@@ -47,13 +47,16 @@ async function main() {
       console.log(`Created product ${product.id} (${product.name})`);
     } else console.log(`Product ${product.id} (${product.name}) exists`);
     const prices: string[] = [];
-    for (const interval of INTERVALS) {
-      const lk = lookupKey(tier, interval);
-      const amount = PLAN_CENTS[tier][interval];
+    // The 1 Jan 2027 Premium rise: its Prices sit beside the current ones under their own lookup keys, and the site
+    // switches to them at PREMIUM_RISE_CUTOVER_MS. Only the current Prices go in the portal (no subscriber is offered
+    // the higher Price there).
+    const wanted = INTERVALS.map((interval) => ({ interval, lk: baseLookupKey(tier, interval), amount: PLAN_CENTS[tier][interval], portal: true }));
+    if (tier === "premium") for (const interval of INTERVALS) wanted.push({ interval, lk: riseLookupKey(interval), amount: PLAN_CENTS_RISE.premium[interval], portal: false });
+    for (const { interval, lk, amount, portal } of wanted) {
       const found = (await stripe.prices.list({ lookup_keys: [lk], limit: 1 })).data[0];
       if (found && found.active && found.unit_amount === amount && found.currency === PLAN_CURRENCY && found.recurring?.interval === interval && found.product === product.id) {
         console.log(`  ${lk}: ${found.id} ($${(amount / 100).toFixed(2)}/${interval}) exists`);
-        prices.push(found.id);
+        if (portal) prices.push(found.id);
         continue;
       }
       const price = await stripe.prices.create({
@@ -63,11 +66,11 @@ async function main() {
         recurring: { interval },
         lookup_key: lk,
         transfer_lookup_key: true,
-        nickname: `${TIER_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}`,
+        nickname: `${TIER_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}${portal ? "" : " (from 1 Jan 2027)"}`,
         metadata: { site: STRIPE_SITE, tier, interval },
       });
       console.log(`  ${lk}: created ${price.id} ($${(amount / 100).toFixed(2)}/${interval})${found ? ` — replaces ${found.id}` : ""}`);
-      prices.push(price.id);
+      if (portal) prices.push(price.id);
     }
     portalProducts.push({ product: product.id, prices });
   }

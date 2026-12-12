@@ -152,3 +152,22 @@ test("the proof line and the proof route agree on the count's key", () => {
   assert.match(route, /deals: dealCountValue/);
   assert.match(line, /\.deals \?\? o\.dealCount/);
 });
+
+test("the Premium rise (owner, 2026-12-12): new Premium subscribers pay $5.99 / $49.99 from 1 Jan 2027 00:00 Sydney, Plus unchanged", async () => {
+  const { PREMIUM_RISE_CUTOVER_MS, PLAN_CENTS_RISE, planCents, lookupKey: lk, premiumRiseAnnounced } = await import("../src/lib/plans");
+  assert.equal(PREMIUM_RISE_CUTOVER_MS, Date.UTC(2026, 11, 31, 13, 0));
+  assert.deepEqual(PLAN_CENTS_RISE.premium, { month: 599, year: 4999 });
+  const before = PREMIUM_RISE_CUTOVER_MS - 1;
+  const after = PREMIUM_RISE_CUTOVER_MS;
+  assert.equal(planCents("premium", "month", before), 499);
+  assert.equal(planCents("premium", "year", before), 3999);
+  assert.equal(planCents("premium", "month", after), 599);
+  assert.equal(planCents("premium", "year", after), 4999);
+  assert.equal(planCents("plus", "month", after), 299);
+  assert.equal(lk("premium", "month", before), "opcompare_premium_month");
+  assert.equal(lk("premium", "month", after), "opcompare_premium_month_2027");
+  assert.equal(lk("premium", "year", after), "opcompare_premium_year_2027");
+  assert.equal(lk("plus", "year", after), "opcompare_plus_year");
+  assert.equal(premiumRiseAnnounced(before), true);
+  assert.equal(premiumRiseAnnounced(after), false);
+});

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PremiumProofLine } from "@/components/PremiumProofLine";
 import { TierComparisonTable } from "@/components/TierComparisonTable";
 import { Breadcrumbs, JsonLd } from "@/components/ui";
-import { PLAN_CENTS, PLAN_FEATURES, PLAN_PITCH, TIER_NAMES, TIERS, planPrice } from "@/lib/plans";
+import { PLAN_FEATURES, PLAN_PITCH, TIER_NAMES, TIERS, planCents, planPrice } from "@/lib/plans";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { stripeEnabled } from "@/lib/stripe";
 import { pageOg } from "@/lib/og/meta";
@@ -63,7 +63,7 @@ export default function Premium() {
           offers: TIERS.map((t) => ({
             "@type": "Offer",
             name: TIER_NAMES[t],
-            price: (PLAN_CENTS[t].month / 100).toFixed(2),
+            price: (planCents(t, "month") / 100).toFixed(2),
             priceCurrency: "USD",
             url: `${SITE_URL}/premium`,
             availability: open ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
