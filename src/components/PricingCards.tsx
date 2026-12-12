@@ -9,6 +9,7 @@ import { recallPremiumSurface } from "@/lib/premium-surface";
 import { trackEvent } from "@/lib/analytics";
 import { useMe } from "@/lib/use-me";
 import { ManageSubscriptionButton } from "./ManageSubscriptionButton";
+import { PassRows } from "./PremiumPasses";
 
 export { ManageSubscriptionButton };
 
@@ -51,11 +52,20 @@ export async function startCheckout(tier: Tier, iv: Interval, surface: string, b
 // `/premium?go=plus-year` links now forward to the start step.
 const CTA_BTN = "btn-primary w-full py-3.5 text-center text-base leading-tight";
 
-export function PricingCards({ checkoutOpen }: { checkoutOpen: boolean }) {
-  const [cycle, setCycle] = useState<Interval>("month");
+// A THIRD TAB, "One-off pass" (owner, 2026-12-11: "another tab here that says one off passes … it should look like how
+// riftcompare does it"): the Day, Week and Month passes as rows where the two cards were, so they are on the first screen
+// instead of under the page. Shown when `passes` is set (checkout open, not a member); ?tab=passes opens it.
+type Tab = Interval | "passes";
+
+export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: boolean; passes?: { signedIn: boolean } | null }) {
+  const [tab, setTab] = useState<Tab>("month");
+  const cycle: Interval = tab === "year" ? "year" : "month";
   const save = annualSavingPct("premium");
 
   // Old links: /premium?go=plus-year → the start step.
+  useEffect(() => {
+    if (passes && new URLSearchParams(window.location.search).get("tab") === "passes") setTab("passes");
+  }, [passes]);
   useEffect(() => {
     const to = goParamToStart(new URLSearchParams(window.location.search).get("go"));
     if (to && checkoutOpen) window.location.replace(to);
@@ -63,28 +73,59 @@ export function PricingCards({ checkoutOpen }: { checkoutOpen: boolean }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Billing cycle" className="mx-auto flex max-w-sm items-stretch gap-1 rounded-xl border border-ink-700 bg-ink-900/70 p-1">
+      <div role="tablist" aria-label="Billing cycle" className="mx-auto flex max-w-md items-stretch gap-1 rounded-xl border border-ink-700 bg-ink-900/70 p-1">
         {INTERVALS.map((iv) => (
           <button
             key={iv}
             type="button"
             role="tab"
-            aria-selected={cycle === iv}
-            onClick={() => setCycle(iv)}
+            aria-selected={tab === iv}
+            onClick={() => setTab(iv)}
             className={`flex min-h-11 flex-1 flex-wrap items-center justify-center gap-x-1.5 rounded-lg px-3 text-center text-sm font-bold transition ${
-              cycle === iv ? "bg-ink-800 text-white shadow-sm" : "text-slate-400 hover:bg-ink-800/60"
+              tab === iv ? "bg-ink-800 text-white shadow-sm" : "text-slate-400 hover:bg-ink-800/60"
             }`}
           >
             <span className="whitespace-nowrap">{iv === "month" ? "Monthly" : "Annual"}</span>
-            {iv === "year" && save > 0 && <span className="rounded-full bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-400">Save {save}%</span>}
+            {iv === "year" && save > 0 && <span className="rounded-full bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-400">−{save}%</span>}
           </button>
         ))}
+        {passes && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "passes"}
+            onClick={() => setTab("passes")}
+            data-pass-tab
+            className={`flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-center text-sm font-bold transition ${
+              tab === "passes" ? "bg-ink-800 text-white shadow-sm" : "text-slate-400 hover:bg-ink-800/60"
+            }`}
+          >
+            <span className="whitespace-nowrap">One-off pass</span>
+          </button>
+        )}
       </div>
 
-      <div className="mx-auto mt-3 grid max-w-3xl grid-cols-2 gap-2.5 sm:gap-4">
-        <PaidTierCard tier="plus" tagline={PLAN_PITCH.plus} features={PLAN_FEATURES.plus} cycle={cycle} checkoutOpen={checkoutOpen} />
-        <PaidTierCard tier="premium" tagline={PLAN_PITCH.premium} features={PLAN_FEATURES.premium} highlight cycle={cycle} checkoutOpen={checkoutOpen} />
-      </div>
+      {tab === "passes" && passes ? (
+        <div className="card-surface mx-auto mt-3 max-w-md rounded-2xl border border-ink-700 p-4 sm:p-5">
+          <p className="mb-3 text-sm text-slate-300">Every Premium feature for a set time. No subscription.</p>
+          <PassRows signedIn={passes.signedIn} />
+        </div>
+      ) : (
+        <>
+          <div className="mx-auto mt-3 grid max-w-3xl grid-cols-2 gap-2.5 sm:gap-4">
+            <PaidTierCard tier="plus" tagline={PLAN_PITCH.plus} features={PLAN_FEATURES.plus} cycle={cycle} checkoutOpen={checkoutOpen} />
+            <PaidTierCard tier="premium" tagline={PLAN_PITCH.premium} features={PLAN_FEATURES.premium} highlight cycle={cycle} checkoutOpen={checkoutOpen} />
+          </div>
+          {passes && (
+            <p className="mt-3 text-center text-xs text-slate-400">
+              Rather not subscribe?{" "}
+              <button type="button" className="font-semibold text-brand-400 hover:underline" onClick={() => setTab("passes")}>
+                One-off Premium passes from US$0.99
+              </button>
+            </p>
+          )}
+        </>
+      )}
       {checkoutOpen ? (
         <>
           <p className="mt-3 text-center text-xs font-semibold text-slate-300">Cancel anytime · secure checkout by Stripe</p>

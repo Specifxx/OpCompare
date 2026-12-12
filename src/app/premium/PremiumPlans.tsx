@@ -32,8 +32,8 @@ export function PremiumPlans({ checkoutOpen }: { checkoutOpen: boolean }) {
     return (
       <>
         <PassReturn />
-        <PricingCards checkoutOpen={checkoutOpen} />
-        {checkoutOpen && loaded && <PremiumPasses signedIn={!!me.user} />}
+        {/* The passes are the cards' third tab (owner, 2026-12-11), on the first screen, not a section under them. */}
+        <PricingCards checkoutOpen={checkoutOpen} passes={checkoutOpen && loaded ? { signedIn: !!me.user } : null} />
       </>
     );
   return <MemberView tier={me.tier} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} />;
