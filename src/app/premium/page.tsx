@@ -79,9 +79,9 @@ export default function Premium() {
       />
       <Breadcrumbs trail={[{ name: "Plus & Premium" }]} />
       <div className="mx-auto max-w-2xl text-center">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-gold">Cancel any time from your account page</p>
+        <p className="hidden text-[11px] font-bold uppercase tracking-widest text-gold sm:block">Cancel any time from your account page</p>
         <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">Your binder, its value, and every deal.</h1>
-        <p className="mt-1.5 text-sm text-slate-300 sm:text-[15px]">
+        <p className="mt-1.5 hidden text-sm text-slate-300 sm:block sm:text-[15px]">
           Comparing prices is free, and so is your binder. Plus adds price watches and an unlimited binder; Premium plans which stores to buy your list from.
         </p>
       </div>

@@ -5930,3 +5930,10 @@ the site). Look once after the 14 Dec release.
   passes section under the cards is gone for visitors; a pass holder keeps "Add more time" (now rows too).
 - **No price-rise note here:** RiftCompare's rise to US$5.99/US$49.99 on 1 January 2027 is for the shared Premium service;
   OP's own prices (`lib/plans.ts`, its own Stripe) have no decided rise, so the page does not claim one.
+
+## 2026-12-12: Premium page review fixes (the plan stays on a phone's first screen; the card follows the price rise)
+
+Review of the 11 Dec change that put the plan card, the passes and the price-rise note at the top of `/premium` (owner: "at the very top so people can see it without scrolling"), run at 390px and 1440px.
+
+- **The phone top ad strip is off on `/premium`** (`PhoneTopAd`): at 390px it sat above the plan card and pushed the price and the button off the first screen. Every other page keeps it (owner, 2026-12-10).
+- **On a phone the page opens with the title, then the tabs and the two plans**: the eyebrow and the intro sentence show from `sm` up, so both prices and both buttons fit the first screen.
