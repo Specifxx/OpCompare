@@ -54,7 +54,9 @@ export function PhoneTopAd() {
       live = false;
     };
   }, [phone]);
-  if (!PHONE_TOP_ON || !PHONE_TCG_ON || path.startsWith("/admin")) return null;
+  // Never on /premium (owner, 2026-12-11: the plan, its price and the price-rise note are "at the very top so people can see it
+  // without scrolling"): on a phone this strip pushed the plan card's price and button off the first screen.
+  if (!PHONE_TOP_ON || !PHONE_TCG_ON || path.startsWith("/admin") || /^\/premium(\/|$)/.test(path)) return null;
   const tiles = items ? phoneTopTiles(items, country) : [];
   if (phone === false || items === null || (items && tiles.length === 0)) return null;
   const box = "phone-tcg-top mb-4 md:hidden";

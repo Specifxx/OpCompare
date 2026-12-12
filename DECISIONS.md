@@ -5945,3 +5945,10 @@ Owner, on the card "Should OP Compare's Premium also rise to $5.99 on 1 January?
 - The plan card shows "Premium price increasing soon: lock in US$4.99/month now" above the tabs until the cutover
   (`PriceRiseNote`, checked in the browser, so a CDN copy from before the cutover never shows it after). This replaces the
   2026-12-11 entry's "no rise note on OP".
+
+## 2026-12-12: Premium page review fixes (the plan stays on a phone's first screen; the card follows the price rise)
+
+Review of the 11 Dec change that put the plan card, the passes and the price-rise note at the top of `/premium` (owner: "at the very top so people can see it without scrolling"), run at 390px and 1440px.
+
+- **The phone top ad strip is off on `/premium`** (`PhoneTopAd`): at 390px it sat above the plan card and pushed the price and the button off the first screen. Every other page keeps it (owner, 2026-12-10).
+- **On a phone the page opens with the title, then the tabs and the two plans**: the eyebrow and the intro sentence show from `sm` up, so both prices and both buttons fit the first screen.
