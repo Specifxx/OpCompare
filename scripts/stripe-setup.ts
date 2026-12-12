@@ -30,7 +30,7 @@ async function main() {
   }
   const stripe = new Stripe(key);
   const account = await stripe.accounts.retrieveCurrent();
-  console.log(`Stripe account: ${account.settings?.dashboard?.display_name ?? account.id} (${key.startsWith("sk_live") ? "LIVE" : "TEST"} mode)`);
+  console.log(`Stripe account: ${account.settings?.dashboard?.display_name ?? account.id} (${/^(sk|rk)_live_/.test(key) ? "LIVE" : "TEST"} mode)`);
 
   const existing: Stripe.Product[] = [];
   for await (const p of stripe.products.list({ limit: 100, active: true })) if (p.metadata?.site === STRIPE_SITE) existing.push(p);
