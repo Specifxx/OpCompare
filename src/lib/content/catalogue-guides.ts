@@ -73,6 +73,9 @@ export const LEADER_GUIDES: Record<string, Ref> = {
   "OP18-021": { slug: "franky-leader-guide-op18", reason: "How Stages become counters and free plays, the OP18 ships it wants, and what they cost" },
   "OP18-041": { slug: "ms-all-sunday-leader-guide-op18", reason: "How a K.O.'d Baroque Works Character draws you a card and costs your opponent one, priced" },
   "OP18-079": { slug: "spandam-leader-guide-op18", reason: "How trashing a CP card adds Life, and every Black or Yellow CP card, priced" },
+  // 2026-12-13: Starter Decks 37 and 38 (out 18 December 2026).
+  "ST37-001": { slug: "alabasta-luffy-leader-guide-st37", reason: "The Alabasta-only deck rule, the draw-two attack, every Alabasta card it can use, and the starter deck's price" },
+  "ST38-001": { slug: "crocodile-leader-guide-st38", reason: "How K.O.ing your own Baroque Works Characters draws cards, the On K.O. cards it feeds, and the starter deck's price" },
 };
 
 function resolve(refs: readonly Ref[], limit: number): RelatedGuide[] {

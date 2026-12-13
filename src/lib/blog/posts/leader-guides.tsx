@@ -613,8 +613,142 @@ export const spandamOp18 = leaderGuide({
   related: OP18_LINKS,
 });
 
+
+// Starter Decks 37 and 38 (out 18 December 2026, TCGplayer's listed date; blog batch 13 Dec 2026, owner: "high value non-spam
+// blog posts"). Leader guides are the site's best-earning guides in Search Console (the OP18 Green Luffy guide alone: 54 clicks
+// in 90 days to 10 Dec). The two Leaders' text is TCGplayer's pre-release listing, read 13 December 2026, labelled as such.
+const ST3738_READ_ON = "13 December 2026 (pre-release listing)";
+
+export const alabastaLuffySt37 = leaderGuide({
+  slug: "alabasta-luffy-leader-guide-st37",
+  number: "ST37-001",
+  name: "Monkey.D.Luffy",
+  short: "Red/Blue Alabasta Luffy",
+  setName: "Starter Deck 37: The Desert Princess and the Pirates",
+  title: "Alabasta Luffy Leader ST37-001: Effect, Starter Deck & Prices",
+  description:
+    "The Red/Blue Alabasta Luffy Leader from Starter Deck 37 (ST37-001): its Alabasta-only deck rule, the draw-2 attack, every Alabasta card it can use, and prices.",
+  effect: [
+    "Under the rules of this game, you can only include {Alabasta} type cards in your deck.",
+    "[When Attacking] Draw 2 cards. Then, at the end of this turn, trash cards from your hand until you have 7 cards in your hand.",
+  ],
+  plain: () => (
+    <>
+      <p>
+        <strong>The deck rule comes first.</strong> Every card in a deck under this Luffy must carry the Alabasta type. Red and Blue cards without it are not allowed,
+        however good they are, so the Alabasta pool below is not a suggestion: it is the whole card pool the deck can draw on.
+      </p>
+      <p>
+        <strong>The attack is pure card advantage.</strong> Each time Luffy attacks you draw two cards, and only at the end of the turn do you trim your hand back down
+        to seven. Most turns you will not reach seven, so you keep both cards: no other cost, no condition. With 3 Life, fewer than most Leaders, the extra cards are how
+        the deck keeps up with blockers and removal while it races.
+      </p>
+      <p>
+        The starter deck leans on that: cheap Alabasta Characters that remove small threats (Sanji, Usopp, You Still Don&apos;t Get It!!), and several cards that only
+        work &ldquo;if you only have Alabasta type Characters&rdquo;, which this Leader guarantees.
+      </p>
+    </>
+  ),
+  pool: {
+    label: "Red or Blue Alabasta Characters, Events and Stages",
+    test: (c, types) => c.cardType !== "Leader" && isColour(c, ["Red", "Blue"]) && types.includes("Alabasta"),
+  },
+  building: () => (
+    <p>
+      The starter deck is the core. Upgrades come from the other Red and Blue Alabasta cards above: OP18 added several (the{" "}
+      <Link href="/guides/karoo-leader-guide-op18">Karoo leader guide</Link> covers the Animal/Alabasta ones). Read each card&apos;s type line before you add it, because
+      a card without the Alabasta type makes the deck illegal under this Leader.
+    </p>
+  ),
+  deckSlug: "starter-deck-37-the-desert-princess-and-the-pirates",
+  readOn: ST3738_READ_ON,
+  date: "2026-12-13",
+  tags: ["st37"],
+  faq: [
+    {
+      q: "Can I play non-Alabasta cards with the ST37 Luffy Leader?",
+      a: "No. On TCGplayer's pre-release text, a deck under ST37-001 may only include Alabasta type cards. Check the type line of every card you add.",
+    },
+    { q: "How much Life does the ST37 Luffy Leader have?", a: "3 Life and 5000 power, as TCGplayer lists it before release. It is Red and Blue." },
+    {
+      q: "When does Starter Deck 37 come out?",
+      a: "18 December 2026, by TCGplayer's listed date. This page shows the cheapest store we track in your market for the deck, and for the Leader on its own.",
+    },
+  ],
+  related: [
+    { href: "/sealed/starter-deck-37-the-desert-princess-and-the-pirates", label: "Starter Deck 37 prices" },
+    { href: "/guides/crocodile-leader-guide-st38", label: "ST38 Crocodile leader guide" },
+    { href: "/guides/one-piece-starter-deck-prices", label: "Every starter deck, cheapest first" },
+  ],
+});
+
+export const crocodileSt38 = leaderGuide({
+  slug: "crocodile-leader-guide-st38",
+  number: "ST38-001",
+  name: "Mr.0 (Crocodile)",
+  short: "Blue/Black Crocodile",
+  setName: "Starter Deck 38: Baroque Works",
+  title: "Crocodile Leader ST38-001 (Baroque Works): Effect, Starter Deck & Prices",
+  description:
+    "The Blue/Black Mr.0 Crocodile Leader from Starter Deck 38: Baroque Works (ST38-001): its draw engine, the On K.O. Baroque Works cards it feeds, and prices.",
+  effect: [
+    "[When Attacking] You may trash 1 card from your hand: Draw 1 card.",
+    '[Activate: Main] [Once Per Turn] You may K.O. 1 of your Characters with a type including "Baroque Works" and a base cost of 3 or more: Draw 1 card.',
+  ],
+  plain: () => (
+    <>
+      <p>
+        <strong>Part one filters.</strong> When Crocodile attacks you may trash a card to draw one: same hand size, a better card, and one more card in your trash.
+      </p>
+      <p>
+        <strong>Part two is the engine.</strong> Once per turn you can K.O. one of your own Baroque Works Characters of base cost 3 or more to draw a card. On its own
+        that trades a body for a card, which is not a good deal. It becomes one because most of the deck&apos;s Baroque Works Characters do something when they are
+        K.O.&apos;d: Miss.Valentine draws two, Mr.2.Bon.Kurei and Ms. All Sunday play another Baroque Works Character from your hand, Miss.MerryChristmas draws when
+        your hand is small, and the SR Mr.0 (Crocodile) either brings a Baroque Works Character back from the trash or K.O.s one of your opponent&apos;s.
+      </p>
+      <p>
+        Both parts fill the trash, and that matters too: Mr.1 gains [Rush] and the Event Do You Realize Who I Am?! gives +4000 once you have 10 or more cards there. With
+        4 Life, Crocodile is the slower, grindier of the two December starter decks.
+      </p>
+    </>
+  ),
+  pool: {
+    label: "Blue or Black Baroque Works Characters and Events",
+    test: (c, types) => c.cardType !== "Leader" && isColour(c, ["Blue", "Black"]) && types.some((t) => t.includes("Baroque Works")),
+  },
+  building: () => (
+    <p>
+      The Leader only rewards Characters whose type includes Baroque Works, so the more of them with an On K.O. effect, the better each activation is. The starter deck
+      holds the core; older Baroque Works cards above add to it, and the OP18 Leader built on the same On K.O. idea is in{" "}
+      <Link href="/guides/ms-all-sunday-leader-guide-op18">the Ms. All Sunday leader guide</Link>. Check each card&apos;s Block Number before a Standard event.
+    </p>
+  ),
+  deckSlug: "starter-deck-38-baroque-works",
+  readOn: ST3738_READ_ON,
+  date: "2026-12-13",
+  tags: ["st38"],
+  faq: [
+    {
+      q: "What does the ST38 Crocodile Leader do?",
+      a: "On TCGplayer's pre-release text: when it attacks you may trash a card to draw one, and once per turn you may K.O. one of your Baroque Works Characters of base cost 3 or more to draw a card.",
+    },
+    { q: "What colour is the Crocodile ST38-001 Leader?", a: "Blue and Black, with 4 Life and 5000 power, as TCGplayer lists it before release." },
+    {
+      q: "Which is better, ST-37 or ST-38?",
+      a: "They play differently. ST-37 Luffy draws two cards on every attack and races with 3 Life; ST-38 Crocodile has 4 Life and grinds value from its own K.O.'d Characters. Pick the style you enjoy; both decks' prices are on this page and the ST37 guide.",
+    },
+  ],
+  related: [
+    { href: "/sealed/starter-deck-38-baroque-works", label: "Starter Deck 38 prices" },
+    { href: "/guides/alabasta-luffy-leader-guide-st37", label: "ST37 Alabasta Luffy leader guide" },
+    { href: "/guides/one-piece-starter-deck-prices", label: "Every starter deck, cheapest first" },
+  ],
+});
+
+/** Starter Decks 37 and 38 (2026-12-13). */
+export const ST3738_LEADER_POSTS = [alabastaLuffySt37, crocodileSt38];
 /** The OP18 release-day guides (2026-11-20), newest in the blog list. */
 export const OP18_LEADER_POSTS = [frankyOp18, allSundayOp18, spandamOp18];
 /** The first round (2026-11-10). */
 export const RELEASED_LEADER_POSTS = [sanjiOp12, rosinanteOp12, eggheadLuffySt29, yamatoOp16, moriaOp06];
-export const LEADER_GUIDE_POSTS = [...OP18_LEADER_POSTS, ...RELEASED_LEADER_POSTS];
+export const LEADER_GUIDE_POSTS = [...ST3738_LEADER_POSTS, ...OP18_LEADER_POSTS, ...RELEASED_LEADER_POSTS];
