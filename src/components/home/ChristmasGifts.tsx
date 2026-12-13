@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CHRISTMAS_FESTIVE_LAYER, seasonMarkupLive } from "@/lib/season";
+import { xmasLastMinute } from "@/lib/xmas-delivery";
 
 // Christmas (until Boxing Day): a one-line gift-guide card under the hero's logo
 // (owner, 2026-11-12), linking the existing gift guide. Server HTML, not a heading;
@@ -26,7 +27,7 @@ export function ChristmasGifts() {
             <path d="M5 12v8h14v-8M12 8v12M12 8c-2.5 0-4-1-4-2.5S9.5 3 11 4.5 12 8 12 8Zm0 0c2.5 0 4-1 4-2.5S14.5 3 13 4.5 12 8 12 8Z" />
           </svg>
         <span className="xmas-banner-text">
-          <b>Christmas gift guide</b>
+          <b>{xmasLastMinute() ? "Last-minute gifts and send-by dates" : "Christmas gift guide"}</b>
           <span className="xmas-banner-sub">One Piece gifts from a single pack to a booster box, live prices</span>
         </span>
         <span className="xmas-banner-go" aria-hidden="true">→</span>

@@ -6,6 +6,7 @@ import type { Catalog, SealedLite } from "../../data";
 import { money } from "../../format";
 import type { Post } from "../types";
 import { plural } from "../util";
+import { xmasOrderBySection } from "./xmas-order-by";
 
 // The 2026 holiday gift guide (29 October 2026). Every product is picked from the
 // sealed catalogue by set code and kind, and every price is that product's
@@ -169,6 +170,7 @@ export const giftGuide: Post = {
         </>
       ),
       sections: [
+        ...(xmasOrderBySection(country) ? [xmasOrderBySection(country)!] : []),
         ...rows.map(({ t, items }) => ({
           id: t.id,
           title: t.title,
