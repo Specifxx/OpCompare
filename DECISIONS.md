@@ -5967,3 +5967,13 @@ Since OP moved to the Compare Empire keyset (2026-12-09: OP 1,900, Compare Empir
 still assumed the other site's share was `dailyLimit − DAILY_CALL_CAP` (2,500). Compare Empire's normal 2,900 tripped it and
 every eBay run was cut to 50 calls (HQ: "Something other than OP Compare is spending this eBay keyset"). The other site's
 allowance is now `dailyLimit − EBAY_MAX_CALLS` (the clamped run cap, 1,900 → 3,100), pinned in `tests/ebay-client.test.ts`.
+
+## Christmas send-by dates on the gift guide (owner, 2026-12-14)
+
+Owner: "position our sites with a good draw in strategy for last minute christmas gifts". From 1 to 24 December the gift
+guide opens with "Will it arrive by Christmas?" (`lib/blog/posts/xmas-order-by.tsx`, `lib/xmas-delivery.ts`, the same data
+file on every card site): the market's national carrier's last recommended send dates (USPS, Canada Post, Royal Mail,
+Australia Post, read 13-14 Dec 2026, linked), order two working days earlier, and "too late to post?": the market's own
+stores (ask about collecting in person) and, in the US and Canada only, TCGplayer's emailed gift card that can be scheduled
+for Christmas morning (sharedid `oc-<market>-xmas-giftcard`, labelled Ad). EU and SG get the plain advice. From 14 December
+the home gift card reads "Last-minute gifts and send-by dates". No new URL or ad slot (core update pending).
