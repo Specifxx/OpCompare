@@ -215,7 +215,11 @@ export async function runEbayPass(
   // ── Foreign-spend check (the shared-keyset guard) ──────────────────────────
   // A pasted RiftCompare keyset would otherwise spend RiftCompare's quota on
   // every run with nothing failing: annotate the run, and spend only a sample.
-  if (foreignSpend(prime.remaining, prime.dailyLimit, ourSpend24h)) {
+  // The other site's allowance is whatever the day leaves after OUR cap (EBAY_MAX_CALLS): since
+  // 2026-12-09 OP takes 1,900 of the Compare Empire keyset's 5,000 and Compare Empire 2,900, so the
+  // old default (limit − DAILY_CALL_CAP = 2,500) called Compare Empire's own share foreign and cut
+  // every run to FOREIGN_SPEND_BUDGET calls.
+  if (foreignSpend(prime.remaining, prime.dailyLimit, ourSpend24h, Math.max(0, prime.dailyLimit - prime.cap))) {
     summary.foreignSpendWarning = true;
     summary.budget = capEbayBudget(FOREIGN_SPEND_BUDGET);
     const msg =
