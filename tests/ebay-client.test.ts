@@ -242,4 +242,7 @@ test("foreign-spend warning: someone else's use of this keyset, never our own", 
   assert.equal(foreignSpend(800, 5000, 500), true); // 4,200 used: 1,400 beyond ours + the other site's share
   assert.equal(foreignSpend(2800, 5000, 1800, 0), true); // with no other site, 400 unexplained
   assert.equal(foreignSpend(9000, 10000, 700), false); // a larger limit, not 5,000
+  // 2026-12-09: OP caps itself at 1,900 of the Compare Empire keyset; Compare Empire's 2,900 is its share, not foreign
+  assert.equal(foreignSpend(2100, 5000, 0, 5000 - 1900), false);
+  assert.equal(foreignSpend(1500, 5000, 0, 5000 - 1900), true); // 3,500 used with none of it ours: 400 beyond 3,100
 });

@@ -5960,3 +5960,10 @@ granted Premium) never get a pop-up ad. `NoPopupsForPremium` wraps every pop-up 
 pop-up card, the deals pop-up, the floating phone dock) and renders it only once the browser knows the visitor is signed out or
 free. Price rows (eBay, Amazon, partners) and the in-content ad block still show to everyone: the 2026-12-02 "Premium sees all
 ads" rule now excludes pop-ups. /premium lists "No pop-up ads". Ad test reads (takeovers, pop-up arms) now exclude members.
+
+## 2026-12-13 — eBay foreign-spend guard reads our own cap, not 2,500
+
+Since OP moved to the Compare Empire keyset (2026-12-09: OP 1,900, Compare Empire 2,900 of 5,000), the foreign-spend guard
+still assumed the other site's share was `dailyLimit − DAILY_CALL_CAP` (2,500). Compare Empire's normal 2,900 tripped it and
+every eBay run was cut to 50 calls (HQ: "Something other than OP Compare is spending this eBay keyset"). The other site's
+allowance is now `dailyLimit − EBAY_MAX_CALLS` (the clamped run cap, 1,900 → 3,100), pinned in `tests/ebay-client.test.ts`.
