@@ -110,6 +110,8 @@ export default function Premium() {
             </div>
           ))}
         </div>
+        {/* Owner, 2026-12-13: every paid plan and pass gets no pop-up ads (NoPopupsForPremium); price rows and the in-page ad block stay. */}
+        <p className="mt-3 text-[15px] text-slate-300">Plus, Premium and every pass: no pop-up ads.</p>
       </section>
 
       <section className="mx-auto mt-10 max-w-3xl" aria-labelledby="compare">
