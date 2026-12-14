@@ -158,6 +158,27 @@ export function impactUrl(plainTcgplayerUrl: string, sharedId: string): string {
  * commission parameter → the store link with our utm_source.
  * `subId` is the retailer key, `loc` the page it was rendered on (path only).
  */
+// Fetch TCG's referral programme (owner, 2026-12-14; Dhanish Semar's written terms the same day): one code for every site
+// of ours, BCOMPARE, on the end of any Fetch page (`?invitedBy=BCOMPARE`). 50% of Fetch's fees on each new customer who
+// signs up through it, for 6 months, capped at $250 a person; the portal (fetchtcg.com/affiliates/portal) counts sign-ups
+// by code only, so the site and placement ride along in utm_source / utm_campaign, and our own click events
+// (data-retailer "fetchtcg") split the clicks by site.
+export const FETCH_INVITE_CODE = "BCOMPARE";
+
+/** A Fetch TCG page with our referral code and this site's own tag. */
+export function fetchAffiliateUrl(url: string, sub?: string): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set("invitedBy", FETCH_INVITE_CODE);
+    u.searchParams.set("utm_source", "opcompare.app");
+    u.searchParams.set("utm_medium", "referral");
+    if (sub) u.searchParams.set("utm_campaign", sub);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 export function affiliateUrl(url: string | null | undefined, subId = "opcompare", loc: string = SITE_URL): string {
   if (!url) return "#";
   const page = (() => {
@@ -177,6 +198,7 @@ export function affiliateUrl(url: string | null | undefined, subId = "opcompare"
       // /out/tcgplayer stays for links already on cached pages. DECISIONS.md, 2026-12-08.
       return impactUrl(url, sid);
     }
+    if (/(?:^|\.)fetchtcg\.com$/i.test(u.hostname)) return fetchAffiliateUrl(url, affiliateSubId("oc", subId, page));
     // A store partner's commission parameter (lib/store-partner-deals.ts).
     const partner = partnerRefUrl(u);
     if (partner) return partner;

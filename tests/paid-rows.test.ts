@@ -1,5 +1,5 @@
-// Owner, 2026-11-12: "we just want eBay and TCGplayer as the paid links at the top". Source guards: fail the build if a
-// pinned Fetch row or an unpriced Amazon row comes back.
+// Owner, 2026-11-12: "we just want eBay and TCGplayer as the paid links at the top". Source guards: fail the build if an
+// unpriced Amazon row comes back.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,10 +13,16 @@ test("Amazon draws a row only with a real price", () => {
   assert.doesNotMatch(read("SealedQuickView.tsx"), /data-amazon-row/);
 });
 
-test("Fetch TCG is an ordinary store row: not pinned, no Marketplace or Paid link tag", () => {
+test("Fetch TCG is a paid row now (owner, 2026-12-14): pinned under the last pin, Ad tag, referral link, never Cheapest", () => {
   const s = read("PriceBoardView.tsx");
-  assert.doesNotMatch(s, /PIN_OUTLINE\.fetch/);
   const m = s.match(/function fetchRowLis[\s\S]*$/);
   assert.ok(m);
-  assert.doesNotMatch(m[0], /Marketplace|Paid link|board_pinned/);
+  assert.match(m[0], />Ad</);
+  assert.match(m[0], /affiliateUrl\(r\.url, "fetchtcg"/);
+  assert.match(m[0], /data-surface="board_pinned"/);
+  assert.doesNotMatch(m[0], /BestPriceTag|>Cheapest</);
+  assert.match(s, /o === pins\[pins\.length - 1\] \? fetchLis : \[\]/);
+  const q = read("QuickView.tsx");
+  assert.match(q, /tcgSlot,\n[\s\S]{0,200}\.\.\.fetchHere\.map/);
+  assert.match(q, /affiliateUrl\(r\.url, "fetchtcg"/);
 });

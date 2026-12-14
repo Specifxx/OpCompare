@@ -80,7 +80,7 @@ export function PriceBoardView({
   // Stale marketplace rows (owner, 2026-12-02): the last price with its last-checked time, in place of the search
   // row — but only where no live row of that source exists. A live eBay row makes a stale one redundant.
   const staleEbay = !hasEbayRow ? stale.find((o) => o.ebay) ?? null : null;
-  const fetchItems = fetchRowLis(model.fetch, { country, page, slug, now, title: name, image });
+  const fetchItems = fetchRowLis(model.fetch, { country, page, slug, now, title: name, image, cheapestCents: model.rows[0] ? model.rows[0].deliveredCents ?? model.rows[0].priceCents : 0 });
   // eBay and TCGplayer first (owner, 2026-10-27), each its cheapest row here,
   // the cheaper of the two on top and TCGplayer on a tie (2026-10-27, DECISIONS:
   // "The cheaper marketplace leads the pinned pair"); the rest by price. `rank`
@@ -93,14 +93,10 @@ export function PriceBoardView({
   const stores = open.filter((o) => o !== pinEbay && o !== pinTcg);
   const ordered = [...pins, ...stores];
   // Outside the US only: there the page's TcgMarketPrice block steps aside (CardMarket MarketReference).
-  // Fetch TCG is an ordinary store row (owner, 2026-11-12): it sits among the stores by price, after the last open store
-  // row that costs no more (else after the pinned rows), with no pin, Ad or Marketplace tag.
-  const fetchAnchor = (cents: number) => {
-    let at: (typeof ordered)[number] | null = null;
-    for (const o of ordered) if (o !== pinEbay && o !== pinTcg && o.priceCents <= cents) at = o;
-    return at;
-  };
-  const fetchAfter = (o: (typeof ordered)[number] | null) => fetchItems.filter((f) => fetchAnchor(f.price) === o).map((f) => f.li);
+  // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"; referral
+  // code BCOMPARE, lib/affiliate.ts fetchAffiliateUrl): in Australia its rows sit with the paid rows, right under the last pin
+  // (first when there is none), with the small Ad tag, outside the price order and never "Cheapest".
+  const fetchLis = fetchItems.map((f) => f.li);
   const showTcgRef = country !== "US" && !pinTcg && tcgRef?.marketUsd != null;
   // TCGplayer's row is always there too (2026-11-19, "a row that is always there beats a perfect row that is often missing"): with
   // no TCGplayer listing and no reference price here, its tagged link stands in, the product when we know it, else a search.
@@ -260,7 +256,7 @@ export function PriceBoardView({
       {open.length ? (
         <RowFoldBoard rows={foldRows} range={foldRange}>
         <ol className="divide-y divide-ink-800">
-          {pins.length ? null : fetchAfter(null)}
+          {pins.length ? null : fetchLis}
           {pins.length ? null : <RowFoldTools />}
           {ordered.map((o, at) => {
             const i = open.indexOf(o);
@@ -328,9 +324,8 @@ export function PriceBoardView({
                 </a>
               </li>,
               o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
-              ...(o === pins[pins.length - 1] ? fetchAfter(null) : []),
+              ...(o === pins[pins.length - 1] ? fetchLis : []),
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
-              ...fetchAfter(o),
             ];
           })}
         </ol>
@@ -406,16 +401,20 @@ export function PriceBoardView({
   );
 }
 
-/** Fetch TCG's marketplace row (Australia only): drawn like a store row but never ranked, never "Cheapest". Fetch's own
- *  tracked URL is used as sent; the price carries its date. */
-function fetchRowLis(f: BoardModel["fetch"], o: { country: Country; page: string; slug?: string; now?: number; title?: string; image?: string | null }) {
+/** Fetch TCG's paid row (Australia only, owner 2026-12-14): pinned under the paid rows with the Ad tag, never ranked, never
+ *  "Cheapest". Its links carry our referral code (affiliateUrl → fetchAffiliateUrl); the price carries its date. */
+function fetchRowLis(f: BoardModel["fetch"], o: { country: Country; page: string; slug?: string; now?: number; title?: string; image?: string | null; cheapestCents?: number }) {
   if (!f || o.country !== "AU") return [];
-  return f.rows.map((r) => ({ price: r.priceCents, li: (
-    <li key={`fetchtcg-${r.condition}-${r.priceCents}`} data-price-row="" data-cents={r.priceCents > 0 ? r.priceCents : undefined} data-paid={0} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+  return f.rows.map((r) => {
+    const href = affiliateUrl(r.url, "fetchtcg", o.page === "sealed" ? "/sealed" : "/card");
+    const over = o.cheapestCents && o.cheapestCents > 0 && r.priceCents > o.cheapestCents ? Math.round(((r.priceCents - o.cheapestCents) / o.cheapestCents) * 100) : 0;
+    return { price: r.priceCents, li: (
+    <li key={`fetchtcg-${r.condition}-${r.priceCents}`} data-fetch-row="" data-price-row="" data-cents={r.priceCents > 0 ? r.priceCents : undefined} data-paid={1} className="flex items-center gap-3 px-4 py-3 sm:px-5">
       <span className="w-5 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">Fetch TCG</span>
+          <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Ad</span>
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
           <span className="rounded border border-ink-700 bg-ink-850 px-1.5 py-0.5 font-semibold text-slate-200">{r.condition}</span>
@@ -427,14 +426,18 @@ function fetchRowLis(f: BoardModel["fetch"], o: { country: Country; page: string
           <span>price on {new Date(f.at).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Sydney" })}</span>
         </p>
       </div>
-      <span className="num shrink-0 text-right text-base font-bold text-white sm:text-lg">{money(r.priceCents, o.country)}</span>
-      <CartAddButton href={r.url} productUrl={r.url} storeName="Fetch TCG" title={o.title ?? o.slug ?? "Item"} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[o.country].currency} image={o.image ?? null} className="pb-cart text-slate-300" />
-      <a href={r.url} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_row" className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
+      <span className="shrink-0 text-right">
+        <span className="num block text-base font-bold text-white sm:text-lg">{money(r.priceCents, o.country)}</span>
+        {over > 0 ? <span className="num block text-xs text-slate-500">+{over}% vs cheapest</span> : null}
+      </span>
+      <CartAddButton href={href} productUrl={r.url} storeName="Fetch TCG" title={o.title ?? o.slug ?? "Item"} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[o.country].currency} image={o.image ?? null} className="pb-cart text-slate-300" />
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_pinned" className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
         View on Fetch TCG →
       </a>
-      <a href={r.url} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_row" className="btn-ghost shrink-0 px-3 sm:hidden" aria-label="View on Fetch TCG">
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_pinned" className="btn-ghost shrink-0 px-3 sm:hidden" aria-label="View on Fetch TCG">
         →
       </a>
     </li>
-  ) }));
+  ) };
+  });
 }

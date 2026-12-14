@@ -1,11 +1,11 @@
 // Fetch TCG's price of a One Piece card in Australia (owner, 2026-11-11; Fetch's partner feed). Read by the card page
-// and drawn as a labelled marketplace row after eBay's: never a store, never the cheapest, a deal, an alert, history
-// or a basket line.
+// and drawn as a paid row (Ad tag) pinned under the paid rows since 2026-12-14, when Fetch's referral programme started
+// paying us: never ranked, never the cheapest, a deal, an alert, history or a basket line.
 //
 // Fetch's terms (Dhanish Semar, 2026-10-28): the feed is for showing Fetch's prices with a link back, and may not be
 // passed on. So the 95 MB feed is NEVER committed: scripts/fetch-fetchtcg.ts runs first in every build, keeps only
-// One Piece (English) and writes data/fetch-live/au.json, git-ignored, which this file reads. Links are used exactly as
-// Fetch sends them (they already carry our referral tag).
+// One Piece (English) and writes data/fetch-live/au.json, git-ignored, which this file reads. The links get our referral
+// code on the way out (lib/affiliate.ts fetchAffiliateUrl).
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
