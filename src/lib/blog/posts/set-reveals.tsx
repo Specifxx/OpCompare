@@ -494,6 +494,7 @@ export const eb05CardList: Post = {
     { href: "/sets/eb-05-extra-booster-one-piece-heroines-edition-vol-2", label: "EB05 set page" },
     { href: EB05_CHASE, label: "EB05 chase cards" },
     { href: PREORDER_PAGES.EB05, label: "EB05 pre-order prices" },
+    { href: "/blog/eb06-card-list", label: "EB06 East Blue card list (next set)" },
   ],
   build: ({ cat, sealed, country }) => {
     const set = setByCode(cat, "EB05");
@@ -551,6 +552,102 @@ export const eb05CardList: Post = {
             </>
           ),
         },
+      ],
+    };
+  },
+};
+
+// ---------------------------------------------------------------- EB06 list (pre-release)
+// Search review 14 Dec 2026 (Bing + Google): the "eb05 card list" / "op18 card list" posts were OP Compare's biggest
+// search pages while each set was being revealed, then faded once it was out. EB06 is the next set in reveal season.
+// Nothing here is typed from memory: the set name and release date are TCGplayer's (our catalogue), and every card,
+// rarity and price is read from the catalogue at render time, so new reveals appear as TCGplayer lists them.
+
+const EB06_SET = "/sets/eb06-extra-booster-east-blue";
+
+export const eb06CardList: Post = {
+  slug: "eb06-card-list",
+  title: ({ cat }) => (isReleased(setByCode(cat, "EB06")) ? "EB06 East Blue Card List: Every Card & Price" : "EB06 East Blue Card List: Every Revealed Card So Far"),
+  description: "Every One Piece EB06 Extra Booster East Blue card revealed so far, by rarity, with images, Leaders and live prices. Updated as new cards are revealed.",
+  tags: ["eb06", "card list"],
+  date: "2026-12-14",
+  minutes: 4,
+  faq: [
+    {
+      q: "When does EB06 East Blue come out?",
+      a: "TCGplayer lists 29 January 2027 for EB06: Extra Booster East Blue. We show the date TCGplayer lists and update it if that changes.",
+    },
+    {
+      q: "How many EB06 cards have been revealed?",
+      a: "The count at the top of this page is every EB06 card TCGplayer lists right now, read from our catalogue on each price import.",
+    },
+    {
+      q: "Can I pre-order EB06?",
+      a: "The [EB06 set page](/sets/eb06-extra-booster-east-blue) shows every EB06 box and pack the stores we track list, with the cheapest in your currency.",
+    },
+  ],
+  related: [
+    { href: EB06_SET, label: "EB06 set page" },
+    { href: EB05_LIST, label: "EB05 card list" },
+    { href: OP18_LIST, label: "OP18 card list" },
+  ],
+  build: ({ cat, sealed, country }) => {
+    const set = setByCode(cat, "EB06");
+    if (!set) return empty("EB06");
+    const cards = setCards(cat, set);
+    const standard = cards.filter((c) => c.printing === "standard");
+    const leaders = cards.filter((c) => c.cardType === "Leader").sort((a, b) => (a.number ?? "").localeCompare(b.number ?? ""));
+    const out = isReleased(set);
+    return {
+      heroCards: withArt(chaseOrder(cards)),
+      summary: [
+        <>
+          <strong>{plural(cards.length, "EB06 printing")}</strong> listed{out ? "" : " so far"} on TCGplayer ({plural(standard.length, "standard card")}).
+        </>,
+        cards.length ? (
+          <>
+            By rarity:{" "}
+            {rarityCounts(cards)
+              .map(([r, n]) => `${n} ${r}`)
+              .join(", ")}
+            .
+          </>
+        ) : null,
+        set.releasedOn ? (
+          <>
+            {out ? "Released" : "Release"} {longDate(set.releasedOn)} (TCGplayer&apos;s listing).
+          </>
+        ) : null,
+      ].filter(Boolean),
+      lede: (
+        <>
+          <p>
+            Here is every <strong>EB06 Extra Booster East Blue</strong> card{out ? "" : " revealed so far"}, grouped by rarity, with its image and cheapest price
+            where one is listed. It is read from our catalogue on every price import, so new reveals appear as TCGplayer lists them.
+          </p>
+          <p>
+            <em>
+              Source: TCGplayer&apos;s EB06 listings and the stores OP Compare tracks. The release date is the one TCGplayer lists.
+            </em>
+          </p>
+        </>
+      ),
+      sections: [
+        {
+          id: "leaders",
+          title: "EB06 Leaders",
+          body: leaders.length ? (
+            <SimpleTable
+              head={["Leader", "No.", "Colours", "Price"]}
+              align={["l", "l", "l", "l"]}
+              rows={leaders.map((l) => [<CardLink key="n" c={l} />, l.number, l.colors.join("/"), priceBit(l, country)])}
+            />
+          ) : (
+            <p>No EB06 Leader is listed yet.</p>
+          ),
+        },
+        { id: "list", title: "The EB06 card list by rarity", body: cards.length ? <ListByRarity cards={cards} cat={cat} country={country} /> : <p>No card is listed yet.</p> },
+        { id: "boxes", title: "EB06 boxes and packs", body: <p>{boxSentence(set, sealed, country)} Every product is on <Link href={EB06_SET}>the EB06 set page</Link>.</p> },
       ],
     };
   },
