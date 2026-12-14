@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fetchStoreListings, productUrl, WHOLE_CATALOGUE } from "../src/lib/store-import";
 import { STORES } from "../src/lib/stores";
+import { isRetiredStore } from "../src/lib/retired-stores";
+
+// Removed 2026-12-14 (no link back by its deadline); the fixture still pins how a whole-catalogue feed is read.
+const ATELIER = { key: "ateliertcg", name: "L'Atelier TCG", base: "https://ateliertcg.com", country: "CA", collections: [WHOLE_CATALOGUE], sealedOnly: true } as (typeof STORES)[number];
 
 // L'Atelier TCG (Laval, QC) runs its own platform, not Shopify, but serves Shopify's feed format for its whole catalogue at
 // /products.json (every game, CAD, a `url` field linking its own product page). The fixture is a sample of that live feed
@@ -10,15 +14,14 @@ import { STORES } from "../src/lib/stores";
 // its Magic and Riftbound ones.
 const FIXTURE = readFileSync(new URL("./fixtures/ateliertcg-products-2026-10-29.json", import.meta.url), "utf8");
 
-test("L'Atelier TCG is listed once, in Canada, sealed only, reading its whole catalogue", () => {
-  const store = STORES.find((s) => s.key === "ateliertcg");
-  assert.deepEqual(store, { key: "ateliertcg", name: "L'Atelier TCG", base: "https://ateliertcg.com", country: "CA", collections: [WHOLE_CATALOGUE], sealedOnly: true });
-  // Its second storefront, ccctcg.ca, sells the same stock at the same prices (284 of 284 products, 2026-10-29): one stock, one store.
-  assert.equal(STORES.some((s) => s.base.includes("ccctcg")), false);
+test("L'Atelier TCG is no longer listed, and its old store page has somewhere to go", () => {
+  assert.equal(STORES.some((s) => s.key === "ateliertcg" || s.base.includes("ateliertcg") || s.base.includes("ccctcg")), false);
+  assert.equal(isRetiredStore("ateliertcg"), true);
+  assert.equal(isRetiredStore("someotherstore"), false);
 });
 
 test("a whole-catalogue store: one /products.json read, One Piece titles only, its own product pages", async () => {
-  const store = STORES.find((s) => s.key === "ateliertcg")!;
+  const store = ATELIER;
   const realFetch = globalThis.fetch;
   const asked: string[] = [];
   globalThis.fetch = (async (input: string | URL | Request) => {
@@ -40,7 +43,7 @@ test("a whole-catalogue store: one /products.json read, One Piece titles only, i
 });
 
 test("a whole-catalogue feed `url` off the store's origin falls back to /products/<handle>", async () => {
-  const store = { ...STORES.find((s) => s.key === "ateliertcg")!, base: "https://shop.example" };
+  const store = { ...ATELIER, base: "https://shop.example" };
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (input: string | URL | Request) => {
     const u = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
