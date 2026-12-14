@@ -20,3 +20,19 @@ export function PreorderLinksLine({ links }: { links: PreorderLink[] }) {
     </p>
   );
 }
+
+// "Just out · OP18 The Dominance of God: booster box & pack prices →": the dedicated set pages of the last 60 days
+// (justReleasedPages), so the homepage still links a new set's price page when its searches peak (2026-12-15).
+export function JustOutLine({ links }: { links: PreorderLink[] }) {
+  if (!links.length) return null;
+  return (
+    <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm text-slate-400">
+      <span className="chip bg-accent/15 text-[11px] font-bold uppercase tracking-wider text-accent">Just out</span>
+      {links.map((l) => (
+        <Link key={l.code} href={l.href} className="tap-link font-semibold text-brand-300 underline-offset-2 hover:underline">
+          {l.code} {l.name}: booster box &amp; pack prices →
+        </Link>
+      ))}
+    </p>
+  );
+}

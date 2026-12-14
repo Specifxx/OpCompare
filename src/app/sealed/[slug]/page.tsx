@@ -50,16 +50,23 @@ import { JA_ROW_SETS, jaBoxQuery, jaPrintedCode } from "@/lib/japanese-edition";
 import { BOOSTER_SET_KINDS, boxEvOfSet, cheapestBoxOffer } from "@/lib/box-ev";
 import { convertUsdCents } from "@/lib/fx";
 import { PACKS_PER_BOX } from "@/lib/pack-composition";
+import { cheapestStoreOffer, isRealStore, sealedHeading, sealedTitle, searchCode } from "@/lib/set-wording";
+import { sourceLabel } from "@/lib/stores";
 
 type Props = { params: { slug: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const s = await getSealedDetail(params.slug);
+  const [s, cat] = await Promise.all([getSealedDetail(params.slug), getCatalog().catch(() => null)]);
   if (!s) return { title: "Product not found" };
-  const t = `${s.name} Price`;
+  // The set code searchers type ("op18 booster pack") leads the title and description (lib/set-wording.ts, 2026-12-15).
+  const setCode = s.setId ? cat?.setById.get(s.setId)?.code ?? null : null;
+  const sc = searchCode(setCode);
+  const heading = sealedHeading(s.name, setCode);
+  const best = cheapestStoreOffer(s.offers, "US");
+  const lead = sc && heading !== s.name ? `One Piece ${sc.hyphen} ${s.name}` : heading;
   return {
-    title: { absolute: t.length <= 60 ? t : `${s.name.slice(0, 50)} Price` },
-    description: `${s.name}: live One Piece Card Game sealed prices compared across stores in the US, Australia, the UK, Singapore, Canada and the EU${s.marketUsd ? `. TCGplayer market price ${usd(s.marketUsd)}` : ""}.`,
+    title: { absolute: sealedTitle(s.name, setCode) },
+    description: `${lead}: ${best ? `from ${usd(best.priceCents)} at ${sourceLabel(best.source, "US")}, in stock` : "live prices"}, compared across stores in the US, Australia, the UK, Singapore, Canada and the EU${s.marketUsd ? `. TCGplayer market price ${usd(s.marketUsd)}` : ""}.`,
     alternates: { canonical: `/sealed/${s.slug}` },
     // A product with no offer in any market (and no pre-sale) is an empty page: noindex, still linked (growth report item 7, 2026-11-17).
     ...(s.offers.length === 0 && !s.presale ? { robots: { index: false, follow: true } } : {}),
@@ -96,6 +103,8 @@ export default async function SealedDetailPage({ params }: Props) {
   const newestCheck = s.offers
     .filter((o) => o.market === country && isStoreSource(o.source) && o.updatedAt)
     .reduce<string | null>((m, o) => (m == null || o.updatedAt > m ? o.updatedAt : m), null);
+  const answerBest = cheapestStoreOffer(s.offers, country);
+  const answerStores = new Set(inMarket.filter((o) => !o.stale && isRealStore(o.source)).map((o) => o.source)).size;
   const perPack =
     s.packCount && s.packCount > 1 && h.cents != null
       ? Math.round(h.cents / s.packCount)
@@ -220,7 +229,7 @@ export default async function SealedDetailPage({ params }: Props) {
             <div className="mt-2 flex flex-wrap items-start justify-between gap-3 sm:mt-3">
               <div className="min-w-0 flex-[1_1_12rem]">
                 <h1 className="text-xl font-extrabold leading-tight text-white sm:text-2xl">
-                  {s.name}
+                  {sealedHeading(s.name, set?.code)}
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
                   {set ? (
@@ -237,6 +246,16 @@ export default async function SealedDetailPage({ params }: Props) {
                     ? ` · released ${longDate(s.releasedOn ?? set?.releasedOn)}`
                     : ""}
                 </p>
+                {/* The dated one-line answer (2026-12-15, "op18 booster pack"): the cheapest in-stock STORE price in this
+                    market, where, and how many stores have it, from the rows this page already shows. Never eBay or Amazon. */}
+                {answerBest && newestCheck ? (
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>
+                    As of {longDate(newestCheck)}: the cheapest {sealedHeading(s.name, set?.code)}
+                    {searchCode(set?.code) && set?.name ? ` (${searchCode(set?.code)!.hyphen} ${set.name})` : ""} in {co.place} is{" "}
+                    <strong className="text-white">{money(answerBest.priceCents, country)}</strong> at {sourceLabel(answerBest.source, country)}, in stock at{" "}
+                    {answerStores} {answerStores === 1 ? "store" : "stores"} we track.
+                  </p>
+                ) : null}
               </div>
               {/* min-w-0 on the row and the watch block: at 390px the watch
                   block's note ran to its max-w-xs and pushed the Share button
