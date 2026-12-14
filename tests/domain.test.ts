@@ -24,6 +24,8 @@ test("every workflow that needs the site URL falls back to opcompare.app", () =>
 
 test("no other production host is named", () => {
   for (const f of ["src/lib/site.ts", ".env.example", "scripts/gsc-report.ts", "next.config.js", "docs/SETUP.md", "docs/CHROME-SETUP-PROMPT.md"]) {
-    assert.doesNotMatch(read(f), /opcompare\.(com|net|io|vercel\.app)\b/, f);
+    // next.config.js may name opcompare.vercel.app only to send it here (2026-12-14: the Vercel alias 308s to opcompare.app).
+    const text = f === "next.config.js" ? read(f).replace(/value: "opcompare\.vercel\.app"/g, "") : read(f);
+    assert.doesNotMatch(text, /opcompare\.(com|net|io|vercel\.app)\b/, f);
   }
 });

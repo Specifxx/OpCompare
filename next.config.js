@@ -17,6 +17,11 @@ const nextConfig = {
   // so search engines only ever see the apex host the canonical URLs name.
   async redirects() {
     return [
+      // The Vercel project alias (below) 308s to https://opcompare.app (2026-12-14, AEO research: Google listed mtgcompare.vercel.app beside
+      // mtgcompare.app). Only the project's own alias: deployment URLs keep serving for the deploy probes, and /api/* is left
+      // alone so a webhook or eBay POST is never sent through a redirect.
+      { source: "/", has: [{ type: "host", value: "opcompare.vercel.app" }], destination: "https://opcompare.app/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "opcompare.vercel.app" }], destination: "https://opcompare.app/:path", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.opcompare.app" }],
