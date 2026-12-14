@@ -5986,3 +5986,15 @@ Grok none. Every site had blocked Meta's crawler (meta-externalagent) for cost s
 (Sept 2026), was already sending visitors. It now reads everything except the card long tail (`/card/`, each fetch a billed render); meta-externalfetcher (a person's own request) reads every page. `lib/ai-referral.ts` also counts Duck.ai, Poe, Kimi, Qwen, Doubao and Manus. `tests/robots-ai.test.ts`.
 Grok fetches with ordinary browser strings, so robots.txt neither helps nor blocks it; Claude's search reads Brave's index; Gemini
 and AI Overviews read Google's; Copilot reads Bing's. Those are worked on through search, not robots.txt. Bytespider stays blocked.
+
+## 2026-12-14: Fetch TCG is a paid row, pinned under Amazon (owner)
+
+Owner: "Because we can now make money from fetch we should move it higher on the price rows." Fetch TCG opened its referral
+programme to us (Dhanish Semar, written terms 14 Dec): one code for all our sites, BCOMPARE, added to any Fetch page as
+`?invitedBy=BCOMPARE`; 50% of Fetch's fees on each new customer who signs up through it, for 6 months, capped at $250 a person;
+sign-ups and earnings in Fetch's affiliate portal; paid monthly by Wise on request. This reverses the 2026-11-12 "ordinary store
+row, we are not getting paid" rule. In Australia the Fetch row now sits with the paid rows, right under the last pinned row (eBay / TCGplayer) on the board and in the quick view
+with the small Ad tag, outside the price order and never "Best price" (it shows "+N% vs cheapest" when it costs more, like the
+other pinned rows). Its links go through `affiliateUrl` (click events keep data-retailer `fetchtcg`, surface `board_pinned`), which adds the code and `utm_source=opcompare.app`,
+`utm_campaign=<sub id>` (`fetchAffiliateUrl`, lib/affiliate.ts). Fetch counts sign-ups by code, not by site, so our click events
+are the per-site split. `tests/paid-rows.test.ts`, `tests/fetchtcg.test.ts`.

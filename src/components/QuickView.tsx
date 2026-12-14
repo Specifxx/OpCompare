@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { sendCardView } from "@/lib/card-views";
 import { COUNTRIES } from "@/lib/country";
-import { ebayAffiliateUrl, ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
+import { affiliateUrl, ebayAffiliateUrl, ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { StoreCodeChip } from "./StoreCodeChip";
@@ -378,12 +378,11 @@ export function QuickView({
                     return [
                       ebaySlot,
                       tcgSlot,
-                      ...m.rows.map((r, i) => (i < pinnedN ? null : renderRow(r, i))),
-                      ...otherStale.map((r) => staleRow(r)),
-                      ...fetchHere.map((r) => (
+                      // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
+                      ...fetchHere.map((r) => { const fhref = affiliateUrl(r.url, "fetchtcg", "/card"); return (
                       <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-white">Fetch TCG</p>
+                          <p className="flex items-center gap-1.5"><span className="truncate text-sm font-semibold text-white">Fetch TCG</span><span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Ad</span></p>
                           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
                             <span className="font-semibold text-slate-300">{r.condition}</span>
                             <span>postage at checkout</span>
@@ -391,13 +390,15 @@ export function QuickView({
                         </div>
                         <span className="num shrink-0 text-sm font-bold text-white">{money(r.priceCents, country)}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
-                          <CartAddButton href={r.url} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={r.url} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface="quickview_row" className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                          <CartAddButton href={fhref} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          <a href={fhref} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
                             View on Fetch TCG →
                           </a>
                         </div>
                       </li>
-                    ))
+                    ); }),
+                      ...m.rows.map((r, i) => (i < pinnedN ? null : renderRow(r, i))),
+                      ...otherStale.map((r) => staleRow(r)),
                     ];
                   })()}
                 </ol>

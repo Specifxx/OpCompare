@@ -45,3 +45,13 @@ test("the feed is never committed and the build reads it", () => {
   assert.match(readFileSync(".gitignore", "utf8"), /^\/data\/fetch-live\/$/m);
   assert.match(readFileSync("package.json", "utf8"), /fetch-fetchtcg\.ts/);
 });
+
+test("a Fetch link carries our referral code BCOMPARE and the site's tag (owner, 2026-12-14)", async () => {
+  const { affiliateUrl, fetchAffiliateUrl } = await import("../src/lib/affiliate");
+  const u = new URL(affiliateUrl("https://www.fetchtcg.com/cards/x?utm_source=a", "fetchtcg", "/card"));
+  assert.equal(u.searchParams.get("invitedBy"), "BCOMPARE");
+  assert.equal(u.searchParams.get("utm_source"), "opcompare.app");
+  assert.match(u.searchParams.get("utm_campaign") ?? "", /fetchtcg/);
+  assert.equal(u.pathname, "/cards/x");
+  assert.equal(fetchAffiliateUrl("not a url"), "not a url");
+});

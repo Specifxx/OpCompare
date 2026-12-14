@@ -65,7 +65,7 @@ export interface BoardModel {
   elsewhere: { m: Country; cents: number }[];
   /** Affiliate-tagged eBay search on this market's eBay. */
   ebaySearch: string;
-  /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a marketplace row after eBay's, never ranked. */
+  /** Fetch TCG's own price of this card (Australia only, lib/fetchtcg.ts): a paid row pinned under the paid rows with the Ad tag (2026-12-14), never ranked. */
   fetch?: FetchRows;
 }
 

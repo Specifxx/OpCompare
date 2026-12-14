@@ -179,7 +179,7 @@ export interface QuickViewPayload {
   /** The same page, untagged: the cart list's store and line. */
   tcgUrl: string;
   markets: Record<Country, QuickViewMarket>;
-  /** Fetch TCG's own AU listing of this card (lib/fetchtcg.ts), an ordinary store row drawn in AU only, as on the card page. */
+  /** Fetch TCG's own AU listing of this card (lib/fetchtcg.ts), a paid row (Ad tag) pinned under the paid rows in AU only, as on the card page. */
   fetch?: FetchRows;
   /** The last QUICKVIEW_HISTORY_DAYS of the card's US price history (the card page's chart series). */
   history: HistoryPoint[];
