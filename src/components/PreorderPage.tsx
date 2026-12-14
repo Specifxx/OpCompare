@@ -8,7 +8,9 @@ import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { SealedTile } from "@/components/SealedTile";
 import { setOwnGuides } from "@/lib/content/catalogue-guides";
-import { COUNTRIES } from "@/lib/country";
+import { COUNTRIES, type Country } from "@/lib/country";
+import { cheapestStoreOffer, isRealStore, searchCode } from "@/lib/set-wording";
+import { sourceLabel } from "@/lib/stores";
 import { getCatalog, getEbayPanel, getSealedCatalog, getSealedDetail, type SealedLite, type SetLite } from "@/lib/data";
 import { getCountry } from "@/lib/get-country";
 import { faqPage, ldJson, webPage } from "@/lib/jsonld";
@@ -65,6 +67,8 @@ export interface PreorderConfig {
   keywords: string[];
   ogTitle: string;
   ogDescription: string;
+  /** The title once the set is out (searchers then type "op18 booster pack", not "pre-order"); else derived from `title`. */
+  releasedTitle?: string;
   /** Catalogue code of the set's release-event promo cards, if it has one. */
   eventCode?: string;
 }
@@ -119,8 +123,9 @@ export async function preorderMetadata(cfg: PreorderConfig): Promise<Metadata> {
   if (released) {
     // After release the searches are "OP18 booster box price", not "pre-order": same URL, honest title.
     return {
-      title: { absolute: cfg.title.replace(/ Pre-Order Prices Compared$/, " Booster Box Prices Compared: Now Out") },
-      description: `One Piece ${cfg.label} ${name} is out. Booster box, case and pack prices from every tracked store, TCGplayer and eBay, in your currency, refreshed daily.${when}`,
+      // (The old replace turned "OP18 Booster Box Pre-Order Prices Compared" into "OP18 Booster Box Booster Box ...".)
+      title: { absolute: cfg.releasedTitle ?? cfg.title.replace(/ Pre-Order Prices Compared$/, " Prices Compared: Now Out") },
+      description: `One Piece ${hy(cfg.label)} ${name} is out.${await answerSentence(cfg.code, sealed, cat?.sets.find((x) => x.code === cfg.code)?.id)} Booster box, pack and case prices from every tracked store, TCGplayer and eBay, refreshed daily.${when}`,
       keywords: cfg.keywords,
       alternates: { canonical: cfg.path },
       openGraph: pageOgOwnImage(cfg.path, { title: cfg.ogTitle.replace(/ Pre-Order Prices/, " Prices"), description: cfg.ogDescription }),
@@ -133,6 +138,30 @@ export async function preorderMetadata(cfg: PreorderConfig): Promise<Metadata> {
     alternates: { canonical: cfg.path },
     openGraph: pageOgOwnImage(cfg.path, { title: cfg.ogTitle, description: cfg.ogDescription }),
   };
+}
+
+/** "OP18" as the box prints it ("OP-18"); anything else unchanged. */
+const hy = (code: string) => searchCode(code)?.hyphen ?? code;
+
+/** A released set's cheapest in-stock STORE box and pack, from the products the page lists (never eBay, TCGplayer or Amazon). */
+async function cheapestBoxAndPack(products: SealedLite[], market: Country): Promise<{ box: { cents: number; where: string } | null; pack: { cents: number; where: string } | null; stores: number }> {
+  const pick = async (kind: string) => {
+    const p = products.find((x) => x.kind === kind);
+    const d = p ? await getSealedDetail(p.slug).catch(() => null) : null;
+    const o = d ? cheapestStoreOffer(d.offers, market) : null;
+    const stores = d ? new Set(d.offers.filter((x) => x.market === market && x.inStock && !x.stale && isRealStore(x.source)).map((x) => x.source)).size : 0;
+    return { hit: o ? { cents: o.priceCents, where: sourceLabel(o.source, market) } : null, stores };
+  };
+  const [box, pack] = await Promise.all([pick("Booster Box"), pick("Booster Pack")]);
+  return { box: box.hit, pack: pack.hit, stores: Math.max(box.stores, pack.stores) };
+}
+
+/** The US answer sentence for the description (the CDN page renders the US baseline). */
+async function answerSentence(code: string, sealed: SealedLite[] | null, setId: number | undefined): Promise<string> {
+  if (!sealed || setId == null) return "";
+  const a = await cheapestBoxAndPack(releasedSetProducts(sealed, setId), "US");
+  const parts = [a.box ? `booster box from ${money(a.box.cents, "US")}` : "", a.pack ? `booster pack from ${money(a.pack.cents, "US")}` : ""].filter(Boolean);
+  return parts.length ? ` Cheapest in-stock ${code} today: ${parts.join(", ")} at US stores.` : "";
 }
 
 async function boardsFor(products: SealedLite[], country: ReturnType<typeof getCountry>, page: string, now: number): Promise<(PreorderItem & { s: SealedLite })[]> {
@@ -165,6 +194,8 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   // Released: the set's own sealed products with their live prices (2026-11-20), so the
   // page its "Now Out" title promises is a price list, not a link to /sealed.
   const outProducts = released ? releasedSetProducts(sealed, set?.id) : [];
+  // The dated one-line answer once the set is out (2026-12-15): cheapest in-stock store box and pack here, and where.
+  const answer = outProducts.length ? await cheapestBoxAndPack(outProducts, country) : null;
 
   const now = Date.now();
   const [mainBoards, otherBoards] = await Promise.all([main ? boardsFor(main.products, country, PAGE, now) : Promise.resolve([]), Promise.all(others.map((g) => boardsFor(g.products, country, PAGE, now)))]);
@@ -213,7 +244,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   ];
 
   const ld = ldJson(
-    webPage({ name: released ? `One Piece ${L} Booster Box Prices` : `One Piece ${L} Pre-Order Prices`, href: PATH, description: `Pre-order price comparison for One Piece ${L} sealed products across every tracked store, TCGplayer and eBay, updated daily.`, type: "CollectionPage" }),
+    webPage({ name: released ? `One Piece ${L} ${setName} Booster Box & Pack Prices` : `One Piece ${L} Pre-Order Prices`, href: PATH, description: `Pre-order price comparison for One Piece ${L} sealed products across every tracked store, TCGplayer and eBay, updated daily.`, type: "CollectionPage" }),
     outProducts.length
       ? {
           "@context": "https://schema.org",
@@ -255,12 +286,29 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   return (
     <div className="mx-auto max-w-4xl">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
-      <Breadcrumbs trail={[{ href: "/sealed", name: "Sealed" }, { name: `${L} pre-orders` }]} />
+      <Breadcrumbs trail={[{ href: "/sealed", name: "Sealed" }, { name: released ? `${L} ${setName}` : `${L} pre-orders` }]} />
 
       <span className="chip mb-3 inline-flex bg-gold/15 text-[11px] font-bold uppercase tracking-wide text-gold [font-feature-settings:'lnum'_1]">
         {released ? "Now out" : `Pre-order${releaseIso ? ` · releases ${longDateOf(releaseIso)}` : ""}${days != null && days > 0 ? ` · ${days} ${days === 1 ? "day" : "days"} to go` : ""}`}
       </span>
-      <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">{released ? `One Piece ${L} booster box prices` : `One Piece ${L} pre-order prices`}</h1>
+      <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">{released ? `One Piece ${L}${hy(L) !== L ? ` (${hy(L)})` : ""} booster box & booster pack prices` : `One Piece ${L} pre-order prices`}</h1>
+      {answer && (answer.box || answer.pack) ? (
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200 [font-feature-settings:'lnum'_1]" data-answer-line>
+          As of {longDateOf(today)} in {info.place}:{" "}
+          {answer.box ? (
+            <>
+              the cheapest {L} booster box in stock is <strong className="text-white">{money(answer.box.cents, country)}</strong> at {answer.box.where}
+            </>
+          ) : null}
+          {answer.box && answer.pack ? "; " : ""}
+          {answer.pack ? (
+            <>
+              {answer.box ? "a" : "the cheapest"} booster pack is <strong className="text-white">{money(answer.pack.cents, country)}</strong> at {answer.pack.where}
+            </>
+          ) : null}
+          . {releaseIso ? `Released ${longDateOf(releaseIso)}.` : ""}
+        </p>
+      ) : null}
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
         {released
           ? outProducts.length

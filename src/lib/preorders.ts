@@ -90,6 +90,27 @@ export function upcomingPreorderPages(sets: (Pick<SetLite, "code" | "name" | "re
     .sort((a, b) => a.releasedOn.localeCompare(b.releasedOn) || a.code.localeCompare(b.code));
 }
 
+/** Days a dedicated set page stays linked from the homepage as "Just out" after release (2026-12-15). */
+export const JUST_OUT_DAYS = 60;
+
+/**
+ * Dedicated set pages (PREORDER_PAGES) whose set released in the last JUST_OUT_DAYS: the homepage keeps linking them
+ * after release day, when "op18 booster pack" searches peak, instead of dropping the link (2026-12-15). Newest first.
+ */
+export function justReleasedPages(sets: Pick<SetLite, "code" | "name" | "releasedOn">[], today: string): PreorderLink[] {
+  const t = Date.parse(`${today}T00:00:00Z`);
+  const seen = new Set<string>();
+  return sets
+    .flatMap((s) => {
+      const href = PREORDER_PAGES[s.code];
+      if (!href || !s.releasedOn || s.releasedOn > today || seen.has(s.code)) return [];
+      if ((t - Date.parse(`${s.releasedOn}T00:00:00Z`)) / 86_400_000 > JUST_OUT_DAYS) return [];
+      seen.add(s.code);
+      return [{ code: s.code, href, name: s.name, releasedOn: s.releasedOn }];
+    })
+    .sort((a, b) => b.releasedOn.localeCompare(a.releasedOn) || a.code.localeCompare(b.code));
+}
+
 /** Order of products inside a release: the ones people compare first. */
 const KIND_ORDER = [
   "Booster Box",

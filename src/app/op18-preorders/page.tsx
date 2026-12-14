@@ -12,7 +12,9 @@ const CONFIG: PreorderConfig = {
   kindLine: "the next main booster set",
   explain: ["box", "case", "pack", "double"],
   title: "OP18 Booster Box Pre-Order Prices Compared",
-  keywords: ["OP18 pre-order", "OP18 booster box price", "One Piece OP18 preorder", "The Dominance of God booster box", "cheapest OP18 booster box", "One Piece OP18 release date"],
+  // Out since 20 Nov 2026: the searches are "op18 booster pack", "op-18 booster box" (2026-12-15).
+  releasedTitle: "OP18 Booster Pack & Box Prices: OP-18 The Dominance of God",
+  keywords: ["OP18 pre-order", "OP18 booster box price", "One Piece OP18 preorder", "The Dominance of God booster box", "cheapest OP18 booster box", "One Piece OP18 release date", "OP18 booster pack", "OP-18 booster pack", "OP-18 booster box"],
   ogTitle: "One Piece OP18 Pre-Order Prices: Compared Across Every Store",
   ogDescription: "Booster boxes, cases and packs: every tracked store's pre-order price beside TCGplayer and eBay, cheapest first.",
   eventCode: "OP18 RE",

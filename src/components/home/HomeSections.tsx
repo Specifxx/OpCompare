@@ -5,13 +5,13 @@ import { HowItWorks } from "./HowItWorks";
 import { AccountStrip } from "./AccountStrip";
 import { WelcomeBack } from "./WelcomeBack";
 import { NextSetCountdownCard } from "./NextSetCountdownCard";
-import { PreorderLinksLine } from "./PreorderLinksLine";
+import { JustOutLine, PreorderLinksLine } from "./PreorderLinksLine";
 import { PartnersStrip } from "./PartnersStrip";
 import { PopularCardsCarousel } from "./PopularCardsCarousel";
 import type { HomeData } from "./home-data";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { ldJson } from "@/lib/jsonld";
-import { upcomingPreorderPages } from "@/lib/preorders";
+import { justReleasedPages, upcomingPreorderPages } from "@/lib/preorders";
 import { SITE_URL } from "@/lib/site";
 
 // The lower half of the homepage: (EbayPicks — the catalogue track's, slotted
@@ -53,6 +53,7 @@ export function HomeSections({ data, ebayPicks = null }: { data: HomeData; ebayP
     // Every older set is one click away ("Every set, starter deck and promo").
     .slice(0, SET_TILES);
   const preorders = upcomingPreorderPages(cat.sets, today);
+  const justOut = justReleasedPages(cat.sets, today);
   const colorCounts = Object.fromEntries(COLOR_KEYS.map((k) => [k, 0])) as Record<string, number>;
   for (const c of cat.cards) for (const k of c.colors) if (k in colorCounts) colorCounts[k]++;
 
@@ -111,10 +112,11 @@ export function HomeSections({ data, ebayPicks = null }: { data: HomeData; ebayP
           </Link>
         </p>
       </section>
-      {data.nextSet || preorders.length ? (
+      {data.nextSet || preorders.length || justOut.length ? (
         <Reveal>
           <NextSetCountdownCard set={data.nextSet} now={now} />
           <PreorderLinksLine links={preorders} />
+          <JustOutLine links={justOut} />
         </Reveal>
       ) : null}
       <ReviewsSection />

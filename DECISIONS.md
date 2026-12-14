@@ -5998,3 +5998,21 @@ with the small Ad tag, outside the price order and never "Best price" (it shows 
 other pinned rows). Its links go through `affiliateUrl` (click events keep data-retailer `fetchtcg`, surface `board_pinned`), which adds the code and `utm_source=opcompare.app`,
 `utm_campaign=<sub id>` (`fetchAffiliateUrl`, lib/affiliate.ts). Fetch counts sign-ups by code, not by site, so our click events
 are the per-site split. `tests/paid-rows.test.ts`, `tests/fetchtcg.test.ts`.
+
+## 2026-12-15: The set code leads sealed titles, and new-set pages answer first ("op18 booster pack")
+
+Bill saw cardwatch.com.au first on Google for "op18 booster pack". On a clean desktop Google (14 Dec) it was not in the top
+18, which were stores' product pages, TCGplayer, the official page and PriceCharting, so his result was likely personal or
+local. What it does that we did not: the code people type ("OP-18") in the title and H1, a dated stock answer at the top, and
+a page made for the set's release. Ours: the sealed pages were titled by TCGplayer's name alone ("The Dominance of God Booster
+Pack Price", no "OP18" anywhere in title or H1), /op18-preorders kept a doubled title after release ("OP18 Booster Box Booster
+Box Prices Compared: Now Out") and the homepage dropped its link on release day. Search Console: 28 impressions for any op18
+query in 28 days, none for buying queries.
+
+- `lib/set-wording.ts`: a sealed page's title and H1 lead with the set code when the name lacks it ("OP18 The Dominance of God
+  Booster Pack Price & Where to Buy", 60 characters max); the description gives the hyphenated code and the cheapest in-stock
+  US STORE price. Same URLs, additive.
+- A dated one-line answer under the H1 of sealed pages and released set pages: the cheapest in-stock store price, where, and
+  how many stores. Store rows only (`isRealStore`: never eBay, TCGplayer, Amazon or Fetch).
+- `PreorderConfig.releasedTitle` for a set that is out; the generic released title no longer doubles "Booster Box".
+- Homepage "Just out" line (`justReleasedPages`): a dedicated set page stays linked for 60 days after release.
