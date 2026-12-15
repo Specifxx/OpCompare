@@ -108,7 +108,7 @@ export function PriceBoardView({
   const hasMarketRows = { ebay: true, tcgplayer: true };
   // Long lists fold to the cheapest ten stores (owner, 2026-12-09; lib/row-filter.ts, RowFoldBoard): the pinned eBay and TCGplayer
   // rows never fold, the open store with the lowest item price is always among the ten, and every row stays in the HTML.
-  const foldRows = stores.map((o) => ({ name: o.label, host: o.host ?? o.source, open: true, ship: o.deliveredCents != null ? { max: o.deliveredCents - o.priceCents } : null, cents: o.priceCents }));
+  const foldRows = stores.map((o) => ({ name: o.label, host: o.host ?? o.source, open: true, ship: o.deliveredCents != null ? { max: o.deliveredCents - o.priceCents } : null, cents: o.priceCents, price: money(o.priceCents, country) }));
   const foldRange = openRange(stores.map((o) => ({ open: true, cents: o.priceCents, price: money(o.priceCents, country) })));
   const oldest = open.length ? open.reduce((a, b) => (a.updatedAt < b.updatedAt ? a : b)).updatedAt : null;
   const newest = open.length ? open.reduce((a, b) => (a.updatedAt > b.updatedAt ? a : b)).updatedAt : null;
