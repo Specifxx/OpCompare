@@ -1795,6 +1795,77 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
 @keyframes oa-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 
+/* ---------------------------------------------------------------------------
+   .premium-cta: the header's "Pricing" link (HeaderPricingLink.tsx), copied from
+   RiftCompare's globals.css on 2026-12-15 (owner: "make the premium button more
+   visible … like Rift Compare"). Rift's history of the look follows.
+   RESTORED 2026-10-15 at the owner's request ("shiny … a gradient and shining"),
+   reversing the 2026-09-28 removal of .premium-shimmer above. Reworked twice the
+   same day. First the solid gold fill went ("the whole thing highlighted … looks
+   AI generated"); then the outline and the box glow went too: "I still dont like
+   how you colour the entire box I only want the font to be glowing". So the BOX
+   is invisible: no fill, no border, no shadow. Only the label shines: gold text
+   with the old shimmer travelling through it, and a soft gold glow around the
+   letters that breathes (filter: drop-shadow, which follows the glyphs even with
+   background-clip:text, where text-shadow would paint over the gradient).
+   Hover brightens the glow and speeds the shimmer.
+   Text: gold on the dark header (#caa85a, ~8:1), dark gold on the light one
+   (#7a5f14, 5.58:1). The global prefers-reduced-motion block stops both
+   animations, leaving still gold text with a faint glow.
+   --------------------------------------------------------------------------- */
+.premium-cta {
+  color: #caa85a;
+  background: none;
+  transition: transform 200ms ease;
+}
+.premium-cta-label {
+  color: #caa85a;
+  filter: drop-shadow(0 0 4px rgb(243 212 136 / 0.45));
+  animation: premium-cta-glow 3.2s ease-in-out infinite;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .premium-cta-label {
+    background-image: linear-gradient(110deg, #caa85a 0%, #caa85a 38%, #fff3cc 50%, #caa85a 62%, #caa85a 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: premium-cta-sweep 4s linear infinite, premium-cta-glow 3.2s ease-in-out infinite;
+  }
+}
+.premium-cta:hover,
+.premium-cta:focus-visible { transform: translateY(-1px); }
+/* Hover swaps the glow keyframes for brighter ones (an animated filter would
+   override a plain hover filter) and speeds the shimmer up. */
+.premium-cta:hover .premium-cta-label,
+.premium-cta:focus-visible .premium-cta-label {
+  animation: premium-cta-sweep 1.6s linear infinite, premium-cta-glow-hover 1.6s ease-in-out infinite;
+}
+.premium-cta:focus-visible { outline: 2px solid #f8e6ae; outline-offset: 2px; }
+@keyframes premium-cta-sweep {
+  0% { background-position: 180% 50%; }
+  100% { background-position: -80% 50%; }
+}
+@keyframes premium-cta-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgb(243 212 136 / 0.35)); }
+  50% { filter: drop-shadow(0 0 8px rgb(243 212 136 / 0.75)); }
+}
+@keyframes premium-cta-glow-hover {
+  0%, 100% { filter: drop-shadow(0 0 6px rgb(243 212 136 / 0.8)) drop-shadow(0 0 12px rgb(var(--c-gold) / 0.4)); }
+  50% { filter: drop-shadow(0 0 9px rgb(255 240 190 / 0.95)) drop-shadow(0 0 18px rgb(var(--c-gold) / 0.55)); }
+}
+/* Light theme: the palette's text gold, and a warmer, smaller glow so the label
+   keeps its 5.58:1 on the white header (the highlight dips to 3.59:1 as it
+   passes, as the old shimmer did). */
+:root[data-theme="light"] .premium-cta,
+:root[data-theme="light"] .premium-cta-label { color: #7a5f14; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  :root[data-theme="light"] .premium-cta-label {
+    background-image: linear-gradient(110deg, #7a5f14 0%, #7a5f14 38%, #a07c1c 50%, #7a5f14 62%, #7a5f14 100%);
+  }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
   *, *::before, *::after {
@@ -1811,5 +1882,3 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
      content once it's gone — nothing here is lost by hiding it outright. */
   #nprogress { display: none !important; }
 }
-
-

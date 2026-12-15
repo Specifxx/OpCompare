@@ -123,12 +123,14 @@ test("the wordmark, not a nav control, is what pays for the tablet band", () => 
   assert.doesNotMatch(code, /tracking-tight text-white sm:block/, "the wordmark must not turn back on at sm");
 });
 
-test("Pricing keeps the phone slot Premium had — plain, not gold (2026-09-28)", () => {
+test("Pricing keeps the phone slot Premium had — gold again, like RiftCompare (2026-12-15)", () => {
   // 2026-09-10: Premium was deliberately put beside Database on phones, gold
   // and shimmering. 2026-09-28: the owner moved upgrade prompts to where a
   // free account hits a limit, "not in popups and headers", so the slot is a
   // plain "Pricing" link to /premium now — still the reason the left group
-  // must be able to shrink.
+  // must be able to shrink. 2026-12-15 (owner: "make the premium button more
+  // visible … like Rift Compare"): the label shines gold again, as Rift's does
+  // (.premium-cta), with the same slot and widths.
   const code = readCode(NAVBAR);
   const row = code.slice(code.indexOf("h-16 w-full items-center"), code.indexOf("<HeaderSearchSlot>"));
   assert.match(row, /<HeaderPricingLink/);
@@ -145,7 +147,7 @@ test("Pricing keeps the phone slot Premium had — plain, not gold (2026-09-28)"
   // entry (nav-groups.ts) reaches the same page.
   assert.match(premClass, /\bhidden\b/);
   assert.match(premClass, /min-\[400px\]:inline-flex/);
-  assert.doesNotMatch(premClass, /text-gold/, "not gold: the header no longer sells Premium");
+  assert.match(readCode("src/components/HeaderPricingLink.tsx"), /premium-cta-label/, "gold and shining, like RiftCompare's");
   assert.match(row, />\s*Pricing\s*<\/HeaderPricingLink>/);
 });
 
