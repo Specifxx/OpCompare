@@ -49,17 +49,18 @@ test("P0 1: self-opening cards wait while the visitor types and share one prompt
   assert.match(busy, /QUIET_MS = 5000/);
 });
 
-test("P0 2: the snapshot is red past 16 hours, amber past 12, and Price freshness is a watched job that restarts the import", () => {
+test("P0 2: the snapshot is red at 14 hours, amber at 10, and Price freshness is a watched job that restarts the import", () => {
   const now = new Date("2026-11-24T12:00:00Z");
   const at = (h: number) => new Date(now.getTime() - h * 3_600_000);
-  assert.equal(evalSnapshotAge(at(11), now).status, "ok");
-  assert.equal(evalSnapshotAge(at(12), now).status, "warn");
-  assert.equal(evalSnapshotAge(at(16), now).status, "fail");
+  assert.equal(evalSnapshotAge(at(9), now).status, "ok");
+  assert.equal(evalSnapshotAge(at(10), now).status, "warn");
+  assert.equal(evalSnapshotAge(at(14), now).status, "fail");
   assert.ok(JOBS.some((j) => j.file === "price-freshness.yml"));
   const wf = read(".github/workflows/price-freshness.yml");
   assert.match(wf, /gh workflow run import-prices\.yml -f stores=true -f alerts=none/);
   assert.match(wf, /for wf in import-prices\.yml ebay-prices\.yml/, "never while the import or eBay pass is queued or running");
-  assert.match(wf, /-ge 13 \]; then/);
+  assert.match(wf, /-ge 10 \]; then/);
+  assert.match(wf, /-ge 14 \]; then/);
 });
 
 test("P0 6 and P1 13: the promo line closes; sealed and card pages carry jump links", () => {
