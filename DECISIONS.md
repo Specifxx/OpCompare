@@ -6016,3 +6016,9 @@ query in 28 days, none for buying queries.
   how many stores. Store rows only (`isRealStore`: never eBay, TCGplayer, Amazon or Fetch).
 - `PreorderConfig.releasedTitle` for a set that is out; the generic released title no longer doubles "Booster Box".
 - Homepage "Just out" line (`justReleasedPages`): a dedicated set page stays linked for 60 days after release.
+
+## 2026-12-15 — Winners from all our card sites on /giveaway
+
+Owner (15 Dec): one central list of every giveaway winner, on every site, linking each site's giveaway. /giveaway gains a section from
+RiftCompare's /api/giveaway/winners (every site's winners and open rounds); the links to our other sites live only in that section,
+nofollow. Winners are named only after they claim and say yes ("Winner drawn · prize on its way" before).
