@@ -1949,6 +1949,30 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
   @keyframes ce-reveal { from { opacity:.7; translate:0 3px; } to { opacity:1; translate:0 0; } }
 }
 
+/* ── The home on a short laptop (design pass 2026-12-16). On a 1366×768 screen the hero was 897px tall and the first product photos
+   started at 1138px: a new visitor saw no card. From 1024px wide and up to 900px tall the same hero is set tighter: the creators
+   pill, the duplicate logo row, the long second line under the headline, the "Shopping from" label and the stats and database
+   lines are left out on those screens only, the headline is a size down and the gaps are smaller. The first shelf and the tops of
+   its cards now show on the first screen (photos 1138 -> 727px). The Christmas pill, Penny, the search, the markets and the ways
+   in stay; phones and taller screens are unchanged. Reverts by deleting this block. ── */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .home-flow:has(.op-hero-content) { row-gap: 1.5rem; }
+  .home-flow .op-hero-content { padding-top: 1rem; padding-bottom: 1rem; }
+  .home-flow .op-hero-content > a.group,
+  .home-flow .op-hero-content > div.hidden.sm\:flex,
+  .home-flow .op-hero-content > .hero-sub > span,
+  .home-flow .op-hero-content > .rb-rise:nth-last-child(2),
+  .home-flow .op-hero-content > .hero-meta,
+  .home-flow .op-hero-content .hero-markets > div > span:first-child { display: none; }
+  .home-flow .op-hero-content > .hero-gift { margin-bottom: 0.25rem; }
+  .home-flow .op-hero-content > h1 { margin-top: 0.25rem; font-size: 2.6rem; }
+  .home-flow .op-hero-content > .hero-sub { margin-top: 0.5rem; }
+  .home-flow .op-hero-content > .mt-7 { margin-top: 0.75rem; }
+  .home-flow .op-hero-content > .pg { margin-top: 0.5rem; }
+  .home-flow .op-hero-content .hero-markets > div { margin-top: 0.5rem; }
+  .home-flow .op-hero-content > .hero-ways { margin-top: 0.6rem; }
+}
+
 /* Keep this block last: anything animated above must be stilled here (tests/design-system.test.ts). */
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
