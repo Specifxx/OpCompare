@@ -6029,3 +6029,12 @@ The 2 to 16 Dec test (entry 2026-12-02) needed 150 taps across DexCompare's 14 s
 were on the pages and got none in two weeks (Vercel Analytics, `ja_edition`); this site's taps go to GA4 only and were not read, and
 its six box pages get far less traffic than Dex's sets. Shoppers on an English page are not looking for the Japanese box, so the row,
 its eBay search and `lib/japanese-edition.ts` are gone. The box value card stays.
+## 2026-12-16: Card pages answer in one sentence
+
+AI assistants quote the first plain sentence that states a price, a place, a store and a date. The card page carried those facts
+only in tiles and buttons, and the headline tile can read "Cheapest US$18.78 at eBay" (it ranks every row by delivered total),
+which an assistant repeats as the cheapest place to buy. ChatGPT sent OP 32 visitors in the week to 16 Dec against Dex's 188.
+Now `/card/[slug]` renders `cardAnswer()` (lib/card-answer.ts) under the h1 in the cached HTML: "Cheapest in-stock price for
+<card> in <place> (checked <day>): <price> at <store>. N stores we track have it in stock." for the baseline market (the US).
+Store rows and TCGplayer only, by item price: eBay, Amazon and stale rows are never named (owner's standing rule); no open store
+row, no sentence. Title, meta description, h1, tiles and URL are unchanged. `tests/card-answer.test.ts`.
