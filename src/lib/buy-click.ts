@@ -68,7 +68,7 @@ export function marketOf(pathname: string, cookie: string | null | undefined): s
  * pays with data-paid. A link may carry data-pos / data-rank / data-gap itself (the page's own top buy block knows its rank).
  */
 export function clickContext(a: ClickEl, pathname: string, cookie: string | null | undefined, network: BuyClickProps["network"], retailer = ""): ClickContext {
-  const out: ClickContext = { country: marketOf(pathname, cookie) };
+  const out: ClickContext = { country: marketOf(pathname, a.getAttribute("data-market") || cookie) };
   const row = a.closest("[data-price-row]");
   const paidAttr = (row ?? a).getAttribute("data-paid") ?? a.getAttribute("data-paid");
   out.paid = paidAttr != null ? paidAttr === "1" : network === "ebay" || network === "tcgplayer" || retailer.startsWith("amazon");

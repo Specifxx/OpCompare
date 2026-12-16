@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { storeProduct } from "@/lib/store-product";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -28,15 +30,30 @@ function storeOf(slug: string): StoreInfo | null {
   return STORE_BY_KEY[slug.toLowerCase()] ?? null;
 }
 
+// Share the same snapshot between the search snippet and the visible rows.
+const inventory = cache(async (source: string, market: Country) => {
+  const [stats, listings, cat, sealedList] = await Promise.all([
+    getStoreStats(), getStoreListings(source, market), getCatalog(), getSealedCatalog(),
+  ]);
+  const sealed = new Map(sealedList.map((x) => [x.id, x]));
+  const st = stats.find((x) => x.source === source && x.market === market);
+  return { stats, listings, cat, sealed, st };
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = storeOf(params.slug);
   if (!s) return { title: "Store not found" };
-  const stats = await getStoreStats().catch(() => null);
-  const st = stats?.find((x) => x.source === `store:${s.key}` && x.market === s.country);
+  const data = await inventory(`store:${s.key}`, s.country).catch(() => null);
+  const st = data?.st;
+  const sample = data && [...data.listings.cheapestHere, ...data.listings.top]
+    .map(([id]) => nameOf(id, data.cat, data.sealed)?.label)
+    .find((name) => name && name.length <= 34);
   const place = COUNTRIES[s.country];
   return {
-    title: `${s.name} One Piece Cards — Prices & Stock (${place.label})`,
-    description: `${s.name} (${place.label})${st ? `: ${int(st.inStock)} One Piece listings in stock, the cheapest in ${place.place} for ${int(st.cheapest)} of them` : ""}. Compare its prices with every other store OP Compare tracks.`,
+    title: `${s.name} — One Piece Prices (${place.code})`,
+    description: st?.inStock
+      ? `Compare ${int(st.inStock)} One Piece listings at ${s.name} in ${place.place}${sample ? `, including ${sample}` : ""}. ${int(st.cheapest)} at the lowest tracked price before postage.`
+      : `Check One Piece stock at ${s.name} and compare card prices across stores in ${place.place}.`,
     alternates: { canonical: `/stores/${s.key}` },
     openGraph: pageOg(`/stores/${s.key}`),
     // Thin or empty (nothing matched yet): not indexed, and not in the sitemap.
@@ -60,9 +77,7 @@ export default async function StorePage({ params }: Props) {
   const source = `store:${s.key}`;
   const country: Country = s.country;
   const place = COUNTRIES[country];
-  const [stats, listings, cat, sealedList] = await Promise.all([getStoreStats(), getStoreListings(source, country), getCatalog(), getSealedCatalog()]);
-  const sealed = new Map(sealedList.map((x) => [x.id, x]));
-  const st = stats.find((x) => x.source === source && x.market === country);
+  const { stats, listings, cat, sealed, st } = await inventory(source, country);
   const peers = stats.filter((x) => x.market === country && x.inStock > 0).sort((a, b) => b.cheapest - a.cheapest);
   const rank = st ? peers.findIndex((x) => x.source === source) + 1 : 0;
   const page = `/stores/${s.key}`;
@@ -83,11 +98,11 @@ export default async function StorePage({ params }: Props) {
         )}
         <div className="min-w-0 flex-1">
           {n.kind === "card" && n.slug ? (
-            <CardQuickLink slug={n.slug} className="block truncate font-semibold text-white hover:text-brand-400">
+            <CardQuickLink slug={n.slug} className="block break-words font-semibold text-white hover:text-brand-400">
               {n.label}
             </CardQuickLink>
           ) : (
-            <Link href={`/sealed/${n.slug}`} className="block truncate font-semibold text-white hover:text-brand-400">
+            <Link href={`/sealed/${n.slug}`} className="block break-words font-semibold text-white hover:text-brand-400">
               {n.label}
             </Link>
           )}
@@ -96,9 +111,14 @@ export default async function StorePage({ params }: Props) {
             {l[2] && l[2] !== "NM" ? ` · ${l[2]}` : ""}
           </p>
         </div>
-        <a href={out(l[3])} target="_blank" rel={outboundRel()} data-retailer={s.key} data-page="stores" className="num shrink-0 font-semibold text-white hover:text-brand-400">
-          {money(l[1], country)} →
-        </a>
+        {storeProduct(l[3], s.base, l[1]) ? (
+          <a href={out(l[3])} target="_blank" rel={outboundRel()} data-retailer={s.key} data-page="stores"
+            data-surface="store_listing" data-card={n.slug ?? undefined} data-market={country}
+            aria-label={`Shop ${n.label} ${n.sub} ${l[2] ?? ""} at ${s.name} for ${money(l[1], country)}`}
+            className="num inline-flex min-h-11 shrink-0 flex-col items-end justify-center rounded-lg bg-brand-400/10 px-3 font-semibold text-white hover:bg-brand-400/20 focus-visible:ring-2">
+            {money(l[1], country)} <span className="text-xs text-brand-400">Shop ↗</span>
+          </a>
+        ) : <span className="num">{money(l[1], country)}</span>}
       </li>
     );
   };
@@ -110,7 +130,7 @@ export default async function StorePage({ params }: Props) {
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">{s.name}</h1>
       <p className="mt-2 text-sm text-slate-400">
         {place.label} · prices in {s.currency ?? place.currency} ·{" "}
-        <a href={out(s.base)} target="_blank" rel={outboundRel()} data-retailer={s.key} data-page="stores" className="text-brand-400 hover:underline">
+        <a href={out(s.base)} target="_blank" rel={outboundRel()} data-retailer={s.key} data-page="stores" data-market={country} className="text-brand-400 hover:underline">
           {s.base.replace(/^https?:\/\/(www\.)?/, "")}
         </a>
       </p>

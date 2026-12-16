@@ -68,6 +68,9 @@ test("a link outside a row: paid from its seller kind, and the page's own rank a
   const attrs: Record<string, string> = { "data-gap": "7", "data-paid": "1" };
   const a: ClickEl = { parentElement: null, hasAttribute: (n) => n in attrs, getAttribute: (n) => attrs[n] ?? null, closest: () => null };
   assert.deepEqual(clickContext(a, "/card/x", null, "store"), { country: "US", paid: true, gap_pct: 7 });
+  attrs["data-market"] = "UK";
+  assert.equal(clickContext(a, "/stores/test", "US", "store").country, "UK");
+  assert.equal(clickContext(a, "/au/card/x", "US", "store").country, "AU");
   const bare: ClickEl = { parentElement: null, hasAttribute: () => false, getAttribute: () => null, closest: () => null };
   assert.equal(clickContext(bare, "/", null, "tcgplayer").paid, true);
   assert.equal(clickContext(bare, "/", null, "store").paid, false);
