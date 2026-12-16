@@ -422,7 +422,8 @@ export default async function CardPage({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* ── Art + card text ── */}
         <div className="min-w-0 space-y-4">
-          <div className="card-surface p-4">
+          {/* Phones (design pass 2026-12-16): art at 3/5 width, centred; full width put the name at ~960px and the prices at ~1770px. */}
+          <div className="card-surface mx-auto w-3/5 p-3 sm:w-auto sm:p-4">
             <CardArt
               id={card.id}
               hasImage={card.hasImage}
