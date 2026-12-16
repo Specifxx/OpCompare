@@ -6038,3 +6038,12 @@ Now `/card/[slug]` renders `cardAnswer()` (lib/card-answer.ts) under the h1 in t
 <card> in <place> (checked <day>): <price> at <store>. N stores we track have it in stock." for the baseline market (the US).
 Store rows and TCGplayer only, by item price: eBay, Amazon and stale rows are never named (owner's standing rule); no open store
 row, no sentence. Title, meta description, h1, tiles and URL are unchanged. `tests/card-answer.test.ts`.
+
+## 2026-12-16: eBay is never the card page's Cheapest
+
+The top buy box (CardTopBuy), the phone sticky bar and the buy-bar test took the board's first row (`cheapestBuyRow`), and the
+board ranks eBay by delivered total like every row, so a card page could open with "Cheapest US$18.78 at eBay". Owner's standing
+rule: eBay and Amazon are never labelled the cheapest or the best price. Now `cheapestBuyRow` returns `cheapestStoreRow`: the
+board's order, a live store or TCGplayer row only (`isAdMarketSource`, no stale row). eBay keeps its pinned row on the board and
+can be the "or US$X on eBay · Paid link" line under the box at its real price (paidAlternativeRow and cheapestPaidRow now measure
+against that store row). No store row: no Cheapest box. The catalogue's `low` (tiles, sorts) is unchanged.
