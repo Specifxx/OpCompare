@@ -1866,22 +1866,7 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
 }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    /* Delays too, not just durations: the staggered hero fade-ins
-       (`animate-fade-in [animation-delay:…]`, fill `both`) otherwise sat at
-       opacity 0 for up to 360ms, the LCP h1 included (measured 2026-09-23). */
-    animation-delay: 0s !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-  /* nextjs-toploader's progress bar is pure motion with no informational
-     content once it's gone — nothing here is lost by hiding it outright. */
-  #nprogress { display: none !important; }
-}
+
 
 /* Shopping refresh: no extra requests or entrance delay. */
 :root { --ce-highlight: rgb(var(--c-brand-400)); }
@@ -1962,4 +1947,22 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   .ce-price-control:not([hidden]) { animation: ce-reveal .17s ease-out; }
   @keyframes ce-reveal { from { opacity:.7; translate:0 3px; } to { opacity:1; translate:0 0; } }
+}
+
+/* Keep this block last: anything animated above must be stilled here (tests/design-system.test.ts). */
+@media (prefers-reduced-motion: reduce) {
+  .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    /* Delays too, not just durations: the staggered hero fade-ins
+       (`animate-fade-in [animation-delay:…]`, fill `both`) otherwise sat at
+       opacity 0 for up to 360ms, the LCP h1 included (measured 2026-09-23). */
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* nextjs-toploader's progress bar is pure motion with no informational
+     content once it's gone — nothing here is lost by hiding it outright. */
+  #nprogress { display: none !important; }
 }
