@@ -35,6 +35,7 @@ import { WatchlistDrawerProvider } from "@/components/WatchlistDrawerProvider";
 import { SignupWelcome } from "@/components/SignupWelcome";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { PriceAlertModalGate } from "@/components/PriceAlertModalGate";
+import { SiteTakeover } from "@/components/SiteTakeover";
 import { EmailOnly } from "@/components/EmailOnly";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { stripeEnabled } from "@/lib/stripe";
@@ -231,6 +232,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </QuickViewProvider>
           {/* Email-only price alerts: renders nothing unless email is on AND
               NEXT_PUBLIC_ANON_ALERTS=1 (reads one cached Meta row, never the session). */}
+          {/* The takeover pop-up (owner, 2026-12-16): browser only, never Premium (SiteTakeover.tsx, lib/takeover-kit.ts). */}
+          <SiteTakeover />
           <PriceAlertModalGate />
         </CountryProvider>
         {/* The newsletter signup sits atop the footer; it renders nothing while email is off. */}

@@ -6047,3 +6047,13 @@ rule: eBay and Amazon are never labelled the cheapest or the best price. Now `ch
 board's order, a live store or TCGplayer row only (`isAdMarketSource`, no stale row). eBay keeps its pinned row on the board and
 can be the "or US$X on eBay · Paid link" line under the box at its real price (paidAlternativeRow and cheapestPaidRow now measure
 against that store row). No store row: no Cheapest box. The catalogue's `low` (tiles, sorts) is unchanged.
+
+## 2026-12-16: the takeover pop-up on OP Compare
+
+Owner, 16 Dec: "apply the optimal recommendation to all our other sites too", "deploy these urgently. All sites should have popups",
+"opcompare has TCGPlayer and eBay", "Turn them on - the core update is not important". The shared kit (`lib/takeover-kit.ts`,
+`components/TakeoverKit.tsx`, the same files on every site; DexCompare's 11-16 Dec "h3" rules: every page, 5 s close lock, once more
+45 s after a close, at most 12 a visit, never while typing, never Premium, never Amazon) through `components/SiteTakeover.tsx`, 16 Dec
+to 16 Jan 2027. Each browser gets TCGplayer (the side rails' sealed products, Impact `oc-<page>-tcgplayer_takeover`) or eBay (a tagged
+search per product, EPN `takeover_<market>`), 50/50, kept. The smart-ads test (14 Dec-10 Jan) now runs under it in both arms.
+Event `takeover` {k, v: "<arm>:<device>:k1…"}. Off: `SITE_TAKEOVER_ON = false`; CORE_QUIET also stops it (left off).
