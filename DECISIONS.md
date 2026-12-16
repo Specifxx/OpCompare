@@ -6023,6 +6023,12 @@ Owner (15 Dec): one central list of every giveaway winner, on every site, linkin
 RiftCompare's /api/giveaway/winners (every site's winners and open rounds); the links to our other sites live only in that section,
 nofollow. Winners are named only after they claim and say yes ("Winner drawn · prize on its way" before).
 
+## 2026-12-16: The "Japanese edition" row is removed (test failed)
+
+The 2 to 16 Dec test (entry 2026-12-02) needed 150 taps across DexCompare's 14 set rows and these six box rows. DexCompare's rows
+were on the pages and got none in two weeks (Vercel Analytics, `ja_edition`); this site's taps go to GA4 only and were not read, and
+its six box pages get far less traffic than Dex's sets. Shoppers on an English page are not looking for the Japanese box, so the row,
+its eBay search and `lib/japanese-edition.ts` are gone. The box value card stays.
 ## 2026-12-16: Card pages answer in one sentence
 
 AI assistants quote the first plain sentence that states a price, a place, a store and a date. The card page carried those facts
