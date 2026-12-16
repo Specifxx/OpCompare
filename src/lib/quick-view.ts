@@ -91,8 +91,24 @@ export function staleMarketRows(offers: OfferRow[], country: Country, loc: strin
 
 /** The cheapest open offer in a market as a BuyRow, or null (CardTopBuy, the sticky bar). */
 export function cheapestBuyRow(offers: OfferRow[], country: Country, loc: string): BuyRow | null {
-  const best = marketRows(offers, country)[0];
+  const best = cheapestStoreRow(offers, country);
   return best ? buyRow(best, country, loc) : null;
+}
+
+/** eBay and Amazon rows: pinned and labelled on the board, never "the cheapest" or "best price" (owner's standing rule). */
+export const isAdMarketSource = (source: string) => source.startsWith("ebay") || source.startsWith("amazon");
+
+/**
+ * The row the top box, the sticky bar and the answer line call the cheapest (2026-12-16, DECISIONS.md "eBay is never the
+ * card page's Cheapest"): the board's order, but only a store or TCGplayer row that is live. eBay and Amazon stay pinned on
+ * the board and may be the paid line under the box, at their real price, never named the cheapest; a stale row is a last
+ * price, not an offer.
+ */
+export function cheapestStoreRow<T extends Pick<OfferRow, "market" | "currency" | "inStock" | "priceCents" | "shippingCents" | "source" | "stale">>(
+  offers: T[],
+  country: Country,
+): T | null {
+  return marketRows(offers, country).find((o) => !isAdMarketSource(o.source) && !o.stale) ?? null;
 }
 
 /**
@@ -114,7 +130,7 @@ export function paidAlternativeRow(
   isPaid: (href: string) => boolean = isPaidLink,
 ): { row: BuyRow; pctMore: number } | null {
   const rows = marketRows(offers, country).map((o) => buyRow(o, country, loc));
-  const best = rows[0];
+  const best = cheapestBuyRow(offers, country, loc);
   if (!best || isPaid(best.href)) return null;
   // Growth report item 2 (2026-11-17): when the same product has an eBay listing within EBAY_ALTERNATIVE_BAND of the unpaid cheapest, the
   // line names eBay rather than the cheapest paid row (which may be TCGplayer or a partner store). Same ranking, same real price,
@@ -135,7 +151,8 @@ export function paidAlternativeRow(
  */
 export function cheapestPaidRow(offers: OfferRow[], country: Country, loc: string, isPaid: (href: string) => boolean = isPaidLink): BuyRow | null {
   const rows = marketRows(offers, country).map((o) => buyRow(o, country, loc));
-  if (!rows[0] || isPaid(rows[0].href)) return null;
+  const best = cheapestBuyRow(offers, country, loc);
+  if (!best || isPaid(best.href)) return null;
   return rows.find((r) => (r.ebay || r.source === "tcgplayer") && isPaid(r.href)) ?? null;
 }
 

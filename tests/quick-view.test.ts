@@ -142,13 +142,16 @@ test("pre-release: a set dated after today", () => {
   assert.equal(p.preRelease, true);
 });
 
-test("cheapestBuyRow is the board's #1 row (CardTopBuy and the sticky bar agree with the comparison)", () => {
+test("cheapestBuyRow is the board's cheapest STORE row: eBay and Amazon are never the card page's Cheapest", () => {
   const offers = [offer({ source: "store:a", market: "CA", priceCents: 1200 }), offer({ source: "ebay_us", market: "CA", priceCents: 1100 })];
   const best = cheapestBuyRow(offers, "CA", "/card/x");
-  assert.equal(best?.source, "ebay_us");
-  assert.equal(best?.label, "eBay US");
-  assert.equal(best?.retailer, "ebay_us");
-  assert.equal(best?.ebay, true);
+  assert.equal(best?.source, "store:a");
+  assert.equal(best?.ebay, false);
+  assert.equal(cheapestBuyRow([offer({ source: "ebay_us", market: "CA", priceCents: 1100 })], "CA", "/card/x"), null, "eBay alone: no Cheapest box");
+  assert.equal(cheapestBuyRow([offer({ source: "tcgplayer", market: "CA", priceCents: 900, stale: true }), offer({ source: "store:a", market: "CA", priceCents: 1200 })], "CA", "/card/x")?.source, "store:a", "a stale row is never the cheapest");
+  // eBay cheaper than the store: it is the paid line under the box, at its real price, never the box itself.
+  const alt = paidAlternativeRow([offer({ source: "store:a", market: "CA", priceCents: 1200 }), offer({ source: "ebay_us", market: "CA", priceCents: 1150, url: "https://www.ebay.com/itm/1" })], "CA", "/card/x");
+  assert.equal(alt?.row.ebay, true);
   assert.equal(cheapestBuyRow(offers, "SG", "/card/x"), null);
   assert.equal(cardDisplayName({ name: "Shanks", variant: "Parallel", number: "OP01-120" }), "Shanks (Parallel) OP01-120");
 });
