@@ -193,7 +193,9 @@ export default async function SealedDetailPage({ params }: Props) {
       />
       </div>
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="card-surface h-fit w-28 justify-self-center bg-white/95 p-2 sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-4">
+        {/* Phones show a small photo beside the title instead (below); this block sat alone on its own row and held the price
+            table 136px lower on a 390px phone (design pass 2026-12-16). */}
+        <div className="card-surface hidden h-fit justify-self-center bg-white/95 p-2 sm:block sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-4">
           {s.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -226,6 +228,14 @@ export default async function SealedDetailPage({ params }: Props) {
             </div>
             <div className="mt-2 flex flex-wrap items-start justify-between gap-3 sm:mt-3">
               <div className="min-w-0 flex-[1_1_12rem]">
+                {s.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={s.imageUrl}
+                    alt={`${s.name} — One Piece Card Game sealed product`}
+                    className="float-right mb-1.5 ml-3 aspect-square w-20 rounded-lg bg-white/95 object-contain p-1 sm:hidden"
+                  />
+                ) : null}
                 <h1 className="text-xl font-extrabold leading-tight text-white sm:text-2xl">
                   {sealedHeading(s.name, set?.code)}
                 </h1>
