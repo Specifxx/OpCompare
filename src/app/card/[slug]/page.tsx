@@ -50,6 +50,7 @@ import {
 import { affiliateUrl, cardEbayQuery, outboundRel } from "@/lib/affiliate";
 import { rarityLabel, SET_KINDS } from "@/lib/constants";
 import { COUNTRIES, DEFAULT_COUNTRY, isoCountry, type Country } from "@/lib/country";
+import { cardAnswer } from "@/lib/card-answer";
 import { getCardDetail, getCardText, getCatalog, getEbayPanel, getEmailStatus, getProductHistory } from "@/lib/data";
 import { traitHref, traitHubs } from "@/lib/traits";
 import { InlineAds } from "@/components/InlineAds";
@@ -246,6 +247,8 @@ export default async function CardPage({ params }: Props) {
       elsewhere: elsewhereLine(stateIn(m)),
     };
   });
+  // The answer line under the h1 (lib/card-answer.ts): the baseline market, store rows only, never eBay or Amazon.
+  const answerLine = cardAnswer(card.offers, BASELINE, title);
   const best = perMarket((m) => cheapestBuyRow(card.offers, m, loc));
   // The buy bar test (lib/bar-test.ts, from 3 Dec): the cheapest paid row, for the "paid" arm, where the cheapest pays nothing.
   const paidBest = perMarket((m) => cheapestPaidRow(card.offers, m, loc));
@@ -469,6 +472,7 @@ export default async function CardPage({ params }: Props) {
                     </>
                   ) : null}
                 </p>
+                {answerLine ? <p data-answer className="mt-2 text-sm text-slate-300">{answerLine}</p> : null}
               </div>
               <div className="flex shrink-0 items-start gap-2">
                 <PriceWatchButton cardId={card.id} slug={card.slug} name={title} variant="responsive" />

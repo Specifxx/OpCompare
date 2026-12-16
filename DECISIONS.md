@@ -6022,3 +6022,13 @@ query in 28 days, none for buying queries.
 Owner (15 Dec): one central list of every giveaway winner, on every site, linking each site's giveaway. /giveaway gains a section from
 RiftCompare's /api/giveaway/winners (every site's winners and open rounds); the links to our other sites live only in that section,
 nofollow. Winners are named only after they claim and say yes ("Winner drawn · prize on its way" before).
+
+## 2026-12-16: Card pages answer in one sentence
+
+AI assistants quote the first plain sentence that states a price, a place, a store and a date. The card page carried those facts
+only in tiles and buttons, and the headline tile can read "Cheapest US$18.78 at eBay" (it ranks every row by delivered total),
+which an assistant repeats as the cheapest place to buy. ChatGPT sent OP 32 visitors in the week to 16 Dec against Dex's 188.
+Now `/card/[slug]` renders `cardAnswer()` (lib/card-answer.ts) under the h1 in the cached HTML: "Cheapest in-stock price for
+<card> in <place> (checked <day>): <price> at <store>. N stores we track have it in stock." for the baseline market (the US).
+Store rows and TCGplayer only, by item price: eBay, Amazon and stale rows are never named (owner's standing rule); no open store
+row, no sentence. Title, meta description, h1, tiles and URL are unchanged. `tests/card-answer.test.ts`.
