@@ -6057,3 +6057,9 @@ Owner, 16 Dec: "apply the optimal recommendation to all our other sites too", "d
 to 16 Jan 2027. Each browser gets TCGplayer (the side rails' sealed products, Impact `oc-<page>-tcgplayer_takeover`) or eBay (a tagged
 search per product, EPN `takeover_<market>`), 50/50, kept. The smart-ads test (14 Dec-10 Jan) now runs under it in both arms.
 Event `takeover` {k, v: "<arm>:<device>:k1…"}. Off: `SITE_TAKEOVER_ON = false`; CORE_QUIET also stops it (left off).
+
+## 2026-12-17 — US buy row dropped
+
+The pre-order box tile's Buy button (2026-11-30, the US buy-row A/B) reached 4 US visitors from its 7 Dec release to 16 Dec:
+too few to read on its own. Its RiftCompare half, 1,545 US visitors, showed no lift (row 3.6% vs off 4.7% clicking out, z −1.1),
+so both halves are dropped together, as the test's note said: the component is deleted and the tile is back as it was.
