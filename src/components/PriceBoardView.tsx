@@ -1,8 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { COUNTRIES, type Country } from "@/lib/country";
 import type { BoardModel } from "@/lib/board-model";
-import { affiliateUrl, ebayLabel, outboundRel } from "@/lib/affiliate";
+import { FETCH_PINNED, affiliateUrl, ebayLabel, outboundRel } from "@/lib/affiliate";
 import { pinnedOrder } from "@/lib/pinned-order";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
@@ -96,7 +96,17 @@ export function PriceBoardView({
   // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"; referral
   // code BCOMPARE, lib/affiliate.ts fetchAffiliateUrl): in Australia its rows sit with the paid rows, right under the last pin
   // (first when there is none), with the small Ad tag, outside the price order and never "Cheapest".
-  const fetchLis = fetchItems.map((f) => f.li);
+  // Since 2026-12-16 (owner: not until it earns; FETCH_PINNED in lib/affiliate.ts) the rows sort by price among the stores: each goes
+  // before the first store row whose delivered total is higher, else after the last row.
+  const fetchLis = FETCH_PINNED ? fetchItems.map((f) => f.li) : [];
+  const fetchBefore = new Map<number, ReactNode[]>();
+  if (!FETCH_PINNED) {
+    for (const f of fetchItems) {
+      let at = ordered.findIndex((o) => o !== pinEbay && o !== pinTcg && (o.deliveredCents ?? o.priceCents) > f.price);
+      if (at < 0) at = ordered.length;
+      fetchBefore.set(at, [...(fetchBefore.get(at) ?? []), f.li]);
+    }
+  }
   const showTcgRef = country !== "US" && !pinTcg && tcgRef?.marketUsd != null;
   // TCGplayer's row is always there too (2026-11-19, "a row that is always there beats a perfect row that is often missing"): with
   // no TCGplayer listing and no reference price here, its tagged link stands in, the product when we know it, else a search.
@@ -268,6 +278,7 @@ export function PriceBoardView({
             const best = bestTreatment(i === 0 && open.length > 1, o);
             const plainBest = best === "plain";
             return [
+              ...(fetchBefore.get(at) ?? []),
               <li key={`${o.source}-${country}`} data-r={pinned ? undefined : at - pins.length} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className="pb-row flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1 - pins.length}</span>
                 <div className="pb-info min-w-0 flex-1">
@@ -328,6 +339,7 @@ export function PriceBoardView({
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
             ];
           })}
+          {fetchBefore.get(ordered.length)}
         </ol>
         <RowFoldLine />
         </RowFoldBoard>
@@ -431,10 +443,10 @@ function fetchRowLis(f: BoardModel["fetch"], o: { country: Country; page: string
         {over > 0 ? <span className="num block text-xs text-slate-500">+{over}% vs cheapest</span> : null}
       </span>
       <CartAddButton href={href} productUrl={r.url} storeName="Fetch TCG" title={o.title ?? o.slug ?? "Item"} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[o.country].currency} image={o.image ?? null} className="pb-cart text-slate-300" />
-      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_pinned" className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
         View on Fetch TCG →
       </a>
-      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface="board_pinned" className="btn-ghost shrink-0 px-3 sm:hidden" aria-label="View on Fetch TCG">
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-ghost shrink-0 px-3 sm:hidden" aria-label="View on Fetch TCG">
         →
       </a>
     </li>
