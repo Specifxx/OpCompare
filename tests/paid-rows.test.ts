@@ -13,16 +13,17 @@ test("Amazon draws a row only with a real price", () => {
   assert.doesNotMatch(read("SealedQuickView.tsx"), /data-amazon-row/);
 });
 
-test("Fetch TCG is a paid row now (owner, 2026-12-14): pinned under the last pin, Ad tag, referral link, never Cheapest", () => {
+test("Fetch TCG is a paid row (owner, 2026-12-14), unpinned until it earns (2026-12-16, FETCH_PINNED): Ad tag, referral link, never Cheapest", () => {
   const s = read("PriceBoardView.tsx");
   const m = s.match(/function fetchRowLis[\s\S]*$/);
   assert.ok(m);
   assert.match(m[0], />Ad</);
   assert.match(m[0], /affiliateUrl\(r\.url, "fetchtcg"/);
-  assert.match(m[0], /data-surface="board_pinned"/);
+  assert.match(m[0], /FETCH_PINNED \? "board_pinned" : "board_row"/);
   assert.doesNotMatch(m[0], /BestPriceTag|>Cheapest</);
   assert.match(s, /o === pins\[pins\.length - 1\] \? fetchLis : \[\]/);
+  assert.match(s, /fetchBefore\.get\(at\)/);
   const q = read("QuickView.tsx");
-  assert.match(q, /tcgSlot,\n[\s\S]{0,200}\.\.\.fetchHere\.map/);
+  assert.match(q, /tcgSlot,\n[\s\S]{0,200}FETCH_PINNED \? fetchHere\.map\(fetchLi\)/);
   assert.match(q, /affiliateUrl\(r\.url, "fetchtcg"/);
 });

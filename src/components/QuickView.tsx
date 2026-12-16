@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { sendCardView } from "@/lib/card-views";
 import { COUNTRIES } from "@/lib/country";
-import { affiliateUrl, ebayAffiliateUrl, ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
+import { FETCH_PINNED, affiliateUrl, ebayAffiliateUrl, ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { StoreCodeChip } from "./StoreCodeChip";
@@ -375,11 +375,7 @@ export function QuickView({
                     const ebaySlot = ebayIdx >= 0 ? (ebayIdx < pinnedN ? renderRow(m.rows[ebayIdx], ebayIdx) : null) : ebayStale ? staleRow(ebayStale) : ebaySearchRow;
                     const tcgSlot = tcgIdx >= 0 ? (tcgIdx < pinnedN ? renderRow(m.rows[tcgIdx], tcgIdx) : null) : tcgExtraRow ?? (tcgStale ? staleRow(tcgStale) : null);
                     const otherStale = (m.stale ?? []).filter((r) => !r.ebay && r.source !== "tcgplayer");
-                    return [
-                      ebaySlot,
-                      tcgSlot,
-                      // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
-                      ...fetchHere.map((r) => { const fhref = affiliateUrl(r.url, "fetchtcg", "/card"); return (
+                    const fetchLi = (r: (typeof fetchHere)[number]) => { const fhref = affiliateUrl(r.url, "fetchtcg", "/card"); return (
                       <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="flex items-center gap-1.5"><span className="truncate text-sm font-semibold text-white">Fetch TCG</span><span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Ad</span></p>
@@ -391,13 +387,22 @@ export function QuickView({
                         <span className="num shrink-0 text-sm font-bold text-white">{money(r.priceCents, country)}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                           <CartAddButton href={fhref} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={fhref} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                          <a href={fhref} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface={FETCH_PINNED ? "quickview_pinned" : "quickview"} className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
                             View on Fetch TCG →
                           </a>
                         </div>
                       </li>
-                    ); }),
-                      ...m.rows.map((r, i) => (i < pinnedN ? null : renderRow(r, i))),
+                    ); };
+                    // Unpinned (FETCH_PINNED false, owner 2026-12-16): each Fetch row goes before the first store row that costs more.
+                    const fetchAt = (i: number) => (FETCH_PINNED || i < pinnedN ? [] : fetchHere.filter((f) => m.rows.findIndex((x, j) => j >= pinnedN && x.priceCents > f.priceCents) === i).map(fetchLi));
+                    const fetchEnd = FETCH_PINNED ? [] : fetchHere.filter((f) => !m.rows.some((x, j) => j >= pinnedN && x.priceCents > f.priceCents)).map(fetchLi);
+                    return [
+                      ebaySlot,
+                      tcgSlot,
+                      // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
+                      ...(FETCH_PINNED ? fetchHere.map(fetchLi) : []),
+                      ...m.rows.flatMap((r, i) => [...fetchAt(i), i < pinnedN ? null : renderRow(r, i)]),
+                      ...fetchEnd,
                       ...otherStale.map((r) => staleRow(r)),
                     ];
                   })()}
