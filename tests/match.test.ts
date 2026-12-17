@@ -25,6 +25,8 @@ import {
   plausibleSealedPrice,
   plausibleSinglePrice,
   sealedPriceFloors,
+  underpricedSealed,
+  isForeignHandle,
   setCodesIn,
   skuCardNumber,
   type PrintingRef,
@@ -936,4 +938,53 @@ test("an unpriced Display, box or case cannot cost less than what it holds (Ninp
     { id: 12, kind: "Display Case", marketUsd: null, setKey: "P|Promo" },
   ]);
   assert.equal(promo.size, 0);
+});
+
+test("wrong cheapest OP-18 / OP-16 boxes (Reddit batch, 2026-12-17): Japanese, other set, loyalty box, peers", async () => {
+    const op: SealedRef[] = [
+    { id: 200, name: "The Dominance of God Booster Box", kind: "Booster Box", setCode: "OP18", setName: "The Dominance of God" },
+    { id: 201, name: "The World's Strongest Warriors Booster Box", kind: "Booster Box", setCode: "OP17", setName: "The World's Strongest Warriors" },
+    { id: 202, name: "The Time of Battle Booster Box", kind: "Booster Box", setCode: "OP16", setName: "The Time of Battle" },
+  ];
+  const s = (t: string) => {
+    const r = matchSealedTitle(t, op);
+    return "id" in r ? r.id : r.miss;
+  };
+  // Smoke and Mirrors: OP-17's name, OP-18's code, Bandai's "J" for Japanese.
+  assert.equal(s("One Piece TCG: The World's Strongest Warriors [OP-18 J] Booster Box"), "foreign");
+  assert.equal(s("One Piece TCG: The World's Strongest Warriors OP-18 Booster Box"), "set-conflict");
+  assert.equal(s("One Piece OP18J Booster Box"), "foreign");
+  assert.equal(s("One Piece The Dominance of God Display japanisch"), "foreign");
+  assert.equal(s("OP-16 Booster Box One Piece The Time of Battle Japones"), "foreign");
+  assert.equal(s("OP16 The Time of Battle Booster Box Japans"), "foreign");
+  assert.equal(s("Display La Domination de Dieu OP18 JP"), "foreign");
+  assert.equal(s("OP16 Loyalty Box"), "not-sealed");
+  // Still matched: the English box, and a box "Case Fresh".
+  assert.equal(s("One Piece Card Game OP-18 The Dominance of God Booster Box"), 200);
+  assert.equal(s("One Piece OP-18 Booster Box"), 200);
+  assert.equal(s("One Piece Card Game: The Time of Battle (OP-16) Booster Box"), 202);
+  // The handle keeps the language a title dropped.
+  assert.equal(isForeignHandle("one-piece-tcg-the-worlds-strongest-warriors-op-18-j-booster-box"), true);
+  assert.equal(isForeignHandle("one-piece-the-dominance-of-god-display-japanisch"), true);
+  assert.equal(isForeignHandle("deck-one-piece-st34-fr"), true);
+  assert.equal(isForeignHandle("one-piece-card-game-op-18-the-dominance-of-god-booster-box-24-packs"), false);
+  assert.equal(isForeignHandle("st-32-starter-deck-roronoa-zoro-deck-de-demarrage-vert-eng"), false);
+  assert.equal(isForeignHandle("free-shipping-op-18-booster-box"), false);
+  assert.deepEqual(
+    matchStoreProduct("One Piece TCG OP-18 Booster Box", [], { cards: real, names: buildNameIndex([]), dons: DONS, sealed: op }, { handle: "one-piece-op-18-booster-box-japanisch" }),
+    { miss: "foreign" },
+  );
+
+  // Peers: a box under 65% of the other sellers' median is dropped; a fair price and eBay are not touched.
+  const o = (id: string, source: string, priceCents: number, market = "US") => ({ id, productId: 200, market, source, priceCents, inStock: true });
+  const rows = [
+    o("smoke", "store:smoke", 9499), o("ce", "store:ce", 11499), o("wulf", "store:wulf", 16499),
+    o("a", "store:a", 17499), o("b", "store:b", 18499), o("c", "store:c", 19999), o("tcg", "tcgplayer", 17994), o("eb", "ebay", 9000),
+    o("eu1", "store:eu1", 9999, "EU"), o("eu2", "store:eu2", 16990, "EU"), o("eu3", "store:eu3", 17000, "EU"),
+  ];
+  assert.deepEqual([...underpricedSealed(rows, () => "Booster Box")].sort(), ["ce", "smoke"]);
+  // Fewer than three others to judge by: nothing dropped.
+  assert.equal(underpricedSealed(rows.filter((r) => r.market === "EU"), () => "Booster Box").size, 0);
+  // A pack is judged at half the median: 60% stays.
+  assert.equal(underpricedSealed([o("p", "store:p", 600), o("q", "store:q", 1000), o("r", "store:r", 1000), o("t", "store:t", 1000)], () => "Booster Pack").size, 0);
 });

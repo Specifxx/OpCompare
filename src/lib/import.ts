@@ -42,6 +42,7 @@ import {
   matchStoreProduct,
   plausibleSealedPrice,
   sealedPriceFloors,
+  underpricedSealed,
   skuCardNumber,
   plausibleSinglePrice,
   type SealedRef,
@@ -427,6 +428,17 @@ export async function aggregate(log: Log): Promise<void> {
   const known = STORES.map((s) => `store:${s.key}`);
   const removed = await pub.offer.deleteMany({ where: { source: { startsWith: "store:", notIn: known } } });
   if (removed.count) log(`Removed ${removed.count} offers from stores no longer in the registry`);
+  // A sealed store row far under every other seller in its market is a wrong product (lib/match.ts underpricedSealed).
+  const sealedKinds = new Map((await pub.sealed.findMany({ select: { id: true, kind: true } })).map((s) => [s.id, s.kind] as const));
+  const sealedOffers = await pub.offer.findMany({
+    where: { productId: { in: [...sealedKinds.keys()] }, inStock: true, updatedAt: { gt: new Date(Date.now() - STALE_HOURS * 3600_000) } },
+    select: { id: true, productId: true, market: true, source: true, priceCents: true, inStock: true },
+  });
+  const under = underpricedSealed(sealedOffers, (id) => sealedKinds.get(id));
+  if (under.size) {
+    await pub.offer.deleteMany({ where: { id: { in: [...under] } } });
+    log(`Dropped ${under.size} sealed store rows priced far under every other seller in their market`);
+  }
   for (const table of ["Card", "Sealed"]) {
     const reset = MARKETS.map((m) => `"low${m}" = NULL, "stores${m}" = 0`).join(", ");
     await pub.$executeRawUnsafe(`UPDATE "${table}" SET ${reset}`);

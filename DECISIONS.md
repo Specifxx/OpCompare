@@ -6082,3 +6082,19 @@ the HTML (one tree for both arms, folded by CSS on `<html data-f1>` set before t
 Counted through ONE event, `op_f1` {k: "<arm>:<stage>"}, each stage once a visit: seen (a foldable list was drawn), open, paid, buy
 (paid/buy only after seen). RiftCompare's reader line op-f1; sequential looks from 21 Dec. Win = more paid clickers per visitor who saw
 a list, with buy clickers not down more than the bar. The same test runs on DexCompare and MTG Compare (xp f1) and RiftCompare.
+
+## 2026-12-17 — Wrong cheapest sealed: Japanese and French editions, other sets, peer guard
+
+The Reddit batch found OP-18's box at US$94.99 (Smoke and Mirrors, "The World's Strongest Warriors OP-18 J": a Japanese box under
+OP-17's name) and OP-16's at US$100 (Galactic Gamez's "OP16 Loyalty Box") as the cheapest English box, against US$165+ everywhere
+else. Across the 17 Dec snapshot, 74 sealed rows and 1,080 single rows were another language: stores in Europe write it in their own
+words ("japanisch", "japones", "japans", "japonaise", a trailing "fr") and often only in the handle.
+
+- `FOREIGN_LANG_MORE` (`lib/match.ts`) adds those words and Bandai's "J" after a set code ("OP-18 J", "OP18J", "[J]"); `isForeign`
+  reads both. `matchStoreProduct` also reads the store's handle (`isForeignHandle`), as it already did for graded and event words.
+- A sealed title that says one set's code and another set's whole name is refused ("set-conflict").
+- "Loyalty", "mystery", "brick only", "cards only", "no box" are not a sealed product; "full art" is a single.
+- `underpricedSealed`, run in `aggregate()`: a store row under 65% of the median of the other in-stock sellers in its market (stores
+  and TCGplayer, never eBay) for a box, case or display, 50% for anything else, is deleted once there are three others to judge by.
+  The Japanese boxes sold under their own translated names ("Fist of God Speed", "Bonds of Master and Disciple", "God Rule") have no
+  language word to read; this is what catches them (29 rows on the 17 Dec snapshot). It only refuses.
