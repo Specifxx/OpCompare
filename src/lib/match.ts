@@ -23,8 +23,24 @@ export const FOREIGN_LANG =
 const NOT_A_RAW_SINGLE =
   /\b(psa|bgs|cgc|beckett|sgc|graded|slab(bed)?|gem mint|live break|serialized|serialised|lot of|playset|proxy|proxies|custom|replica|sticker|sleeves?|playmat|binder(?!\s+set)|figure|pop!|ace grading)\b|\b(?:tag|ags)\s?(?:10|[1-9](?:\.5)?)\b|\b\d{1,4}\/\d{2,4}\b(?!\s*cards)|\bx\s?[2-9]\b|\b[2-9]\s?x\b/i;
 
+/**
+ * Language words the stores of mainland Europe and South America write for a
+ * Japanese, French or Chinese edition ("Display japanisch", "Booster Box Japones",
+ * "Boîte japonaise", "-japans", "Version Française", "st34-fr"), and Bandai's own
+ * "J" after the set code ("OP-18 J Booster Box", "OP18J", "[J]"). Unread, a
+ * Japanese OP-18 box at Smoke and Mirrors (US$94.99) and Misticards' "Display
+ * japanisch" were the cheapest English OP-18 box (2026-12-17).
+ */
+export const FOREIGN_LANG_MORE =
+  /\b(japanisch|japonais(?:e)?|japon[eé]s|japon[eê]s|japans|japanse|giapponese|japon|chinesisch|chinois|koreanisch|cor[eé]en|fr|vf|fran[cç]aise|franz[oö]sisch)\b|\b(?:OP|EB|PRB|ST)[-\s]?\d{2}[-\s]?J\b|[\[(]\s*(?:J|JP|JPN|JAP)\s*[\])]/i;
+
 export function isForeign(title: string): boolean {
-  return FOREIGN_LANG.test(title);
+  return FOREIGN_LANG.test(title) || FOREIGN_LANG_MORE.test(title);
+}
+
+/** A store's URL handle read as words ("one-piece-op-16-booster-box-japanisch" → "... japanisch"). */
+export function isForeignHandle(handle: string | null | undefined): boolean {
+  return handle != null && isForeign(handle.replace(/[-_+.]+/g, " "));
 }
 
 const FOREIGN_TAG = /^(?:japanese|japan|jp|jpn|chinese|simplified chinese|traditional chinese|korean|korea|thai|french|german|italian|spanish|portuguese)$/i;
@@ -753,7 +769,7 @@ export function sealedKindOfTitle(title: string): SealedKind | null {
   // Products we do not match from store titles (their names vary too much to
   // tell apart safely), and singles that name the product they came from.
   // A "Dash Pack" single ("Nami (Dash Pack) [Adventure on Kami's Island]") is not a booster pack.
-  if (/illustration box|tin pack|gift collection|premium card collection|devil fruits|dash pack|don!!|\bdon card\b|alternate art|parallel|\bmanga\b|\bleader\b|\[sp\]|\(sp\)/.test(t)) return null;
+  if (/illustration box|tin pack|gift collection|premium card collection|devil fruits|dash pack|don!!|\bdon card\b|alternate art|full art|parallel|\bmanga\b|\bleader\b|\[sp\]|\(sp\)/.test(t)) return null;
   const deck = /starter deck|ultra deck|deck set|\bst-?\d{2}\b/.test(t);
   const dbl = /double pack/.test(t);
   // A case is said in so many words ("Booster Box Case", "Booster Case (12
@@ -771,7 +787,9 @@ export function sealedKindOfTitle(title: string): SealedKind | null {
   return null;
 }
 
-const NOT_SEALED_PRODUCT = /\b(empty|opened|open box|damaged|dented|live break|storage box|deck box|sleeves?|playmat|binder|card case|toploader|acrylic|protector|magnetic|lot of|bundle of|\d+\s?x\b|x\s?\d+\b)\b/i;
+// "Loyalty Box" (a shop's own reward bundle, Galactic Gamez's "OP16 Loyalty Box" at
+// US$100 against a US$186 box), "brick only" (a deck's cards without its box).
+const NOT_SEALED_PRODUCT = /\b(empty|opened|open box|damaged|dented|live break|loyalty|mystery|brick only|cards only|no box|storage box|deck box|sleeves?|playmat|binder|card case|toploader|acrylic|protector|magnetic|lot of|bundle of|\d+\s?x\b|x\s?\d+\b)\b/i;
 
 // "starter deck 24" (BeachesTCG): a deck's number said after "starter deck",
 // and not a count ("Starter Deck 2-Pack", "2x").
@@ -819,6 +837,13 @@ export function matchSealedTitle(title: string, sealed: SealedRef[]): { id: numb
   // "Super Pre-Release Starter Deck 1" is not Starter Deck 1.
   if (/pre[\s-]?release/.test(lower)) cands = cands.filter((s) => /pre[\s-]?release/i.test(`${s.name} ${s.setName ?? ""}`));
   if (!cands.length) return { miss: "no-product" };
+  // A title that says one set's code and ANOTHER set's whole name is not safe:
+  // "The World's Strongest Warriors OP-18 J Booster Box" (OP-17's name, OP-18's
+  // code, a Japanese box) was priced as the English OP-18 box (2026-12-17).
+  if (codes.length && longestName > 0) {
+    const named = sealed.filter((s) => nameIn(s)?.length === longestName).map((s) => squash(s.setName ?? ""));
+    if (!cands.some((c) => named.includes(squash(c.setName ?? "")))) return { miss: "set-conflict" };
+  }
   if (cands.length > 1) {
     // Romance Dawn's two box waves, and similar: only a title that says which.
     const wave = /wave\s*1|blue/.test(lower) ? "wave 1" : /wave\s*2|white/.test(lower) ? "wave 2" : null;
@@ -827,6 +852,50 @@ export function matchSealedTitle(title: string, sealed: SealedRef[]): { id: numb
   return cands.length === 1 ? { id: cands[0].id } : { miss: "ambiguous" };
 }
 
+
+// ── Sealed peer guard ────────────────────────────────────────────────────────
+
+/** High-value, tightly priced sealed kinds: a store far under its peers here is a wrong product. */
+const TIGHT_KINDS = new Set(["Booster Box", "Booster Case", "Display", "Display Case"]);
+
+export interface PeerOffer {
+  id: string;
+  productId: number;
+  market: string;
+  source: string;
+  priceCents: number;
+  inStock: boolean;
+}
+
+/**
+ * Store rows of a sealed product priced far under every other seller in the same
+ * market: a Japanese box, a pack, a shop's own "loyalty box" or another set
+ * matched to the product more often than a real deal (OP-18's box at US$94.99
+ * and OP-16's at US$100 against US$165+ everywhere else, 2026-12-17). A store row
+ * under 65% of the median of the other in-stock sellers (stores and TCGplayer,
+ * never eBay) for a box, case or display, or under 50% for anything else, is
+ * dropped, once there are three other sellers to judge by. Only refuses. Pure.
+ */
+export function underpricedSealed(offers: PeerOffer[], kindOf: (productId: number) => string | null | undefined): Set<string> {
+  const groups = new Map<string, PeerOffer[]>();
+  for (const o of offers) {
+    if (!o.inStock || o.source.startsWith("ebay")) continue;
+    const k = `${o.productId}|${o.market}`;
+    groups.set(k, [...(groups.get(k) ?? []), o]);
+  }
+  const drop = new Set<string>();
+  for (const rows of groups.values()) {
+    if (rows.length < 4) continue;
+    const ratio = TIGHT_KINDS.has(kindOf(rows[0].productId) ?? "") ? 0.65 : 0.5;
+    for (const o of rows) {
+      if (!o.source.startsWith("store:")) continue;
+      const peers = rows.filter((r) => r !== o).map((r) => r.priceCents).sort((a, b) => a - b);
+      const mid = peers.length % 2 ? peers[(peers.length - 1) / 2] : (peers[peers.length / 2 - 1] + peers[peers.length / 2]) / 2;
+      if (o.priceCents < mid * ratio) drop.add(o.id);
+    }
+  }
+  return drop;
+}
 
 // ── One store product ────────────────────────────────────────────────────────
 
@@ -884,6 +953,8 @@ export function matchStoreProduct(
   meta: { tags?: string[] | string | null; productType?: string | null; sealedOnly?: boolean; handle?: string | null } = {},
 ): { id: number; path: StoreMatchPath } | { miss: string } {
   if (foreignByTags(meta.tags, meta.productType)) return { miss: "foreign" };
+  // A store's handle keeps the language when its title drops it ("…-op-18-j-booster-box").
+  if (isForeignHandle(meta.handle)) return { miss: "foreign" };
   if (gradedByListing(meta.handle, meta.tags, meta.productType)) return { miss: "graded" };
   // The handle too: a shop can keep the day and time only there ("...-event-samedi-19-decembre-a-16h").
   if (isEventListing(title, meta.productType) || (meta.handle && isFrenchEventWords(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
