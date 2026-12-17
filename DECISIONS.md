@@ -6058,6 +6058,14 @@ to 16 Jan 2027. Each browser gets TCGplayer (the side rails' sealed products, Im
 search per product, EPN `takeover_<market>`), 50/50, kept. The smart-ads test (14 Dec-10 Jan) now runs under it in both arms.
 Event `takeover` {k, v: "<arm>:<device>:k1…"}. Off: `SITE_TAKEOVER_ON = false`; CORE_QUIET also stops it (left off).
 
+## 2026-12-17: link-or-leave retired; L'Atelier TCG back on
+
+Owner, 17 Dec: "take your recommendation ... fix it based on what actually works now". The rule that a store listed on request
+must link back or be removed is over: store links sent about 21 visitors in 30 days across our sites, and a link required in
+exchange for a listing is a link scheme in Google's spam policies. #413 is reverted: L'Atelier TCG is listed again (sealed only)
+and /stores/ateliertcg is its page again. Stores are now asked for an affiliate code, a shopper discount code, a post to their
+followers and Spotlight; a link is welcome, never a condition.
+
 ## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
 
 The owner (17 Dec): "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... if we aren't achieving that ... we're
