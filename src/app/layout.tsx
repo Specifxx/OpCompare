@@ -49,6 +49,7 @@ import { OG_BASE } from "@/lib/og/meta";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { BuyBtnArm } from "@/components/BuyBtnArm";
 import { ImageRescue } from "@/components/ImageRescue";
+import { PartnerRef } from "@/components/PartnerRef";
 
 // RiftCompare's font block, verbatim (wave 2, 2026-10-03; owner: "the font and
 // everything needs to be the same"). Headings — Archivo (since 2026-11-14,
@@ -163,6 +164,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleAnalytics />
       </head>
       <body className="min-h-screen bg-ink-950">
+        <PartnerRef />
         {/* Skip link: lets keyboard/AT users bypass the navbar and jump straight
             to content. Visually hidden until focused (WCAG 2.4.1 Level A). */}
         <a
