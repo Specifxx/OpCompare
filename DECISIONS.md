@@ -6065,3 +6065,20 @@ must link back or be removed is over: store links sent about 21 visitors in 30 d
 exchange for a listing is a link scheme in Google's spam policies. #413 is reverted: L'Atelier TCG is listed again (sealed only)
 and /stores/ateliertcg is its page again. Stores are now asked for an affiliate code, a shopper discount code, a post to their
 followers and Spotlight; a link is welcome, never a condition.
+
+## 2026-12-17 — f1: paid rows first, the cheapest store, then "Compare N more stores" (A/B)
+
+The owner (17 Dec): "we want ... 80% of the buy clicks to be on eBay or TCG Player or Amazon ... if we aren't achieving that ... we're
+giving the other ones too much room". 3-16 Dec (Vercel buy_click) only 257 of OP Compare's 1,260 buy clicks (20%) reached a paying row;
+the unpaid ones came from the card quick view's store rows (489), the sealed quick view's (263) and the card page board (217).
+
+Test f1 (`lib/fold-test.ts`, `components/F1Fold.tsx`), 18 Dec 2026 to 1 Jan 2027, 50/50 per browser (localStorage `f1-arm`, its own coin,
+independent of the smart ad test's `oc-ads`, so the two cross evenly). Arm "fold": the card quick view, the sealed quick view and the
+card page's board show the paid rows (eBay, TCGplayer, Fetch while pinned), then the FIRST store (the cheapest open one: its price,
+badge and button untouched; the cheapest price is never hidden), then "Compare N more stores", which opens the rest in place (the
+board's filter bar and "Show all" line open with it). Arm "off": today. Nothing is re-ranked, renamed or restyled; every row stays in
+the HTML (one tree for both arms, folded by CSS on `<html data-f1>` set before the first paint, so no layout shift).
+
+Counted through ONE event, `op_f1` {k: "<arm>:<stage>"}, each stage once a visit: seen (a foldable list was drawn), open, paid, buy
+(paid/buy only after seen). RiftCompare's reader line op-f1; sequential looks from 21 Dec. Win = more paid clickers per visitor who saw
+a list, with buy clickers not down more than the bar. The same test runs on DexCompare and MTG Compare (xp f1) and RiftCompare.

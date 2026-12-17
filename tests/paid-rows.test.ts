@@ -24,6 +24,6 @@ test("Fetch TCG is a paid row (owner, 2026-12-14), unpinned until it earns (2026
   assert.match(s, /o === pins\[pins\.length - 1\] \? fetchLis : \[\]/);
   assert.match(s, /fetchBefore\.get\(at\)/);
   const q = read("QuickView.tsx");
-  assert.match(q, /tcgSlot,\n[\s\S]{0,200}FETCH_PINNED \? fetchHere\.map\(fetchLi\)/);
+  assert.match(q, /tcgSlot, \.\.\.\(FETCH_PINNED \? fetchHere\.map\(fetchLi\)/);
   assert.match(q, /affiliateUrl\(r\.url, "fetchtcg"/);
 });

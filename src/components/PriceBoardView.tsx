@@ -15,6 +15,7 @@ import { CartAddButton } from "./cart/CartAddButton";
 import { ReportPriceButton } from "./ReportPriceButton";
 import { TcgSaleChip } from "@/components/TcgSaleChip";
 import { RowFoldBoard, RowFoldLine, RowFoldTools } from "./RowFoldBoard";
+import { F1BoardMore } from "./F1Fold";
 import { openRange } from "@/lib/row-filter";
 
 // The price comparison (RiftCompare's card-page board): every open offer in one
@@ -125,7 +126,7 @@ export function PriceBoardView({
 
   return (
     <>
-    <section id={id} className="card-surface scroll-mt-20 overflow-hidden" aria-label={title}>
+    <section id={id} data-f1-box="" className="card-surface scroll-mt-20 overflow-hidden" aria-label={title}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-800 px-4 py-3 sm:px-5">
         <h2 className="text-lg text-white">
           {title} <span className="font-sans text-sm font-normal text-slate-400">({open.length}) · {c.place}</span>
@@ -279,7 +280,7 @@ export function PriceBoardView({
             const plainBest = best === "plain";
             return [
               ...(fetchBefore.get(at) ?? []),
-              <li key={`${o.source}-${country}`} data-r={pinned ? undefined : at - pins.length} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className="pb-row flex items-center gap-3 px-4 py-3 sm:px-5">
+              <li key={`${o.source}-${country}`} data-r={pinned ? undefined : at - pins.length} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className={`pb-row flex items-center gap-3 px-4 py-3 sm:px-5${!pinned && at > pins.length ? " f1-rest" : ""}`}>
                 <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1 - pins.length}</span>
                 <div className="pb-info min-w-0 flex-1">
                   <p className="pb-name flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -334,6 +335,8 @@ export function PriceBoardView({
                   →
                 </a>
               </li>,
+              // f1 (lib/fold-test.ts): the fold arm shows the paid rows and this first store, the rest behind "Compare N more stores".
+              !pinned && at === pins.length && stores.length > 1 ? <F1BoardMore key="f1-more" others={stores.length - 1} /> : null,
               o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
               ...(o === pins[pins.length - 1] ? fetchLis : []),
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,

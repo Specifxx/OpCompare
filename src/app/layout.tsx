@@ -1,4 +1,5 @@
 import { SMART_ADS_BOOT } from "@/lib/smart-ads";
+import { F1_BOOT } from "@/lib/fold-test";
 import { SmartAdsBeacon } from "@/components/SmartAds";
 import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
@@ -157,6 +158,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }} />
         {/* The smart ad test (lib/smart-ads.ts, 14 Dec 2026 to 10 Jan 2027): the visitor's arm on <html data-oa>, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: SMART_ADS_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: F1_BOOT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>

@@ -25,6 +25,7 @@ import { ShareButton } from "./ShareButton";
 import { PriceDropAlertCta } from "./PriceDropAlertCta";
 import { AddToCollectionButton } from "./AddToCollectionButton";
 import { LastKnownPrice } from "./LastKnownPrice";
+import { F1FoldRows } from "./F1Fold";
 
 // The QuickView panel (RiftCompare's QuickViewModal, adapted): art and the
 // "Open full page" link on the left; on the right the printing, the visitor's
@@ -396,15 +397,22 @@ export function QuickView({
                     // Unpinned (FETCH_PINNED false, owner 2026-12-16): each Fetch row goes before the first store row that costs more.
                     const fetchAt = (i: number) => (FETCH_PINNED || i < pinnedN ? [] : fetchHere.filter((f) => m.rows.findIndex((x, j) => j >= pinnedN && x.priceCents > f.priceCents) === i).map(fetchLi));
                     const fetchEnd = FETCH_PINNED ? [] : fetchHere.filter((f) => !m.rows.some((x, j) => j >= pinnedN && x.priceCents > f.priceCents)).map(fetchLi);
-                    return [
-                      ebaySlot,
-                      tcgSlot,
-                      // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
-                      ...(FETCH_PINNED ? fetchHere.map(fetchLi) : []),
-                      ...m.rows.flatMap((r, i) => [...fetchAt(i), i < pinnedN ? null : renderRow(r, i)]),
-                      ...fetchEnd,
-                      ...otherStale.map((r) => staleRow(r)),
-                    ];
+                    // f1 (lib/fold-test.ts): the paid rows and the first store always show; in the fold arm the rest waits behind
+                    // "Compare N more stores". The cheapest store is the first unpinned row (m.rows keeps the stores in price order).
+                    const paidHead = [ebaySlot, tcgSlot, ...(FETCH_PINNED ? fetchHere.map(fetchLi) : [])].filter(Boolean);
+                    const storeNodes = [...m.rows.flatMap((r, i) => [...fetchAt(i), i < pinnedN ? null : renderRow(r, i)]), ...fetchEnd].filter(Boolean);
+                    return (
+                      <F1FoldRows
+                        rows={[
+                          ...paidHead,
+                          // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
+                          ...storeNodes,
+                          ...otherStale.map((r) => staleRow(r)),
+                        ]}
+                        keep={paidHead.length + 1}
+                        others={Math.max(0, storeNodes.length - 1)}
+                      />
+                    );
                   })()}
                 </ol>
                 {m.count > m.rows.length ? (
