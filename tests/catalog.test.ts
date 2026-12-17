@@ -41,6 +41,10 @@ test("set kinds from TCGplayer group codes", () => {
 
 test("set names and slugs read the way players write them", () => {
   assert.equal(setDisplayName({ name: "ST-01: Starter Deck 1 Straw Hat Crew" }), "Starter Deck 1: Straw Hat Crew");
+  // From OP17 TCGplayer drops the hyphen; the name must not repeat the code, and the URL stays as it was.
+  assert.equal(setDisplayName({ name: "OP19: Come In, World" }), "Come In, World");
+  assert.equal(setSlug({ name: "OP19: Come In, World", abbreviation: "OP19", groupId: 1 }), "op19-op19-come-in-world");
+  assert.equal(setDisplayName({ name: "OP-16: The Time of Battle" }), "The Time of Battle");
   assert.equal(setSlug({ name: "Romance Dawn", abbreviation: "OP01", groupId: 3188 }), "op01-romance-dawn");
 });
 

@@ -38,6 +38,9 @@ export function isForeign(title: string): boolean {
   return FOREIGN_LANG.test(title) || FOREIGN_LANG_MORE.test(title);
 }
 
+/** A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)"). */
+const SAYS_ENGLISH = /\b(english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk)\b|[([]\s*(?:en|eng)\s*[)\]]/i;
+
 /** A store's URL handle read as words ("one-piece-op-16-booster-box-japanisch" → "... japanisch"). */
 export function isForeignHandle(handle: string | null | undefined): boolean {
   return handle != null && isForeign(handle.replace(/[-_+.]+/g, " "));
@@ -963,7 +966,8 @@ export function matchStoreProduct(
 ): { id: number; path: StoreMatchPath } | { miss: string } {
   if (foreignByTags(meta.tags, meta.productType)) return { miss: "foreign" };
   // A store's handle keeps the language when its title drops it ("…-op-18-j-booster-box").
-  if (isForeignHandle(meta.handle)) return { miss: "foreign" };
+  // Unless the title itself says English (a German shop's "(Englisch)" listing copied from its German one).
+  if (!SAYS_ENGLISH.test(title) && isForeignHandle(meta.handle)) return { miss: "foreign" };
   if (gradedByListing(meta.handle, meta.tags, meta.productType)) return { miss: "graded" };
   // The handle too: a shop can keep the day and time only there ("...-event-samedi-19-decembre-a-16h").
   if (isEventListing(title, meta.productType) || (meta.handle && isFrenchEventWords(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
