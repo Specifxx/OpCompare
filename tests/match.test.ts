@@ -974,6 +974,11 @@ test("wrong cheapest OP-18 / OP-16 boxes (Reddit batch, 2026-12-17): Japanese, o
     matchStoreProduct("One Piece TCG OP-18 Booster Box", [], { cards: real, names: buildNameIndex([]), dons: DONS, sealed: op }, { handle: "one-piece-op-18-booster-box-japanisch" }),
     { miss: "foreign" },
   );
+  // A title that says English outranks a handle copied from the shop's German listing.
+  assert.deepEqual(
+    matchStoreProduct("One Piece OP-18 Booster Box (Englisch)", [], { cards: real, names: buildNameIndex([]), dons: DONS, sealed: op }, { handle: "one-piece-op-18-booster-box-japanisch" }),
+    { id: 200, path: "sealed" },
+  );
 
   // Peers: a box under 65% of the other sellers' median is dropped; a fair price and eBay are not touched.
   const o = (id: string, source: string, priceCents: number, market = "US") => ({ id, productId: 200, market, source, priceCents, inStock: true });
