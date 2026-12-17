@@ -58,11 +58,31 @@ const CTA_BTN = "btn-primary w-full py-3.5 text-center text-base leading-tight";
 // instead of under the page. Shown when `passes` is set (checkout open, not a member); ?tab=passes opens it.
 type Tab = Interval | "passes";
 
-export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: boolean; passes?: { signedIn: boolean } | null }) {
-  const [tab, setTab] = useState<Tab>("month");
+// A MEMBER STILL SEES THE PLANS (owner, 2026-12-17: "we should still have the prices and page home despite saying you're
+// premium so people have the option to change plans etc"). The member view repeats these cards under the membership card with
+// `member` set: the plan they pay is marked "Your current plan" (and its billing tab opens first), every other plan points to
+// the membership card's in-place switches (SubscriptionActions: upgrade, downgrade, annual), never to a second checkout.
+// A pass holder is the exception checkout itself makes (api/premium/checkout): they keep the ordinary buttons and passes.
+export type MemberPlan = { tier: Tier; interval: Interval | null; onPass: boolean };
+
+export function PricingCards({
+  checkoutOpen,
+  passes = null,
+  member = null,
+}: {
+  checkoutOpen: boolean;
+  passes?: { signedIn: boolean } | null;
+  member?: MemberPlan | null;
+}) {
+  const [tab, setTab] = useState<Tab>(member?.interval ?? "month");
   const cycle: Interval = tab === "year" ? "year" : "month";
   const save = annualSavingPct("premium");
 
+  // The member's subscription arrives after the first render: open its billing tab once it does.
+  const memberInterval = member?.interval ?? null;
+  useEffect(() => {
+    if (memberInterval) setTab(memberInterval);
+  }, [memberInterval]);
   // Old links: /premium?go=plus-year → the start step.
   useEffect(() => {
     if (passes && new URLSearchParams(window.location.search).get("tab") === "passes") setTab("passes");
@@ -74,7 +94,8 @@ export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: bo
 
   return (
     <div>
-      {checkoutOpen && <PriceRiseNote className="mx-auto mb-3 max-w-md" />}
+      {/* Nobody already paying is re-priced, so a subscriber never sees the lock-in note; a pass holder (who may subscribe) does. */}
+      {checkoutOpen && (!member || member.onPass) && <PriceRiseNote className="mx-auto mb-3 max-w-md" />}
       <div role="tablist" aria-label="Billing cycle" className="mx-auto flex max-w-md items-stretch gap-1 rounded-xl border border-ink-700 bg-ink-900/70 p-1">
         {INTERVALS.map((iv) => (
           <button
@@ -88,6 +109,11 @@ export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: bo
             }`}
           >
             <span className="whitespace-nowrap">{iv === "month" ? "Monthly" : "Annual"}</span>
+            {member && !member.onPass && member.interval === iv && (
+              <span className="rounded-full bg-gold/15 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-gold" data-your-plan>
+                Yours
+              </span>
+            )}
             {iv === "year" && save > 0 && <span className="rounded-full bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-400">−{save}%</span>}
           </button>
         ))}
@@ -115,8 +141,8 @@ export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: bo
       ) : (
         <>
           <div className="mx-auto mt-3 grid max-w-3xl grid-cols-2 gap-2.5 sm:gap-4">
-            <PaidTierCard tier="plus" tagline={PLAN_PITCH.plus} features={PLAN_FEATURES.plus} cycle={cycle} checkoutOpen={checkoutOpen} />
-            <PaidTierCard tier="premium" tagline={PLAN_PITCH.premium} features={PLAN_FEATURES.premium} highlight cycle={cycle} checkoutOpen={checkoutOpen} />
+            <PaidTierCard tier="plus" tagline={PLAN_PITCH.plus} features={PLAN_FEATURES.plus} cycle={cycle} checkoutOpen={checkoutOpen} member={member} />
+            <PaidTierCard tier="premium" tagline={PLAN_PITCH.premium} features={PLAN_FEATURES.premium} highlight cycle={cycle} checkoutOpen={checkoutOpen} member={member} />
           </div>
           {passes && (
             <p className="mt-3 text-center text-xs text-slate-400">
@@ -140,7 +166,23 @@ export function PricingCards({ checkoutOpen, passes = null }: { checkoutOpen: bo
   );
 }
 
-function PaidTierCard({ tier, tagline, features, highlight = false, cycle, checkoutOpen }: { tier: Tier; tagline: string; features: string[]; highlight?: boolean; cycle: Interval; checkoutOpen: boolean }) {
+function PaidTierCard({
+  tier,
+  tagline,
+  features,
+  highlight = false,
+  cycle,
+  checkoutOpen,
+  member = null,
+}: {
+  tier: Tier;
+  tagline: string;
+  features: string[];
+  highlight?: boolean;
+  cycle: Interval;
+  checkoutOpen: boolean;
+  member?: MemberPlan | null;
+}) {
   const annual = cycle === "year";
   const headline = annual ? perMonth(tier) : planPrice(tier, "month");
   return (
@@ -166,13 +208,13 @@ function PaidTierCard({ tier, tagline, features, highlight = false, cycle, check
             </li>
           ))}
         </ul>
-        <PlanCta tier={tier} interval={cycle} checkoutOpen={checkoutOpen} />
+        <PlanCta tier={tier} interval={cycle} checkoutOpen={checkoutOpen} member={member} />
       </div>
     </div>
   );
 }
 
-function PlanCta({ tier, interval, checkoutOpen }: { tier: Tier; interval: Interval; checkoutOpen: boolean }) {
+function PlanCta({ tier, interval, checkoutOpen, member = null }: { tier: Tier; interval: Interval; checkoutOpen: boolean; member?: MemberPlan | null }) {
   const { me, loaded } = useMe();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -185,7 +227,21 @@ function PlanCta({ tier, interval, checkoutOpen }: { tier: Tier; interval: Inter
       setBusy(false);
     }
   };
-  if (me.tier) {
+  if (member && !member.onPass) {
+    if (member.tier === tier && (member.interval === interval || member.interval === null)) {
+      return (
+        <span className="btn-ghost pointer-events-none w-full text-center text-sm opacity-80" aria-disabled="true" data-member-plan="current">
+          ✓ Your current plan
+        </span>
+      );
+    }
+    return (
+      <a href="#your-subscription" className="btn-ghost w-full text-center text-sm" data-member-plan="change">
+        Change plan ↑
+      </a>
+    );
+  }
+  if (me.tier && !(member?.onPass)) {
     return (
       <Link href="/premium#top-pricing" className="btn-ghost w-full text-center text-sm">
         {me.tier === tier ? "Your plan" : "Change it on your plan"}

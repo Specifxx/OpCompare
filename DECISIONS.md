@@ -6132,3 +6132,12 @@ half the visitors (`HomeBoxFirst.tsx`, `boxShelf` in `home-data.ts`); the old fo
 popular cards follow. Coin in <head> on the home page only, CSS shows the arm, so one HTML for everyone and no layout shift. Event
 `op_hb1` {k: arm:stage}: seen, buy, paid, nav (not a bounce). Read by RiftCompare's reader line op-hb1, sequential, 18-31 Dec. Rift
 runs the same test (TCGEmpire, hb1). Other card sites wait for this read, so the Dex/MTG/TCG Prices tests running to 31 Dec stay clean.
+
+## 2026-12-17 — A member still sees the plans on /premium
+
+Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
+the option to change plans etc". Under the membership card and quick links, the member view now repeats the Plus / Premium
+cards ("Plans and prices"), opening on the billing tab they pay. Their own plan reads "Your current plan"; every other plan
+points up to the membership card's in-place switches (SubscriptionActions: upgrade, downgrade, annual), never to a second
+checkout. A pass holder, whom checkout accepts, keeps the ordinary buttons. No lock-in note for anyone already paying.
+`tests/premium-member-plans.test.ts`.

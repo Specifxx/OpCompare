@@ -64,7 +64,7 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
   return (
     <div className="mx-auto max-w-3xl" data-member-view>
       <PassReturn />
-      <div className="mx-auto mt-2 max-w-md rounded-xl border border-ink-700 bg-ink-900 px-5 py-4 text-center">
+      <div id="your-subscription" className="mx-auto mt-2 max-w-md scroll-mt-24 rounded-xl border border-ink-700 bg-ink-900 px-5 py-4 text-center">
         <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Your subscription</div>
         {!settled ? (
           <div className="mx-auto mt-3 h-4 w-48 animate-pulse rounded bg-ink-800" />
@@ -147,6 +147,14 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
         {checkoutOpen && !sub && settled && !admin && !onPass ? <ManageSubscriptionButton /> : null}
       </div>
       {checkoutOpen && onPass && !sub && <PremiumPasses signedIn heading="Add more time" />}
+
+      {/* A MEMBER STILL SEES THE PLANS (owner, 2026-12-17): the same cards, their plan marked, changes through the card above. */}
+      <section className="mt-10 border-t border-ink-800 pt-6" aria-labelledby="member-plans" data-member-plans>
+        <h2 id="member-plans" className="mb-3 text-center text-xl text-white">
+          Plans and prices
+        </h2>
+        <PricingCards checkoutOpen={checkoutOpen} member={{ tier: shownTier, interval: sub?.interval ?? null, onPass: onPass && !sub }} />
+      </section>
     </div>
   );
 }
