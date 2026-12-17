@@ -6120,3 +6120,15 @@ TCG Prices; OP → Rift, Dex, TCG Prices; TCG Prices → Dex, MTG, Rift, OP. Why
 page is the sitewide mesh Google reads as a link network; one block on five home pages, with anchors that say what each site is,
 is a recommendation. Card side only (two-sides rule), plain followed links to each site's own home, the same for Premium members,
 no new URL. A click sends `cross_site_click` {from, to}; read clicks per site pair on 31 Dec 2026 and drop a pair that earns no clicks.
+
+## 2026-12-17: hb1, a box-first home tested against today's
+
+The owner asked to turn the front pages from singles to sealed, booster boxes and cases first, newest sets first ("booster packs
+aren't going to make us much money"; "we need to encourage people to buy cases"). The read that day (30 days to 17 Dec): about 91% of
+TCGplayer commission across the sites came from sealed pages; packs were 5% of buy clicks or less everywhere. But the home page itself
+carries only about 2.5% of OP's buy clicks, so a new home is a guess worth testing, not a sure thing. hb1 (`lib/home-box-test.ts`)
+puts eight booster boxes and cases (pre-orders first, then sets newest first, box before case, never packs) right under the hero for
+half the visitors (`HomeBoxFirst.tsx`, `boxShelf` in `home-data.ts`); the old four-tile sealed row steps aside in that arm and the
+popular cards follow. Coin in <head> on the home page only, CSS shows the arm, so one HTML for everyone and no layout shift. Event
+`op_hb1` {k: arm:stage}: seen, buy, paid, nav (not a bounce). Read by RiftCompare's reader line op-hb1, sequential, 18-31 Dec. Rift
+runs the same test (TCGEmpire, hb1). Other card sites wait for this read, so the Dex/MTG/TCG Prices tests running to 31 Dec stay clean.

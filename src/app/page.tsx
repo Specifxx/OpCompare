@@ -11,6 +11,7 @@ import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
 import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
+import { HomeBoxFirst } from "@/components/home/HomeBoxFirst";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
 import { loadHomeData } from "@/components/home/home-data";
@@ -53,6 +54,8 @@ export default async function HomePage() {
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="-mt-6" />
       <GiveawayHomeBanner />
+      {/* hb1, the box-first home A/B (owner, 2026-12-17; lib/home-box-test.ts): shown only in the "box" arm by globals.css. */}
+      <HomeBoxFirst items={data.boxShelf} />
       <HomePopularCards data={data} storeCount={storeCount} />
       <HomeSealedShelf items={data.sealedShelf} />
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
