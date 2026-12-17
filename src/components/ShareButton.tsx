@@ -7,6 +7,7 @@ import { useCountry } from "./CountryProvider";
 import { money } from "@/lib/format";
 import { pickMarket, type PerMarket } from "@/lib/per-market";
 import { priceGap, shareText, shareUrl, type GapRow, type ShareMedium , pickShareArm, SHARE_ARM_KEY, type ShareArm } from "@/lib/share-link";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // Share (2026-11-02, word of mouth; a copy-the-link button since 2026-09): the
 // phone's own share sheet where there is one, else the link copied with the
@@ -112,7 +113,7 @@ export function ShareButton({
           <button type="button" onClick={() => setThanks(false)} className="text-slate-400" aria-label="Close">✕</button>
         </span>
         <span className="text-slate-400">Today’s One Piece cards selling below TCGplayer market, and the ones cheapest on eBay, checked every day.</span>
-        <Link href="/tools/deal-finder?utm_source=share&utm_medium=unlock" prefetch={false} className="text-xs font-semibold text-brand-400 underline">Open Deal Finder →</Link>
+        <Link href="/tools/deal-finder?utm_source=share&utm_medium=unlock" prefetch={false} className="text-xs font-semibold text-brand-400 underline">Open <DealFinderName /> →</Link>
       </span>
     )}
     </span>

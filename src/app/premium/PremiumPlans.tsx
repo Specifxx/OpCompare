@@ -8,6 +8,7 @@ import { SubscriptionActions } from "@/components/SubscriptionActions";
 import { TIER_NAMES, planPrice, type Interval, type Tier } from "@/lib/plans";
 import { useMe } from "@/lib/use-me";
 import { PassReturn, PassTimeLeft, PremiumPasses } from "@/components/PremiumPasses";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // The top of /premium: the pricing cards for everyone who is not a member,
 // and, once /api/me says the visitor IS Plus or Premium, their subscription
@@ -120,7 +121,7 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
           ◆ Your dashboard
         </Link>
         <Link href="/tools/deal-finder" className="btn-ghost">
-          Deal Finder
+          <DealFinderName />
         </Link>
         <Link href="/tools/rising" className="btn-ghost">
           Rising Cards

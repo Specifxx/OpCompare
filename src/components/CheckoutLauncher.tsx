@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { dfn1Checkout } from "@/lib/deal-finder-name";
 import { TIER_NAMES, type Tier } from "@/lib/plans";
 import type { StartPlan, StartSrc } from "@/lib/premium-start";
 import { recallPremiumSurface } from "@/lib/premium-surface";
@@ -26,6 +27,7 @@ export function CheckoutLauncher({ tier, plan, back, src }: { tier: Tier; plan: 
   const launch = useCallback(async () => {
     setBusy(true);
     setError(null);
+    dfn1Checkout();
     trackEvent("premium_checkout_started", { plan, tier, source: src, via: "start" });
     try {
       const res = await fetch("/api/premium/checkout", {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { HeaderMenu } from "./nav-groups";
+import { withDealFinderName } from "@/components/DealFinderName";
 
 // The header's dropdown menus (owner, 2026-11-09: "I prefer drop-down menus for navigation"). One list drives them
 // (HEADER_MENUS in nav-groups.ts, picked from NAV_GROUPS) so header, rail, phone menu and launcher agree.
@@ -117,7 +118,7 @@ export function HeaderMegaMenu({ menus, className = "" }: { menus: HeaderMenu[];
                       {c.links.map((l) => (
                         <li key={l.href}>
                           <Link href={l.href} prefetch={false} onClick={() => setOpen(null)} className="block whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-slate-200 hover:bg-ink-800 hover:text-white focus-visible:bg-ink-800 focus-visible:text-white">
-                            {l.label}
+                            {withDealFinderName(l.label)}
                           </Link>
                         </li>
                       ))}

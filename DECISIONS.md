@@ -6133,6 +6133,16 @@ popular cards follow. Coin in <head> on the home page only, CSS shows the arm, s
 `op_hb1` {k: arm:stage}: seen, buy, paid, nav (not a bounce). Read by RiftCompare's reader line op-hb1, sequential, 18-31 Dec. Rift
 runs the same test (TCGEmpire, hb1). Other card sites wait for this read, so the Dex/MTG/TCG Prices tests running to 31 Dec stay clean.
 
+## 2026-12-17 — dfn1: the Deal Finder's name, A/B/C (Deal Finder vs Flip Finder vs Arbitrage Finder)
+
+Owner: "can we do some A/B testing on the wording of deal finder with arbitrage and flip finder etc." The same test as RiftCompare
+(TCGEmpire DECISIONS.md, same day), on the same event `dfn`, pooled in Rift's reader (dfn1-flip, dfn1-arb). The tool is drawn as
+"Deal Finder" (control), "Flip Finder" or "Arbitrage Finder" in the menus, footer, Premium plans and comparison table, the upsells
+(Movers box, plan dialog, launch pop-up, welcome checklist, proof line, share unlock, top deals, records, alerts, login slides) and the
+tool's h1 and "How it works" heading. The server HTML always says "Deal Finder" (titles, meta, JSON-LD, breadcrumbs, FAQ): the variants
+are drawn by CSS (`components/DealFinderName.tsx`, `.dfn` in globals.css) from `<html data-dfn>`, set before the first paint
+(`lib/deal-finder-name-boot.ts`, coin `dfn1-arm`, a third each, no coin for crawlers). Events go through trackWhenReady (the consent
+gate). Live with the 21 Dec weekly release; reads to 1 Jan. `tests/deal-finder-name.test.ts`.
 ## 2026-12-17 — A member still sees the plans on /premium
 
 Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
