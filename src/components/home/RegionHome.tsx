@@ -5,6 +5,7 @@ import { getSiteStats } from "@/lib/data";
 import { breadcrumb, faqPage, ldJson, webPage } from "@/lib/jsonld";
 import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PATH } from "@/lib/seo";
 import { CinematicHero } from "./CinematicHero";
+import { FlagshipSisters } from "./FlagshipSisters";
 import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
@@ -50,6 +51,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}
       />
+      {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
+      <FlagshipSisters className="-mt-6" />
       <HomePopularCards data={data} storeCount={stat.stores} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
       <HomeSealedLinks kinds={data.sealedKinds} />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CompareOtherTcgs } from "@/components/CompareOtherTcgs";
 import { InlineAds } from "@/components/InlineAds";
 import { CinematicHero } from "@/components/home/CinematicHero";
+import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
 import { EditorialHub } from "@/components/home/EditorialHub";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
@@ -49,6 +50,8 @@ export default async function HomePage() {
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
       />
+      {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
+      <FlagshipSisters className="-mt-6" />
       <GiveawayHomeBanner />
       <HomePopularCards data={data} storeCount={storeCount} />
       <HomeSealedShelf items={data.sealedShelf} />
