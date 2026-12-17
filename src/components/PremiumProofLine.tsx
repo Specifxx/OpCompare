@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useCountry } from "./CountryProvider";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // A REAL count, never a made-up urgency line (RiftCompare's PremiumProofLine):
 // how many cards are on Deal Finder's board in the visitor's market right now,
@@ -36,7 +37,7 @@ export function PremiumProofLine({ className = "mt-4 text-center text-sm text-sl
   if (deals == null || deals < 5) return null;
   return (
     <p className={className}>
-      <span className="font-bold text-white">{deals.toLocaleString("en-US")} cards below TCGplayer market</span> on Deal Finder right now.
+      <span className="font-bold text-white">{deals.toLocaleString("en-US")} cards below TCGplayer market</span> on <DealFinderName /> right now.
     </p>
   );
 }

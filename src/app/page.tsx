@@ -20,6 +20,7 @@ import { getSiteStats } from "@/lib/data";
 import { homeFaqs } from "@/lib/home-faq";
 import { homeMetadata } from "@/lib/home-metadata";
 import { faqPage, ldJson, webApplication, webPage } from "@/lib/jsonld";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // The homepage, price comparison first (owner, 2026-10-28): the hero and its
 // search, the most popular cards (chase cards while a set is new), a slim line of sealed links, then Today's Top Deals,
@@ -105,7 +106,7 @@ export default async function HomePage() {
           </Link>{" "}
           prices a whole decklist at the cheapest in-stock store for every card, and the{" "}
           <Link href="/tools/deal-finder" className="text-brand-300 underline-offset-2 hover:underline">
-            Deal Finder
+            <DealFinderName />
           </Link>{" "}
           lists the cards selling below TCGplayer&apos;s market price in your market right now.
         </p>

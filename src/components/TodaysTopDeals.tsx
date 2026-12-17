@@ -11,6 +11,7 @@ import { useMe } from "@/lib/use-me";
 import CardQuickLink from "./CardQuickLink";
 import { Icon } from "./Icon";
 import PlanButton from "./PlanButton";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // Homepage "Today's Top Deals" (RiftCompare's TodaysTopDeals). Up to three
 // columns, one per signal, empty ones dropped and the grid sized to the rest:
@@ -130,7 +131,7 @@ export function TodaysTopDeals({ deals }: { deals: TopDeals }) {
 
       {all.length === 0 ? (
         <div className="card-surface p-6 text-center text-sm text-slate-400">
-          No deals in {info.place} right now. <Link href="/tools/deal-finder" className="text-brand-400 hover:underline">Deal Finder</Link> explains how a card makes the list.
+          No deals in {info.place} right now. <Link href="/tools/deal-finder" className="text-brand-400 hover:underline"><DealFinderName /></Link> explains how a card makes the list.
         </div>
       ) : (
         <>

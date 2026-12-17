@@ -1,6 +1,8 @@
 import { SMART_ADS_BOOT } from "@/lib/smart-ads";
 import { F1_BOOT } from "@/lib/fold-test";
 import { HB1_BOOT } from "@/lib/home-box-test";
+import { DFN1_BOOT_SCRIPT } from "@/lib/deal-finder-name-boot";
+import { DealFinderNameTracker } from "@/components/DealFinderNameTracker";
 import { SmartAdsBeacon } from "@/components/SmartAds";
 import { SponsorAds } from "@/components/advertise/SponsorAds";
 import { ADSENSE_CLIENT_ID } from "@/lib/adsense";
@@ -162,6 +164,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SMART_ADS_BOOT }} />
         <script dangerouslySetInnerHTML={{ __html: F1_BOOT }} />
         <script dangerouslySetInnerHTML={{ __html: HB1_BOOT }} />
+        {/* dfn1, the Deal Finder name A/B (lib/deal-finder-name-boot.ts): data-dfn on <html>. */}
+        <script dangerouslySetInnerHTML={{ __html: DFN1_BOOT_SCRIPT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>
@@ -262,6 +266,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <GAPageViewTracker />
         <ReturnBeacon />
+        <DealFinderNameTracker />
       </body>
     </html>
   );

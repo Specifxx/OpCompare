@@ -15,6 +15,7 @@ import { AnnualPriceBlock } from "./AnnualPriceBlock";
 import { startCheckout } from "./PricingCards";
 import { TierComparisonTable } from "./TierComparisonTable";
 import { useEscapeLayer, useModalFlag, useScrollLock } from "./ui/Dialog";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // The Plus/Premium dialog (RiftCompare's PremiumDialog), opened from any wall
 // through PlanProvider. Tier toggle (opens on the LOWEST tier that unlocks the
@@ -132,7 +133,7 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
               Never overpay for a One Piece card
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Plus shows every Deal Finder deal in all six markets; Premium also plans which stores to buy your list from. Comparing prices stays free.
+              Plus shows every <DealFinderName /> deal in all six markets; Premium also plans which stores to buy your list from. Comparing prices stays free.
             </p>
 
             <div className="mt-4 max-h-[32vh] overflow-y-auto rounded-lg border border-ink-800">

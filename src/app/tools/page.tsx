@@ -10,6 +10,7 @@ import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { DECK_WATCH_LIMIT, FREE_DEMAND_ROWS, FREE_PORTFOLIO_LIMIT, FREE_RISING_ROWS, FREE_WATCHLIST_LIMIT, SEALED_CHECK_CADENCE, SEALED_WATCH_LIMIT_PLUS } from "@/lib/tier-limits";
 import { FREE_DEAL_ROWS } from "@/lib/plans";
+import { withDealFinderName } from "@/components/DealFinderName";
 
 // /tools — every OP Compare tool in one place (RiftCompare's /tools hub, its
 // groups, names and FAQ, for One Piece). The badges state who can use each
@@ -223,7 +224,7 @@ export default function ToolsHubPage() {
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-white group-hover:text-brand-300">{t.title}</h3>
+                    <h3 className="font-bold text-white group-hover:text-brand-300">{withDealFinderName(t.title)}</h3>
                     {t.badge && (
                       <span
                         className={`chip text-[10px] font-semibold ${

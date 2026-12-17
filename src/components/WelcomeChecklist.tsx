@@ -12,6 +12,7 @@ import PlanButton from "./PlanButton";
 import { FREE_PORTFOLIO_LIMIT, FREE_WATCHLIST_LIMIT } from "@/lib/free-limits";
 import { FREE_DEAL_ROWS } from "@/lib/tier-limits";
 import { isSignupSession } from "@/lib/signup-session";
+import { DealFinderName } from "@/components/DealFinderName";
 
 const DISMISS_KEY = "op_welcome_dismissed";
 // Written by SignupWelcome the moment a ?welcome landing fires.
@@ -228,7 +229,7 @@ export function WelcomeChecklist() {
             </div>
           ) : (
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white">Open Deal Finder&apos;s free top {FREE_DEAL_ROWS}</p>
+              <p className="text-sm font-semibold text-white">Open <DealFinderName />&apos;s free top {FREE_DEAL_ROWS}</p>
               <p className="text-xs text-slate-500">The cards selling furthest below TCGplayer&apos;s market price in your market, right now.</p>
               {!thirdDone && (
                 <div className="mt-2">
@@ -243,7 +244,7 @@ export function WelcomeChecklist() {
                     }}
                     className="btn-ghost text-sm"
                   >
-                    Open Deal Finder →
+                    Open <DealFinderName /> →
                   </Link>
                 </div>
               )}
