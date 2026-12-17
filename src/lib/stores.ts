@@ -570,6 +570,7 @@ const RAW_STORES: StoreInfo[] = [
   // its whole catalogue (WHOLE_CATALOGUE in lib/store-import.ts): 104 One Piece
   // sealed products of 1,716. Its second storefront, ccctcg.ca, is a copy of the
   // same stock at the same prices and is left out (DECISIONS.md).
+  { key: "ateliertcg", name: "L'Atelier TCG", base: "https://ateliertcg.com", country: "CA", collections: ["*"], sealedOnly: true },
   // ── Big-store gap research, 2026-11-04 (DECISIONS.md "Big-store gap: 5 stores"):
   // each read on a runner by scripts/probe-stores.ts (matched / in stock).
   // Eclipse Games AU (Perth chain): 40 matched, 3 in stock, English collections only.

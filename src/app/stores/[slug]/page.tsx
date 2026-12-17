@@ -2,8 +2,7 @@ import { cache } from "react";
 import { storeProduct } from "@/lib/store-product";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
-import { isRetiredStore } from "@/lib/retired-stores";
+import { notFound } from "next/navigation";
 import CardQuickLink from "@/components/CardQuickLink";
 import { CardArt } from "@/components/CardTile";
 import { StoreBadgeBox } from "@/components/StoreBadgeBox";
@@ -71,8 +70,6 @@ function nameOf(id: number, cat: Catalog, sealed: Map<number, SealedLite>): { la
 
 export default async function StorePage({ params }: Props) {
   const s = storeOf(params.slug);
-  // A store we removed: its page moves to the store list for good, never a 404 (lib/retired-stores.ts).
-  if (!s && isRetiredStore(params.slug)) permanentRedirect("/stores");
   if (!s) notFound();
   const source = `store:${s.key}`;
   const country: Country = s.country;
