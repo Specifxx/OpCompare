@@ -6143,3 +6143,11 @@ tool's h1 and "How it works" heading. The server HTML always says "Deal Finder" 
 are drawn by CSS (`components/DealFinderName.tsx`, `.dfn` in globals.css) from `<html data-dfn>`, set before the first paint
 (`lib/deal-finder-name-boot.ts`, coin `dfn1-arm`, a third each, no coin for crawlers). Events go through trackWhenReady (the consent
 gate). Live with the 21 Dec weekly release; reads to 1 Jan. `tests/deal-finder-name.test.ts`.
+## 2026-12-17 — A member still sees the plans on /premium
+
+Owner, 17 Dec: "for all our sites we should still have the prices and page home despite saying you're premium so people have
+the option to change plans etc". Under the membership card and quick links, the member view now repeats the Plus / Premium
+cards ("Plans and prices"), opening on the billing tab they pay. Their own plan reads "Your current plan"; every other plan
+points up to the membership card's in-place switches (SubscriptionActions: upgrade, downgrade, annual), never to a second
+checkout. A pass holder, whom checkout accepts, keeps the ordinary buttons. No lock-in note for anyone already paying.
+`tests/premium-member-plans.test.ts`.
