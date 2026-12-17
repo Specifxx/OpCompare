@@ -9,6 +9,8 @@
 import { useCountry } from "./CountryProvider";
 import { NoPopupsForPremium } from "./NoPopupsForPremium";
 import { TakeoverKit, type KitConfig, type KitTile } from "./TakeoverKit";
+import { firePlanClick } from "@/lib/nudge-surface";
+import { POPUP_UPSELL_SURFACE } from "@/lib/popup-upsell";
 import { CORE_QUIET } from "@/lib/core-quiet";
 import { affiliateUrl, ebaySearchUrl, impactUrl } from "@/lib/affiliate";
 import { adPriceFromUsd } from "@/lib/fx";
@@ -51,6 +53,8 @@ function OpTakeover() {
       s === "ebay"
         ? ebaySearchUrl(country, "One Piece card game booster box", `takeover_${country.toLowerCase()}`)
         : impactUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&view=grid&ProductTypeName=Sealed+Products", "oc-takeover-tcgplayer_all"),
+    // OP Compare's Premium is its own (it covers this site only), so the line says so (owner, 2026-12-17); the surface rides into checkout.
+    premium: { href: "/premium", text: "Get Premium to remove pop-up ads", onClick: () => firePlanClick(POPUP_UPSELL_SURFACE) },
   };
   return <TakeoverKit cfg={cfg} load={(s, path) => loadPool().then((d) => opTakeoverTiles(d, s, country, path))} />;
 }
