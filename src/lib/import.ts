@@ -429,12 +429,17 @@ export async function aggregate(log: Log): Promise<void> {
   const removed = await pub.offer.deleteMany({ where: { source: { startsWith: "store:", notIn: known } } });
   if (removed.count) log(`Removed ${removed.count} offers from stores no longer in the registry`);
   // A sealed store row far under every other seller in its market is a wrong product (lib/match.ts underpricedSealed).
-  const sealedKinds = new Map((await pub.sealed.findMany({ select: { id: true, kind: true } })).map((s) => [s.id, s.kind] as const));
+  const sealedMeta = await pub.sealed.findMany({ select: { id: true, kind: true, marketUsd: true } });
+  const sealedKinds = new Map(sealedMeta.map((s) => [s.id, s.kind] as const));
+  const sealedMarket = new Map(sealedMeta.map((s) => [s.id, s.marketUsd] as const));
   const sealedOffers = await pub.offer.findMany({
     where: { productId: { in: [...sealedKinds.keys()] }, inStock: true, updatedAt: { gt: new Date(Date.now() - STALE_HOURS * 3600_000) } },
-    select: { id: true, productId: true, market: true, source: true, priceCents: true, inStock: true },
+    select: { id: true, productId: true, market: true, source: true, priceCents: true, inStock: true, currency: true },
   });
-  const under = underpricedSealed(sealedOffers, (id) => sealedKinds.get(id));
+  const under = underpricedSealed(sealedOffers, (id) => sealedKinds.get(id), {
+    marketUsdCents: (id) => sealedMarket.get(id),
+    usd: (o) => toUsdCents(o.priceCents, (o as { currency?: string }).currency ?? "USD"),
+  });
   if (under.size) {
     await pub.offer.deleteMany({ where: { id: { in: [...under] } } });
     log(`Dropped ${under.size} sealed store rows priced far under every other seller in their market`);

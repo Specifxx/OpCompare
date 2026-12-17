@@ -874,9 +874,15 @@ export interface PeerOffer {
  * and OP-16's at US$100 against US$165+ everywhere else, 2026-12-17). A store row
  * under 65% of the median of the other in-stock sellers (stores and TCGplayer,
  * never eBay) for a box, case or display, or under 50% for anything else, is
- * dropped, once there are three other sellers to judge by. Only refuses. Pure.
+ * dropped, once there are three other sellers to judge by, unless it is at 75% of TCGplayer's market or more.
+ * Only refuses. Pure.
  */
-export function underpricedSealed(offers: PeerOffer[], kindOf: (productId: number) => string | null | undefined): Set<string> {
+export function underpricedSealed(
+  offers: PeerOffer[],
+  kindOf: (productId: number) => string | null | undefined,
+  /** TCGplayer's market (US cents) and a row's price in US cents: a row at 75% of the market or more always stays. */
+  ref?: { marketUsdCents: (productId: number) => number | null | undefined; usd: (o: PeerOffer) => number },
+): Set<string> {
   const groups = new Map<string, PeerOffer[]>();
   for (const o of offers) {
     if (!o.inStock || o.source.startsWith("ebay")) continue;
@@ -891,7 +897,10 @@ export function underpricedSealed(offers: PeerOffer[], kindOf: (productId: numbe
       if (!o.source.startsWith("store:")) continue;
       const peers = rows.filter((r) => r !== o).map((r) => r.priceCents).sort((a, b) => a - b);
       const mid = peers.length % 2 ? peers[(peers.length - 1) / 2] : (peers[peers.length / 2 - 1] + peers[peers.length / 2]) / 2;
-      if (o.priceCents < mid * ratio) drop.add(o.id);
+      // Old stock at its shelf price is real: near TCGplayer's market it stays, whatever the other shops ask
+      // (a 2023 Yu-Gi-Oh! box at US$49.95 against a US$41 market and US$99 elsewhere, on TCG Prices' data).
+      const mk = ref?.marketUsdCents(o.productId);
+      if (o.priceCents < mid * ratio && !(mk != null && mk > 0 && ref!.usd(o) >= mk * 0.75)) drop.add(o.id);
     }
   }
   return drop;
