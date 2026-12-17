@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { withDealFinderName } from "@/components/DealFinderName";
 
 // THE SIGN-IN SLIDES on /login (owner, 2026-11-22: "we need nice profile pages and sign in slides to encourage signing in"). They sell
 // the FREE account by what it does here, one benefit a slide, beside the sign-in buttons. Never a price or Premium (Premium has its own
@@ -85,7 +86,7 @@ export function LoginSlides({ className = "" }: { className?: string }) {
             aria-hidden={n !== i}
             className={`col-start-1 row-start-1 transition-[opacity,transform] duration-500 motion-reduce:transition-none ${n === i ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-4 opacity-0"}`}
           >
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ffffff]/80">{x.kicker}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ffffff]/80">{withDealFinderName(x.kicker)}</p>
             <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{x.title}</p>
             <p className="mt-2 text-sm leading-relaxed text-[#ffffff]/85 sm:text-base">{x.body}</p>
           </div>

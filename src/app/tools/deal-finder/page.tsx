@@ -25,6 +25,7 @@ import { FREE_DEAL_ROWS, dealAccess } from "@/lib/plans";
 import { isPremium, tierOf } from "@/lib/premium";
 import { SITE_URL } from "@/lib/site";
 import { MineDeals } from "./MineDeals";
+import { DealFinderName } from "@/components/DealFinderName";
 
 export const metadata: Metadata = {
   title: "One Piece Deal Finder — Underpriced vs TCGplayer & eBay",
@@ -176,7 +177,7 @@ export default async function DealFinderPage({ searchParams }: { searchParams: D
       <div className="mx-auto max-w-4xl">
         <Breadcrumbs trail={[{ href: "/tools", name: "Tools" }, { name: "Deal Finder" }]} />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Deal Finder</h1>
+          <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl"><DealFinderName /></h1>
           <RegionToggle />
         </div>
         <p className="mb-5 mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
@@ -338,7 +339,7 @@ export default async function DealFinderPage({ searchParams }: { searchParams: D
         </p>
 
         <section className="mt-10">
-          <h2 className="mb-3 text-2xl text-white">How Deal Finder works</h2>
+          <h2 className="mb-3 text-2xl text-white">How <DealFinderName /> works</h2>
           <div className="card-surface divide-y divide-ink-800">
             {DEAL_FAQS.map((f) => (
               <div key={f.q} className="px-5 py-4">

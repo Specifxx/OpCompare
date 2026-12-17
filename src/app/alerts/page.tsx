@@ -7,6 +7,7 @@ import { pageOg } from "@/lib/og/meta";
 import { getEmailStatus } from "@/lib/data";
 import { alertsAnswer, alertsFaqs, alertsPlusCopy } from "@/lib/alerts-copy";
 import { FREE_WATCHLIST_LIMIT } from "@/lib/free-limits";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // RiftCompare's /alerts — the explainer for watchlists and price alerts, and
 // the landing page for "one piece card price alert" style queries — ported in
@@ -119,7 +120,7 @@ export default async function AlertsPage() {
         <p className="mt-2">
           Members also hear when a watched card drops below TCGplayer market at a store we track — the same list{" "}
           <Link href="/tools/deal-finder" className="text-brand-400 underline">
-            Deal Finder
+            <DealFinderName />
           </Link>{" "}
           ranks — at a new low, at least 15% under market, with no target to set.
         </p>

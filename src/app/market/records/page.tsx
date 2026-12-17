@@ -12,6 +12,7 @@ import { cardImage } from "@/lib/images";
 import { pageOg } from "@/lib/og/meta";
 import { offHighs } from "@/lib/selectors";
 import { SITE_URL } from "@/lib/site";
+import { DealFinderName } from "@/components/DealFinderName";
 
 // The free cross-market board (RiftCompare's /market/records, ported with OP
 // Compare's data). Two kinds of board:
@@ -186,7 +187,7 @@ export default async function MarketRecordsPage({ searchParams }: { searchParams
                 Informational: international postage, customs and whether an overseas store ships to you are not included, and can easily
                 exceed the gap. For cards selling below TCGplayer market at stores in your own market, see{" "}
                 <Link href="/tools/deal-finder" className="text-brand-400 hover:underline">
-                  Deal Finder
+                  <DealFinderName />
                 </Link>
                 .
               </>
@@ -262,7 +263,7 @@ export default async function MarketRecordsPage({ searchParams }: { searchParams
             This week&apos;s movers →
           </Link>
           <Link href="/tools/deal-finder" className="btn-ghost">
-            Deal Finder →
+            <DealFinderName /> →
           </Link>
         </nav>
       </div>

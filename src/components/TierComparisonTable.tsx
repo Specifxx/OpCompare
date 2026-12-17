@@ -12,6 +12,7 @@
 // as-is — the rows that are neither a flat yes nor a flat no are the honest
 // part of the table and stay strings.
 import { TIER_COMPARISON } from "@/lib/plans";
+import { withDealFinderName } from "@/components/DealFinderName";
 
 export function TierCell({ v, dialog = false }: { v: boolean | string; dialog?: boolean }) {
   if (v === true)
@@ -87,7 +88,7 @@ export function TierComparisonTable({ compact = false, showPlus = true, tinted =
           {rows.map((r) => (
             <tr key={r.feature} className="border-b border-ink-800 last:border-0">
               <th scope="row" className={`${featureCell} text-left font-normal text-slate-200`}>
-                {r.feature}
+                {withDealFinderName(r.feature)}
               </th>
               <td className={`${tierData} text-center`}>
                 <TierCell v={r.account} dialog={compact} />

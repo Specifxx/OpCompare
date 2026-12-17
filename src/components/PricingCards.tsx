@@ -7,6 +7,7 @@ import { firePlanClick } from "@/lib/nudge-surface";
 import { goParamToStart, intervalPlan, premiumStartHref } from "@/lib/premium-start";
 import { recallPremiumSurface } from "@/lib/premium-surface";
 import { trackEvent } from "@/lib/analytics";
+import { dfn1Checkout } from "@/lib/deal-finder-name";
 import { useMe } from "@/lib/use-me";
 import { ManageSubscriptionButton } from "./ManageSubscriptionButton";
 import { PassRows } from "./PremiumPasses";
@@ -23,6 +24,7 @@ export { ManageSubscriptionButton };
  */
 export async function startCheckout(tier: Tier, iv: Interval, surface: string, back?: string | null): Promise<string | null> {
   if (surface !== "checkout") firePlanClick(surface, tier);
+  dfn1Checkout();
   trackEvent("premium_checkout_started", { plan: intervalPlan(iv), tier, source: surface });
   try {
     const r = await fetch("/api/premium/checkout", {
