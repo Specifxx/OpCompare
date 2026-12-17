@@ -13,6 +13,7 @@ import { barTestClick } from "@/lib/bar-test";
 import { sealedBuyClick } from "@/lib/sealed-buy-test";
 import { smartAdsClick } from "@/lib/smart-ads-track";
 import { f1Click } from "@/lib/fold-test";
+import { hb1Click } from "@/lib/home-box-test";
 
 // RiftCompare's ConsentGatedAnalytics: Vercel Analytics mounts only once
 // useConsent() resolves (a CMP grant, or the no-CMP grace period), never on the
@@ -46,6 +47,7 @@ function BuyClickEvents() {
         sealedBuyClick(a, props.paid === true);
         smartAdsClick(a, props.paid === true);
         f1Click(props.paid === true);
+        hb1Click(props.paid === true);
         // Which product: DexCompare's buy_product, two properties. The eBay pass refreshes the most clicked products first.
         const product = buyProductKey(a.getAttribute("data-card"), location.pathname);
         if (product) track("buy_product", { product, region: (props.country ?? "us").toLowerCase() });

@@ -336,6 +336,18 @@ html {
   color: color-mix(in srgb, var(--data-ink) 50%, #000);
 }
 
+/* hb1, the box-first home A/B (lib/home-box-test.ts): the box shelf is in everyone's HTML and shows only in the "box" arm, where the
+   old four-tile sealed row steps aside. <html data-hb> is set before the first paint, so nothing moves. */
+.hb-slot {
+  display: none;
+}
+html[data-hb="box"] .hb-slot {
+  display: block;
+}
+html[data-hb="box"] [data-home-sealed] {
+  display: none;
+}
+
 /* f1, the store fold A/B (lib/fold-test.ts, 18 Dec 2026 to 1 Jan 2027): in the "fold" arm a price list shows the paid rows and
    the cheapest store; the other stores wait behind "Compare N more stores" (.f1-more). <html data-f1> is set before the first paint.
    A quick view opens its rows one by one (data-open); the card page's board opens as a whole ([data-f1-open] on its box). */

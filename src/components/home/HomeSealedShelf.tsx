@@ -20,7 +20,7 @@ export function HomeSealedShelf({ items, lockCountry }: { items: SealedShelfItem
   const country = lockCountry ?? visitor;
   if (items.length === 0) return null;
   return (
-    <section aria-labelledby="home-sealed">
+    <section aria-labelledby="home-sealed" data-home-sealed="">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id="home-sealed" className="text-xl font-extrabold text-white">Most popular sealed</h2>

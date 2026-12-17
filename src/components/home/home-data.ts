@@ -28,6 +28,8 @@ export interface HomeData {
   newestSetName?: string;
   newestSetCode?: string;
   sealedShelf: SealedShelfItem[];
+  /** hb1's box shelf (lib/home-box-test.ts): boxes and cases, pre-orders first, then sets newest first. */
+  boxShelf: SealedShelfItem[];
   sealedKinds: string[];
 }
 
@@ -41,6 +43,19 @@ export function sealedShelf(cat: Catalog, sealed: readonly SealedLite[], today: 
   const released = (s: SealedLite) => !s.presale && (s.releasedOn == null || s.releasedOn <= today);
   const pool = sealed.filter((s) => SHELF_KINDS.includes(s.kind) && released(s) && priced(s));
   return rankSealed(pool).slice(0, limit).map((s) => ({ s, setCode: s.setId != null ? cat.setById.get(s.setId)?.code ?? null : null }));
+}
+
+// hb1 (owner, 2026-12-17: booster boxes and cases, the most recent first): English booster boxes and cases only, never packs or
+// promo product. Pre-orders lead (soonest release first), then released sets newest first; inside a set the box before its case.
+// A tile needs a price somewhere (TCGplayer's market or a store's low), so nothing on the shelf is a dead end.
+const BOX_KINDS = ["Booster Box", "Booster Case", "Display", "Display Case"];
+export function boxShelf(cat: Catalog, sealed: readonly SealedLite[], limit = 8): SealedShelfItem[] {
+  const priced = (s: SealedLite) => s.marketUsd != null || Object.values(s.low).some((v) => v != null);
+  const kindRank = (k: string) => (k === "Booster Box" || k === "Display" ? 0 : 1);
+  const pool = sealed.filter((s) => BOX_KINDS.includes(s.kind) && priced(s));
+  const pre = pool.filter((s) => s.presale).sort((a, b) => (a.releasedOn ?? "9999").localeCompare(b.releasedOn ?? "9999") || kindRank(a.kind) - kindRank(b.kind));
+  const out = pool.filter((s) => !s.presale).sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "") || kindRank(a.kind) - kindRank(b.kind));
+  return [...pre, ...out].slice(0, limit).map((s) => ({ s, setCode: s.setId != null ? cat.setById.get(s.setId)?.code ?? null : null }));
 }
 
 /** A tile's payload: only the fields CardTile reads, so the client props stay small. */
@@ -87,6 +102,7 @@ export async function loadHomeData(): Promise<HomeData> {
     newestSetName: newest?.name,
     newestSetCode: newest?.code,
     sealedShelf: sealedShelf(cat, sealed, new Date().toISOString().slice(0, 10)),
+    boxShelf: boxShelf(cat, sealed),
     sealedKinds: SEALED_KINDS.filter((k) => k !== "Promo Pack" && sealed.some((s) => s.kind === k)).slice(0, 8),
   };
 }
