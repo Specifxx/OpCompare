@@ -336,6 +336,19 @@ html {
   color: color-mix(in srgb, var(--data-ink) 50%, #000);
 }
 
+/* f1, the store fold A/B (lib/fold-test.ts, 18 Dec 2026 to 1 Jan 2027): in the "fold" arm a price list shows the paid rows and
+   the cheapest store; the other stores wait behind "Compare N more stores" (.f1-more). <html data-f1> is set before the first paint.
+   A quick view opens its rows one by one (data-open); the card page's board opens as a whole ([data-f1-open] on its box). */
+.f1-more {
+  display: none;
+}
+html[data-f1="fold"] .f1-more {
+  display: flex;
+}
+html[data-f1="fold"] .f1-rest:not([data-open]):not([data-f1-open] *) {
+  display: none !important;
+}
+
 @layer components {
   .container-app {
     @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6;

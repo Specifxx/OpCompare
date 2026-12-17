@@ -20,6 +20,7 @@ import { ReportPriceButton } from "./ReportPriceButton";
 import { SealedWatchButton } from "./SealedWatchButton";
 import { Dialog, QUICK_VIEW_SHEET } from "./ui/Dialog";
 import { StoreCodeChip } from "./StoreCodeChip";
+import { F1FoldRows } from "./F1Fold";
 import { useLinkQuickView } from "./useLinkQuickView";
 
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
@@ -238,7 +239,9 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             ) : (
               <>
               <ul className="divide-y divide-ink-800">
-                {listings.map((l) => {
+                {/* f1 (lib/fold-test.ts): the pinned paid rows and the first store (the cheapest open one: listings rank stock,
+                    then price) always show; in the fold arm the rest waits behind "Compare N more stores". */}
+                <F1FoldRows keep={pins.length + 1} others={Math.max(0, open.filter((l) => !pins.includes(l)).length - 1)} rows={listings.map((l) => {
                   const state = offerStock(l);
                   const isOpen = state === "open";
                   const isBest = l === best;
@@ -279,7 +282,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                       </a>
                     </li>
                   );
-                })}
+                })} />
               </ul>
               {/* Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, never the
                   best price. The price is not struck through and the row is not dimmed: it is the best information we
