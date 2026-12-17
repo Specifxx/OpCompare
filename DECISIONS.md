@@ -6098,3 +6098,6 @@ words ("japanisch", "japones", "japans", "japonaise", a trailing "fr") and often
   and TCGplayer, never eBay) for a box, case or display, 50% for anything else, is deleted once there are three others to judge by.
   The Japanese boxes sold under their own translated names ("Fist of God Speed", "Bonds of Master and Disciple", "God Rule") have no
   language word to read; this is what catches them (29 rows on the 17 Dec snapshot). It only refuses.
+- Follow-up the same day: a row at 75% of TCGplayer's market or more is never dropped by the peer guard. On TCG Prices' data the
+  peers alone dropped old stock sold at its shelf price (a 2023 Yu-Gi-Oh! box at US$49.95 against a US$41 market, US$99 elsewhere).
+  23 OP rows on the 17 Dec snapshot still fall to it, the two wrong OP-18/OP-16 boxes among them.

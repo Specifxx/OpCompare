@@ -983,6 +983,11 @@ test("wrong cheapest OP-18 / OP-16 boxes (Reddit batch, 2026-12-17): Japanese, o
     o("eu1", "store:eu1", 9999, "EU"), o("eu2", "store:eu2", 16990, "EU"), o("eu3", "store:eu3", 17000, "EU"),
   ];
   assert.deepEqual([...underpricedSealed(rows, () => "Booster Box")].sort(), ["ce", "smoke"]);
+  // With TCGplayer's market: the two wrong boxes still go (under 75% of US$179.94); a box near the market stays.
+  const mkt = { marketUsdCents: () => 17994, usd: (x: { priceCents: number }) => x.priceCents };
+  assert.deepEqual([...underpricedSealed(rows, () => "Booster Box", mkt)].sort(), ["ce", "smoke"]);
+  const old = [o("old", "store:old", 4995), o("q", "store:q", 9999), o("r", "store:r", 9999), o("t", "store:t", 9999)];
+  assert.equal(underpricedSealed(old, () => "Booster Box", { marketUsdCents: () => 4104, usd: (x) => x.priceCents }).size, 0);
   // Fewer than three others to judge by: nothing dropped.
   assert.equal(underpricedSealed(rows.filter((r) => r.market === "EU"), () => "Booster Box").size, 0);
   // A pack is judged at half the median: 60% stays.
