@@ -97,8 +97,17 @@ export function setKind(g: Pick<TcgcsvGroup, "name" | "abbreviation">): SetKind 
 
 /** "ST-01: Starter Deck 1 Straw Hat Crew" → "Starter Deck 1: Straw Hat Crew". */
 export function setDisplayName(g: Pick<TcgcsvGroup, "name">): string {
-  let n = g.name.replace(/^[A-Z]{2,3}-\d{2}(?:-\d{2})?:\s*/, "").trim();
-  n = n.replace(/^(Starter Deck(?: EX)? \d+|Ultra Deck|Starter Deck EX)\s+(?!:)/, "$1: ");
+  // TCGplayer wrote "OP-16: ..." up to OP16 and "OP17: ..." from then on: the hyphen is optional, or the code shows twice.
+  return tidyName(g.name.replace(/^[A-Z]{2,3}-?\d{2}(?:-\d{2})?:\s*/, ""));
+}
+
+/** The name the slug was built from before 17 Dec 2026 (hyphenated codes only). Frozen: set URLs never change. */
+function slugName(g: Pick<TcgcsvGroup, "name">): string {
+  return tidyName(g.name.replace(/^[A-Z]{2,3}-\d{2}(?:-\d{2})?:\s*/, ""));
+}
+
+function tidyName(raw: string): string {
+  const n = raw.trim().replace(/^(Starter Deck(?: EX)? \d+|Ultra Deck|Starter Deck EX)\s+(?!:)/, "$1: ");
   return n.replace(/”|“/g, '"').replace(/\s+/g, " ");
 }
 
@@ -113,7 +122,7 @@ export function setSlug(g: Pick<TcgcsvGroup, "name" | "abbreviation" | "groupId"
   const kind = setKind(g);
   // Booster sets are searched by code and name ("op01 romance dawn"); the
   // others by name alone, which already carries their number.
-  const base = kind === "booster" || kind === "extra" || kind === "premium" ? `${code} ${setDisplayName(g)}` : setDisplayName(g);
+  const base = kind === "booster" || kind === "extra" || kind === "premium" ? `${code} ${slugName(g)}` : slugName(g);
   return slugify(base) || `set-${g.groupId}`;
 }
 

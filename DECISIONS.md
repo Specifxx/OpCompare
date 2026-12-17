@@ -6101,3 +6101,11 @@ words ("japanisch", "japones", "japans", "japonaise", a trailing "fr") and often
 - Follow-up the same day: a row at 75% of TCGplayer's market or more is never dropped by the peer guard. On TCG Prices' data the
   peers alone dropped old stock sold at its shelf price (a 2023 Yu-Gi-Oh! box at US$49.95 against a US$41 market, US$99 elsewhere).
   23 OP rows on the 17 Dec snapshot still fall to it, the two wrong OP-18/OP-16 boxes among them.
+
+## 2026-12-17: set names lose TCGplayer's unhyphenated code ("OP19 OP19: Come In, World")
+
+From OP17 TCGplayer names its groups "OP17: ...", "OP18: ...", "OP19: ..." with no hyphen, and `setDisplayName` only stripped
+"OP-16:"-style codes, so the set page title, h1 and lists read "OP19 OP19: Come In, World". The hyphen is now optional in
+`setDisplayName`. The slug is NOT changed: `setSlug` keeps building from the old rule (`slugName`), so
+`/sets/op19-op19-come-in-world` and the OP17/OP18 URLs stay exactly as they are (URL freeze; set slugs are recomputed on every
+import, not stored). Found in the 17 Dec release freshness audit.
