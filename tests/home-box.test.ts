@@ -16,7 +16,7 @@ const item = (slug: string, kind: string, releasedOn: string | null, presale = f
 });
 const cat = { setById: new Map() } as unknown as Catalog;
 
-test("the shelf is boxes and cases only: pre-orders first, then sets newest first, the box before its case", () => {
+test("the shelf is boxes and cases only: pre-orders first, then sets newest first, the case before its box", () => {
   const got = boxShelf(cat, [
     item("old-box", "Booster Box", "2024-01-01"),
     item("new-case", "Booster Case", "2026-11-01"),
@@ -26,7 +26,7 @@ test("the shelf is boxes and cases only: pre-orders first, then sets newest firs
     item("pre-box", "Booster Box", "2027-02-01", true),
     item("unpriced-box", "Booster Box", "2026-12-01", false, false),
   ]).map((x) => x.s.slug);
-  assert.deepEqual(got, ["pre-box", "new-box", "new-case", "old-box"]);
+  assert.deepEqual(got, ["pre-box", "new-case", "new-box", "old-box"]);
 });
 
 test("at most eight tiles", () => {
@@ -34,21 +34,22 @@ test("at most eight tiles", () => {
   assert.equal(boxShelf(cat, many).length, 8);
 });
 
-test("the boot script tosses only on the home page, inside the dates, and marks <html data-hb>", () => {
+test("the boot script has no coin since 18 Dec: it labels every home visit \"all\" and marks <html data-hb>", () => {
   assert.match(HB1_BOOT, /location\.pathname!=="\/"/);
+  assert.ok(!HB1_BOOT.includes("Math.random"));
+  assert.ok(HB1_BOOT.includes('"all"'));
   assert.match(HB1_BOOT, /data-hb/);
   assert.ok(HB1_BOOT.includes(JSON.stringify(HB1_KEY)));
   assert.equal(HB1_EVENT, "op_hb1");
 });
 
-test("wiring: boot in the layout, shelf above the cards, CSS shows it only in the box arm, buy clicks counted", () => {
+test("wiring: boot in the layout, shelf above the cards, CSS shows it to everyone, buy clicks counted", () => {
   assert.match(read("src/app/layout.tsx"), /__html: HB1_BOOT/);
   const page = read("src/app/page.tsx");
   assert.ok(page.indexOf("<HomeBoxFirst") < page.indexOf("<HomePopularCards"));
   const css = read("src/app/globals.css");
-  assert.match(css, /\.hb-slot \{\s*display: none;/);
-  assert.match(css, /html\[data-hb="box"\] \.hb-slot \{\s*display: block;/);
-  assert.match(css, /html\[data-hb="box"\] \[data-home-sealed\] \{\s*display: none;/);
+  assert.match(css, /\.hb-slot \{\s*display: block;/);
+  assert.match(css, /\n\[data-home-sealed\] \{\s*display: none;/);
   assert.match(read("src/components/home/HomeSealedShelf.tsx"), /data-home-sealed/);
   assert.match(read("src/components/ConsentGatedAnalytics.tsx"), /hb1Click\(props\.paid === true\)/);
 });

@@ -336,15 +336,12 @@ html {
   color: color-mix(in srgb, var(--data-ink) 50%, #000);
 }
 
-/* hb1, the box-first home A/B (lib/home-box-test.ts): the box shelf is in everyone's HTML and shows only in the "box" arm, where the
-   old four-tile sealed row steps aside. <html data-hb> is set before the first paint, so nothing moves. */
+/* hb1, the box-first home (lib/home-box-test.ts): since 2026-12-18 the box shelf shows for every visitor (no coin) and the old
+   four-tile sealed row steps aside. */
 .hb-slot {
-  display: none;
-}
-html[data-hb="box"] .hb-slot {
   display: block;
 }
-html[data-hb="box"] [data-home-sealed] {
+[data-home-sealed] {
   display: none;
 }
 
