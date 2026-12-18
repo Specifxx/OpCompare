@@ -53,10 +53,11 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="-mt-6" />
-      <HomePopularCards data={data} storeCount={stat.stores} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
+      {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, sealed first). */}
+      <HomePopularCards data={data} storeCount={stat.stores} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
       <section className="container-app">

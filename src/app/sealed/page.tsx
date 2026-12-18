@@ -14,7 +14,7 @@ import { SEALED_KINDS } from "@/lib/constants";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { itemListLd } from "@/lib/jsonld";
 import { filterSealed, isSealedFiltered, parseSealedQuery, sortSealed, type SealedCtx } from "@/lib/sealed-query";
-import { COUNTRIES } from "@/lib/country";
+import { COUNTRIES, type Country } from "@/lib/country";
 import { getCatalog, getSealedCatalog, getSealedSoldOut } from "@/lib/data";
 import { int } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
@@ -22,6 +22,8 @@ import { longDateOf, preorderGroups, preorderRouteOf } from "@/lib/preorders";
 import { newestBoosterSet } from "@/lib/selectors";
 import { pageOg } from "@/lib/og/meta";
 import { SITE_URL } from "@/lib/site";
+
+const SHORT_PLACE: Record<Country, string> = { AU: "Australia", US: "the US", UK: "the UK", SG: "Singapore", CA: "Canada", EU: "Europe" };
 
 const TITLE = "One Piece Booster Box & Sealed Prices"; // + " | OP Compare" = 50 chars
 const DESCRIPTION =
@@ -68,6 +70,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
     .map((s) => ({ slug: s.slug, code: s.code, name: s.name }));
   const types = SEALED_KINDS.filter((k) => sealed.some((s) => s.kind === k));
   const shown = rows.slice(0, 120);
+  const inStockHere = sealed.filter((s) => s.stores[country] > 0 && s.kind !== "Promo Pack").length;
   const families = [
     { label: "Booster boxes", q: "One Piece Card Game booster box sealed" },
     { label: "Starter decks", q: "One Piece Card Game starter deck sealed" },
@@ -97,38 +100,35 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
         />
       ) : null}
       <Breadcrumbs trail={[{ name: "Sealed" }]} />
+      {/* DexCompare's sealed list (owner, 2026-12-18: OP onto the Dex/MTG engine, sealed first): the market in the h1, the count,
+          then straight into the grid; pre-orders and the newest set are one compact row of links, not cards above the results. */}
       <header className="max-w-[65ch]">
-        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Sealed Products</h1>
+        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Compare One Piece sealed prices in {SHORT_PLACE[country]}</h1>
+        <p className="mt-2 text-[15px] text-slate-300">
+          <span className="num font-semibold text-white">{int(inStockHere)}</span> products in stock at {c.currency} stores, beside TCGplayer
+          and eBay. Prices are in {c.currency} and exclude shipping.
+        </p>
         <HubIntro path="/sealed" />
       </header>
+
+      {preorderLinks.length || newest ? (
+        <nav aria-label="Pre-orders and the newest set" className="mt-4 flex flex-wrap gap-2">
+          {preorderLinks.map((l) => (
+            <Link key={l.code} href={l.href} className="chip min-h-10" title={`Every store's pre-order price, out ${longDateOf(l.releasedOn)}`}>
+              <span className="font-bold">{l.code}</span> pre-orders · out {longDateOf(l.releasedOn)} →
+            </Link>
+          ))}
+          {newest ? (
+            <Link href={`/sealed?set=${newest.slug}`} className="chip min-h-10">
+              Newest set: <span className="font-bold">{newest.code}</span> →
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
 
       <DiscoveryTip id="sealed-watch" surface="tip:sealed" tier="plus" className="mt-4">
         Plus can watch a booster box and tell you when it restocks or drops to the price you set.
       </DiscoveryTip>
-
-      {preorderLinks.map((l) => (
-        <div key={l.code} className="card-surface mt-4 flex flex-wrap items-center gap-3 p-4">
-          <span className="rounded bg-ink-800 px-2 py-0.5 text-xs font-bold text-slate-300">Pre-order</span>
-          <p className="min-w-0 basis-full text-[15px] text-slate-200 sm:basis-0 sm:flex-1">
-            <span className="font-semibold text-white">{l.code} pre-order prices</span> — out {longDateOf(l.releasedOn)}. Every store&apos;s pre-order price beside TCGplayer and eBay, cheapest first.
-          </p>
-          <Link href={l.href} className="btn-ghost min-h-10">
-            Compare {l.code} pre-orders →
-          </Link>
-        </div>
-      ))}
-
-      {newest ? (
-        <div className="card-surface mt-4 flex flex-wrap items-center gap-3 p-4">
-          <span className="rounded bg-ink-800 px-2 py-0.5 text-xs font-bold text-slate-300">Newest set</span>
-          <p className="min-w-0 basis-full text-[15px] text-slate-200 sm:basis-0 sm:flex-1">
-            <span className="font-semibold text-white">{newest.name} sealed</span> — product from the newest released set, priced across stores.
-          </p>
-          <Link href={`/sealed?set=${newest.slug}`} className="btn-ghost min-h-10">
-            Shop {newest.code} →
-          </Link>
-        </div>
-      ) : null}
 
       <div className="mt-6 flex flex-col gap-6 xl:flex-row">
         <SealedFilters types={types} sets={sets} currency={c.currency} />

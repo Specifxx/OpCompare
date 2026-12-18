@@ -6160,3 +6160,20 @@ sealed row steps aside for everyone), and inside a set the case now comes before
 the visit `all` for counting (a new label, so the 50/50 day's counts never mix in). RiftCompare's reader reads op-hb1 as a
 before/after: on 25 Dec, buy and paid clicks per home visitor after the release against 10-17 Dec. OP releases on Mondays, so the
 change reaches visitors on 21 Dec unless an urgent release is asked for.
+
+## 2026-12-18: OP on the Dex/MTG engine's shape: sealed first
+
+Owner, 18 Dec: "move all our card game sites except riftcompare to the dex/mtg engine pls and focus on sealed products". OP and
+DexCompare already share the Ledger look (Geist, the dark/light palette, the bottom bar, the takeover, the price rows), so the move is
+in what leads, not a re-platform: OP's accounts, Premium, Stripe, decks, binder and every card page stay, because Premium and the
+binder are built on single cards. What changed, the DexCompare way:
+- The hero says "Compare One Piece booster box & card prices"; its six ways in are booster boxes, cases, starter decks, pre-orders,
+  deals and, last, the card database; Penny suggests sealed searches. The title and meta are unchanged (no retitle during the core
+  update).
+- The home (and every region home) runs box shelf, sealed shelf, sealed links, deals, then the popular cards.
+- /sealed leads with "Compare One Piece sealed prices in <market>" and the in-stock count, then the grid; pre-orders and the newest set
+  are one row of chips instead of cards above the results.
+- The phone bottom bar runs Home, Sealed, Cards, Cart, Binder. The header keeps its one ungated "Database" link (owner, Sept: "the most
+  important one").
+Ships with the Monday 28 Dec release, not 21 Dec: hb1's before/after read (25 Dec) needs the home unchanged between 21 and 28 Dec. The
+smart-ads test (to 10 Jan) runs on, its arms all see the same new page. Rollback: revert this commit before the next Monday release.

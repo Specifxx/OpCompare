@@ -22,8 +22,8 @@ import { homeMetadata } from "@/lib/home-metadata";
 import { faqPage, ldJson, webApplication, webPage } from "@/lib/jsonld";
 import { DealFinderName } from "@/components/DealFinderName";
 
-// The homepage, price comparison first (owner, 2026-10-28): the hero and its
-// search, the most popular cards (chase cards while a set is new), a slim line of sealed links, then Today's Top Deals,
+// The homepage, sealed first since 2026-12-18 (owner: the Dex/MTG engine, "focus on sealed products"): the hero and its
+// search, the box shelf, the sealed shelf and links, Today's Top Deals, then the most popular cards,
 // the eBay chase banner, the price-guide callout, HomeSections and the About +
 // FAQ card. The guides and blog band (EditorialHub) sits at the very bottom.
 // WebPage / WebApplication / FAQPage JSON-LD.
@@ -57,12 +57,13 @@ export default async function HomePage() {
       <GiveawayHomeBanner />
       {/* hb1, the box-first home A/B (owner, 2026-12-17; lib/home-box-test.ts): shown only in the "box" arm by globals.css. */}
       <HomeBoxFirst items={data.boxShelf} />
-      <HomePopularCards data={data} storeCount={storeCount} />
       <HomeSealedShelf items={data.sealedShelf} />
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
       <SmartAds ctx={{ kind: "home" }} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} />
+      {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, "focus on sealed products"). */}
+      <HomePopularCards data={data} storeCount={storeCount} />
       {/* The ad banners mid-page (owner, 2026-11-25: the ads sat at the very bottom of the page): after the cards, sealed
           and deals the visitor came for, before the guides and the questions; never under the hero (2026-11-19 quality pass). */}
       <InlineAds page="home" />
