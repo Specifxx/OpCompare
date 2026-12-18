@@ -6160,3 +6160,11 @@ sealed row steps aside for everyone), and inside a set the case now comes before
 the visit `all` for counting (a new label, so the 50/50 day's counts never mix in). RiftCompare's reader reads op-hb1 as a
 before/after: on 25 Dec, buy and paid clicks per home visitor after the release against 10-17 Dec. OP releases on Mondays, so the
 change reaches visitors on 21 Dec unless an urgent release is asked for.
+
+
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
