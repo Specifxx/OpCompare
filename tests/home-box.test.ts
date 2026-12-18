@@ -35,7 +35,7 @@ test("at most eight tiles", () => {
 });
 
 test("the boot script has no coin since 18 Dec: it labels every home visit \"all\" and marks <html data-hb>", () => {
-  assert.match(HB1_BOOT, /location\.pathname!=="\/"/);
+  assert.ok(HB1_BOOT.includes("(au|uk|ca|eu|sg)"), "every region home counts as a home");
   assert.ok(!HB1_BOOT.includes("Math.random"));
   assert.ok(HB1_BOOT.includes('"all"'));
   assert.match(HB1_BOOT, /data-hb/);
@@ -47,6 +47,8 @@ test("wiring: boot in the layout, shelf above the cards, CSS shows it to everyon
   assert.match(read("src/app/layout.tsx"), /__html: HB1_BOOT/);
   const page = read("src/app/page.tsx");
   assert.ok(page.indexOf("<HomeBoxFirst") < page.indexOf("<HomePopularCards"));
+  const region = read("src/components/home/RegionHome.tsx");
+  assert.ok(region.indexOf("<HomeBoxFirst items={data.boxShelf} lockCountry={region} />") > 0 && region.indexOf("<HomeBoxFirst") < region.indexOf("<HomePopularCards"), "the region homes carry it too");
   const css = read("src/app/globals.css");
   assert.match(css, /\.hb-slot \{\s*display: block;/);
   assert.match(css, /\n\[data-home-sealed\] \{\s*display: none;/);
