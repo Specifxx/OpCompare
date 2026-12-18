@@ -5,6 +5,11 @@ import { Analytics } from "@vercel/analytics/next";
 import { track } from "@vercel/analytics";
 import { buyClickProps, buyProductKey, clickContext, forVercel, networkOf, type ClickEl } from "@/lib/buy-click";
 import { useConsent } from "@/lib/use-consent";
+import { isAutomatedBrowser } from "@/lib/automated-browser";
+
+// A scripted browser (navigator.webdriver, or a UA naming itself a bot) sends no page view or event: each one is billed, and
+// scraper fleets run real Chrome (lib/automated-browser.ts). People are never filtered; links and affiliate tags are untouched.
+const dropScripted = <T,>(event: T): T | null => (isAutomatedBrowser() ? null : event);
 import { dockArmNow } from "@/lib/dock-arm";
 import { adLookNow } from "@/lib/ad-look";
 import { ebayBtnNow } from "@/lib/buy-btn-arm";
@@ -72,7 +77,7 @@ export function ConsentGatedAnalytics() {
   if (!analytics) return null;
   return (
     <>
-      <Analytics />
+      <Analytics beforeSend={dropScripted} />
       <BuyClickEvents />
     </>
   );
