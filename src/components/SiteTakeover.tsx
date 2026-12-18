@@ -46,7 +46,10 @@ function OpTakeover() {
   const cfg: KitConfig = {
     on: SITE_TAKEOVER_ON,
     quiet: CORE_QUIET,
-    stores: ["tcgplayer", "ebay"],
+    // TCGplayer only from 19 Dec 2026 (owner, 18 Dec: "the pop-up ads should be more focused around TCG player"). Takeover tags
+    // 12-18 Dec across the network: TCGplayer tiles A$191.56 (14 orders) against eBay tiles A$29.98 (4); clicks per browser shown
+    // 16-18 Dec: Rift 3.5% against 1.4%, OP 3.2% against 2.6%. The 10% holdout stays; a browser that kept "ebay" is dealt again.
+    stores: ["tcgplayer"],
     holdout: 0,
     siteName: "OP Compare",
     what: "sealed One Piece",
