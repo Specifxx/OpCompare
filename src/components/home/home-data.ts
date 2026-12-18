@@ -46,12 +46,13 @@ export function sealedShelf(cat: Catalog, sealed: readonly SealedLite[], today: 
 }
 
 // hb1 (owner, 2026-12-17: booster boxes and cases, the most recent first): English booster boxes and cases only, never packs or
-// promo product. Pre-orders lead (soonest release first), then released sets newest first; inside a set the box before its case.
+// promo product. Pre-orders lead (soonest release first), then released sets newest first; inside a set the case before its box
+// (owner, 2026-12-18: "cases are important").
 // A tile needs a price somewhere (TCGplayer's market or a store's low), so nothing on the shelf is a dead end.
 const BOX_KINDS = ["Booster Box", "Booster Case", "Display", "Display Case"];
 export function boxShelf(cat: Catalog, sealed: readonly SealedLite[], limit = 8): SealedShelfItem[] {
   const priced = (s: SealedLite) => s.marketUsd != null || Object.values(s.low).some((v) => v != null);
-  const kindRank = (k: string) => (k === "Booster Box" || k === "Display" ? 0 : 1);
+  const kindRank = (k: string) => (k === "Booster Case" || k === "Display Case" ? 0 : 1);
   const pool = sealed.filter((s) => BOX_KINDS.includes(s.kind) && priced(s));
   const pre = pool.filter((s) => s.presale).sort((a, b) => (a.releasedOn ?? "9999").localeCompare(b.releasedOn ?? "9999") || kindRank(a.kind) - kindRank(b.kind));
   const out = pool.filter((s) => !s.presale).sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "") || kindRank(a.kind) - kindRank(b.kind));

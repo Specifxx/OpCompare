@@ -12,21 +12,27 @@
 // {k: "<arm>:<stage>"}, each stage once a visit: "seen" (the home was drawn), then "buy" / "paid" (the visit's first buy / paid
 // click, any page) and "nav" (the visitor went on to another page: not a bounce). RiftCompare's A/B reader line op-hb1. Read from
 // 21 Dec (sequential), end 31 Dec; the winner ships as an ordinary change.
+//
+// NO COIN SINCE 2026-12-18 (owner: "can we not do half and half? Lets just change it to boxes for now and see how it performs in
+// 7 days"; "cases are important"). The shelf is shown to everyone by globals.css (server HTML, no arm needed) and a set's case comes
+// before its box. The boot script only labels the visit for counting: arm "all" (a new label, so its counts never mix with the
+// 50/50 day), written over any earlier "off"/"box". Read as a before/after against the home's 10-17 Dec baseline (RiftCompare's
+// reader, op-hb1, first on 25 Dec). Counting runs to HB1_END.
 import { trackWhenReady } from "./track-ready";
 
 export const HB1_KEY = "hb1-arm";
 export const HB1_EVENT = "op_hb1";
 export const HB1_START = Date.parse("2026-12-18T00:00:00Z");
-export const HB1_END = Date.parse("2027-01-01T00:00:00Z");
-export type Hb1Arm = "off" | "box";
+export const HB1_END = Date.parse("2027-01-15T00:00:00Z");
+export type Hb1Arm = "all";
 
-export const HB1_BOOT = `(function(){try{var n=Date.now();if(n<${HB1_START}||n>=${HB1_END})return;var v=localStorage.getItem(${JSON.stringify(HB1_KEY)});if(v!=="off"&&v!=="box"){if(location.pathname!=="/")return;v=Math.random()<0.5?"off":"box";localStorage.setItem(${JSON.stringify(HB1_KEY)},v);if(localStorage.getItem(${JSON.stringify(HB1_KEY)})!==v)return;}document.documentElement.setAttribute("data-hb",v);}catch(e){}})();`;
+export const HB1_BOOT = `(function(){try{var n=Date.now();if(n<${HB1_START}||n>=${HB1_END})return;var v=localStorage.getItem(${JSON.stringify(HB1_KEY)});if(!v&&location.pathname!=="/")return;localStorage.setItem(${JSON.stringify(HB1_KEY)},"all");if(localStorage.getItem(${JSON.stringify(HB1_KEY)})!=="all")return;document.documentElement.setAttribute("data-hb","all");}catch(e){}})();`;
 
 /** This visitor's arm as the boot script set it; "" outside the test or off a browser. */
 export function hb1Arm(): Hb1Arm | "" {
   if (typeof document === "undefined") return "";
   const a = document.documentElement.getAttribute("data-hb");
-  return a === "off" || a === "box" ? a : "";
+  return a === "all" ? a : "";
 }
 
 export type Hb1Stage = "seen" | "buy" | "paid" | "nav";

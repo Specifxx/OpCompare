@@ -9,8 +9,7 @@ import type { SealedShelfItem } from "./HomeSealedShelf";
 
 /**
  * hb1's box shelf (lib/home-box-test.ts): booster boxes and cases, pre-orders first, then sets newest first. In the server HTML for
- * everyone and shown by globals.css only in the "box" arm, so nothing moves. Mounted in both arms: it counts the home visit and the
- * visitor's first move to another page.
+ * everyone and shown to every visitor since 2026-12-18 (no coin). It counts the home visit and the visitor's first move to another page.
  */
 export function HomeBoxFirst({ items }: { items: SealedShelfItem[] }) {
   const { country } = useCountry();
@@ -34,7 +33,7 @@ export function HomeBoxFirst({ items }: { items: SealedShelfItem[] }) {
     <section className="hb-slot" aria-labelledby="home-boxes">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="home-boxes" className="text-xl font-extrabold text-white">Booster boxes and cases, newest first</h2>
+          <h2 id="home-boxes" className="text-xl font-extrabold text-white">Cases and booster boxes, newest first</h2>
           <p className="text-sm text-slate-400">Pre-orders and the newest sets first. Open one to compare every store.</p>
         </div>
         <Link href="/sealed" className="text-sm font-semibold text-brand-300 hover:underline">All sealed prices →</Link>

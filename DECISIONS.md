@@ -6151,3 +6151,12 @@ cards ("Plans and prices"), opening on the billing tab they pay. Their own plan 
 points up to the membership card's in-place switches (SubscriptionActions: upgrade, downgrade, annual), never to a second
 checkout. A pass holder, whom checkout accepts, keeps the ordinary buttons. No lock-in note for anyone already paying.
 `tests/premium-member-plans.test.ts`.
+
+## 2026-12-18: The box-first home goes to every visitor, no holdout, cases first
+
+Owner, 18 Dec, a day into hb1: "can we not do half and half? Lets just change it to boxes for now and see how it performs in 7
+days", then "and cases - cases are important". The coin is gone: globals.css shows the box shelf to everyone (the old four-tile
+sealed row steps aside for everyone), and inside a set the case now comes before its box (`boxShelf`). The boot script only labels
+the visit `all` for counting (a new label, so the 50/50 day's counts never mix in). RiftCompare's reader reads op-hb1 as a
+before/after: on 25 Dec, buy and paid clicks per home visitor after the release against 10-17 Dec. OP releases on Mondays, so the
+change reaches visitors on 21 Dec unless an urgent release is asked for.
