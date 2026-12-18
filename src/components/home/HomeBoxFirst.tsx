@@ -6,13 +6,16 @@ import { useCountry } from "@/components/CountryProvider";
 import { SealedTile } from "@/components/SealedTile";
 import { hb1Once } from "@/lib/home-box-test";
 import type { SealedShelfItem } from "./HomeSealedShelf";
+import type { Country } from "@/lib/country";
 
 /**
  * hb1's box shelf (lib/home-box-test.ts): booster boxes and cases, pre-orders first, then sets newest first. In the server HTML for
  * everyone and shown to every visitor since 2026-12-18 (no coin). It counts the home visit and the visitor's first move to another page.
  */
-export function HomeBoxFirst({ items }: { items: SealedShelfItem[] }) {
-  const { country } = useCountry();
+export function HomeBoxFirst({ items, lockCountry }: { items: SealedShelfItem[]; lockCountry?: Country }) {
+  // A region home (/au, /uk...) shows its own market; "/" follows the visitor's.
+  const visitor = useCountry().country;
+  const country = lockCountry ?? visitor;
   useEffect(() => {
     hb1Once("seen");
     const onClick = (e: MouseEvent) => {
@@ -20,7 +23,7 @@ export function HomeBoxFirst({ items }: { items: SealedShelfItem[] }) {
       if (!link) return;
       try {
         const u = new URL(link.href, location.href);
-        if (u.host === location.host && u.pathname !== "/") hb1Once("nav");
+        if (u.host === location.host && u.pathname !== location.pathname) hb1Once("nav");
       } catch {
         return;
       }

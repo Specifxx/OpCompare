@@ -26,7 +26,7 @@ export const HB1_START = Date.parse("2026-12-18T00:00:00Z");
 export const HB1_END = Date.parse("2027-01-15T00:00:00Z");
 export type Hb1Arm = "all";
 
-export const HB1_BOOT = `(function(){try{var n=Date.now();if(n<${HB1_START}||n>=${HB1_END})return;var v=localStorage.getItem(${JSON.stringify(HB1_KEY)});if(!v&&location.pathname!=="/")return;localStorage.setItem(${JSON.stringify(HB1_KEY)},"all");if(localStorage.getItem(${JSON.stringify(HB1_KEY)})!=="all")return;document.documentElement.setAttribute("data-hb","all");}catch(e){}})();`;
+export const HB1_BOOT = `(function(){try{var n=Date.now();if(n<${HB1_START}||n>=${HB1_END})return;var v=localStorage.getItem(${JSON.stringify(HB1_KEY)});if(!v&&!/^\\/(au|uk|ca|eu|sg)?\\/?$/.test(location.pathname))return;localStorage.setItem(${JSON.stringify(HB1_KEY)},"all");if(localStorage.getItem(${JSON.stringify(HB1_KEY)})!=="all")return;document.documentElement.setAttribute("data-hb","all");}catch(e){}})();`;
 
 /** This visitor's arm as the boot script set it; "" outside the test or off a browser. */
 export function hb1Arm(): Hb1Arm | "" {
