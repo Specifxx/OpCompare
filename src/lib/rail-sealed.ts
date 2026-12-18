@@ -16,6 +16,8 @@ export interface RailSealed {
   /** TCGplayer's US market price, in cents. */
   marketUsd: number;
   tcgplayerUrl: string;
+  /** The product's kind ("Booster Case", "Booster Box"…), so the takeover can put cases first (lib/sealed-tier.ts). */
+  type?: string;
 }
 
 export function railSealed(items: readonly SealedLite[], max = RAIL_MAX): RailSealed[] {
@@ -31,5 +33,5 @@ export function railSealed(items: readonly SealedLite[], max = RAIL_MAX): RailSe
     .sort((a, b) => b.p - a.p)
     .map(({ s }) => s)
     .slice(0, max)
-    .map((s) => ({ id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl!, marketUsd: s.marketUsd!, tcgplayerUrl: s.tcgplayerUrl }));
+    .map((s) => ({ id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl!, marketUsd: s.marketUsd!, tcgplayerUrl: s.tcgplayerUrl, type: s.kind }));
 }

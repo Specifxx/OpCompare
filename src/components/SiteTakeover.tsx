@@ -16,13 +16,14 @@ import { affiliateUrl, ebaySearchUrl, impactUrl } from "@/lib/affiliate";
 import { adPriceFromUsd } from "@/lib/fx";
 import type { Country } from "@/lib/country";
 import type { RailSealed } from "@/lib/rail-sealed";
+import { casesFirst } from "@/lib/sealed-tier";
 import type { KitStore } from "@/lib/takeover-kit";
 
 export const SITE_TAKEOVER_ON = true;
 
 let pool: Promise<RailSealed[]> | null = null;
 function loadPool(): Promise<RailSealed[]> {
-  pool ??= fetch("/api/rail-sealed")
+  pool ??= fetch("/api/rail-sealed?k=takeover")
     .then((r) => (r.ok ? r.json() : []))
     .then((d: unknown) => (Array.isArray(d) ? (d as RailSealed[]) : []))
     .catch(() => []);
@@ -30,8 +31,9 @@ function loadPool(): Promise<RailSealed[]> {
 }
 
 export function opTakeoverTiles(items: readonly RailSealed[], store: KitStore, country: Country, path: string): KitTile[] {
-  return items
-    .filter((s) => s.imageUrl && s.tcgplayerUrl)
+  // Boxes, cases and collections, cases first (owner, 2026-12-18; lib/sealed-tier.ts).
+  return casesFirst(items.filter((s) => s.imageUrl && s.tcgplayerUrl))
+    .slice(0, 12)
     .map((s) =>
       store === "tcgplayer"
         ? { key: String(s.id), href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_takeover", path), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country) }
