@@ -7,9 +7,11 @@ import { railSealed } from "@/lib/rail-sealed";
 // hydration like /api/chase, so no page's cache life changes.
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+// ?k=takeover (the takeover pop-up, owner 2026-12-18: boxes and cases, cases first): a deeper list, so the cases are in it.
+export async function GET(req: Request) {
+  const takeover = new URL(req.url).searchParams.get("k") === "takeover";
   const items = await getSealedCatalog()
-    .then((all) => railSealed(all))
+    .then((all) => railSealed(all, takeover ? 40 : undefined))
     .catch(() => []);
   return NextResponse.json(items, {
     headers: { "X-Robots-Tag": "noindex", "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" },
