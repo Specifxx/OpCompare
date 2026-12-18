@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { postPhotoCards } from "@/lib/blog/photos";
 import Link from "next/link";
 import { FilterableArticles, type ArticleListItem, type ArticleSection } from "@/components/FilterableArticles";
 import { Breadcrumbs, JsonLd } from "@/components/ui";
@@ -42,7 +43,7 @@ export default async function GuidesPage() {
     tags: p.tags.filter((t) => t !== "guide"),
     date: p.date,
     minutes: p.minutes,
-    hero: p.build(ctx).heroCards.slice(0, 3).map((c) => c.id),
+    hero: postPhotoCards(p, p.build(ctx), ctx.cat).map((c) => c.id),
   }));
   return (
     <div>

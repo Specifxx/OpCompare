@@ -1,4 +1,5 @@
 import { EbayChase } from "@/components/EbayChase";
+import { postPhotoCards } from "@/lib/blog/photos";
 import { AdSlot } from "@/components/AdSlot";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -53,6 +54,8 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
   const ctx = await postContext(country);
   const title = post.title(ctx);
   const body = post.build(ctx);
+  // A real card photo always (owner, 2026-12-18): the hero cards with art, else the set's or catalogue's (blog/photos.ts).
+  const photoCards = postPhotoCards(post, body, ctx.cat);
   const base = section === "guide" ? "/guides" : "/blog";
   const url = `${SITE_URL}${base}/${post.slug}`;
   const updated = ctx.cat.pricesAt.slice(0, 10);
@@ -147,11 +150,11 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
           <ShareRow url={url} title={title} />
         </div>
 
-        {body.heroCards.length ? (
+        {photoCards.length ? (
           <div
             className="mt-6 grid grid-cols-3 gap-3 rounded-lg border border-ink-800 bg-ink-850 p-4"
           >
-            {body.heroCards.map((c) => (
+            {photoCards.map((c) => (
               <CardQuickLink key={c.id} slug={c.slug} className="block">
                 <CardImage
                   id={c.id}
