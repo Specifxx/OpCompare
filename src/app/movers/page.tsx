@@ -76,6 +76,10 @@ export default async function MoversPage() {
         One Piece price movers — this week
       </h1>
       <ShareButton className="mt-3" name="One Piece price movers this week" medium="movers" path="/movers" />
+      {/* Each week as a named post (owner, 2026-12-19; lib/winners.ts). */}
+      <Link href="/winners-losers" prefetch={false} className="mt-3 inline-block text-sm font-semibold text-brand-400 hover:underline">
+        Every week&apos;s winners &amp; losers →
+      </Link>
       {/* Shop the top risers (boardroom 2026-11-20), in the first screen: MoversBuy.tsx. */}
       <RisersShop
         cards={up.slice(0, 3).map((c) => ({

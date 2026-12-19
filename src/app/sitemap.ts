@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { UNLISTED_UTILITY } from "@/lib/pruned";
-import { getCatalog, getLibraryDecks, getSealedCatalog, getTopDemand } from "@/lib/data";
+import { getCatalog, getLibraryDecks, getSealedCatalog, getTopDemand, getWinnersWeek, getWinnersWeeks } from "@/lib/data";
+import { editionIndexable, editionPath } from "@/lib/winners";
 import { SITEMAP_STORE_PAGES, sitemapCards, sitemapSealed } from "@/lib/sitemap-core";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { AUTHORS, POSTS, postHref } from "@/lib/blog";
@@ -69,7 +70,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Trait hubs (lib/traits.ts) are pruned from Google (lib/pruned.ts, 2026-12-03): live and linked, never listed.
     ...catalogueEntries(cat, now),
     ...(await deckEntries(now)),
+    ...(await winnersEntries(now)),
   ];
+}
+
+// Winners & losers (owner, 2026-12-19; lib/winners.ts): the index and the last twelve weeks with enough moves to be a page. Each
+// week is two pinned day files the fetch cache holds a month. Never fails the sitemap.
+async function winnersEntries(now: Date): Promise<MetadataRoute.Sitemap> {
+  try {
+    const weeks = (await getWinnersWeeks()).slice(0, 12);
+    const editions = await Promise.all(weeks.map((w) => getWinnersWeek(w)));
+    const good = editions.filter((e) => e.held && editionIndexable(e));
+    if (!good.length) return [];
+    return [
+      { url: `${SITE_URL}/winners-losers`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 },
+      ...good.map((e) => ({ url: `${SITE_URL}${editionPath(e.iso)}`, lastModified: new Date(`${e.iso}T22:00:00Z`), changeFrequency: "monthly" as const, priority: 0.6 })),
+    ];
+  } catch {
+    return [];
+  }
 }
 
 // The public deck library (RiftCompare's sitemap-sections): /decks itself only

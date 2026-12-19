@@ -6224,3 +6224,15 @@ now shows "<code> spoilers: N cards revealed so far", the catalogue's cards of t
 and a link to its card list post; and OP19 Come In, World gets `/blog/op19-card-list` (`preReleaseCardList` in
 `lib/blog/posts/set-reveals.tsx`, the EB06 post's shape). Cards come from the catalogue at render time, so new reveals appear with
 each import. No title, URL or robots change to existing pages.
+
+## 2026-12-19: A weekly winners & losers post
+
+Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a named
+weekly post people come back to. The home page already has its daily movers, so OP gets only the weekly post.
+
+- `/winners-losers/<YYYY-MM-DD>` (an edition, always a THURSDAY so Friday's email and Discord roundup carry it) and
+  `/winners-losers` (the list). Each compares TCGplayer's market price (`p[id][0]`) on the edition day with seven days before,
+  from the two history day files on the `data` branch (`getWinnersWeek` in `lib/data.ts`; pure rules in `lib/winners.ts`).
+- Cards only, both prices at least US$3, moves of 10% or more, rises over +300% and falls past -80% left out as data errors;
+  top 10 each way. An edition with fewer than 6 moves either way is `noindex` and out of the sitemap; the sitemap lists the last
+  12 indexable editions. URLs are frozen once live.
