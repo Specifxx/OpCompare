@@ -19,7 +19,8 @@ import type { RailSealed } from "@/lib/rail-sealed";
 import { casesFirst } from "@/lib/sealed-tier";
 import type { KitStore } from "@/lib/takeover-kit";
 
-export const SITE_TAKEOVER_ON = true;
+// Off since 19 Dec 2026 (owner: "Tone it down"; the pop-up retention read found weak tile clicks here). Kit k3.
+export const SITE_TAKEOVER_ON = false;
 
 let pool: Promise<RailSealed[]> | null = null;
 function loadPool(): Promise<RailSealed[]> {
