@@ -22,7 +22,7 @@ test("the strip keeps the rails' order (most popular first), up to eight, tagged
 test("it shows only where the rails do not, is TCGplayer only, labelled, sponsored and never floats", async () => {
   const { PHONE_TCG_ON } = await import("../src/components/InlineAds");
   const { GUTTER_MIN } = await import("../src/components/GutterAds");
-  assert.equal(PHONE_TCG_ON, true);
+  assert.equal(PHONE_TCG_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
   const s = code("src/components/InlineAds.tsx");
   const strip = s.slice(s.indexOf("function PhoneTcgAds"));
   assert.ok(strip.includes(`min-[${GUTTER_MIN}px]:hidden`), "the CSS hand-over is the rails' own width");
@@ -38,7 +38,7 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
 
 test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
   const s = code("src/components/PhoneTopAd.tsx");
-  assert.match(s, /PHONE_TOP_ON = !CORE_QUIET;/);
+  assert.match(s, /PHONE_TOP_ON = \(!CORE_QUIET\) && ADS_ON;/);
   assert.match(s, /md:hidden/, "phones only; the lower strip takes over from md");
   assert.match(s, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
   assert.match(s, /loadSealed\(\)/);

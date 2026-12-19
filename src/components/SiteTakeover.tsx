@@ -1,4 +1,5 @@
 "use client";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // OP Compare's takeover pop-up (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too", "All sites should
 // have popups"; "opcompare has TCGPlayer and eBay"). The rules are lib/takeover-kit.ts, shared with the other sites. Each browser
 // gets TCGplayer or eBay, 50/50, kept.
@@ -20,7 +21,7 @@ import { casesFirst } from "@/lib/sealed-tier";
 import type { KitStore } from "@/lib/takeover-kit";
 
 // Off since 19 Dec 2026 (owner: "Tone it down"; the pop-up retention read found weak tile clicks here). Kit k3.
-export const SITE_TAKEOVER_ON = false;
+export const SITE_TAKEOVER_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 let pool: Promise<RailSealed[]> | null = null;
 function loadPool(): Promise<RailSealed[]> {
