@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 // The phone top strip (owner, 2026-12-10: "Mobile phone ads for our websites must be near the top … not near the bottom … should appear
 // without having to scroll"). Below md (768px) the phone TCGplayer strip of 2026-12-08 sat under each page's content, so a phone saw it
 // only after scrolling past everything. It now sits at the top of every page, directly under the header (app/layout.tsx):
@@ -22,7 +23,7 @@ import { TCG_SEARCH } from "./PhoneDockAds";
 import { CORE_QUIET } from "@/lib/core-quiet";
 
 /** Off while the core update rolls out (lib/core-quiet.ts); phones get the below-content strip back meanwhile. */
-export const PHONE_TOP_ON = !CORE_QUIET;
+export const PHONE_TOP_ON = (!CORE_QUIET) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 /** The strip's height: padding 16 + head 20 + gap 6 + row 74. */
 export const PHONE_TOP_H = 116;
 const PHONE_MAX = 767;

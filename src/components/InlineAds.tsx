@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 import { useEffect, useState } from "react";
 import { applyAdLook } from "@/lib/ad-look";
@@ -86,7 +87,7 @@ function Banner({ brand, tag, headline, cta, ctaHref, ctaRetailer, tiles, note, 
 }
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
-export const INLINE_ADS_ON = false;
+export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function InlineAds(props: { page: string; className?: string }) {
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} className={props.className} /> : null;
@@ -155,7 +156,7 @@ function InlineAdsOn({ page, className = "" }: { page: string; className?: strin
 //   • Not a pop-up, not fixed, never over the page, no prompt. Its height is reserved in the server HTML (an empty box, no content, no
 //     SEO change) and hidden from GUTTER_MIN up by CSS, so nothing moves (CLS 0). Nothing is fetched on a wide window.
 //   • TCGplayer only: no eBay, no Amazon. Plus and Premium see it like everyone (owner, 2026-12-02).
-export const PHONE_TCG_ON = true;
+export const PHONE_TCG_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 export const PHONE_TCG_MAX = 8;
 /** The block's height: padding 24 + head 40 + gap 10 + tiles 164 + gap 6 + note 14. */
 export const PHONE_TCG_H = 262;

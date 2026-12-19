@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { affiliateUrl, cardEbayQuery, ebayAffiliateUrl, ebaySearchUrl, outboundRel } from "@/lib/affiliate";
@@ -45,7 +46,7 @@ export function railTiles(tiles: ChaseTile[], country: string, where: "inline" |
 }
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
-export const PHONE_DOCK_ADS_ON = false;
+export const PHONE_DOCK_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function PhoneDockAds() {
   if (!PHONE_DOCK_ADS_ON) return null;
