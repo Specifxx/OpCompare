@@ -6215,3 +6215,12 @@ flagship sites ... can have those pop-up ads." Flagships (RiftCompare, DexCompar
   `&& ADS_ON`, every pop-up switch `&& POPUPS_ON` (`tests/traffic-gate.test.ts`). The gate only turns things off: a switch that
   is false stays false. Paid price rows, buy buttons and Premium are not ads here and are never gated.
 - The site switches on by itself at the first build after it crosses a line. Never hand-edit the JSON to force ads on.
+
+## 2026-12-19: Set-launch reveal hubs: spoilers on pre-order pages, OP19 card list
+
+Owner, 19 Dec (traffic plateau, picked "Hubs + weekly movers + Reddit"). The card list posts were the biggest search pages while each
+set was revealed (14 Dec review), so: every upcoming set's pre-order page (`PreorderPage`, hand and automatic `/preorders/<code>`)
+now shows "<code> spoilers: N cards revealed so far", the catalogue's cards of the set in chase order (top nine, with art and price)
+and a link to its card list post; and OP19 Come In, World gets `/blog/op19-card-list` (`preReleaseCardList` in
+`lib/blog/posts/set-reveals.tsx`, the EB06 post's shape). Cards come from the catalogue at render time, so new reveals appear with
+each import. No title, URL or robots change to existing pages.
