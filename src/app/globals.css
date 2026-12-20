@@ -1535,7 +1535,7 @@ html[data-adlook="b"] [data-leave-nudge]::before {
    the page is one path: the headline, a row of trending cards, the popular cards, the giveaway, the sealed row, the deals, six sets,
    the account card, the questions and the guides. What the header and the bottom bar already offer (the search, the market in its own
    chooser, the price guide) and what repeats (the sale strip is the page's one promo, so the creators and gift pills go while it
-   shows; the sub-lines, the counts, the four steps, the second guides row) is hidden below 640px. The same HTML at every width:
+   shows; the sub-lines, the counts, the four steps) is hidden below 640px; the guides row shows on phones since 2026-12-20 (owner). The same HTML at every width:
    nothing leaves the page for a crawler or a desktop, no URL, heading or JSON-LD changes, and no ad moves. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639px) {
   #op-hero a[href="/creators"],
@@ -1547,7 +1547,6 @@ html[data-adlook="b"] [data-leave-nudge]::before {
   .home-flow .shelf-note,
   .home-flow > section[aria-labelledby="price-guide-callout-h"],
   .home-flow > section[aria-labelledby="how-it-works-heading"],
-  .home-flow > [data-home-guides],
   .home-flow .home-colours,
   .home-flow .home-sets > :nth-child(n + 7),
   .home-flow .deals-cols > :nth-child(n + 3),

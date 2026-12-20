@@ -10,6 +10,7 @@ import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
 import { HomeSealedShelf } from "./HomeSealedShelf";
+import { HomeGuides } from "./HomeGuides";
 import { HomeBoxFirst } from "./HomeBoxFirst";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
@@ -58,6 +59,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
       <HomePopularCards data={data} storeCount={stat.stores} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
+      {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
+      <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
