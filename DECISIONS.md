@@ -6224,3 +6224,12 @@ now shows "<code> spoilers: N cards revealed so far", the catalogue's cards of t
 and a link to its card list post; and OP19 Come In, World gets `/blog/op19-card-list` (`preReleaseCardList` in
 `lib/blog/posts/set-reveals.tsx`, the EB06 post's shape). Cards come from the catalogue at render time, so new reveals appear with
 each import. No title, URL or robots change to existing pages.
+
+## Guides high on the home page, on phones too (owner, 2026-12-20)
+
+Bill: "blogs and guides are our biggest lever to get visitors ... I see a lot of sites putting it on the homepage ... I'll take
+your recommendation." On RiftCompare the guides and blog brought about half of all Google clicks from about 5% of URLs in the
+September-October boom, while its editorial block sat under the hero. `HomeGuides` (six newest posts, real card art from their
+share images) now sits right after the first product rows (popular cards, sealed shelf) on "/" and on every region home (which had
+no guides row at all), instead of near the bottom; it shows on phones as the sideways row (the 2026-11-26 phone pass had hidden it).
+Products stay first (2026-11-13), no ad moves, EditorialHub stays at the bottom. `tests/home.test.ts` pins the order.
