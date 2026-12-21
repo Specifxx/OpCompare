@@ -1,4 +1,5 @@
 "use client";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // TCGplayer's sale card (owner, 2026-11-27: "a pop-up on every single website … the 10% store credit … here's some items to get
 // started"). It is a small card in the corner, or a short sheet along the bottom on a phone, and never a full-screen
 // interstitial. There is no backdrop and nothing on the page is blocked or moved. It is labelled Ad, and ✕ or Escape closes it
@@ -23,7 +24,7 @@ import { NoPopupsForPremium } from "@/components/NoPopupsForPremium";
 // OFF (owner, 2026-12-03: "are the pop up ads getting any clicks? if not then get rid of them as they cause annoyance").
 // Measured 2-3 Dec: about 1 click per 100 visitors who saw a pop-up, and A$52 of tagged sales in 30 days, nearly all in the
 // Cyber Weekend sale. The sale bar and the in-page offers stay. Set true to bring the pop-up back.
-export const CORNER_CARD_ON = false;
+export const CORNER_CARD_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export const OPEN_AFTER_MS = 9000;
 export const QUIET_MS = 5000;

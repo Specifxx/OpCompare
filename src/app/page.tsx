@@ -60,6 +60,9 @@ export default async function HomePage() {
       <HomeSealedShelf items={data.sealedShelf} />
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
       <SmartAds ctx={{ kind: "home" }} />
+      {/* Guides high on the home page (owner, 2026-12-20: "blogs and guides are our biggest lever"): right after the first
+          product rows, never above them (products first, 2026-11-13). Was near the bottom, under the sections. */}
+      <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} />
       {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, "focus on sealed products"). */}
@@ -69,7 +72,6 @@ export default async function HomePage() {
       <InlineAds page="home" />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
-      <HomeGuides cat={data.cat} />
       <section className="home-about card-surface p-6">
         <h2 className="text-xl font-extrabold text-white">
           One Piece card prices in the US, Australia, the UK, Singapore, Canada and the EU — all in one place

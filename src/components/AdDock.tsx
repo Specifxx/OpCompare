@@ -1,4 +1,5 @@
 "use client";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { applyAdLook } from "@/lib/ad-look";
@@ -63,7 +64,7 @@ function dismissedThisVisit(): boolean {
  * drew ~23 of 15,053 buy clickers across the sites (0.15%, Vercel by placement) while covering the foot of every phone screen.
  * Off means nothing renders and nothing is fetched. `true` brings it back exactly as it was.
  */
-export const PHONE_DOCK_ON = false;
+export const PHONE_DOCK_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 /**
  * Renders its children (the dock and the data hooks that feed it) only on a screen narrower than `minWidth`, once the visitor has

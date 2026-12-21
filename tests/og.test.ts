@@ -97,7 +97,7 @@ test("the image routes read the day-old image loaders; no page does", () => {
     assert.match(line, /\{ revalidate: IMAGE_TTL \}/, key);
   }
   // A deck's share image reads the deck itself: held a day too (DECKS_TAG purges it on a publish or a hide).
-  assert.match(data, /\["published-deck-v1"\],[\s\S]{0,400}?\{ tags: \[DECKS_TAG\], revalidate: 86400 \}/);
+  assert.match(data, /\["published-deck-v2"\],[\s\S]{0,400}?\{ tags: \[DECKS_TAG\], revalidate: 86400 \}/);
   const images = stripComments(fs.readFileSync(path.join(ROOT, "src", "lib", "og", "images.tsx"), "utf8"));
   for (const loader of ["getSiteStats", "getSealedCatalog", "postContext"]) {
     for (const m of images.matchAll(new RegExp(`\\b${loader}\\(`, "g"))) {

@@ -10,6 +10,9 @@ import { basketStoreKey } from "./shipping";
 import { deckTotals } from "./published-decks";
 import { sourceLabel } from "./stores";
 import { SITE_URL } from "./site";
+import { cardImage } from "./images";
+import { META_PAGE_DAYS, META_SOURCE } from "./meta-decks";
+import { tcgplayerCartUrl } from "./tcgplayer-cart";
 import type { LibraryDeck } from "@/components/decks/DeckLibrary";
 import type { BestStore, CheapestPrinting, DeckViewLine } from "@/components/decks/PublishedDeckView";
 
@@ -68,4 +71,35 @@ export async function deckViewLines(deck: Pick<LibraryDeckRow, "slug" | "lines" 
     }),
   );
   return lines.filter((x): x is DeckViewLine => x != null).sort((a, b) => Number(b.leader) - Number(a.leader));
+}
+
+/** One tournament deck on /decks/meta: its library row, its Leader's photo and the whole deck as one tagged TCGplayer cart. */
+export interface MetaDeckRow extends LibraryDeck {
+  /** TCGplayer's own photo of the Leader card (hotlinked), the page's thumbnail for this deck. */
+  img: string | null;
+  leaderNumber: string | null;
+  cartHref: string;
+}
+
+/**
+ * The tournament decks of the last META_PAGE_DAYS before the newest one (lib/meta-decks.ts), each priced from the catalogue's
+ * per-market lows like the library, with its Leader's TCGplayer photo and its whole-deck cart (affiliateUrl, Impact).
+ */
+export async function metaDeckRows(decks: LibraryDeckRow[]): Promise<MetaDeckRow[]> {
+  const meta = decks.filter((d) => d.source === META_SOURCE);
+  if (!meta.length) return [];
+  const newest = Math.max(...meta.map((d) => Date.parse(d.createdAt)));
+  const recent = meta.filter((d) => Date.parse(d.createdAt) >= newest - META_PAGE_DAYS * 86_400_000);
+  const cat = await getCatalog();
+  const rows = await libraryRows(recent);
+  return recent.map((d, i) => {
+    const leader = cat.byId.get(d.leaderCardId);
+    const names = d.lines.map((l) => ({ qty: l.qty, name: cat.byId.get(l.cardId)?.name ?? "" })).filter((l) => l.name);
+    return {
+      ...rows[i]!,
+      img: leader?.hasImage ? cardImage.tile(leader.id) : null,
+      leaderNumber: leader?.number ?? null,
+      cartHref: affiliateUrl(tcgplayerCartUrl(names), "tcgplayer_cart", "/decks/meta"),
+    };
+  });
 }

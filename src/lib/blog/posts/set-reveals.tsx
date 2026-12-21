@@ -588,6 +588,7 @@ export const eb06CardList: Post = {
   ],
   related: [
     { href: EB06_SET, label: "EB06 set page" },
+    { href: "/blog/op19-card-list", label: "OP19 card list (next main set)" },
     { href: EB05_LIST, label: "EB05 card list" },
     { href: OP18_LIST, label: "OP18 card list" },
   ],
@@ -652,6 +653,127 @@ export const eb06CardList: Post = {
     };
   },
 };
+
+const EB06_LIST = "/blog/eb06-card-list";
+const OP19_SET = "/sets/op19-op19-come-in-world";
+
+/**
+ * A pre-release "<code> card list" post (EB06 14 Dec; OP19 19 Dec, the set-launch hubs plan): every card TCGplayer lists for the set,
+ * Leaders first, then by rarity, read from the catalogue at render time. `name` is the set's name as TCGplayer lists it.
+ */
+function preReleaseCardList(o: {
+  code: string;
+  slug: string;
+  name: string;
+  setPath: string;
+  date: string;
+  /** The FAQ's release answer: the date TCGplayer lists, typed when the post was written (the summary reads it live). */
+  release: string;
+  related: { href: string; label: string }[];
+}): Post {
+  const { code, name, setPath } = o;
+  return {
+    slug: o.slug,
+    title: ({ cat }) => (isReleased(setByCode(cat, code)) ? `${code} ${name} Card List: Every Card & Price` : `${code} ${name} Card List: Every Revealed Card So Far`),
+    description: `Every One Piece ${code} ${name} card revealed so far, by rarity, with images, Leaders and live prices. Updated as new cards are revealed.`,
+    tags: [code.toLowerCase(), "card list"],
+    date: o.date,
+    minutes: 4,
+    faq: [
+      {
+        q: `When does ${code} ${name} come out?`,
+        a: o.release,
+      },
+      {
+        q: `How many ${code} cards have been revealed?`,
+        a: `The count at the top of this page is every ${code} card TCGplayer lists right now, read from our catalogue on each price import.`,
+      },
+      {
+        q: `Can I pre-order ${code}?`,
+        a: `The [${code} pre-order page](${PREORDER_PAGES[code] ?? `/preorders/${code.toLowerCase()}`}) compares every ${code} box, case and pack the stores we track list, cheapest first in your currency, and [the ${code} set page](${setPath}) lists every product.`,
+      },
+    ],
+    related: [{ href: setPath, label: `${code} set page` }, ...o.related],
+    build: ({ cat, sealed, country }) => {
+      const set = setByCode(cat, code);
+      if (!set) return empty(code);
+      const cards = setCards(cat, set);
+      const standard = cards.filter((c) => c.printing === "standard");
+      const leaders = cards.filter((c) => c.cardType === "Leader").sort((a, b) => (a.number ?? "").localeCompare(b.number ?? ""));
+      const out = isReleased(set);
+      return {
+        heroCards: withArt(chaseOrder(cards)),
+        summary: [
+          <>
+            <strong>{plural(cards.length, `${code} printing`)}</strong> listed{out ? "" : " so far"} on TCGplayer ({plural(standard.length, "standard card")}).
+          </>,
+          cards.length ? (
+            <>
+              By rarity:{" "}
+              {rarityCounts(cards)
+                .map(([r, n]) => `${n} ${r}`)
+                .join(", ")}
+              .
+            </>
+          ) : null,
+          set.releasedOn ? (
+            <>
+              {out ? "Released" : "Release"} {longDate(set.releasedOn)} (TCGplayer&apos;s listing).
+            </>
+          ) : null,
+        ].filter(Boolean),
+        lede: (
+          <>
+            <p>
+              Here is every <strong>{code} {name}</strong> card{out ? "" : " revealed so far"}, grouped by rarity, with its image and cheapest price
+              where one is listed. It is read from our catalogue on every price import, so new reveals appear as TCGplayer lists them.
+            </p>
+            <p>
+              <em>
+                Source: TCGplayer&apos;s {code} listings and the stores OP Compare tracks. The release date is the one TCGplayer lists.
+              </em>
+            </p>
+          </>
+        ),
+        sections: [
+          {
+            id: "leaders",
+            title: `${code} Leaders`,
+            body: leaders.length ? (
+              <SimpleTable
+                head={["Leader", "No.", "Colours", "Price"]}
+                align={["l", "l", "l", "l"]}
+                rows={leaders.map((l) => [<CardLink key="n" c={l} />, l.number, l.colors.join("/"), priceBit(l, country)])}
+              />
+            ) : (
+              <p>No {code} Leader is listed yet.</p>
+            ),
+          },
+          { id: "list", title: `The ${code} card list by rarity`, body: cards.length ? <ListByRarity cards={cards} cat={cat} country={country} /> : <p>No card is listed yet.</p> },
+          { id: "boxes", title: `${code} boxes and packs`, body: <p>{boxSentence(set, sealed, country)} Every product is on <Link href={setPath}>the {code} set page</Link>.</p> },
+        ],
+      };
+    },
+  };
+}
+
+// ---------------------------------------------------------------- OP19 list (pre-release)
+// The set-launch hubs plan (19 Dec 2026, traffic plateau): every set in reveal season gets its card list post the way EB06 did.
+// OP19 is dated 5 March 2027 by its TCGplayer listing (our catalogue, 19 Dec).
+
+export const op19CardList: Post = preReleaseCardList({
+  code: "OP19",
+  slug: "op19-card-list",
+  name: "Come In, World",
+  setPath: OP19_SET,
+  date: "2026-12-19",
+  release: "TCGplayer lists 5 March 2027 for OP19: Come In, World. We show the date TCGplayer lists and update it if that changes.",
+  related: [
+    { href: EB06_LIST, label: "EB06 card list" },
+    { href: "/guides/op19-booster-box-price", label: "OP19 booster box price" },
+    { href: OP18_LIST, label: "OP18 card list" },
+  ],
+});
 
 // ---------------------------------------------------------------- OP17 top 20
 

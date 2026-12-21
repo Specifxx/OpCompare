@@ -9,6 +9,7 @@
 // FallbackImage: an unfurl must produce an image, never a 500. Every image is
 // sent with OG_CACHED; every fallback with OG_AFTER_ERROR and an ISR life of a
 // minute (see respond.ts).
+import { postPhotoCards } from "../blog/photos";
 import type { ImageResponse } from "next/og";
 import { PRINTINGS, SET_KINDS, rarityLabel } from "../constants";
 import {
@@ -192,11 +193,7 @@ export async function blogOg(slug: string): Promise<ImageResponse> {
   try {
     const ctx = await postContextForImages("US");
     const title = post.title(ctx);
-    const ids = post
-      .build(ctx)
-      .heroCards.filter((c) => c.hasImage)
-      .slice(0, 3)
-      .map((c) => c.id);
+    const ids = postPhotoCards(post, post.build(ctx), ctx.cat).map((c) => c.id);
     const arts = await Promise.all(ids.map((id) => ogArt(cardImage.tile(id))));
     return ogResponse(<BlogImage title={title} arts={arts} />, OG_CACHED);
   } catch (err) {

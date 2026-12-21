@@ -333,6 +333,14 @@ to raise the match count; an ambiguous listing is skipped, not guessed.
   event `cross_site_click` {from, to}. Never on product, set, browse or guide pages.
   A contextual link from a guide to another game is allowed when it is natural; a block repeated on every page is not.
 
+## Guide and blog thumbnails: a real card photo, always (owner, 2026-12-18)
+
+"Make sure all the guides we output have an image thumbnail of an actual product or card or item ... a requirement for any guide
+or blog we write in the future." A post's pictures (the share image, which is also its /blog card, the /guides tile and the hero
+strip) come from `postPhotoCards` (`src/lib/blog/photos.ts`): its hero cards with art, else the dearest cards with art from the
+set it is about, else the catalogue's. Give every new post real `heroCards`; never a drawn text-only cover, a generic illustration
+or AI art as its picture. `tests/post-photos.test.ts`.
+
 ## Checks
 
 ```

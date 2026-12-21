@@ -153,6 +153,26 @@ export default async function SealedDetailPage({ params }: Props) {
   const ebayLd = ebayJsonLdOffers(inMarket, co.currency, isoCountry(country));
   // The sealed buy test (lib/sealed-buy-test.ts): the "buy" arm's button for this market's best price.
   const hero = sealedHeroRows(s.offers, country, `/sealed/${s.slug}`);
+  // The page's questions, shown in the FAQ and as FAQPage JSON-LD (GEO, 18 Dec 2026).
+  const faqItems: { q: string; a: string }[] = [
+    {
+      q: `How much is ${s.name}?`,
+      a: `${h.kind === "listing" ? `The cheapest in-stock offer we track in ${co.place} is ${money(h.cents, country)}` : `No ${co.adjective} store we track has it in stock right now`}${
+        s.marketUsd
+          ? `; TCGplayer's market price is ${usd(s.marketUsd)}`
+          : ""
+      }. Postage is added at each store's checkout.`,
+    },
+    ...(s.packCount && s.packCount > 1
+      ? [
+          {
+            q: "How many packs are inside?",
+            a: `${s.packCount} booster packs.${perPack ? ` At the cheapest ${co.adjective} price that is ${money(perPack, country)} a pack.` : ""}`,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div>
       <SealedViewBeacon slug={s.slug} productId={s.id} />
@@ -456,26 +476,9 @@ export default async function SealedDetailPage({ params }: Props) {
       ) : null}
       <section id="faq" className="mt-10 scroll-mt-40 xl:scroll-mt-36">
         <SectionHeader title="Questions" />
-        <Faq
-          items={[
-            {
-              q: `How much is ${s.name}?`,
-              a: `${h.kind === "listing" ? `The cheapest in-stock offer we track in ${co.place} is ${money(h.cents, country)}` : `No ${co.adjective} store we track has it in stock right now`}${
-                s.marketUsd
-                  ? `; TCGplayer's market price is ${usd(s.marketUsd)}`
-                  : ""
-              }. Postage is added at each store's checkout.`,
-            },
-            ...(s.packCount && s.packCount > 1
-              ? [
-                  {
-                    q: "How many packs are inside?",
-                    a: `${s.packCount} booster packs.${perPack ? ` At the cheapest ${co.adjective} price that is ${money(perPack, country)} a pack.` : ""}`,
-                  },
-                ]
-              : []),
-          ]}
-        />
+        <Faq items={faqItems} />
+        {/* GEO (Bill, 18 Dec 2026): the same visible questions as FAQPage, so answer engines can quote them. */}
+        <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqItems.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       </section>
       <RelatedGuides
         guides={[...(set ? setOwnGuides(set.code, 1) : []), ...guidesForCatalogue("sealed")].filter((g, i, a) => a.findIndex((x) => x.slug === g.slug) === i).slice(0, 3)}

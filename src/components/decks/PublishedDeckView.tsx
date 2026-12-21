@@ -8,6 +8,7 @@ import type { Country } from "@/lib/country";
 import { outboundRel } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { changeSincePublished, totalFor, type MarketTotals, type PricedCard } from "@/lib/published-decks";
+import { LIMITLESS_CREDIT_URL } from "@/lib/meta-decks";
 
 export interface BestStore {
   source: string;
@@ -53,6 +54,8 @@ export function PublishedDeckView(props: {
   tcgplayerCartHref: string;
   basketHref: string;
   builderHref: string;
+  /** A tournament deck from the weekly import (lib/meta-decks.ts): credited to Limitless, the whole-deck cart leads. */
+  tournament?: boolean;
 }) {
   const { country } = useCountry();
   const fmt = (c: number) => money(c, country);
@@ -96,9 +99,19 @@ export function PublishedDeckView(props: {
         </p>
         <h1 className="mt-1 font-display text-2xl font-extrabold text-white">{props.title}</h1>
         <p className="mt-1 text-xs text-slate-500">
-          {props.cardCount} cards{props.authorName ? ` · by ${props.authorName}` : ""} · published {published}
+          {props.tournament && <span className="chip mr-2 border border-brand-500/50 text-brand-300">Tournament deck</span>}
+          {props.cardCount} cards{props.authorName ? ` · ${props.tournament ? "played by" : "by"} ${props.authorName}` : ""} · {props.tournament ? "imported" : "published"} {published}
         </p>
         {props.description && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-300">{props.description}</p>}
+        {props.tournament && (
+          <p className="mt-2 text-xs text-slate-500">
+            Decklist from{" "}
+            <a href={LIMITLESS_CREDIT_URL} target="_blank" rel="nofollow noopener" className="underline hover:text-slate-300">
+              Limitless TCG
+            </a>
+            . More tournament decks: <Link href="/decks/meta" className="underline hover:text-slate-300">what the meta costs this week</Link>.
+          </p>
+        )}
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -123,12 +136,19 @@ export function PublishedDeckView(props: {
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={props.basketHref} className="btn-primary" title="The cheapest delivered order across stores, postage included">
+          {props.tournament && (
+            <a href={props.tcgplayerCartHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="deck_cart" data-surface="meta_deck" className="btn-primary">
+              Buy the whole deck on TCGplayer <span className="ml-1 text-[10px] font-normal opacity-80">Ad</span>
+            </a>
+          )}
+          <Link href={props.basketHref} className={props.tournament ? "btn-ghost" : "btn-primary"} title="The cheapest delivered order across stores, postage included">
             Buy this deck for less →
           </Link>
-          <a href={props.tcgplayerCartHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="deck_cart" className="btn-ghost">
-            Buy all on TCGplayer
-          </a>
+          {!props.tournament && (
+            <a href={props.tcgplayerCartHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="deck_cart" className="btn-ghost">
+              Buy all on TCGplayer
+            </a>
+          )}
           <button type="button" onClick={copy} className="btn-ghost">
             {copied ? "✓ Copied" : "Copy list (TCGplayer Mass Entry)"}
           </button>
