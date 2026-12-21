@@ -1413,3 +1413,32 @@ export const getFamilyFeeds = unstable_cache(
 export async function getStoreCheck(host: string): Promise<import("./link-check").StoreCheck | null> {
   return snapStoreCheck(host);
 }
+
+// ---- winners & losers (lib/winners.ts) ----
+import { editionIsos, marketPrices, weekBefore, weekMoves, type WeekMove } from "./winners";
+
+/** The weeks the history holds, newest first (from the index series' days: no extra file). */
+export async function getWinnersWeeks(): Promise<string[]> {
+  return editionIsos((await getIndexSeries()).map((d) => d.day));
+}
+
+export interface WinnersWeek {
+  iso: string;
+  from: string;
+  held: boolean;
+  compared: number;
+  winners: { card: CardLite; move: WeekMove }[];
+  losers: { card: CardLite; move: WeekMove }[];
+}
+
+/** One week's winners and losers: two pinned day files from GitHub (held a month by the fetch cache) and the catalogue. */
+export async function getWinnersWeek(iso: string): Promise<WinnersWeek> {
+  const from = weekBefore(iso);
+  const weeks = await getWinnersWeeks();
+  if (!weeks.includes(iso)) return { iso, from, held: false, compared: 0, winners: [], losers: [] };
+  const [a, b, cat] = await Promise.all([historyFile<DayFile>(`days/${from}.json`), historyFile<DayFile>(`days/${iso}.json`), getCatalog()]);
+  if (!a || !b) return { iso, from, held: false, compared: 0, winners: [], losers: [] };
+  const m = weekMoves(marketPrices(a.p), marketPrices(b.p), new Set(cat.cards.map((c) => c.id)));
+  const join = (list: WeekMove[]) => list.flatMap((move) => (cat.byId.get(move.id) ? [{ card: cat.byId.get(move.id)!, move }] : []));
+  return { iso, from, held: true, compared: m.compared, winners: join(m.winners), losers: join(m.losers) };
+}

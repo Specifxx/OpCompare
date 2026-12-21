@@ -6267,3 +6267,15 @@ CSS before first paint); 20% are the holdout, kept small because the owner disli
 RiftCompare's cut rule needs a control. Event `op_meta`, k = "<arm>:<stage>": seen (both arms, pages with the strip), buy, paid,
 cart. RiftCompare's reader line op-meta, sequential, 21 Dec to 17 Jan; CUT NOW mails the owner if buy or paid clicks fall 20%+.
 Read cart clicks and Search Console for /decks/meta and the deck pages on 4 Jan 2027.
+
+## 2026-12-19: A weekly winners & losers post
+
+Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a named
+weekly post people come back to. The home page already has its daily movers, so OP gets only the weekly post.
+
+- `/winners-losers/<YYYY-MM-DD>` (an edition, always a THURSDAY so Friday's email and Discord roundup carry it) and
+  `/winners-losers` (the list). Each compares TCGplayer's market price (`p[id][0]`) on the edition day with seven days before,
+  from the two history day files on the `data` branch (`getWinnersWeek` in `lib/data.ts`; pure rules in `lib/winners.ts`).
+- Cards only, both prices at least US$3, moves of 10% or more, rises over +300% and falls past -80% left out as data errors;
+  top 10 each way. An edition with fewer than 6 moves either way is `noindex` and out of the sitemap; the sitemap lists the last
+  12 indexable editions. URLs are frozen once live.
