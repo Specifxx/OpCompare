@@ -995,6 +995,10 @@ body {
 .meta-strip { display: none; }
 html[data-om="on"] .meta-strip { display: block; }
 
+/* The boxes and cases programme's holdout (lib/bx-boot.ts, 2026-12-18): a programme placement (.bx-only) shows only in the "on"
+   arm, from 22 Dec 2026. The server HTML is the same for both arms. */
+html:not([data-bx="on"]) .bx-only { display: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .op-eyes i,
   .op-spider,

@@ -6301,3 +6301,24 @@ binder are built on single cards. What changed, the DexCompare way:
   important one").
 Ships with the Monday 28 Dec release, not 21 Dec: hb1's before/after read (25 Dec) needs the home unchanged between 21 and 28 Dec. The
 smart-ads test (to 10 Jan) runs on, its arms all see the same new page. Rollback: revert this commit before the next Monday release.
+
+## 2026-12-21: Boxes and cases on OP Compare (the programme's sweep after the engine move)
+
+Owner, 18 Dec: "we need boxes and cases everywhere" (plan `strategy/boxes-cases-plan-2026-12-18.md`, run from RiftCompare's thread).
+OP's engine move (#450) is in, so OP gets the parts that are due now. Owner, 21 Dec, turned OP's side rails and top ad strip off ("too
+much of us, repels people"), so nothing here adds an ad block: it changes ORDER and MEASUREMENT only.
+- Shared files, the same bytes as Rift/Dex/MTG: `lib/sealed-rank.ts` (popular set first, then case, box, bundle; boxes per case only
+  from the case's own title), `lib/bx-boot.ts` + `lib/bx.ts` (the programme's one 20% holdout, from Tue 22 Dec; `.bx-only` hidden
+  outside the "on" arm in globals.css), `lib/ad-seen.ts` (`ad_seen` {k, w:5}, 1 page view in 5, for every `data-place`/`data-ad`).
+- Measurement (`BxTracker`, and the buy-click listener inside the consent gate): `bx` k=<arm>:seen|buy|paid|sealed|case, and
+  `buy_tier` {k: case|box|bundle|other|none, placement} on a click inside a `data-tier` or placement (the sealed page's wrapper carries
+  its product's tier). No placement on OP is `.bx-only` yet, so the arms see the same site until OP's gated items (11 Jan, after the
+  smart-ads test): OP joins RiftCompare's bx reader lines then, not before.
+- Search (W3, `lib/search-box-first.ts`): a query naming a set ("OP13", "op-13", the set's name) or a sealed word leads the dropdown
+  with that set's case, then its booster box (live price only), sealed first; event `search_sealed` k=seen|click. From 22 Dec.
+- In-content TCGplayer block and phone dock (W4): `/api/rail-sealed` serves `railSealedS0` (same products and popularity, S0 order).
+  The takeover (`?k=takeover`) and the smart-ads test's picks keep `railSealed`'s plain order.
+- Guides and posts (W6, `lib/guide-set-box.ts`): a post about one set (most of its hero cards and named products) leads its existing
+  shop strip with that set's case and box. No second block, no new button: the strip's eBay searches as before.
+- Not here, on purpose: the case line, case chip and return card (11 Jan, after the smart-ads test on product and card pages); the home
+  (hb1's before/after read needs it unchanged). Everything rides the Monday release.

@@ -23,6 +23,7 @@ import { postContext } from "@/lib/blog/context";
 import type { Post } from "@/lib/blog/types";
 import { longDate, shortDate } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
+import { guideSetPair, postSetId } from "@/lib/guide-set-box";
 import { faqLd } from "@/lib/jsonld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -68,10 +69,13 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
     .map((slug) => ctx.cat.bySlug.get(slug))
     .filter((c): c is NonNullable<typeof c> => Boolean(c))
     .slice(0, 6);
-  const shopSealed = mentioned.sealed
+  const mentionedSealed = mentioned.sealed
     .map((slug) => ctx.sealed.find((x) => x.slug === slug))
-    .filter((x): x is NonNullable<typeof x> => Boolean(x))
-    .slice(0, shopCards.length ? 2 : 4);
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+  // Boxes and cases plan W6 (lib/guide-set-box.ts): a post about one set leads its shop strip with that set's case and booster box.
+  // Not a new block: the same strip, the same eBay buttons, only what leads it.
+  const setPair = guideSetPair(postSetId(body.heroCards, mentionedSealed), ctx.sealed, country);
+  const shopSealed = [...setPair, ...mentionedSealed.filter((x) => !setPair.includes(x))].slice(0, shopCards.length ? 2 : 4);
   return (
     <div>
       <JsonLd
