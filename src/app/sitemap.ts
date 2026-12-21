@@ -12,6 +12,15 @@ import { leaderSlug, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
 import { STORES } from "@/lib/stores";
 import { thinCardIds, upcomingSetIds } from "@/lib/card-index";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
+import { META_PAGE_DAYS, META_PAGE_MIN, META_SOURCE } from "@/lib/meta-decks";
+
+function metaPageEntry(decks: { source: string; createdAt: string }[]): MetadataRoute.Sitemap {
+  const meta = decks.filter((d) => d.source === META_SOURCE);
+  if (!meta.length) return [];
+  const newest = Math.max(...meta.map((d) => Date.parse(d.createdAt)));
+  const n = meta.filter((d) => Date.parse(d.createdAt) >= newest - META_PAGE_DAYS * 86_400_000).length;
+  return n >= META_PAGE_MIN ? [{ url: `${SITE_URL}/decks/meta`, changeFrequency: "weekly", priority: 0.7, lastModified: new Date(newest) }] : [];
+}
 
 // Revalidated daily; reads the same cached loaders as the pages (egress rule 1).
 // Private paths (the admin area, account pages) are never listed here.
@@ -101,6 +110,8 @@ async function deckEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   for (const d of decks) if (!leaders.has(d.leaderSlug)) leaders.set(d.leaderSlug, d.createdAt);
   return [
     { url: `${SITE_URL}/decks`, changeFrequency: "daily", priority: 0.7, lastModified: new Date(decks[0].createdAt) },
+    // /decks/meta only with a real week behind it (lib/meta-decks.ts META_PAGE_MIN; the page is noindex below it).
+    ...metaPageEntry(decks),
     ...[...leaders].map(([slug, at]) => ({ url: `${SITE_URL}/decks/leader/${slug}`, changeFrequency: "weekly" as const, priority: 0.5, lastModified: new Date(at) })),
     ...decks.map((d) => ({ url: `${SITE_URL}/decks/${d.slug}`, changeFrequency: "weekly" as const, priority: 0.5, lastModified: new Date(d.createdAt) })),
   ];

@@ -201,6 +201,13 @@ const loadCoreForImages = unstable_cache(readCore, ["og-catalog-core-v1"], { rev
 const loadPricesForImages = unstable_cache(async (): Promise<PricesFile> => snapPrices(), ["og-catalog-prices-v1"], { revalidate: IMAGE_TTL });
 
 /** getCatalog() for the share images: a day old at most (see above). */
+/** The catalogue read straight from the snapshot, with no Next.js cache: for scripts in GitHub Actions only (unstable_cache needs
+ *  Next's runtime). Pages keep getCatalog(). */
+export async function getCatalogUncached(): Promise<Catalog> {
+  const [core, pr] = await Promise.all([readCore(), snapPrices()]);
+  return catalogOf(core, pr, true);
+}
+
 export async function getCatalogForImages(): Promise<Catalog> {
   if (imageMemo && Date.now() - imageMemo.at < MEMO_MS) return imageMemo.value;
   const [core, pr] = await Promise.all([loadCoreForImages(), loadPricesForImages()]);
@@ -846,14 +853,16 @@ export interface LibraryDeckRow {
   cardCount: number;
   publishedTotals: Partial<Record<Country, number | null>>;
   createdAt: string;
+  /** "user", "import" or "meta" (a tournament deck, lib/meta-decks.ts). */
+  source: string;
 }
 
 const DECK_ROW_SELECT = {
   id: true, slug: true, title: true, authorName: true, leaderName: true, leaderSlug: true, leaderCardId: true, colors: true,
-  lines: true, cardCount: true, publishedTotals: true, createdAt: true,
+  lines: true, cardCount: true, publishedTotals: true, createdAt: true, source: true,
 } as const;
 
-function deckRowOf(d: { id: string; slug: string; title: string; authorName: string | null; leaderName: string; leaderSlug: string; leaderCardId: number; colors: string; lines: unknown; cardCount: number; publishedTotals: unknown; createdAt: Date }): LibraryDeckRow {
+function deckRowOf(d: { id: string; slug: string; title: string; authorName: string | null; leaderName: string; leaderSlug: string; leaderCardId: number; colors: string; lines: unknown; cardCount: number; publishedTotals: unknown; createdAt: Date; source: string }): LibraryDeckRow {
   return {
     ...d,
     lines: Array.isArray(d.lines) ? (d.lines as { cardId: number; qty: number }[]) : [],
@@ -866,7 +875,7 @@ function deckRowOf(d: { id: string; slug: string; title: string; authorName: str
 export const getLibraryDecks = unstable_cache(
   async (): Promise<LibraryDeckRow[]> =>
     (await prisma.publishedDeck.findMany({ where: { status: "live" }, orderBy: { createdAt: "desc" }, take: 300, select: DECK_ROW_SELECT })).map(deckRowOf),
-  ["library-decks-v1"],
+  ["library-decks-v2"],
   { tags: [DECKS_TAG], revalidate: 3600 },
 );
 
@@ -876,7 +885,7 @@ export const getPublishedDeck = unstable_cache(
     const d = await prisma.publishedDeck.findFirst({ where: { slug, status: "live" }, select: { ...DECK_ROW_SELECT, description: true, list: true } });
     return d ? { ...deckRowOf(d), description: d.description, list: d.list } : null;
   },
-  ["published-deck-v1"],
+  ["published-deck-v2"],
   // A day: a deck's rows never change after publishing, and a publish or a hide
   // revalidates DECKS_TAG at once. Its share image is ISR for a day and would be
   // cut to this TTL if it were shorter (getCatalogForImages, above).

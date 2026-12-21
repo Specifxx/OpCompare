@@ -17,6 +17,7 @@ import { ebayPopNow } from "@/lib/stand-out-arm";
 import { barTestClick } from "@/lib/bar-test";
 import { sealedBuyClick } from "@/lib/sealed-buy-test";
 import { smartAdsClick } from "@/lib/smart-ads-track";
+import { metaClick } from "@/lib/meta-test-track";
 import { f1Click } from "@/lib/fold-test";
 import { hb1Click } from "@/lib/home-box-test";
 import { dfn1Buy } from "@/lib/deal-finder-name";
@@ -52,6 +53,7 @@ function BuyClickEvents() {
         barTestClick(a, props.paid === true);
         sealedBuyClick(a, props.paid === true);
         smartAdsClick(a, props.paid === true);
+        metaClick(a, props.paid === true);
         f1Click(props.paid === true);
         hb1Click(props.paid === true);
         dfn1Buy();

@@ -5,9 +5,9 @@ import { F1_BOOT, F1_END, F1_START } from "../src/lib/fold-test";
 
 const read = (p: string) => readFileSync(p, "utf8");
 
-test("f1 boot: one 50/50 coin per browser inside 18 Dec 2026 - 1 Jan 2027, marks <html data-f1>", () => {
+test("f1 boot: one 50/50 coin per browser inside its window, marks <html data-f1>; ENDED 20 Dec 06:00Z (owner: show every store)", () => {
   assert.equal(F1_START, Date.parse("2026-12-18T00:00:00Z"));
-  assert.equal(F1_END, Date.parse("2027-01-01T00:00:00Z"));
+  assert.equal(F1_END, Date.parse("2026-12-20T06:00:00Z"));
   assert.match(F1_BOOT, /Math\.random\(\)<0\.5\?"off":"fold"/);
   assert.match(F1_BOOT, /setAttribute\("data-f1",v\)/);
   assert.match(read("src/app/layout.tsx"), /__html: F1_BOOT/);

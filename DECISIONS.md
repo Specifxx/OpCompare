@@ -6225,6 +6225,49 @@ and a link to its card list post; and OP19 Come In, World gets `/blog/op19-card-
 `lib/blog/posts/set-reveals.tsx`, the EB06 post's shape). Cards come from the catalogue at render time, so new reveals appear with
 each import. No title, URL or robots change to existing pages.
 
+## Guides high on the home page, on phones too (owner, 2026-12-20)
+
+Bill: "blogs and guides are our biggest lever to get visitors ... I see a lot of sites putting it on the homepage ... I'll take
+your recommendation." On RiftCompare the guides and blog brought about half of all Google clicks from about 5% of URLs in the
+September-October boom, while its editorial block sat under the hero. `HomeGuides` (six newest posts, real card art from their
+share images) now sits right after the first product rows (popular cards, sealed shelf) on "/" and on every region home (which had
+no guides row at all), instead of near the bottom; it shows on phones as the sideways row (the 2026-11-26 phone pass had hidden it).
+Products stay first (2026-11-13), no ad moves, EditorialHub stays at the bottom. `tests/home.test.ts` pins the order.
+
+## Tournament decks every Monday, and what the meta costs — 2026-12-21
+
+**Why.** Owner's pick from the 21 Dec ideas list (item 2): Search Console already sends "op18 green luffy decklist" searches at
+position 8.7 with a 20% click rate, the deck library and its whole-deck TCGplayer cart existed, and the library held almost nothing
+to search for. TCGplayer credits the whole cart to the first click, so one deck is worth far more than one card.
+
+**The source, and the ones we may not use.** Limitless TCG's public developer API (play.limitlesstcg.com/api; documented for
+third-party apps, no key needed for tournaments, a key optional for higher limits): the standings of events run on Limitless Play,
+with each player's submitted list. Read only through the API, one request a second, credited on every deck ("Decklist from Limitless
+TCG"). Not used: TopDeck.gg (its developer terms forbid commercial or marketing use of API data), Piltover Archive (terms forbid
+automated collection), riftdecks.com (robots.txt bans competing services), onepiece.limitlesstcg.com (pages, no API). One Piece runs
+three 60-120 player events a week on Limitless Play; Riftbound has had one 32-player event there in a year, so RiftCompare gets none.
+
+**What is taken.** `scripts/import-meta-decks.ts` (`meta-decks.yml`, Mondays 05:23 UTC; watchdog JOBS row, 8 days): Standard events
+of 32+ players from the last 8 days, biggest first, their top 4 with a list, at most 20 a run, through `publishDeck` as source
+`meta` (the same resolution and shape check as a player's publish; an unreadable list is skipped, never guessed). Title: colours,
+Leader and number, finish and event ("Red/Green Monkey.D.Luffy OP18-001 · 1st of 102 · [OP18] ChinoizeCup #148 Monday"); the
+description names the event, the date and the record; the player's Limitless name is the author. One row per title. If the public
+API withholds the lists (a 21 Dec read of two events showed standings without a `decklist` key), the run says so in its summary and
+imports nothing; set the secret `LIMITLESS_API_KEY` (requested on play.limitlesstcg.com, account settings, API) and it is sent.
+`getCatalogUncached` reads the snapshot without `unstable_cache`, which needs Next's runtime.
+
+**The pages.** A tournament deck's page leads with "Buy the whole deck on TCGplayer" (Ad), credits Limitless and links
+`/decks/meta`: every tournament deck of the last fortnight, cheapest first in the visitor's market, each with its Leader's TCGplayer
+photo (the guide-thumbnail rule; the top deck's Leader is the link preview) and its cart. Noindex and out of the sitemap below 5
+decks. The cart link is Impact's deep link around the Mass Entry URL (`tests/meta-decks.test.ts` pins host, account 7385758, the
+inner massentry URL and a length under 4,000 characters for 51 cards).
+
+**The guard (op-meta).** The "This week's tournament decks" strip on /decks and /deck shows for 80% of browsers (`data-om="on"`,
+CSS before first paint); 20% are the holdout, kept small because the owner dislikes half-and-half (2026-12-18) but kept because
+RiftCompare's cut rule needs a control. Event `op_meta`, k = "<arm>:<stage>": seen (both arms, pages with the strip), buy, paid,
+cart. RiftCompare's reader line op-meta, sequential, 21 Dec to 17 Jan; CUT NOW mails the owner if buy or paid clicks fall 20%+.
+Read cart clicks and Search Console for /decks/meta and the deck pages on 4 Jan 2027.
+
 ## 2026-12-19: A weekly winners & losers post
 
 Owner, 19 Dec 2026 (picked "Hubs + weekly movers + Reddit" after the "have we peaked?" read): copy MTGStocks' habit loop, a named
