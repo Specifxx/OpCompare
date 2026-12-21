@@ -153,6 +153,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="dark" className={`${inter.variable} ${jetbrainsMono.variable} ${archivo.variable}`} data-xmas-layer={CHRISTMAS_FESTIVE_LAYER ? "" : undefined} suppressHydrationWarning>
       <head>
+        {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
+        <link rel="search" type="application/opensearchdescription+xml" title="OP Compare" href="/opensearch.xml" />
         {/* Impact (TCGplayer affiliate programme) site verification. Impact's own snippet
             uses a `value` attribute rather than `content`, so it is rendered exactly as given. */}
         <meta name="impact-site-verification" {...IMPACT_VERIFICATION_ATTR} />

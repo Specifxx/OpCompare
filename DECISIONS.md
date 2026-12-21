@@ -6267,3 +6267,10 @@ CSS before first paint); 20% are the holdout, kept small because the owner disli
 RiftCompare's cut rule needs a control. Event `op_meta`, k = "<arm>:<stage>": seen (both arms, pages with the strip), buy, paid,
 cart. RiftCompare's reader line op-meta, sequential, 21 Dec to 17 Jan; CUT NOW mails the owner if buy or paid clicks fall 20%+.
 Read cart clicks and Search Console for /decks/meta and the deck pages on 4 Jan 2027.
+
+## 2026-12-18: Address-bar search (OpenSearch)
+
+Bill asked how to get people to check us instead of Google. `/opensearch.xml` (lib/opensearch.ts, one static file) and a
+`<link rel="search">` in the root layout let Chrome, Edge and Firefox add the site as a search engine (type the address,
+press Tab, search). The template is the page the site's own search box opens, tagged `utm_source=browser-search` so these
+searches are counted (Vercel query params). No suggestions endpoint: it would be a function per keystroke.
