@@ -1,4 +1,5 @@
 "use client";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 // OP Compare's takeover pop-up (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too", "All sites should
 // have popups"; "opcompare has TCGPlayer and eBay"). The rules are lib/takeover-kit.ts, shared with the other sites. Each browser
 // gets TCGplayer or eBay, 50/50, kept.
@@ -19,7 +20,8 @@ import type { RailSealed } from "@/lib/rail-sealed";
 import { casesFirst } from "@/lib/sealed-tier";
 import type { KitStore } from "@/lib/takeover-kit";
 
-export const SITE_TAKEOVER_ON = true;
+// Off since 19 Dec 2026 (owner: "Tone it down"; the pop-up retention read found weak tile clicks here). Kit k3.
+export const SITE_TAKEOVER_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 let pool: Promise<RailSealed[]> | null = null;
 function loadPool(): Promise<RailSealed[]> {
@@ -46,7 +48,10 @@ function OpTakeover() {
   const cfg: KitConfig = {
     on: SITE_TAKEOVER_ON,
     quiet: CORE_QUIET,
-    stores: ["tcgplayer", "ebay"],
+    // TCGplayer only from 19 Dec 2026 (owner, 18 Dec: "the pop-up ads should be more focused around TCG player"). Takeover tags
+    // 12-18 Dec across the network: TCGplayer tiles A$191.56 (14 orders) against eBay tiles A$29.98 (4); clicks per browser shown
+    // 16-18 Dec: Rift 3.5% against 1.4%, OP 3.2% against 2.6%. The 10% holdout stays; a browser that kept "ebay" is dealt again.
+    stores: ["tcgplayer"],
     holdout: 0,
     siteName: "OP Compare",
     what: "sealed One Piece",

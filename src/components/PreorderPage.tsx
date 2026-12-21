@@ -20,6 +20,13 @@ import { ebaySearchUrl, onePieceEbayQuery, outboundRel } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 import { FamilyCluster } from "./FamilyCluster";
+import { CardGrid } from "@/components/blog/BlogBits";
+import { chaseOrder, setCards } from "@/lib/blog/posts/set-reveal-shared";
+
+/** Revealed cards shown on an upcoming set's pre-order page (the set-launch hubs plan, 2026-12-19). */
+const REVEALED_SHOWN = 9;
+/** The set's pre-release "card list" post, where one exists (lib/blog/posts/set-reveals.tsx). */
+const CARD_LIST_POSTS: Record<string, string> = { EB05: "/blog/eb05-card-list", OP18: "/blog/op18-card-list", EB06: "/blog/eb06-card-list", OP19: "/blog/op19-card-list" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // One pre-order page per release (/op18-preorders, /eb05-preorders): the same
@@ -197,6 +204,8 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   // The dated one-line answer once the set is out (2026-12-15): cheapest in-stock store box and pack here, and where.
   const answer = outProducts.length ? await cheapestBoxAndPack(outProducts, country) : null;
 
+  // The set-launch reveal block (2026-12-19): every card TCGplayer lists for the set, while it is upcoming.
+  const revealed = stillUpcoming && !released && set ? setCards(cat, set) : [];
   const now = Date.now();
   const [mainBoards, otherBoards] = await Promise.all([main ? boardsFor(main.products, country, PAGE, now) : Promise.resolve([]), Promise.all(others.map((g) => boardsFor(g.products, country, PAGE, now)))]);
   const boxPacks = mainBoards.find((x) => x.s.kind === "Booster Box")?.s.packCount ?? null;
@@ -436,6 +445,30 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
               </div>
             ))}
           </dl>
+        </section>
+      ) : null}
+
+      {stillUpcoming && !released && revealed.length ? (
+        <section id="revealed" className="mt-10">
+          <h2 className="text-xl font-extrabold text-white">
+            {L} spoilers: {revealed.length} card{revealed.length === 1 ? "" : "s"} revealed so far
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Every {L} card TCGplayer lists is in our catalogue, read again on every price import, so new reveals show up here on their own. The most valuable first, then the chase
+            printings; a card with no sale yet has no price.
+          </p>
+          <CardGrid cards={chaseOrder(revealed).slice(0, REVEALED_SHOWN)} setById={new Map(set ? [[set.id, set]] : [])} country={country} />
+          <p className="text-sm">
+            {CARD_LIST_POSTS[SET_CODE] ? (
+              <Link href={CARD_LIST_POSTS[SET_CODE]} className="font-semibold text-brand-300 underline-offset-2 hover:underline">
+                The full {L} card list, by rarity →
+              </Link>
+            ) : set ? (
+              <Link href={`/sets/${set.slug}/gallery`} className="font-semibold text-brand-300 underline-offset-2 hover:underline">
+                Every revealed {L} card →
+              </Link>
+            ) : null}
+          </p>
         </section>
       ) : null}
 

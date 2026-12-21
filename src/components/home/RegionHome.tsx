@@ -10,6 +10,8 @@ import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
 import { HomeSealedShelf } from "./HomeSealedShelf";
+import { HomeGuides } from "./HomeGuides";
+import { HomeBoxFirst } from "./HomeBoxFirst";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
 import { loadHomeData } from "./home-data";
@@ -53,8 +55,12 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="-mt-6" />
+      {/* Cases and booster boxes under the hero on every region home too (owner, 2026-12-18: the region homes never had the shelf). */}
+      <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
       <HomePopularCards data={data} storeCount={stat.stores} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
+      {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
+      <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />

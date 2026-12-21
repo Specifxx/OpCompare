@@ -6161,6 +6161,112 @@ the visit `all` for counting (a new label, so the 50/50 day's counts never mix i
 before/after: on 25 Dec, buy and paid clicks per home visitor after the release against 10-17 Dec. OP releases on Mondays, so the
 change reaches visitors on 21 Dec unless an urgent release is asked for.
 
+## Bot traffic and the analytics bill: scripted browsers send no events (2026-12-18)
+
+Owner, 18 Dec: "follow the same principle that TCGplayer uses, like their type of bot protection". Read from TCGplayer's public
+responses that day: every page is one static app shell served from CloudFront (`x-cache: Hit`, the same ETag on the home page
+and a product page), so a bot costs them a cache hit; prices load from separate APIs behind their own protection. Nothing a bot
+does on a page touches anything billed per request. Here the closest billed-per-request line a bot reaches from a page is Vercel
+Web Analytics: the 15-18 Dec billing export showed MTG 47,546 events (US$1.43) and Dex 34,871 (US$1.05) in four days, while
+scraper fleets running real Chrome had already inflated MTG's visitors ~10x (26 Nov) and its ebay_pop "seen" counts.
+
+So `<Analytics beforeSend>` drops every page view and custom event from a browser that is scripted (`lib/automated-browser.ts`):
+`navigator.webdriver` is true (WebDriver/CDP automation, never a person) or the user agent names itself a crawler, script or
+headless browser (Rift's `lib/bot-click.ts` list, Cubot taken out). It ONLY decides what analytics sends: no link, affiliate tag,
+click, redirect or page changes, nothing is challenged, and every in-app, privacy and old-phone browser still counts
+(`tests/automated-browser.test.ts`). Expect visitor, buy_click and A/B "seen" counts to drop slightly from the first release that
+carries it: the drop is bots that were never people; compare tests within one side of that date.
+
+## 2026-12-18: Advertising prices cut to the rate rule (owner: "way too expensive ... around $50 a month")
+
+The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
+visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
+shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
+
+## 2026-12-18 — The takeover is TCGplayer only
+
+Owner, 18 Dec: "TCG player is our biggest lever … the pop-up ads should be more focused around TCG player." The takeover kit's arms
+were TCGplayer and eBay 50/50 (plus the holdout) from 16 Dec. Takeover tags 12-18 Dec across the network: TCGplayer tiles A$191.56 from
+14 orders against eBay tiles A$29.98 from 4; tile clicks per browser shown 16-18 Dec, Rift 3.5% against 1.4% and OP 3.2% against 2.6%.
+`SiteTakeover.tsx` now offers TCGplayer only. The holdout stays, so the pop-up's net effect stays readable; a browser that kept "ebay"
+is dealt again (`kitArm`). No Amazon, the Ad tag, the close lock and the window are unchanged.
+
+## 2026-12-19: calmer pop-ups (owner)
+
+A visitor wrote that a site of ours was "really annoying … mandatory pop up ads, with countdown timers … avoid it". The owner: "make
+the pop-ups less mandatory … like 3 seconds". The takeover pop-up now locks its close button for 3 s (was 5), shows at most every
+second page, never comes back on a page after it was closed (the 45-60 s same-page repeat is gone), and shows at most 6 times a visit
+(was 8-12). Holdouts, Premium exclusion and the window are unchanged. Events carry a new settings version so the old and new periods
+read apart.
+
+## 2026-12-19: Ads and pop-ups wait for traffic (traffic gate)
+
+Owner, 19 Dec 2026: "tone it down, the pop-up ads and like even ads in general on our growing websites, until it reaches ...
+consistently 100 visitors a day ... the usual ads. And then pop-ups should be like 200 visitors a day consistently. Whereas our
+flagship sites ... can have those pop-up ads." Flagships (RiftCompare, DexCompare, MTG Compare, TCG Prices) are not gated.
+
+- RiftCompare's daily job (TCGEmpire `traffic-gates.yml`, `scripts/traffic-gates.mjs`) reads each growing site's Vercel Web
+  Analytics visitors, China left out (script-running bot traffic, no market there), and publishes on/off per site (no counts)
+  to TCGEmpire's `traffic-gates` branch. "Consistently" = the median of the last 7 full UTC days at or above the line; once on,
+  a switch stays on until the 14-day median falls under 80% of the line.
+- This repo reads it once per build in `next.config` (`traffic-gate.cjs`) into `NEXT_PUBLIC_TRAFFIC_ADS` /
+  `NEXT_PUBLIC_TRAFFIC_POPUPS`; `src/lib/traffic-gate.ts` gives `ADS_ON` / `POPUPS_ON` (pop-ups never without ads), falling back
+  to the committed `src/lib/traffic-gate.json`. Every ad switch (strips, rails, in-content blocks, docks, banners) carries
+  `&& ADS_ON`, every pop-up switch `&& POPUPS_ON` (`tests/traffic-gate.test.ts`). The gate only turns things off: a switch that
+  is false stays false. Paid price rows, buy buttons and Premium are not ads here and are never gated.
+- The site switches on by itself at the first build after it crosses a line. Never hand-edit the JSON to force ads on.
+
+## 2026-12-19: Set-launch reveal hubs: spoilers on pre-order pages, OP19 card list
+
+Owner, 19 Dec (traffic plateau, picked "Hubs + weekly movers + Reddit"). The card list posts were the biggest search pages while each
+set was revealed (14 Dec review), so: every upcoming set's pre-order page (`PreorderPage`, hand and automatic `/preorders/<code>`)
+now shows "<code> spoilers: N cards revealed so far", the catalogue's cards of the set in chase order (top nine, with art and price)
+and a link to its card list post; and OP19 Come In, World gets `/blog/op19-card-list` (`preReleaseCardList` in
+`lib/blog/posts/set-reveals.tsx`, the EB06 post's shape). Cards come from the catalogue at render time, so new reveals appear with
+each import. No title, URL or robots change to existing pages.
+
+## Guides high on the home page, on phones too (owner, 2026-12-20)
+
+Bill: "blogs and guides are our biggest lever to get visitors ... I see a lot of sites putting it on the homepage ... I'll take
+your recommendation." On RiftCompare the guides and blog brought about half of all Google clicks from about 5% of URLs in the
+September-October boom, while its editorial block sat under the hero. `HomeGuides` (six newest posts, real card art from their
+share images) now sits right after the first product rows (popular cards, sealed shelf) on "/" and on every region home (which had
+no guides row at all), instead of near the bottom; it shows on phones as the sideways row (the 2026-11-26 phone pass had hidden it).
+Products stay first (2026-11-13), no ad moves, EditorialHub stays at the bottom. `tests/home.test.ts` pins the order.
+
+## Tournament decks every Monday, and what the meta costs — 2026-12-21
+
+**Why.** Owner's pick from the 21 Dec ideas list (item 2): Search Console already sends "op18 green luffy decklist" searches at
+position 8.7 with a 20% click rate, the deck library and its whole-deck TCGplayer cart existed, and the library held almost nothing
+to search for. TCGplayer credits the whole cart to the first click, so one deck is worth far more than one card.
+
+**The source, and the ones we may not use.** Limitless TCG's public developer API (play.limitlesstcg.com/api; documented for
+third-party apps, no key needed for tournaments, a key optional for higher limits): the standings of events run on Limitless Play,
+with each player's submitted list. Read only through the API, one request a second, credited on every deck ("Decklist from Limitless
+TCG"). Not used: TopDeck.gg (its developer terms forbid commercial or marketing use of API data), Piltover Archive (terms forbid
+automated collection), riftdecks.com (robots.txt bans competing services), onepiece.limitlesstcg.com (pages, no API). One Piece runs
+three 60-120 player events a week on Limitless Play; Riftbound has had one 32-player event there in a year, so RiftCompare gets none.
+
+**What is taken.** `scripts/import-meta-decks.ts` (`meta-decks.yml`, Mondays 05:23 UTC; watchdog JOBS row, 8 days): Standard events
+of 32+ players from the last 8 days, biggest first, their top 4 with a list, at most 20 a run, through `publishDeck` as source
+`meta` (the same resolution and shape check as a player's publish; an unreadable list is skipped, never guessed). Title: colours,
+Leader and number, finish and event ("Red/Green Monkey.D.Luffy OP18-001 · 1st of 102 · [OP18] ChinoizeCup #148 Monday"); the
+description names the event, the date and the record; the player's Limitless name is the author. One row per title. If the public
+API withholds the lists (a 21 Dec read of two events showed standings without a `decklist` key), the run says so in its summary and
+imports nothing; set the secret `LIMITLESS_API_KEY` (requested on play.limitlesstcg.com, account settings, API) and it is sent.
+`getCatalogUncached` reads the snapshot without `unstable_cache`, which needs Next's runtime.
+
+**The pages.** A tournament deck's page leads with "Buy the whole deck on TCGplayer" (Ad), credits Limitless and links
+`/decks/meta`: every tournament deck of the last fortnight, cheapest first in the visitor's market, each with its Leader's TCGplayer
+photo (the guide-thumbnail rule; the top deck's Leader is the link preview) and its cart. Noindex and out of the sitemap below 5
+decks. The cart link is Impact's deep link around the Mass Entry URL (`tests/meta-decks.test.ts` pins host, account 7385758, the
+inner massentry URL and a length under 4,000 characters for 51 cards).
+
+**The guard (op-meta).** The "This week's tournament decks" strip on /decks and /deck shows for 80% of browsers (`data-om="on"`,
+CSS before first paint); 20% are the holdout, kept small because the owner dislikes half-and-half (2026-12-18) but kept because
+RiftCompare's cut rule needs a control. Event `op_meta`, k = "<arm>:<stage>": seen (both arms, pages with the strip), buy, paid,
+cart. RiftCompare's reader line op-meta, sequential, 21 Dec to 17 Jan; CUT NOW mails the owner if buy or paid clicks fall 20%+.
+Read cart clicks and Search Console for /decks/meta and the deck pages on 4 Jan 2027.
 
 ## 2026-12-18: Address-bar search (OpenSearch)
 

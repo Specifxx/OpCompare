@@ -84,11 +84,12 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
             itemListElement: shown.slice(0, 24).map((s, i) => ({
               "@type": "ListItem",
               position: i + 1,
+              // A Product needs an image (AEO audit, 2026-12-18: "Product without image"); a product with no photo is listed by name only.
               item: {
-                "@type": "Product",
+                ...(s.imageUrl ? { "@type": "Product", image: s.imageUrl } : {}),
                 name: s.name,
                 url: `${SITE_URL}/sealed/${s.slug}`,
-                ...(s.low[country] != null
+                ...(s.imageUrl && s.low[country] != null
                   ? { offers: { "@type": "AggregateOffer", priceCurrency: c.currency, lowPrice: (s.low[country]! / 100).toFixed(2), offerCount: Math.max(1, s.stores[country]), availability: "https://schema.org/InStock" } }
                   : {}),
               },

@@ -71,7 +71,8 @@ export type PublishInput = {
   text: string;
   userId: string | null;
   authorName: string | null;
-  source: "user" | "import";
+  /** "meta": a tournament deck from the weekly import (lib/meta-decks.ts). */
+  source: "user" | "import" | "meta";
 };
 
 export type PublishResult = { ok: true; slug: string; leaderSlug: string } | { ok: false; error: string };
@@ -83,8 +84,9 @@ export function publishError(deck: PreparedDeck): string | null {
   return deckShapeError(deck.shape);
 }
 
-export async function publishDeck(input: PublishInput, db: Pick<typeof prisma, "publishedDeck"> = prisma): Promise<PublishResult> {
-  const deck = await prepareDeck(input.text);
+/** `prepared`: a list the caller already resolved (the weekly tournament import resolves against the uncached catalogue). */
+export async function publishDeck(input: PublishInput, db: Pick<typeof prisma, "publishedDeck"> = prisma, prepared?: PreparedDeck): Promise<PublishResult> {
+  const deck = prepared ?? (await prepareDeck(input.text));
   const err = publishError(deck);
   if (err) return { ok: false, error: err };
   const leader = deck.shape.leaders[0]!;

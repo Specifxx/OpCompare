@@ -8,6 +8,7 @@ import { money } from "@/lib/format";
 import { pickMarket, type PerMarket } from "@/lib/per-market";
 import { priceGap, shareText, shareUrl, type GapRow, type ShareMedium , pickShareArm, SHARE_ARM_KEY, type ShareArm } from "@/lib/share-link";
 import { DealFinderName } from "@/components/DealFinderName";
+import { myRef, withRef } from "@/lib/member-ref";
 
 // Share (2026-11-02, word of mouth; a copy-the-link button since 2026-09): the
 // phone's own share sheet where there is one, else the link copied with the
@@ -63,7 +64,9 @@ export function ShareButton({
     <span className="relative inline-flex">
     <button
       onClick={async () => {
-        const url = shareUrl(location.origin, path ?? location.pathname, medium);
+        // A signed-in member's link carries their invite code (lib/member-ref.ts).
+        const ref = myRef();
+        const url = withRef(shareUrl(location.origin, path ?? location.pathname, medium), ref);
         const title = name ?? document.title;
         const message = texts ? pickMarket(texts, country) : text ?? shareText(title, rows ? priceGap(rows) : null, (c) => money(c, country));
         try {

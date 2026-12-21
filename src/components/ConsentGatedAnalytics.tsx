@@ -5,6 +5,11 @@ import { Analytics } from "@vercel/analytics/next";
 import { track } from "@vercel/analytics";
 import { buyClickProps, buyProductKey, clickContext, forVercel, networkOf, type ClickEl } from "@/lib/buy-click";
 import { useConsent } from "@/lib/use-consent";
+import { isAutomatedBrowser } from "@/lib/automated-browser";
+
+// A scripted browser (navigator.webdriver, or a UA naming itself a bot) sends no page view or event: each one is billed, and
+// scraper fleets run real Chrome (lib/automated-browser.ts). People are never filtered; links and affiliate tags are untouched.
+const dropScripted = <T,>(event: T): T | null => (isAutomatedBrowser() ? null : event);
 import { dockArmNow } from "@/lib/dock-arm";
 import { adLookNow } from "@/lib/ad-look";
 import { ebayBtnNow } from "@/lib/buy-btn-arm";
@@ -12,6 +17,7 @@ import { ebayPopNow } from "@/lib/stand-out-arm";
 import { barTestClick } from "@/lib/bar-test";
 import { sealedBuyClick } from "@/lib/sealed-buy-test";
 import { smartAdsClick } from "@/lib/smart-ads-track";
+import { metaClick } from "@/lib/meta-test-track";
 import { f1Click } from "@/lib/fold-test";
 import { hb1Click } from "@/lib/home-box-test";
 import { dfn1Buy } from "@/lib/deal-finder-name";
@@ -47,6 +53,7 @@ function BuyClickEvents() {
         barTestClick(a, props.paid === true);
         sealedBuyClick(a, props.paid === true);
         smartAdsClick(a, props.paid === true);
+        metaClick(a, props.paid === true);
         f1Click(props.paid === true);
         hb1Click(props.paid === true);
         dfn1Buy();
@@ -72,7 +79,7 @@ export function ConsentGatedAnalytics() {
   if (!analytics) return null;
   return (
     <>
-      <Analytics />
+      <Analytics beforeSend={dropScripted} />
       <BuyClickEvents />
     </>
   );

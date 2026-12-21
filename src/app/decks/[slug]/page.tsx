@@ -11,6 +11,7 @@ import { deckViewLines } from "@/lib/deck-library";
 import { encodeDeckParam } from "@/lib/deck";
 import { deckTotals, massEntry } from "@/lib/published-decks";
 import { tcgplayerCartUrl } from "@/lib/tcgplayer-cart";
+import { META_SOURCE } from "@/lib/meta-decks";
 import { affiliateUrl } from "@/lib/affiliate";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { money } from "@/lib/format";
@@ -35,7 +36,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const cat = await getCatalog();
   const us = deckTotals(deck.lines.map((l) => ({ qty: l.qty, card: cat.byId.get(l.cardId) }))).US ?? null;
   const cost = us != null ? money(us, "US") : null;
-  const title = `${deck.leaderName} deck — ${cost ? `${cost} to build` : deck.title} | OP Compare`;
+  const title =
+    deck.source === META_SOURCE
+      ? `${deck.title.split(" · ")[0]} decklist — ${deck.title.split(" · ").slice(1).join(", ")}${cost ? ` (${cost})` : ""}`.slice(0, 95)
+      : `${deck.leaderName} deck — ${cost ? `${cost} to build` : deck.title} | OP Compare`;
   const description = `${deck.title}: a ${deck.cardCount}-card ${deck.leaderName} deck${deck.authorName ? ` by ${deck.authorName}` : ""}, priced card by card at the cheapest store in your market${
     cost ? ` — ${cost} in the US today` : ""
   }.`;
@@ -86,6 +90,7 @@ export default async function DeckPage({ params }: { params: { slug: string } })
         tcgplayerCartHref={affiliateUrl(tcgplayerCartUrl(lines.map((l) => ({ qty: l.qty, name: l.card.name }))), "tcgplayer_cart", `/decks/${deck.slug}`)}
         basketHref={`/tools/best-basket?list=${param}`}
         builderHref={`/deck?list=${param}`}
+        tournament={deck.source === META_SOURCE}
       />
       {/* Each card's Buy link is its cheapest store through affiliateUrl(), so the disclosure sits right under the list. */}
       <AffiliateDisclosure partner="both" />

@@ -3,7 +3,9 @@ import type { Catalog } from "@/lib/data";
 import { POSTS, postHref } from "@/lib/blog";
 
 // Guides with thumbnails on the home page (owner, 2026-11-09): the six newest posts, each with its own share image
-// (/blog/<slug>/opengraph-image or /guides/<slug>/opengraph-image, drawn once a day and cached). Server-rendered, no script.
+// (/blog/<slug>/opengraph-image or /guides/<slug>/opengraph-image, drawn once a day and cached: real card art from
+// postPhotoCards, never a drawn cover). Server-rendered, no script. Since 2026-12-20 (owner: guides are the biggest visitor
+// lever) it sits right after the first product rows on "/" and every region home, not near the bottom.
 const COUNT = 6;
 
 export function HomeGuides({ cat }: { cat: Catalog }) {
@@ -13,7 +15,7 @@ export function HomeGuides({ cat }: { cat: Catalog }) {
     <section aria-labelledby="home-guides-h" data-home-guides="">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h2 id="home-guides-h" className="text-xl font-extrabold text-white">
-          Latest One Piece guides
+          One Piece guides & price analysis
         </h2>
         <Link href="/blog" className="text-sm font-semibold text-brand-300 hover:underline">
           All guides and news →

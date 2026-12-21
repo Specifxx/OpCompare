@@ -15,7 +15,8 @@ import { trackWhenReady } from "./track-ready";
 export const F1_KEY = "f1-arm";
 export const F1_EVENT = "op_f1";
 export const F1_START = Date.parse("2026-12-18T00:00:00Z");
-export const F1_END = Date.parse("2027-01-01T00:00:00Z");
+// ENDED before it started (owner, 2026-12-20: every store row must show, not only eBay and TCGplayer).
+export const F1_END = Date.parse("2026-12-20T06:00:00Z");
 export type F1Arm = "off" | "fold";
 
 export const F1_BOOT = `(function(){try{var n=Date.now();if(n<${F1_START}||n>=${F1_END})return;var v=localStorage.getItem(${JSON.stringify(F1_KEY)});if(v!=="off"&&v!=="fold"){v=Math.random()<0.5?"off":"fold";localStorage.setItem(${JSON.stringify(F1_KEY)},v);if(localStorage.getItem(${JSON.stringify(F1_KEY)})!==v)return;}document.documentElement.setAttribute("data-f1",v);}catch(e){}})();`;

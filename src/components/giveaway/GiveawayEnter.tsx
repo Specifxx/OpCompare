@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { rememberMyRef } from "@/lib/member-ref";
 import { GiveawayPanel, type Me, type PanelApi } from "./GiveawayPanel";
 import { GIVEAWAY_SERVICE, giveawayState, closesLine } from "@/lib/giveaway";
 
@@ -34,9 +35,12 @@ async function post(body: Record<string, unknown>): Promise<Me & { token?: strin
     const j = (await r.json().catch(() => ({}))) as Me & { token?: string; sent?: boolean };
     if (r.status === 401 && !body.method) {
       set(TOKEN_KEY, null);
+      rememberMyRef(null, false);
       return { state: giveawayState(), signedIn: false, error: body.code ? j.error : undefined };
     }
     if (!r.ok) return { ...j, signedIn: !!get(TOKEN_KEY), state: j.state ?? giveawayState(), error: j.error ?? "Couldn't reach the giveaway. Try again." };
+    // The member's own code, for the Share button's links (lib/member-ref.ts).
+    rememberMyRef(j.inviteUrl, true);
     return { ...j, signedIn: true };
   } catch {
     return { state: giveawayState(), signedIn: !!get(TOKEN_KEY), error: "Couldn't reach the giveaway. Try again." };
