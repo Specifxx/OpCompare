@@ -1,0 +1,50 @@
+name: Tournament decks
+
+# The weekly tournament-deck import (scripts/import-meta-decks.ts, lib/meta-decks.ts): the top finishers of last week's biggest
+# Standard One Piece events on Limitless Play, from Limitless' public developer API, published to /decks as source "meta" and
+# priced on /decks/meta. Mondays 05:23 UTC (before the 07:07 import). LIMITLESS_API_KEY (a secret) is optional: sent when set.
+# Off until the database variable exists (a green no-op).
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Read and resolve only, write nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-decks
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.OP2 || vars.OP2 || secrets.OP3 || vars.OP3 || secrets.DATABASE_URL }}
+      LIMITLESS_API_KEY: ${{ secrets.LIMITLESS_API_KEY }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://opcompare.app' }}
+    steps:
+      - name: Skip unless the database is configured
+        id: gate
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "No database URL: nothing to import."; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+        if: steps.gate.outputs.run == 'true'
+      - run: npm run db:generate
+        if: steps.gate.outputs.run == 'true'
+      - name: Import last week's tournament decks
+        if: steps.gate.outputs.run == 'true'
+        run: npx tsx scripts/import-meta-decks.ts ${{ inputs.dry_run && '--dry-run' || '' }}

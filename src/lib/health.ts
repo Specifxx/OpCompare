@@ -463,6 +463,7 @@ export const JOBS: JobExpectation[] = [
   { file: "indexnow.yml", label: "IndexNow", maxAgeH: null },
   { file: "search-console.yml", label: "Search Console report", maxAgeH: null },
   { file: "inbox-audit.yml", label: "Inbox audit", maxAgeH: null },
+  { file: "meta-decks.yml", label: "Tournament decks (weekly)", maxAgeH: 24 * 8 },
   { file: "ci.yml", label: "Tests (CI)", maxAgeH: null },
 ];
 
