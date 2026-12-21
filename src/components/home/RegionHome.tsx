@@ -57,12 +57,13 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       <FlagshipSisters className="-mt-6" />
       {/* Cases and booster boxes under the hero on every region home too (owner, 2026-12-18: the region homes never had the shelf). */}
       <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
-      <HomePopularCards data={data} storeCount={stat.stores} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
       <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
+      {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, sealed first). */}
+      <HomePopularCards data={data} storeCount={stat.stores} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
       <section className="container-app">

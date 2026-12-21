@@ -43,8 +43,9 @@ const ico = (name: NavIconName) => <NavIcon name={name} className="h-[22px] w-[2
 // two ways in visitors use most. A function, so no JSX runs when the module loads (the tests import this file before React exists).
 export const tabs = (): Tab[] => [
   { key: "home", label: "Home", href: "/", icon: ico("home") },
-  { key: "prices", label: "Prices", href: "/price-guide", also: ["/sets", "/card", "/cards", "/singles", "/movers", "/rising"], icon: ico("prices") },
+  // Sealed first (owner, 2026-12-18: the Dex/MTG engine, "focus on sealed products"), then the card prices.
   { key: "sealed", label: "Sealed", href: "/sealed", also: ["/preorders", "/op18-preorders", "/eb05-preorders"], icon: ico("browse") },
+  { key: "prices", label: "Cards", href: "/price-guide", also: ["/sets", "/card", "/cards", "/singles", "/movers", "/rising"], icon: ico("prices") },
   { key: "cart", label: "Cart", icon: <CartIcon size={22} /> },
   // My collection (owner, 2026-11-19: "replace the menu with My Collection"); the header keeps its menu button on phones.
   { key: "collection", label: "Binder", href: "/portfolio", also: ["/portfolio"], icon: ico("collection") },

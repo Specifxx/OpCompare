@@ -43,15 +43,15 @@ function otherMarketsList(exclude: Country): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-// THE WAYS IN (ported from RiftCompare's hero, 2026-12-06): six doors to the things people come for, each a real route,
-// drawn with the site's own line icons. The same six on every region home.
+// THE WAYS IN, sealed first (owner, 2026-12-18: "move ... to the dex/mtg engine and focus on sealed products"): the box,
+// case and deck shelves of /sealed first, as on DexCompare's hero, then pre-orders, deals and, last, the card database.
 const WAYS: { href: string; label: string; icon: NavIconName }[] = [
-  { href: "/browse", label: "Card database", icon: "browse" },
-  { href: "/sealed", label: "Sealed", icon: "collection" },
+  { href: "/sealed?kind=Booster+Box", label: "Booster boxes", icon: "collection" },
+  { href: "/sealed?kind=Booster+Case", label: "Cases", icon: "collection" },
+  { href: "/sealed?kind=Starter+Deck", label: "Starter decks", icon: "decks" },
+  { href: "/preorders", label: "Pre-orders", icon: "news" },
   { href: "/tools/deal-finder", label: "Deals", icon: "deals" },
-  { href: "/sets", label: "Sets", icon: "news" },
-  { href: "/price-guide", label: "Price guide", icon: "prices" },
-  { href: "/decks", label: "Decks", icon: "decks" },
+  { href: "/browse", label: "Card prices", icon: "browse" },
 ];
 
 /** The entrance order of one part of the hero (globals.css `.rb-rise`): each part rises 80ms after the one before. */
@@ -97,22 +97,22 @@ export function CinematicHero({
           </span>
         </div>
         <h1 className="mx-auto max-w-4xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white sm:mt-4 sm:text-5xl lg:text-6xl">
-          <span className="text-brand-400">One Piece</span> Card Prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
+          Compare <span className="text-brand-400">One Piece</span> booster box &amp; card prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
         </h1>
         <p className="rb-rise hero-sub mx-auto mt-4 max-w-4xl text-slate-300 sm:mt-5" style={riseAt(1)}>
-          <strong className="block text-lg font-semibold text-white sm:text-xl">Buy One Piece cards at the best price</strong>
+          <strong className="block text-lg font-semibold text-white sm:text-xl">Booster boxes, cases and decks at the best price</strong>
           <span className="mt-1.5 block text-sm leading-relaxed sm:text-base">
-            Price check any card and find the cheapest place to buy — live One Piece Card Game prices from every {heroAdjective} store we track, plus
-            five more markets in their own currency: {otherMarkets}, updated twice a day.
+            Every {heroAdjective} store we track, side by side with TCGplayer and eBay, cheapest first — plus five more markets in their own
+            currency: {otherMarkets}, updated twice a day. Single cards are priced too.
           </span>
         </p>
         <div className="rb-rise relative z-20 mx-auto mt-7 hidden max-w-2xl sm:block" style={riseAt(2)}>
           <Suspense fallback={<div className="input mx-auto h-14 max-w-2xl" />}>
-            <CardSearch size="lg" placeholder="Search any One Piece card or sealed product…" />
+            <CardSearch size="lg" placeholder="Search a set, box or card…" />
           </Suspense>
         </div>
         {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["Luffy", "OP-13", "Booster Box"]} fallbackHref="/search?q=" />
+        <MascotGuide examples={["OP-13 booster box", "Booster case", "Starter deck"]} fallbackHref="/search?q=" />
         <div className="rb-rise hero-markets" style={riseAt(3)}>
           <CountryHeroToggle />
         </div>

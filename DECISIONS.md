@@ -6284,3 +6284,20 @@ other ad switches; set it back only with the owner). It is not moved anywhere el
 quick views. Where the home hero had extra rows on phones (the season line, Penny's "Try" chips, the market flags, the rating line and
 the sister-sites row), they now show from md (768px) up only, so a phone shows the title, the search, one row of ways in and then the
 products. The header keeps the market switcher and the search.
+
+## 2026-12-18: OP on the Dex/MTG engine's shape: sealed first
+
+Owner, 18 Dec: "move all our card game sites except riftcompare to the dex/mtg engine pls and focus on sealed products". OP and
+DexCompare already share the Ledger look (Geist, the dark/light palette, the bottom bar, the takeover, the price rows), so the move is
+in what leads, not a re-platform: OP's accounts, Premium, Stripe, decks, binder and every card page stay, because Premium and the
+binder are built on single cards. What changed, the DexCompare way:
+- The hero says "Compare One Piece booster box & card prices"; its six ways in are booster boxes, cases, starter decks, pre-orders,
+  deals and, last, the card database; Penny suggests sealed searches. The title and meta are unchanged (no retitle during the core
+  update).
+- The home (and every region home) runs box shelf, sealed shelf, guides, sealed links, deals, then the popular cards.
+- /sealed leads with "Compare One Piece sealed prices in <market>" and the in-stock count, then the grid; pre-orders and the newest set
+  are one row of chips instead of cards above the results.
+- The phone bottom bar runs Home, Sealed, Cards, Cart, Binder. The header keeps its one ungated "Database" link (owner, Sept: "the most
+  important one").
+Ships with the Monday 28 Dec release, not 21 Dec: hb1's before/after read (25 Dec) needs the home unchanged between 21 and 28 Dec. The
+smart-ads test (to 10 Jan) runs on, its arms all see the same new page. Rollback: revert this commit before the next Monday release.
