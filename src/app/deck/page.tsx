@@ -12,6 +12,7 @@ import { ipKey, rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { DeckBuilder } from "@/components/DeckBuilder";
 import { HubIntro } from "@/components/HubIntro";
+import { MetaStrip } from "@/components/decks/MetaStrip";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { decodeList } from "@/lib/deck";
@@ -91,6 +92,7 @@ export default async function DeckPage({ searchParams }: { searchParams: { list?
       <JsonLd data={faqLd(FAQS)} />
       <Breadcrumbs trail={[{ href: "/tools", name: "Tools" }, { name: "Deck Price Calculator" }]} />
       <h1 className="mb-3 text-2xl font-extrabold text-white">Deck Price Calculator</h1>
+      <MetaStrip className="mb-3" />
       <DeckBuilder initialList={readList(searchParams)} emailOn={emailOn} />
       {/* The editorial intro sits BELOW the builder: /deck opens on the tool. */}
       <HubIntro path="/deck" className="mt-8 max-w-3xl space-y-2.5 text-sm leading-relaxed text-slate-400" />

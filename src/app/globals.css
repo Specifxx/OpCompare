@@ -991,6 +991,10 @@ body {
   .op-pumpkins-r { right: 4px; }
   .op-web { width: 64px; }
 }
+/* op-meta (lib/meta-decks.ts): the tournament-deck strip shows only in the "on" arm, set on <html> before first paint. */
+.meta-strip { display: none; }
+html[data-om="on"] .meta-strip { display: block; }
+
 @media (prefers-reduced-motion: reduce) {
   .op-eyes i,
   .op-spider,

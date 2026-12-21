@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { Breadcrumbs } from "@/components/ui";
 import { HubIntro } from "@/components/HubIntro";
+import { MetaStrip } from "@/components/decks/MetaStrip";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { DeckLibrary } from "@/components/decks/DeckLibrary";
 import { libraryRows } from "@/lib/deck-library";
@@ -42,6 +43,7 @@ export default async function DecksPage() {
       <Breadcrumbs trail={[{ name: "Decks" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece decks</h1>
       <HubIntro path="/decks" />
+      <MetaStrip className="mt-4" />
 
       {rows.length === 0 ? (
         <section className="card-surface mt-6 p-8 text-center">
