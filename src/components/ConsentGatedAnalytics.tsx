@@ -21,6 +21,7 @@ import { metaClick } from "@/lib/meta-test-track";
 import { f1Click } from "@/lib/fold-test";
 import { hb1Click } from "@/lib/home-box-test";
 import { dfn1Buy } from "@/lib/deal-finder-name";
+import { bxClick } from "@/lib/bx";
 
 // RiftCompare's ConsentGatedAnalytics: Vercel Analytics mounts only once
 // useConsent() resolves (a CMP grant, or the no-CMP grace period), never on the
@@ -57,6 +58,13 @@ function BuyClickEvents() {
         f1Click(props.paid === true);
         hb1Click(props.paid === true);
         dfn1Buy();
+        // Boxes and cases programme (lib/bx-boot.ts, W1): which tier of sealed product the click was on (data-tier on the link or a
+        // block around it: case, box, bundle, other) and which placement (data-place / data-ad), plus the programme holdout's goals.
+        const tier = a.closest("[data-tier]")?.getAttribute("data-tier") ?? undefined;
+        const placeEl = a.closest("[data-place], [data-ad]");
+        const placement = placeEl?.getAttribute("data-place") || placeEl?.getAttribute("data-ad") || undefined;
+        if (tier || placement) track("buy_tier", { k: tier ?? "none", placement: placement ?? props.surface ?? "" });
+        bxClick(track, { paid: props.paid === true, sealed: (!!tier && tier !== "single") || location.pathname.startsWith("/sealed/"), tier });
         // Which product: DexCompare's buy_product, two properties. The eBay pass refreshes the most clicked products first.
         const product = buyProductKey(a.getAttribute("data-card"), location.pathname);
         if (product) track("buy_product", { product, region: (props.country ?? "us").toLowerCase() });

@@ -3,6 +3,8 @@ import { F1_BOOT } from "@/lib/fold-test";
 import { HB1_BOOT } from "@/lib/home-box-test";
 import { META_TEST_BOOT } from "@/lib/meta-decks";
 import { DFN1_BOOT_SCRIPT } from "@/lib/deal-finder-name-boot";
+import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
+import { BxTracker } from "@/components/BxTracker";
 import { DealFinderNameTracker } from "@/components/DealFinderNameTracker";
 import { SmartAdsBeacon } from "@/components/SmartAds";
 import { SponsorAds } from "@/components/advertise/SponsorAds";
@@ -171,6 +173,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: META_TEST_BOOT }} />
         {/* dfn1, the Deal Finder name A/B (lib/deal-finder-name-boot.ts): data-dfn on <html>. */}
         <script dangerouslySetInnerHTML={{ __html: DFN1_BOOT_SCRIPT }} />
+        {/* The boxes and cases programme's one holdout (lib/bx-boot.ts, from 22 Dec 2026): data-bx on <html>. */}
+        <script dangerouslySetInnerHTML={{ __html: BX_BOOT_SCRIPT }} />
         {/* GA4 + Consent Mode defaults, before anything else measures. */}
         <GoogleAnalytics />
       </head>
@@ -272,6 +276,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GAPageViewTracker />
         <ReturnBeacon />
         <DealFinderNameTracker />
+        <BxTracker />
       </body>
     </html>
   );

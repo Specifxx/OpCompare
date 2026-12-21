@@ -6,6 +6,7 @@ import { money } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 import { headline } from "@/lib/price";
 import CardQuickLink from "./CardQuickLink";
+import { tierName } from "@/lib/sealed-rank";
 
 // "Shop the cards in this post" (RiftCompare's ArticleShopStrip, made from
 // OP Compare's own data): the cards and products the post names, each with its
@@ -51,7 +52,7 @@ export function BlogShopStrip({
     </a>
   );
   return (
-    <section className="not-prose card-surface mt-8 overflow-hidden" data-shop-strip={placement} aria-labelledby={`shop-${placement}`}>
+    <section className="not-prose card-surface mt-8 overflow-hidden" data-shop-strip={placement} data-place={placement === "end" ? "guide-box" : "blog-inline"} aria-labelledby={`shop-${placement}`}>
       <div className="flex items-center justify-between gap-2 border-b border-ink-800 bg-ink-950/60 px-4 py-3 sm:px-5">
         <h2 id={`shop-${placement}`} className="text-sm font-extrabold uppercase tracking-wide text-white">
           {sealed.length ? "Shop this post" : "Shop the cards in this post"}
@@ -93,7 +94,7 @@ export function BlogShopStrip({
         {sealed.map((s) => {
           const p = price(s);
           return (
-            <li key={`s-${s.id}`} className={row}>
+            <li key={`s-${s.id}`} className={row} data-tier={tierName(`${s.kind} ${s.name}`)}>
               <Link href={`/sealed/${s.slug}`} className="group flex min-w-0 flex-1 basis-56 items-center gap-3">
                 {s.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element

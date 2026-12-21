@@ -6,6 +6,7 @@ import { money } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 import { norm, searchCards, suggestNames } from "@/lib/search";
 import { searchSealed, wantsSealed } from "@/lib/sealed-query";
+import { boxFirst } from "@/lib/search-box-first";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,9 @@ export async function GET(req: Request) {
     return set ? `${set.code} ${set.name}` : undefined;
   };
   const setReleased = (id: number | null) => (id != null ? cat.setById.get(id)?.releasedOn ?? undefined : undefined);
-  const sealedAll = searchSealed(sealed, q, { country, setTextOf: setText, setReleased });
+  // Boxes and cases plan W3 (lib/search-box-first.ts): a query naming a set leads with its case, then its booster box.
+  const boxed = boxFirst(searchSealed(sealed, q, { country, setTextOf: setText, setReleased }), q, { sets: cat.sets, country });
+  const sealedAll = boxed.sealed;
   const sealedHits = sealedAll
     .slice(0, 5)
     .map((s) => {
@@ -64,7 +67,7 @@ export async function GET(req: Request) {
     });
   const suggest = all.length || sealedHits.length ? [] : suggestNames(cat.cards.map((c) => c.name), q);
   return NextResponse.json(
-    { hits: [...cards, ...sealedHits], total: all.length, sealedTotal: sealedAll.length, sealedFirst: sealedHits.length > 0 && (wantsSealed(q) || all.length === 0), suggest },
+    { hits: [...cards, ...sealedHits], total: all.length, sealedTotal: sealedAll.length, sealedFirst: sealedHits.length > 0 && (wantsSealed(q) || all.length === 0 || boxed.lead > 0), sealedLead: boxed.lead, suggest },
     { headers: { "Cache-Control": "private, max-age=60" } },
   );
 }

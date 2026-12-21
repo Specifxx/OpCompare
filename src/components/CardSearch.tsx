@@ -7,6 +7,7 @@ import { ebayLabel, ebaySearchUrl, onePieceEbayQuery, outboundRel } from "@/lib/
 import { clearRecent, pushRecentSearch, RECENT_SEARCHES_KEY, useRecentCards, useRecentSearches } from "@/lib/recently-viewed";
 import CardQuickLink from "./CardQuickLink";
 import { sendCardView } from "@/lib/card-views";
+import { trackWhenReady } from "@/lib/track-ready";
 import { useCountry } from "./CountryProvider";
 import { Icon } from "./Icon";
 import { RecentlyViewed } from "./RecentlyViewed";
@@ -103,6 +104,9 @@ export function CardSearch({
   const [hits, setHits] = useState<Hit[]>([]);
   const [total, setTotal] = useState(0);
   const [sealedFirst, setSealedFirst] = useState(false);
+  // Boxes and cases plan W3: how many leading sealed rows are the named set's case and box (/api/search sealedLead).
+  const [sealedLead, setSealedLead] = useState(0);
+  const leadSeen = useRef(false);
   const [suggest, setSuggest] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -149,6 +153,7 @@ export function CardSearch({
       setHits([]);
       setTotal(0);
       setSealedFirst(false);
+      setSealedLead(0);
       setSuggest([]);
       setLoading(false);
       return;
@@ -163,6 +168,11 @@ export function CardSearch({
           setHits(data.hits ?? []);
           setTotal(data.total ?? 0);
           setSealedFirst(Boolean(data.sealedFirst));
+          const lead = typeof data.sealedLead === "number" ? data.sealedLead : 0;
+          setSealedLead(lead);
+          // Once per run of leading results (typing on through "op13 b", "op13 bo"… counts one view).
+          if (lead > 0 && !leadSeen.current) trackWhenReady("search_sealed", { k: "seen" });
+          leadSeen.current = lead > 0;
           setSuggest(Array.isArray(data.suggest) ? data.suggest : []);
           setActive(-1);
         }
@@ -498,7 +508,7 @@ export function CardSearch({
                         click: a capture-phase close unmounts the list before
                         CardQuickLink's onClick runs, and the browser then
                         follows the href instead of opening QuickView. */}
-                    <div id={optionId(i)} role="option" aria-selected={active === i} onClick={() => { if (h.kind === "card") sendCardView(h.slug, "search"); close(); }}>
+                    <div id={optionId(i)} role="option" aria-selected={active === i} onClick={() => { if (h.kind === "card") sendCardView(h.slug, "search"); else if (sealedLead > 0 && rows.slice(0, i + 1).filter((r) => r.kind === "sealed").length <= sealedLead) trackWhenReady("search_sealed", { k: "click" }); close(); }}>
                       {onPick && h.kind === "card" ? (
                         <button
                           type="button"
