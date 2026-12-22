@@ -79,6 +79,35 @@ export function changeOver(series: Point[], today: number, days: number): number
   return then ? Math.round(((now - then) * 1000) / then) / 10 : null;
 }
 
+/** Four times up or down is the line the store matcher already draws between a price and a mistake. */
+const BIG_MOVE = 4;
+
+/**
+ * `changeOver`, or null when one of its two prices was a misread: the move every list, chart and card page shows (Card.change7d,
+ * change30d). TCGplayer's market price is worked out from recent sales, so on a card that rarely sells one wrong sale can hold it
+ * for weeks: the OP02-013 manga Portgas.D.Ace read $54.56 from 14 November to 16 December 2026, between $1,700.00 and $1,336.67,
+ * and led the Hot 100 at +2,349.9% when it came back. Size alone proves nothing (PRB02-005 really went from $2.11 to $14.52 in a
+ * week), so a four-fold move is left out only when the card's own record contradicts it:
+ *  - up: it already cost at least half of today's price in the 90 days before the low one;
+ *  - down: the cheapest US store still asks twice today's price or more, and at least half of the old one.
+ * Of the 114 four-fold weeks on record from 3 October to 22 December 2026 (cards worth US$1 or more) it leaves out three, all
+ * misreads.
+ */
+export function moveOver(series: Point[], today: number, days: number): number | null {
+  const move = changeOver(series, today, days);
+  if (move == null) return null;
+  const times = 1 + move / 100;
+  if (times < BIG_MOVE && times > 1 / BIG_MOVE) return move;
+  const [, market, lowUS] = series.find((x) => x[0] === today)!;
+  const now = market!;
+  if (times >= BIG_MOVE) {
+    const then = addDays(today, -days);
+    const before = highOver(series.filter((x) => (x[0] as number) < then), then);
+    return before != null && before >= now / 2 ? null : move;
+  }
+  return lowUS != null && lowUS >= now * 2 && lowUS >= now / times / 2 ? null : move;
+}
+
 /** Highest market price over the last `days` days. */
 export function highOver(series: Point[], today: number, days = 90): number | null {
   const from = addDays(today, -days);

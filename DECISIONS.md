@@ -6385,3 +6385,23 @@ Nothing has shipped yet, so every seller is simply picking an opening price…":
   and released-set pages already had now say "OP Compare" where they said "we"; the released line's day is the day the older of its
   two rows was read.
 - No title, heading or link changed (Google freeze to 25 Dec).
+
+## 2026-12-22: The Hot 100 opens on its chart, a misread price is no rise, and the Buy buttons look like buttons
+
+Bill: "we need to 1. understand why our sites wer eperforming well before / 2. Implement changes to help us reach a higher peak". The
+best week the sites had came from ranked lists opened on a phone, so every such list was opened on one.
+
+- **`/hot-100`** was names and percentages, cut short, with no picture. Each row now has the card's photo, its whole name, the price
+  that rose (TCGplayer's market price), the rise, and a Buy button with the cheapest copy in stock in the visitor's market
+  (`RisePrice`, `MoversBuy.tsx`). The first card is 287 px down a phone. The weekly email box stands after the tenth row; the share
+  button and how it works stand under the chart. Title, h1, description and address are unchanged.
+- **A misread price is no move** (`moveOver`, `lib/history.ts`, used by the import for the 7- and 30-day figures, so every list, chart
+  and card page follows). The manga Portgas.D.Ace (OP02-013) read $54.56 from 14 November to 16 December between $1,700.00 and
+  $1,336.67, and led the Hot 100 and `/movers` at +2,349.9% when it came back. A four-fold move is left out only when the card's own
+  record contradicts it. A plain cap would have hidden the best real stories of the season: PRB02-005 did go from $2.11 to $14.52 in
+  a week. Of 114 four-fold weeks on record, three are left out, all misreads.
+- **`btn-buy` and `btn-soft` had no style here.** Both came over with markup from the sister sites (20 November, 5 December), so every
+  Buy on `/movers`, "Buy on TCGplayer", and the eBay Buy at the top of a card page and in the sticky bar were plain words. `btn-buy` is
+  the site's red button now; the eBay ones use the class a store's button has there, as the 5 December decision meant.
+  `tests/buttons.test.ts` fails on any button class with no style.
+- `tests/hot100.test.ts`, `tests/history.test.ts`.

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { HISTORY_MARKETS, POINT_LEN, normPoint, addDays, bucketOf, changeOver, chartSeries, dayIso, dayNum, highOver, nextIndex, withPoint, type Point } from "../src/lib/history";
+import { HISTORY_MARKETS, POINT_LEN, normPoint, addDays, bucketOf, changeOver, chartSeries, dayIso, dayNum, highOver, moveOver, nextIndex, withPoint, type Point } from "../src/lib/history";
 
 test("buckets and day numbers", () => {
   assert.equal(bucketOf(0), "00");
@@ -30,6 +30,28 @@ test("7- and 30-day changes use the latest price 7–11 / 30–34 days back", ()
   assert.equal(changeOver(s, 20261003, 30), null); // nothing 30–34 days back
   assert.equal(changeOver([[20261003, 150, null]], 20261003, 7), null);
   assert.equal(changeOver([[20260926, 300, null], [20261003, 100, null]], 20261003, 7), -66.7);
+});
+
+// Real rows from the data branch: [day, TCGplayer market, lowest US store], in US cents.
+test("a misread price is no move: it came back to where it was, or no store sells near it", () => {
+  // OP02-013, the manga Portgas.D.Ace: one wrong sale held the market price at $54.56 for 33 days.
+  const ace: Point[] = [[20261003, 205000, 299499], [20261107, 170000, 200000], [20261113, 170000, 200000], [20261114, 5456, 299499], [20261122, 5456, 210430], [20261210, 5456, 180000], [20261215, 5456, 149707], [20261217, 133667, 180000], [20261222, 133667, 120000]];
+  assert.equal(changeOver(ace, 20261222, 7), 2349.9);
+  assert.equal(moveOver(ace, 20261222, 7), null, "up: $1,336.67 is not a rise on a card that cost $1,700 in November");
+  assert.equal(moveOver(ace, 20261222, 30), null, "the 30-day figure read the same wrong price");
+  assert.equal(moveOver(ace, 20261114, 7), null, "down: the cheapest store still asked $2,994.99");
+  // OP11-010 Hibari, Treasure Cup: $40.00 while the cheapest store asked $999.99.
+  assert.equal(moveOver([[20261113, 26775, 99999], [20261120, 4000, 99999]], 20261120, 7), null);
+});
+
+test("a real four-fold week stays, up or down, and so does every smaller move", () => {
+  // PRB02-005 Monkey.D.Luffy: never near this price before.
+  assert.equal(moveOver([[20261031, 239, 169], [20261123, 211, 120], [20261130, 1452, 421]], 20261130, 7), 588.2);
+  // OP18-001 Karoo in release week: the stores fell with it.
+  assert.equal(moveOver([[20261114, 899, 499], [20261121, 52, 20]], 20261121, 7), -94.2);
+  // A price that doubled back to where it was is a move like any other.
+  assert.equal(moveOver([[20261101, 1000, 900], [20261123, 400, 390], [20261130, 1000, 950]], 20261130, 7), 150);
+  assert.equal(moveOver([[20261130, 1000, 950]], 20261130, 7), null, "nothing to compare with");
 });
 
 test("90-day high", () => {
