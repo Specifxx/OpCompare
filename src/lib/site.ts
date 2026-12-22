@@ -68,3 +68,6 @@ export function familySearchLinks(q: string): { key: SisterSite["key"]; name: st
 // #one-piece; owner, 2026-11-20: grow the Discord), so the server's Invites list counts the members OP Compare brings.
 // NEXT_PUBLIC_DISCORD_URL overrides it; the header icon, footer link, nav entry and DiscordCta all read this one value.
 export const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || "https://discord.gg/zkUVnPbaHD";
+
+// Our Instagram: one account for every card game. A plain footer link.
+export const INSTAGRAM_URL = "https://www.instagram.com/tcgprices.app/";
