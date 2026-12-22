@@ -22,6 +22,7 @@ import { f1Click } from "@/lib/fold-test";
 import { hb1Click } from "@/lib/home-box-test";
 import { dfn1Buy } from "@/lib/deal-finder-name";
 import { bxClick } from "@/lib/bx";
+import { visitStep } from "@/lib/visit-signals";
 
 // RiftCompare's ConsentGatedAnalytics: Vercel Analytics mounts only once
 // useConsent() resolves (a CMP grant, or the no-CMP grace period), never on the
@@ -51,6 +52,8 @@ function BuyClickEvents() {
       try {
         Object.assign(props, { dock_arm: dockArmNow(), ad_look: adLookNow(), ebay_btn: ebayBtnNow(), ebay_pop: ebayPopNow() });
         track("buy_click", forVercel(props));
+        visitStep("buy");
+        if (props.paid === true) visitStep("paid");
         barTestClick(a, props.paid === true);
         sealedBuyClick(a, props.paid === true);
         smartAdsClick(a, props.paid === true);
