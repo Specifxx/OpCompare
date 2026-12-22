@@ -148,7 +148,7 @@ export default async function BrowsePage({
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="min-w-0">
           {/* One copy of the filters: a CSS-only toggle on phones, always open from lg. */}
-          <input type="checkbox" id="filters-toggle" className="peer sr-only" />
+          <input type="checkbox" id="filters-toggle" className="peer sr-only lg:hidden" />
           <label
             htmlFor="filters-toggle"
             className="btn-ghost w-full cursor-pointer lg:hidden"

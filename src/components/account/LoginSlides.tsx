@@ -94,7 +94,7 @@ export function LoginSlides({ className = "" }: { className?: string }) {
       </div>
       <div className="mt-5 flex items-center gap-1.5">
         {SLIDES.map((x, k) => (
-          <button key={x.key} type="button" aria-label={`Show slide ${k + 1} of ${SLIDES.length}`} aria-current={k === i} onClick={() => setI(k)} className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-4"}`}>
+          <button key={x.key} type="button" aria-label={`Show slide ${k + 1} of ${SLIDES.length}`} aria-current={k === i} onClick={() => setI(k)} className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-6"}`}>
             <span className={`block h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-[#ffffff]" : "w-1.5 bg-[#ffffff]/45"}`} />
           </button>
         ))}

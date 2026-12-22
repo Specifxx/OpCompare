@@ -166,6 +166,7 @@ export function LineChartInteractive({ data, live = true }: { data: ChartData; l
         ref={wrap}
         className="relative touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
         tabIndex={0}
+        role="group"
         aria-label={`${series.map((s) => s.label).join(" and ")} chart. Use the left and right arrow keys to read each day.`}
         onPointerMove={(e) => moveTo(e.clientX)}
         onPointerDown={(e) => moveTo(e.clientX)}

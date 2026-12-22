@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
 import { POSTS, postHref } from "@/lib/blog";
+import { PostCover } from "@/components/blog/PostCover";
 import { postContext } from "@/lib/blog/context";
+import { postPhotoCards } from "@/lib/blog/photos";
 import { getCountry } from "@/lib/get-country";
 import { shortDate } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
@@ -73,23 +75,7 @@ export default async function BlogIndex() {
             href={postHref(p)}
             className="card-surface group flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-ink-600 hover:shadow-glow"
           >
-            {/* The thumbnail is the post's own share image (its title beside
-                its hero cards, drawn by blog/[slug]/opengraph-image.tsx and
-                cached a day): RiftCompare's 1.91:1 hero strip, and a post
-                whose cards have no scan yet still gets a real picture (the
-                image draws only cards with art, or its data-free fallback). */}
-            <div className="relative aspect-[1200/630] w-full shrink-0 overflow-hidden border-b border-ink-800 bg-ink-850">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${postHref(p)}/opengraph-image`}
-                alt={title}
-                width={1200}
-                height={630}
-                loading={i < 3 ? "eager" : "lazy"}
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-            </div>
+            <PostCover cards={postPhotoCards(p, p.build(ctx), ctx.cat)} title={title} eager={i < 3} />
             <div className="flex flex-1 flex-col p-4">
               <div className="flex flex-wrap gap-1.5">
                 {i === 0 ? (
