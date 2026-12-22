@@ -6405,3 +6405,8 @@ best week the sites had came from ranked lists opened on a phone, so every such 
   the site's red button now; the eBay ones use the class a store's button has there, as the 5 December decision meant.
   `tests/buttons.test.ts` fails on any button class with no style.
 - `tests/hot100.test.ts`, `tests/history.test.ts`.
+
+## 2026-12-22: Released the same day, on the owner's yes
+
+The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
+these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
