@@ -43,7 +43,7 @@ import { openRateCard } from "@/lib/site-reviews";
 
 const LAUNCHER_HIDDEN_PATHS = ["/login", "/admin"];
 
-export function FeedbackWidget() {
+function FeedbackWidgetOn() {
   const pathname = usePathname();
   const [overAdZone, setOverAdZone] = useState(false);
   const [overHero, setOverHero] = useState(false);
@@ -111,4 +111,12 @@ export function FeedbackWidget() {
       )}
     </>
   );
+}
+
+// The floating Feedback button is OFF (owner, 2026-12-22: "I want all the intrusive stuff removed", then "make it better"):
+// nothing floats over the page. Feedback stays one tap away inline: the footer's "Was this page useful?" line and /feedback.
+export const FEEDBACK_FLOAT_ON: boolean = false;
+
+export function FeedbackWidget() {
+  return FEEDBACK_FLOAT_ON ? <FeedbackWidgetOn /> : null;
 }

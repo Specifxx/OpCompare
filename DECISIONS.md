@@ -6339,3 +6339,10 @@ Searches that find nothing reach Vercel on every one of the five, through `missW
 email address or a long number. No id, no URL, nothing kept past the tab, no visible change. RiftCompare reads them once a day into
 the Monday report's "What the data says, what we change" list. Never add a step or page class without keeping every key under 100
 (Vercel answers 100 groups a query; `tests/visit-signals.test.ts`).
+
+
+## 2026-12-22: No floating Feedback button (owner: "make it better")
+
+After "I want all the intrusive stuff removed", the owner took our recommendation: the floating Feedback button is off
+(`FEEDBACK_FLOAT_ON = false`), so nothing floats over the page. Feedback stays inline: the footer's "Was this page useful?" line
+and the /feedback (or /contact) page.
