@@ -414,11 +414,14 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
     return res;
   });
   // A shop whose own pages say it takes no online orders or posts nothing is sold out here (lib/closed-shops.ts), rows kept from an
-  // earlier run included: its feed says "in stock" all the same.
-  const closed = closedKeys(STORES, await loadClosedShops());
-  if (closed.length) {
-    const out = await pub.offer.updateMany({ where: { source: { in: closed.map((k) => `store:${k}`) }, inStock: true }, data: { inStock: false } });
-    log(`Written as sold out (no online orders, or nothing posted): ${closed.join(", ")}, ${out.count} offers`);
+  // earlier run included: its feed says "in stock" all the same. Game Grid Lehi posts single cards and nothing else, so each kind asks.
+  const closed = await loadClosedShops();
+  for (const kind of ["singles", "sealed"] as const) {
+    const keys = closedKeys(STORES, closed, kind);
+    if (!keys.length) continue;
+    const productId = kind === "sealed" ? { in: [...isSealed] } : { notIn: [...isSealed] };
+    const out = await pub.offer.updateMany({ where: { source: { in: keys.map((k) => `store:${k}`) }, inStock: true, productId }, data: { inStock: false } });
+    log(`Written as sold out (no online orders, or no ${kind} posted): ${keys.join(", ")}, ${out.count} offers`);
   }
   return results;
 }
