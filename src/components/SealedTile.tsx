@@ -19,7 +19,7 @@ export function SealedTile({ s, country, setCode, soldOut = false }: { s: Sealed
           // eslint-disable-next-line @next/next/no-img-element
           <img src={s.imageUrl.replace("_in_1000x1000", "_400w")} alt={`${s.name} One Piece sealed product`} loading="lazy" className="mx-auto aspect-square w-full object-contain" />
         ) : (
-          <div className="grid aspect-square place-items-center text-xs text-slate-500">No image</div>
+          <div className="grid aspect-square place-items-center text-xs text-[#52525b]">No image</div>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">

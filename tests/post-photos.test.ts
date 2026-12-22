@@ -32,6 +32,9 @@ test("the share image, the guide tiles and the article strip all show postPhotoC
   const view = read("src/components/blog/ArticleView.tsx");
   assert.match(view, /photoCards\.map\(/);
   assert.doesNotMatch(view, /body\.heroCards\.length \?/);
-  // The /blog cards are the share image itself.
-  assert.match(read("src/app/blog/page.tsx"), /opengraph-image/);
+  // The /blog and home cards draw the same photos as small card scans, never the 500 KB share image (2026-12-22).
+  for (const f of ["src/app/blog/page.tsx", "src/components/home/HomeGuides.tsx"]) {
+    assert.match(read(f), /<PostCover cards=\{postPhotoCards\(p, p\.build\(ctx\), ctx\.cat\)\}/, f);
+    assert.doesNotMatch(read(f), /\/opengraph-image`/, f);
+  }
 });

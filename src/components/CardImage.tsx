@@ -75,7 +75,7 @@ function NoScan() {
         <rect x="5" y="3" width="14" height="18" rx="2" />
         <path d="M9 9h6M9 13h6M9 17h3" strokeLinecap="round" />
       </svg>
-      <span className="text-[11px] leading-tight text-slate-500">Image not published yet</span>
+      <span className="text-[11px] leading-tight text-[#ffffff]">Image not published yet</span>
     </div>
   );
 }

@@ -191,7 +191,7 @@ export default async function PriceGuidePage({ searchParams }: { searchParams: S
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="min-w-0">
-          <input type="checkbox" id="guide-filters-toggle" className="peer sr-only" />
+          <input type="checkbox" id="guide-filters-toggle" className="peer sr-only lg:hidden" />
           <label htmlFor="guide-filters-toggle" className="btn-ghost w-full cursor-pointer lg:hidden">
             Filters
           </label>

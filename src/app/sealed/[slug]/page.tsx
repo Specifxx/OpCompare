@@ -226,7 +226,7 @@ export default async function SealedDetailPage({ params }: Props) {
               className="mx-auto aspect-square w-full object-contain"
             />
           ) : (
-            <div className="grid aspect-square place-items-center text-sm text-slate-500">
+            <div className="grid aspect-square place-items-center text-sm text-[#52525b]">
               No image yet
             </div>
           )}
