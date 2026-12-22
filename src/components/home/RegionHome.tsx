@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { homeLine } from "@/lib/answer-lines";
 import { postHrefFor } from "@/lib/blog";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { getSiteStats } from "@/lib/data";
@@ -23,7 +24,7 @@ import { loadHomeData } from "./home-data";
 // visitor's market like "/" does.
 export async function RegionHome({ region }: { region: Exclude<Country, "US"> }) {
   const info = COUNTRIES[region];
-  const [data, site] = await Promise.all([loadHomeData(), getSiteStats().catch(() => null)]);
+  const [data, site, answer] = await Promise.all([loadHomeData(), getSiteStats().catch(() => null), homeLine(region).catch(() => null)]);
   const stat = data.stats.statsByCountry[region];
   const storeWord = stat.stores === 1 ? "store" : "stores";
   const path = REGION_HOME_PATH[region];
@@ -52,6 +53,7 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}
+        answer={answer}
       />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="-mt-6" />

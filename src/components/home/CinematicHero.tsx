@@ -69,6 +69,7 @@ export function CinematicHero({
   updatedAt,
   renderedAt,
   region,
+  answer,
 }: {
   totalCards: number;
   statsByCountry: Record<Country, MarketStat>;
@@ -76,6 +77,8 @@ export function CinematicHero({
   updatedAt: string | null;
   renderedAt: string;
   region?: HeroRegion;
+  /** The page's first sentence: today's price of the most wanted booster box in this market, or null. */
+  answer?: string | null;
 }) {
   const heroAdjective = region?.adjective ?? "US";
   const otherMarkets = otherMarketsList(region?.code ?? "US");
@@ -102,8 +105,10 @@ export function CinematicHero({
         <p className="rb-rise hero-sub mx-auto mt-4 max-w-4xl text-slate-300 sm:mt-5" style={riseAt(1)}>
           <strong className="block text-lg font-semibold text-white sm:text-xl">Booster boxes, cases and decks at the best price</strong>
           <span className="mt-1.5 block text-sm leading-relaxed sm:text-base">
-            Every {heroAdjective} store we track, side by side with TCGplayer and eBay, cheapest first — plus five more markets in their own
-            currency: {otherMarkets}, updated twice a day. Single cards are priced too.
+            {/* The most wanted box's price today comes first (AI answers, 2026-12-22; lib/answer-lines.ts). */}
+            {answer ? `${answer} ` : null}
+            Every {heroAdjective} store we track, side by side with TCGplayer and eBay, updated twice a day, plus {otherMarkets} in their own
+            currency. Single cards are priced too.
           </span>
         </p>
         <div className="rb-rise relative z-20 mx-auto mt-7 hidden max-w-2xl sm:block" style={riseAt(2)}>
