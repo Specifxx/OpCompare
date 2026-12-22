@@ -6426,6 +6426,10 @@ these changes"), rather than waiting for the next scheduled build. This entry is
   What the sale is moved under the lists.
 - Titles, headings, descriptions and links are unchanged (Google's freeze to 25 December). `tests/answer-lines.test.ts`.
 
+## 2026-12-22: The quick view's first screen shows a whole shop button
+
+Measured on the live site on 22 Dec (iPhone SE 375x553, iPhone 390x664, tablet, laptop 1366x657) after the "View deal at" button left the quick views: on a phone the first screen of the panel had no whole shop button. Sealed: the watch button with its Plus note and, on phones, the price history stood above the rows; the watch button now follows the rows on every screen, and below sm the history follows them too (from sm it still leads, owner 2026-11-17). Cards: on a phone the photo is a thumbnail with the full-page button beside it. No button and no ad was added. Not measured locally (the site needs its database to render products): to be measured on the live site after the release, as RiftCompare's twin change was.
+
 ## 2026-12-22: A store that ships nothing is no longer the cheapest
 
 - Five stores here say on their own pages that they take no online orders or post nothing (Columbus Card Shop: "Our online store is not
