@@ -37,6 +37,10 @@ function rememberSet(setId: number | null | undefined): void {
   }
 }
 
+// The "bar" format is OFF (owner, 2026-12-22: "I want all the intrusive stuff removed"): a bar that slides up over the foot of the
+// screen on its own is the kind of interruption visitors asked us to stop. Its arm now sees nothing, like "hold"; read op-bar as no change.
+export const SMART_BAR_ON: boolean = false;
+
 /** The layout's beacon: the visit's "seen", once, on whatever page it starts. Renders nothing. */
 export function SmartAdsBeacon() {
   useEffect(() => {
@@ -70,7 +74,7 @@ export function SmartAds({ ctx }: { ctx: AdContext }) {
     }
   }, [ctx.setId, ctx.kind]);
   if ((arm === "fit" && ctx.kind !== "home") || arm === "picks") return <InlineSlot arm={arm} ctx={ctx} idx={idx} seen={seen} />;
-  if (arm === "bar" && idx) return <DealBar ctx={ctx} idx={idx} seen={seen} />;
+  if (arm === "bar" && idx && SMART_BAR_ON) return <DealBar ctx={ctx} idx={idx} seen={seen} />;
   // Every other case: the empty reserve (CSS sizes it only for the inline arms).
   return <div className="oa-slot" data-k={ctx.kind} aria-hidden="true" />;
 }
