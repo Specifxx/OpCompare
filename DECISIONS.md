@@ -6360,3 +6360,5 @@ the footer no longer jumps. The share button says "Share" from the first paint (
 pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
 dots and arrows meet contrast and tap sizes. Guide cards on the home page and /blog draw the post's own card photos (`PostCover`) in
 place of its 500 KB share image: 3 MB off the desktop home page. The share image itself is unchanged.
+
+Released the same day instead of with the weekly build: the owner tapped "Release OP today" (2026-12-22).
