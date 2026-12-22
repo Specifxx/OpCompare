@@ -135,8 +135,9 @@ export function QuickView({
 
       <div className="grid sm:grid-cols-[240px_minmax(0,1fr)]">
         {/* Art + the real page. Capped on phones so the prices sit higher. */}
-        <div className="bg-ink-950/40 p-4">
-          <div className="mx-auto w-full max-w-[120px] sm:max-w-none">
+        {/* Phones (2026-12-22): a thumbnail with the full-page button beside it, so a whole shop button is on the first screen. */}
+        <div className="bg-ink-950/40 p-3 pr-14 max-sm:flex max-sm:items-center max-sm:gap-3 sm:p-4">
+          <div className="w-20 shrink-0 sm:mx-auto sm:w-full">
             {data?.hasImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -158,7 +159,7 @@ export function QuickView({
           </div>
           {/* A plain anchor: the URL is already /card/<slug>, so this loads the
               full server-rendered page. */}
-          <a href={href} data-quickview-fullpage className="btn-primary mt-3 min-h-12 w-full text-sm">
+          <a href={href} data-quickview-fullpage className="btn-primary min-h-12 w-full text-sm max-sm:min-w-0 max-sm:flex-1 max-sm:text-center sm:mt-3">
             See full page: price history and details →
           </a>
         </div>
@@ -222,7 +223,7 @@ export function QuickView({
             <>
               {/* The visitor's market: the cheapest open listing and its store,
                   or TCGplayer's market price marked ≈ when no store has it. */}
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-4">
+              <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-3 sm:p-4">
                 {lastKnown ? (
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">No live price · {co.place}</p>

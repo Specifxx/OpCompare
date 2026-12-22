@@ -153,8 +153,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
         ✕
       </button>
       <div className="max-h-[88vh] overflow-y-auto">
-        <div className="flex gap-4 border-b border-ink-800 p-5">
-          <div className="grid aspect-square w-28 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink-800 bg-white p-2 sm:w-32">
+        <div className="flex gap-4 border-b border-ink-800 p-4 sm:p-5">
+          <div className="grid aspect-square w-20 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink-800 bg-white p-2 sm:w-32">
             {(data?.imageUrl ?? thumb) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={(data?.imageUrl ?? thumb)!.replace("_in_1000x1000", "_400w")} alt={`${name} One Piece sealed product`} className="max-h-full max-w-full object-contain" />
@@ -188,9 +188,6 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                 <p className="mt-1 text-xs text-slate-500">
                   {storeCount} {storeCount === 1 ? "store" : "stores"} in stock
                 </p>
-                <div className="mt-3">
-                  <SealedWatchButton sealedId={data.id} slug={data.slug} name={data.name} />
-                </div>
               </>
             ) : (
               <div className="mt-3 h-14 animate-pulse rounded bg-ink-800" aria-hidden />
@@ -212,7 +209,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             {/* The price history leads the panel (owner, 2026-11-17: "visible without scrolling past dozens of stores"), in the visitor's
                 market, from the sealed page's own series. */}
             {data.history && data.history.length >= 2 ? (
-              <div className="mb-4 rounded-lg border border-ink-800 p-3">
+              <div className="mb-4 hidden rounded-lg border border-ink-800 p-3 sm:block">
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
                 <LineChart
                   height={200}
@@ -323,6 +320,26 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
               ) : null}
               </>
             )}
+            {/* Phones (2026-12-22): the watch button and the price history follow the rows. Above them they filled the first screen,
+                and with "View deal" gone no shop button was in view. From sm the history still leads (owner, 2026-11-17). */}
+            <div className="mt-4">
+              <SealedWatchButton sealedId={data.id} slug={data.slug} name={data.name} />
+            </div>
+            {data.history && data.history.length >= 2 ? (
+              <div className="mt-4 rounded-lg border border-ink-800 p-3 sm:hidden">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
+                <LineChart
+                  height={160}
+                  width={520}
+                  series={[
+                    { label: `Cheapest ${cur.adjective} listing`, color: "#ff6b6b", points: visitorHistory(data.history, country as Country).low.points },
+                    { label: "TCGplayer market (converted)", color: "#e9b73a", points: visitorHistory(data.history, country as Country).market.points, dashed: true },
+                  ]}
+                  format={(v) => money(Math.round(v), country as Country)}
+                  empty="Not enough price history yet."
+                />
+              </div>
+            ) : null}
             {listings.length > 0 ? (
               <p className="mt-2 border-t border-ink-800 pt-2 text-right text-[11px]">
                 <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-card={data.slug} data-surface="ebay_search" className="font-semibold text-brand-400 hover:underline">
