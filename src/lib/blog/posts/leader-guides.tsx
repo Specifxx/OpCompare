@@ -678,6 +678,7 @@ export const alabastaLuffySt37 = leaderGuide({
   related: [
     { href: "/sealed/starter-deck-37-the-desert-princess-and-the-pirates", label: "Starter Deck 37 prices" },
     { href: "/guides/crocodile-leader-guide-st38", label: "ST38 Crocodile leader guide" },
+    { href: "/blog/st37-st38-most-valuable-cards", label: "ST37 and ST38 full arts by price" },
     { href: "/guides/one-piece-starter-deck-prices", label: "Every starter deck, cheapest first" },
   ],
 });
@@ -741,6 +742,7 @@ export const crocodileSt38 = leaderGuide({
   related: [
     { href: "/sealed/starter-deck-38-baroque-works", label: "Starter Deck 38 prices" },
     { href: "/guides/alabasta-luffy-leader-guide-st37", label: "ST37 Alabasta Luffy leader guide" },
+    { href: "/blog/st37-st38-most-valuable-cards", label: "ST37 and ST38 full arts by price" },
     { href: "/guides/one-piece-starter-deck-prices", label: "Every starter deck, cheapest first" },
   ],
 });

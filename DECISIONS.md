@@ -6467,3 +6467,11 @@ build. This entry is that release; no code changes with it.
   title already, and 56 more go, every one a French, Japanese or Chinese print from seven European shops. No store outside Europe loses
   a row. The text comes with the listing (`body_html`), so no store is asked for anything more.
 - Undo: drop `foreignByLabel(meta.body)` from `matchStoreProduct`. `tests/match.test.ts`.
+
+## 2026-12-22: One "most valuable cards" post for Starter Decks 37 and 38
+
+- The weekly new-set check found both decks (18 December) priced and without a value post. TCGplayer lists a special printing of all 34
+  cards, and on the day those held 93% of the value, so `/blog/st37-st38-most-valuable-cards` covers both decks and answers "deck or single?".
+- It is its own post, not a `SET_VALUE_SPECS` row: that shape talks about Manga Rares, SPs and booster boxes, none of which a deck has.
+- Bandai's pages list a 3-card Bonus Pack without saying what it holds or any odds, so the post says that is unknown.
+- The two Leader guides link to it.
