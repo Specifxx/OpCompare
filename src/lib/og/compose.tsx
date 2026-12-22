@@ -237,6 +237,61 @@ export function MoversImage({ ups, downs }: { ups: OgRow[]; downs: OgRow[] }) {
   );
 }
 
+/**
+ * /hot-100, the chart a week's Reddit post links (2026-12-22): its top five cards with their art, place, rise and market price.
+ * The centre square (x 285–915) holds places 2 to 4 whole, so a compact thumbnail is still cards and numbers.
+ */
+export function HotImage({ rows, name, day }: { rows: (OgRow & { place: number })[]; name: string; day: string }) {
+  const w = 192;
+  const gap = Math.floor((1104 - w * rows.length) / Math.max(rows.length - 1, 1));
+  return (
+    <Canvas padding="28px 48px 0" column>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 62 }}>
+        <Lockup />
+        <GuideTitle size={52} second={name} />
+      </div>
+      <div style={{ display: "flex", ...F.semi, fontSize: 25, color: OG.slate300, marginTop: 10 }}>This week&apos;s biggest price rises, cards worth US$3 or more</div>
+      <div style={{ display: "flex", marginTop: 20 }}>
+        {rows.map((r, i) => {
+          const d = ogDelta(r.change7d);
+          return (
+            <div key={r.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative", width: w, marginLeft: i ? gap : 0 }}>
+              <Art src={r.art} width={w} height={268} radius={10} shadow="0 14px 30px rgba(0,0,0,0.6)" />
+              <div
+                style={{
+                  display: "flex",
+                  position: "absolute",
+                  left: -10,
+                  top: -10,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: 50,
+                  height: 50,
+                  padding: "0 10px",
+                  borderRadius: 25,
+                  background: OG.straw,
+                  color: OG.ink900,
+                  ...F.display,
+                  fontSize: 28,
+                }}
+              >
+                {String(r.place)}
+              </div>
+              <div style={{ display: "flex", ...F.mono, fontSize: 34, color: d.color, marginTop: 12, letterSpacing: -1 }}>{d.text}</div>
+              <div style={{ display: "flex", ...F.mono, fontSize: 25, color: OG.white, marginTop: 2 }}>{ogMoney(r.marketUsd)}</div>
+              <div style={{ display: "flex", ...F.semi, fontSize: 18, color: OG.slate300, marginTop: 6 }}>{clip(r.name, 20)}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 14 }}>
+        <div style={{ display: "flex", ...F.semi, fontSize: 20, color: OG.slate400 }}>{`TCGplayer market price, 7-day change · ${day}`}</div>
+        <div style={{ display: "flex", ...F.mono, fontSize: 20, color: OG.slate300 }}>opcompare.app/hot-100</div>
+      </div>
+    </Canvas>
+  );
+}
+
 export function GuideImage({ rows, cards, stores, variant = "home" }: { rows: OgRow[]; cards: number; stores: number; variant?: GuideVariant }) {
   const [tag, url] = GUIDE_FOOTER[variant];
   return (

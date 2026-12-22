@@ -9,7 +9,7 @@ import { Breadcrumbs, Delta } from "@/components/ui";
 import { getCatalog, type CardLite } from "@/lib/data";
 import { hotCards, hotName } from "@/lib/hot100";
 import { cardImage } from "@/lib/images";
-import { pageOg } from "@/lib/og/meta";
+import { pageOgOwnImage } from "@/lib/og/meta";
 
 // /hot-100: the weekly Hot 100 (lib/hot100.ts; owner, 2026-11-18), the one URL a week's post links. Reads only the cached
 // catalogue every /movers visit already reads; nothing per card. A visitor comes for the list, so on a phone the first card is on
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: "One Piece Hot 100: this week's biggest card price risers",
   description: "The One Piece Card Game cards whose TCGplayer market price rose most in the last seven days, ranked, worth US$3 or more. From OP Compare's daily price history.",
   alternates: { canonical: "/hot-100" },
-  openGraph: pageOg("/hot-100"),
+  openGraph: pageOgOwnImage("/hot-100"),
 };
 
 /** The weekly email stands after this many rows. */

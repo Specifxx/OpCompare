@@ -7,10 +7,11 @@ import path from "node:path";
 import React from "react";
 import type { CardLite, SetLite } from "../src/lib/data";
 import { MARKETS, type Country } from "../src/lib/country";
+import { hotCards, hotName } from "../src/lib/hot100";
 import { OG_FONT_DIR, OG_FONT_FILES, isSfnt, loadOgFonts } from "../src/lib/og/fonts";
 import { DEFAULT_OG_IMAGE, pageOg, pageOgOwnImage } from "../src/lib/og/meta";
 import { OG_AFTER_ERROR, OG_CACHED, OG_FALLBACK_TTL } from "../src/lib/og/respond";
-import { ogPriceLines, pickDropRows, pickGuideRows, pickMoverRows, setTopRows, showMoveColumn, storesTracked } from "../src/lib/og/select";
+import { ogPriceLines, pickDropRows, pickGuideRows, pickHotRows, pickMoverRows, setTopRows, showMoveColumn, storesTracked } from "../src/lib/og/select";
 import { OG_REVALIDATE, SET_STATS, badgeText, clip, clipWords, fitStats, ogDate, ogDelta, ogMoney, setTitleSize, splitEdition, statWidth } from "../src/lib/og/theme";
 import { dynamicApiUses, routeTree, stripComments } from "./helpers/route-tree";
 
@@ -29,6 +30,7 @@ test("there is a share image for /, /price-guide, sets, sealed, cards and blog p
   const rel = ogRoutes.map((f) => path.relative(APP, f).split(path.sep).join("/")).sort();
   for (const want of [
     "price-guide/opengraph-image.tsx",
+    "hot-100/opengraph-image.tsx",
     "sets/[slug]/opengraph-image.tsx",
     "blog/[slug]/opengraph-image.tsx",
   ]) {
@@ -222,6 +224,23 @@ test("/movers image: the week's biggest rises and biggest drops, $3+, a misread 
   assert.deepEqual(pickDropRows(catOf(cards), 3).map((r) => r.name), ["Down 30", "Down 12"]);
 });
 
+test("/hot-100 image: the page's own chart, each card at the place it holds there (2026-12-22)", () => {
+  const cards = [
+    card({ name: "Lim", number: "OP09-022", change7d: 204.3 }),
+    card({ name: "No art", change7d: 180, hasImage: false }),
+    card({ name: "Lim", number: "OP09-037", change7d: 137.5 }),
+    card({ name: "Cheap rise", change7d: 300, marketUsd: 250 }),
+    card({ name: "Drop", change7d: -20 }),
+    ...[60, 50, 40, 30].map((k) => card({ name: `Up ${k}`, change7d: k })),
+  ];
+  const { rows, total } = pickHotRows(catOf(cards), 5);
+  // Two printings of one name are two places on the page, so they are two here (unlike the movers image, one row a name).
+  assert.deepEqual(rows.map((r) => [r.place, r.name]), [[1, "Lim"], [3, "Lim"], [4, "Up 60"], [5, "Up 50"], [6, "Up 40"]]);
+  assert.equal(total, 7);
+  const page = hotCards(cards);
+  for (const r of rows) assert.equal(page[r.place - 1].id, r.id, `place ${r.place} is that card's place on the page`);
+});
+
 test("pickGuideRows: excludes promos, odd variants, no-art, single-store and out-of-band listings", () => {
   const good = [10, 9, 8, 7, 6].map((k) => card({ name: `Good ${k}`, marketUsd: k * 10000 }));
   const bad = [
@@ -411,13 +430,15 @@ test("brand fonts are bundled as TTF/OTF (never WOFF2) and load", async () => {
 test("GuideImage and FallbackImage render to PNGs under 1 MB with the bundled fonts", async () => {
   // tsx compiles JSX in the classic runtime (React.createElement); Next uses the automatic one.
   (globalThis as unknown as { React: typeof React }).React = React;
-  const { GuideImage, FallbackImage, SetImage, CardImage } = await import("../src/lib/og/compose");
+  const { GuideImage, FallbackImage, HotImage, SetImage, CardImage } = await import("../src/lib/og/compose");
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { ImageResponse } = require("next/dist/compiled/@vercel/og/index.node.js");
   const fonts = await loadOgFonts();
   const rows = pickGuideRows(catOf([1, 2, 3, 4, 5].map((k) => card({ name: `Monkey.D.Luffy ${k}`, marketUsd: k * 100000, variant: "Parallel · Manga · Alternate Art" }))));
+  const hot = pickHotRows(catOf([1, 2, 3, 4, 5].map((k) => card({ name: `Portgas.D.Ace & Monkey.D.Luffy ${k}`, change7d: 1000 / k, marketUsd: 133667 }))), 5);
   const els = [
     React.createElement(GuideImage, { rows, cards: 7255, stores: 231, variant: "home" }),
+    React.createElement(HotImage, { rows: hot.rows, name: hotName(100), day: "22 Dec 2026" }),
     React.createElement(FallbackImage),
     React.createElement(SetImage, { code: "OP18", name: "The Dominance of God", kindLabel: "Booster set", printings: 21, topCard: null, released: "20 Nov 2026", upcoming: true, rows: [], preview: [] }),
     React.createElement(CardImage, {

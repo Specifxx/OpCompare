@@ -6434,3 +6434,13 @@ these changes"), rather than waiting for the next scheduled build. This entry is
 - DexCompare and MTG Compare open a page of every shop they read and publish the ones that say so (`data/public/closed-shops.json`). The
   store import reads both lists (`lib/closed-shops.ts`) and writes those stores' rows as sold out, as TCG Prices and WargameCompare do.
   An entry lapses 72 hours after the shop last said it; a list that cannot be read closes nobody. Undo: the last block of `importStores`.
+
+## 2026-12-22: The Hot 100's link shows its five cards
+
+- A week's Hot 100 post is a link post, and Reddit, Discord and X draw the link's own picture beside its title. `/hot-100` had none of
+  its own, so every post showed the site's general price guide. Ranked lists brought the network's best week (16 to 22 November): MTG
+  Compare's Hot 100 alone was opened on 4,717 phones.
+- `src/app/hot-100/opengraph-image.tsx` (`hotOg`, `HotImage`) draws the chart's top five: art, place, seven-day rise, market price,
+  and the day the prices were read. The rows are the page's own (`pickHotRows` reads `hotCards`), so a place in the picture is the
+  place on the page; a card without art is passed over and its place kept. Under five cards it draws the week's movers instead.
+- Drawn at most once a day from the image loaders, like every share image (owner, 2026-10-14). `tests/og.test.ts`.
