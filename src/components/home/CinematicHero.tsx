@@ -9,7 +9,6 @@ import type { TrendingCard } from "./TrendingChips";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HalloweenDecor } from "./HalloweenDecor";
 import { ChristmasGifts } from "./ChristmasGifts";
-import { MascotGuide } from "@/components/MascotGuide";
 import { CreatorsCornerBadge } from "./CreatorsCornerBadge";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
 import type { MarketStat } from "@/lib/home";
@@ -116,8 +115,6 @@ export function CinematicHero({
             <CardSearch size="lg" placeholder="Search a set, box or card…" />
           </Suspense>
         </div>
-        {/* Penny suggests a first search (owner, 2026-11-27: "a little mascot saying, hey, search this term here"). */}
-        <MascotGuide examples={["OP-13 booster box", "Booster case", "Starter deck"]} fallbackHref="/search?q=" />
         <div className="rb-rise hero-markets" style={riseAt(3)}>
           <CountryHeroToggle />
         </div>
