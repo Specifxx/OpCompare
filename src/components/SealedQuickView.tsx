@@ -24,6 +24,7 @@ import { F1FoldRows } from "./F1Fold";
 import { useLinkQuickView } from "./useLinkQuickView";
 
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
+import { visitStep } from "@/lib/visit-signals";
 const SEALED_PATH = /^\/sealed\/([^/?#]+)\/?$/;
 
 // Quick-view popup for sealed products (RiftCompare's SealedQuickView): a plain
@@ -69,6 +70,7 @@ export function SealedQuickViewProvider({ children }: { children: React.ReactNod
     void loadSealedQuickView(slug).catch(() => {});
     sendCardView(slug, "view", `sealed-${slug}`);
     (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "quickview_open", { card: slug });
+    visitStep("qv");
   }, []);
   const prefetch = useCallback((slug: string) => void loadSealedQuickView(slug).catch(() => {}), []);
   // Closing steps back to the page's own URL (lib/quick-view-url.ts); "Open full page" only hides it, landing on the URL shown.
