@@ -13,7 +13,7 @@ const o = (source: string, priceCents: number, extra: Partial<OfferRow> = {}): O
 
 test("names the cheapest store, never eBay, Amazon or a stale row", () => {
   const s = cardAnswer([o("ebay", 1700), o("amazon", 1750), o("tcgplayer", 1500, { stale: true }), o("tcgplayer", 1900), o("store:x", 2100), o("store:y", 1800, { inStock: false })], "US", "Mamaragan OP15-078")!;
-  assert.match(s, /^Cheapest in-stock price for Mamaragan OP15-078 in the United States \(checked 16 Dec 2026\): US\$19\.00 at TCGplayer\. 2 stores we track have it in stock\.$/);
+  assert.match(s, /^Cheapest in-stock price for Mamaragan OP15-078 in the United States \(checked 16 Dec 2026\): US\$19\.00 at TCGplayer\. 2 stores OP Compare tracks have it in stock\.$/);
   assert.doesNotMatch(s, /eBay|Amazon/);
 });
 

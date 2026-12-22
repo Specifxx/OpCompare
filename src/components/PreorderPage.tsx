@@ -10,15 +10,15 @@ import { SealedTile } from "@/components/SealedTile";
 import { setOwnGuides } from "@/lib/content/catalogue-guides";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { cheapestStoreOffer, isRealStore, searchCode } from "@/lib/set-wording";
-import { sourceLabel } from "@/lib/stores";
+import { sourceLabel, storesIn } from "@/lib/stores";
 import { getCatalog, getEbayPanel, getSealedCatalog, getSealedDetail, type SealedLite, type SetLite } from "@/lib/data";
 import { getCountry } from "@/lib/get-country";
 import { faqPage, ldJson, webPage } from "@/lib/jsonld";
 import { pageOgOwnImage } from "@/lib/og/meta";
-import { codeSlug, daysUntil, groupForSet, longDateOf, preorderGroups, preorderRouteOf, preorderSummary, productBoard, releasedSetProducts, shortDateOf, type PreorderGroup, type PreorderItem } from "@/lib/preorders";
+import { codeSlug, daysUntil, groupForSet, longDateOf, preorderAnswer, preorderGroups, preorderRouteOf, preorderSummary, productBoard, releasedSetProducts, shortDateOf, type PreorderGroup, type PreorderItem } from "@/lib/preorders";
 import { ebaySearchUrl, onePieceEbayQuery, outboundRel } from "@/lib/affiliate";
-import { money } from "@/lib/format";
-import { SITE_URL } from "@/lib/site";
+import { longDate, money } from "@/lib/format";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { FamilyCluster } from "./FamilyCluster";
 import { CardGrid } from "@/components/blog/BlogBits";
 import { chaseOrder, setCards } from "@/lib/blog/posts/set-reveal-shared";
@@ -151,13 +151,13 @@ export async function preorderMetadata(cfg: PreorderConfig): Promise<Metadata> {
 const hy = (code: string) => searchCode(code)?.hyphen ?? code;
 
 /** A released set's cheapest in-stock STORE box and pack, from the products the page lists (never eBay, TCGplayer or Amazon). */
-async function cheapestBoxAndPack(products: SealedLite[], market: Country): Promise<{ box: { cents: number; where: string } | null; pack: { cents: number; where: string } | null; stores: number }> {
+async function cheapestBoxAndPack(products: SealedLite[], market: Country): Promise<{ box: { cents: number; where: string; readAt: string } | null; pack: { cents: number; where: string; readAt: string } | null; stores: number }> {
   const pick = async (kind: string) => {
     const p = products.find((x) => x.kind === kind);
     const d = p ? await getSealedDetail(p.slug).catch(() => null) : null;
     const o = d ? cheapestStoreOffer(d.offers, market) : null;
     const stores = d ? new Set(d.offers.filter((x) => x.market === market && x.inStock && !x.stale && isRealStore(x.source)).map((x) => x.source)).size : 0;
-    return { hit: o ? { cents: o.priceCents, where: sourceLabel(o.source, market) } : null, stores };
+    return { hit: o ? { cents: o.priceCents, where: sourceLabel(o.source, market), readAt: o.updatedAt } : null, stores };
   };
   const [box, pack] = await Promise.all([pick("Booster Box"), pick("Booster Pack")]);
   return { box: box.hit, pack: pack.hit, stores: Math.max(box.stores, pack.stores) };
@@ -303,7 +303,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">{released ? `One Piece ${L}${hy(L) !== L ? ` (${hy(L)})` : ""} booster box & booster pack prices` : `One Piece ${L} pre-order prices`}</h1>
       {answer && (answer.box || answer.pack) ? (
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200 [font-feature-settings:'lnum'_1]" data-answer-line>
-          As of {longDateOf(today)} in {info.place}:{" "}
+          As of {longDate([answer.box?.readAt, answer.pack?.readAt].filter(Boolean).sort()[0])} in {info.place}:{" "}
           {answer.box ? (
             <>
               the cheapest {L} booster box in stock is <strong className="text-white">{money(answer.box.cents, country)}</strong> at {answer.box.where}
@@ -315,7 +315,11 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
               {answer.box ? "a" : "the cheapest"} booster pack is <strong className="text-white">{money(answer.pack.cents, country)}</strong> at {answer.pack.where}
             </>
           ) : null}
-          . {releaseIso ? `Released ${longDateOf(releaseIso)}.` : ""}
+          . {SITE_NAME} checks {storesIn(country).length} {info.adjective} stores. {releaseIso ? `Released ${longDateOf(releaseIso)}.` : ""}
+        </p>
+      ) : summary && stillUpcoming && !released ? (
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200 [font-feature-settings:'lnum'_1]" data-answer-line>
+          {preorderAnswer({ label: L, country, summary, now })}
         </p>
       ) : null}
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
@@ -323,7 +327,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
           ? outProducts.length
             ? `${setName} is out. Every ${L} sealed product below shows its cheapest price at the stores we track in ${info.place}, in ${info.currency}; open one for every store, TCGplayer and eBay side by side. Prices refresh daily.`
             : `${setName} is out, so its products are priced alongside every other set. Live prices are on the sealed page.`
-          : `${L} is "${setName}", ${cfg.kindLine}. Nothing has shipped yet, so every seller is simply picking an opening price, and they are picking very different ones. Below, each product shows eBay's and TCGplayer's cheapest listing first, then every tracked ${info.adjective} store taking pre-orders, cheapest first, in ${info.currency}. Prices refresh daily.`}
+          : `${L} is "${setName}", ${cfg.kindLine}${releaseIso ? `, out ${longDateOf(releaseIso)}` : ""}. Nothing has shipped yet, so every seller sets its own opening price. Each product below shows eBay's and TCGplayer's cheapest listing first, then every ${info.adjective} store taking pre-orders, cheapest first, in ${info.currency}.`}
       </p>
 
       {summary && stillUpcoming && !released ? (
