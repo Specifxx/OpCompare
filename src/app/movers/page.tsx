@@ -10,6 +10,7 @@ import { MoversTable, type MoverTableRow } from "@/components/MoversTable";
 import { MoversToolsCta } from "@/components/MoversToolsCta";
 import { InlineSignupPrompt } from "@/components/InlineSignupPrompt";
 import { AnswerBox } from "@/components/AnswerBox";
+import { moversAnswer } from "@/lib/answer-lines";
 import { HubFaq } from "@/components/HubFaq";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { Breadcrumbs, Delta, JsonLd } from "@/components/ui";
@@ -49,6 +50,8 @@ export default async function MoversPage() {
     ? new Date(Date.parse(first) + 7 * 864e5).toISOString().slice(0, 10)
     : null;
   const noHistory = !up.length && !down.length;
+  // The week's biggest rise and fall in one sentence under the heading, for whoever reads only the top of the page (lib/answer-lines.ts).
+  const answer = moversAnswer(up[0], down[0], series.at(-1)?.day);
   // Every card the panels rank from (US$1+, a 7-day move), biggest move first,
   // for the searchable % sort below (visitor feedback, 2026-11-18). 300 rows
   // keeps the page light; the catalogue is already in hand, so no new read.
@@ -75,6 +78,7 @@ export default async function MoversPage() {
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
         One Piece price movers — this week
       </h1>
+      {answer ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>{answer}</p> : null}
       <ShareButton className="mt-3" name="One Piece price movers this week" medium="movers" path="/movers" />
       {/* Shop the top risers (boardroom 2026-11-20), in the first screen: MoversBuy.tsx. */}
       <RisersShop

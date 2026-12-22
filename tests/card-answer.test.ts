@@ -13,8 +13,15 @@ const o = (source: string, priceCents: number, extra: Partial<OfferRow> = {}): O
 
 test("names the cheapest store, never eBay, Amazon or a stale row", () => {
   const s = cardAnswer([o("ebay", 1700), o("amazon", 1750), o("tcgplayer", 1500, { stale: true }), o("tcgplayer", 1900), o("store:x", 2100), o("store:y", 1800, { inStock: false })], "US", "Mamaragan OP15-078")!;
-  assert.match(s, /^Cheapest in-stock price for Mamaragan OP15-078 in the United States \(checked 16 Dec 2026\): US\$19\.00 at TCGplayer\. 2 stores OP Compare tracks have it in stock\.$/);
+  assert.match(s, /^As of 16 Dec 2026: US\$19\.00 at TCGplayer is the cheapest in-stock price in US stores for Mamaragan OP15-078\. 2 stores OP Compare tracks have it in stock\.$/);
   assert.doesNotMatch(s, /eBay|Amazon/);
+});
+
+test("the price comes before the name, so a long name never pushes it out of the first 200 characters", () => {
+  const name = "Guess We'll Have Another Scrap. You Can Only Risk Death While You're Still Alive!!";
+  const s = cardAnswer([o("tcgplayer", 850)], "US", name)!;
+  assert.match(s, /^As of 16 Dec 2026: US\$8\.50 at TCGplayer is .* Still Alive!! 1 store OP Compare tracks has it in stock\.$/);
+  assert.match(cardAnswer([o("tcgplayer", 850, { updatedAt: "" })], "US", "X")!, /^US\$8\.50 at TCGplayer/); // no day read, none said
 });
 
 test("other markets' and other currencies' rows never count; eBay only = no sentence", () => {

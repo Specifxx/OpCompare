@@ -6488,3 +6488,19 @@ build. This entry is that release; no code changes with it.
 - **A shop may post some things only.** Game Grid Lehi posts single cards and nothing else ("All other items we are unable to ship"), so the import
   asks for cards and sealed products apart: its cards stay, its boxes are sold out.
 - `tests/closed-shops.test.ts`. Undo: the `EVERY_SHOP` line in `loadClosedShops`.
+
+## 2026-12-22: Box, pack and card pages say the price before the name
+
+ChatGPT's own index keeps about 200 characters of a page, from the heading on, and that is all most of its answers read. Our product pages say
+the name in the heading, the set and its release day under it, and then said the name again before the price. Measured on today's snapshot:
+
+- **455 sealed pages** (`sealedLine`, `lib/answer-lines.ts`): on 106 the price stood past 200 characters, and 295 had no sentence at all because no
+  US store has them, only TCGplayer. The line reads "As of 22 December 2026: US$3.99 at … is the cheapest price in US stores for OP18 …, in stock at
+  12 stores OP Compare tracks." None is past 200 now. Without a store TCGplayer's price answers ("US$3.50 on TCGplayer for …. No US store OP Compare
+  tracks has it in stock."), and 39 products with no price at all have no line.
+- **"in US stores", never "in the United States":** on 93 products TCGplayer's own row on the same page asks less than the shop the line called the
+  cheapest. Its price now stands beside the shop's: "(US$3.50 on TCGplayer)". eBay and Amazon stay out of the line, as before.
+- **7,438 card pages** (`cardAnswer`): past 200 on 1,514, now on 3 (names over 80 characters). Same facts, same rows, new order.
+- **/movers** opens with the week's biggest rise and fall and the day (`moversAnswer`): the first card of the page's own two lists.
+- Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`,
+  `tests/card-answer.test.ts`.

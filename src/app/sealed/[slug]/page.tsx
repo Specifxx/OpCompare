@@ -49,7 +49,8 @@ import { BoxEvCard } from "@/components/BoxEvCard";
 import { BOOSTER_SET_KINDS, boxEvOfSet, cheapestBoxOffer } from "@/lib/box-ev";
 import { convertUsdCents } from "@/lib/fx";
 import { PACKS_PER_BOX } from "@/lib/pack-composition";
-import { cheapestStoreOffer, isRealStore, sealedHeading, sealedTitle, searchCode } from "@/lib/set-wording";
+import { sealedLine } from "@/lib/answer-lines";
+import { cheapestStoreOffer, sealedHeading, sealedTitle, searchCode } from "@/lib/set-wording";
 import { sourceLabel } from "@/lib/stores";
 
 type Props = { params: { slug: string } };
@@ -102,8 +103,8 @@ export default async function SealedDetailPage({ params }: Props) {
   const newestCheck = s.offers
     .filter((o) => o.market === country && isStoreSource(o.source) && o.updatedAt)
     .reduce<string | null>((m, o) => (m == null || o.updatedAt > m ? o.updatedAt : m), null);
-  const answerBest = cheapestStoreOffer(s.offers, country);
-  const answerStores = new Set(inMarket.filter((o) => !o.stale && isRealStore(o.source)).map((o) => o.source)).size;
+  const code = searchCode(set?.code);
+  const line = sealedLine(`${sealedHeading(s.name, set?.code)}${code && set?.name ? ` (${code.hyphen} ${set.name})` : ""}`, s.offers, country, s.presale);
   const perPack =
     s.packCount && s.packCount > 1 && h.cents != null
       ? Math.round(h.cents / s.packCount)
@@ -273,20 +274,20 @@ export default async function SealedDetailPage({ params }: Props) {
                     "One Piece Card Game"
                   )}
                   {s.releasedOn || set?.releasedOn
-                    ? ` · released ${longDate(s.releasedOn ?? set?.releasedOn)}`
+                    ? ` · ${s.presale ? "out" : "released"} ${longDate(s.releasedOn ?? set?.releasedOn)}`
                     : ""}
                 </p>
-                {/* The dated one-line answer (2026-12-15, "op18 booster pack"): the cheapest in-stock STORE price in this
-                    market, where, and how many stores have it, from the rows this page already shows. Never eBay or Amazon. */}
-                {answerBest && newestCheck ? (
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>
-                    As of {longDate(newestCheck)}: the cheapest {sealedHeading(s.name, set?.code)}
-                    {searchCode(set?.code) && set?.name ? ` (${searchCode(set?.code)!.hyphen} ${set.name})` : ""} in {co.place} is{" "}
-                    <strong className="text-white">{money(answerBest.priceCents, country)}</strong> at {sourceLabel(answerBest.source, country)}, in stock at{" "}
-                    {answerStores} {answerStores === 1 ? "store" : "stores"} {SITE_NAME} tracks.
-                  </p>
-                ) : null}
               </div>
+              {/* The dated one-line answer (2026-12-15, "op18 booster pack"; price first since 2026-12-22, lib/answer-lines.ts): the
+                  cheapest in-stock STORE price in this market, where, and how many stores have it. Never eBay or Amazon. Right after
+                  the heading in the HTML, drawn under the buttons at full width: beside them it ran to nine short lines on a phone. */}
+              {line ? (
+                <p className="order-last basis-full text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>
+                  {line.before}
+                  <strong className="text-white">{line.price}</strong>
+                  {line.after}
+                </p>
+              ) : null}
               {/* min-w-0 on the row and the watch block: at 390px the watch
                   block's note ran to its max-w-xs and pushed the Share button
                   past the screen edge (2026-11-03 phone audit). */}

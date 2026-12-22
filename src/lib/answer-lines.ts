@@ -3,10 +3,11 @@
 // page's title and about its first 200 characters. Store rows only: eBay, TCGplayer and Amazon are never the store. The box is
 // the most wanted one, never the lowest number on the site.
 import { COUNTRIES, type Country } from "./country";
-import { getCatalog, getSealedCatalog, getSealedDetail, type OfferRow, type SealedLite } from "./data";
+import { getCatalog, getSealedCatalog, getSealedDetail, type CardLite, type OfferRow, type SealedLite } from "./data";
 import { endStop, longDate, money } from "./format";
 import { rankSealed } from "./home-demand";
 import { cheapestStoreOffer, isRealStore, sealedHeading } from "./set-wording";
+import { SITE_NAME } from "./site";
 import { sourceLabel } from "./stores";
 
 /** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
@@ -31,6 +32,49 @@ const inStores = (country: Country) => `${COUNTRIES[country].adjective} stores`;
 /** "Cheapest OP18 The Dominance of God Booster Box in US stores on 22 December 2026: US$149.99 at Onboard Gaming." */
 export const wantedAnswer = (name: string, offer: OfferRow, country: Country): string =>
   endStop(`Cheapest ${name} in ${inStores(country)} on ${longDate(offer.updatedAt)}: ${money(offer.priceCents, country)} at ${sourceLabel(offer.source, country)}`);
+
+/** The sealed page's line around its price, which the page sets in bold. */
+export interface SealedLine {
+  before: string;
+  price: string;
+  after: string;
+}
+
+/**
+ * /sealed/<product>: the day, the price and the store first, the product's name after them. The heading, the set and its release day
+ * stand right above, so with the name said first the price came after the 200 characters on half of the products (2026-12-22).
+ *
+ * TCGplayer's price stands beside the store's when it is lower: the table below puts that row first, and one page never says two things.
+ * With no store in the market TCGplayer's price answers. eBay and Amazon never do. `name` is the coded name, "OP18 <product> (OP-18 <set>)".
+ */
+export function sealedLine(name: string, offers: OfferRow[], country: Country, presale: boolean): SealedLine | null {
+  const store = cheapestStoreOffer(offers, country);
+  const tcg = offers.filter((o) => o.source === "tcgplayer" && o.market === country && o.inStock && !o.stale).sort((a, b) => a.priceCents - b.priceCents)[0];
+  const from = store ?? tcg;
+  if (!from) return null;
+  const said = { before: `As of ${longDate(from.updatedAt)}: `, price: money(from.priceCents, country) };
+  const { adjective } = COUNTRIES[country];
+  if (!store) return { ...said, after: ` on TCGplayer for ${name}. No ${adjective} store ${SITE_NAME} tracks ${presale ? "is taking pre-orders" : "has it in stock"}.` };
+  const open = new Set(offers.filter((o) => o.market === country && o.inStock && !o.stale && isRealStore(o.source)).map((o) => o.source)).size;
+  const under = tcg && tcg.priceCents < store.priceCents ? ` (${money(tcg.priceCents, country)} on TCGplayer)` : "";
+  return {
+    ...said,
+    after:
+      ` at ${sourceLabel(store.source, country)} is the cheapest ${presale ? "pre-order " : ""}price in ${inStores(country)}${under} for ${name}, ` +
+      `${presale ? "open for pre-order" : "in stock"} at ${open} ${open === 1 ? "store" : "stores"} ${SITE_NAME} tracks.`,
+  };
+}
+
+/** What a move is said of: a catalogue card (`lib/data.ts` CardLite). */
+export type Moved = Pick<CardLite, "name" | "variant" | "number" | "marketUsd" | "change7d">;
+
+/** /movers: the first card of the page's own two lists, how far each moved in the week, and TCGplayer's market price now. */
+export function moversAnswer(up: Moved | undefined, down: Moved | undefined, day: string | null | undefined): string | null {
+  const move = (label: string, c: Moved | undefined): string =>
+    c?.marketUsd && c.change7d ? `${label}: ${c.name}${c.variant ? ` (${c.variant})` : ""}${c.number ? ` ${c.number}` : ""}, ${c.change7d > 0 ? "+" : ""}${c.change7d.toFixed(1)}% to ${money(c.marketUsd, "US")}.` : "";
+  const moves = [move("Biggest rise", up), move("Biggest fall", down)].filter(Boolean);
+  return moves.length ? `TCGplayer market prices, ${day ? `week to ${longDate(day)}` : "this week"}. ${moves.join(" ")}` : null;
+}
 
 export interface SaleDeal {
   name: string;
