@@ -42,7 +42,7 @@ export function longDate(d: Date | string | null | undefined): string {
 }
 
 /** A sentence that ends in a shop's name: "Yume Cards Inc." keeps its one full stop. */
-export const endStop = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+export const endStop = (s: string): string => (/[.!?]$/.test(s) ? s : `${s}.`);
 
 export function shortDate(d: Date | string | null | undefined): string {
   if (!d) return "";

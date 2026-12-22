@@ -69,5 +69,6 @@ test("the sealed page leads with the coded heading and a store-only answer line"
   const src = readFileSync("src/app/sealed/[slug]/page.tsx", "utf8");
   assert.match(src, /title: \{ absolute: sealedTitle\(s\.name, setCode\) \}/);
   assert.match(src, /\{sealedHeading\(s\.name, set\?\.code\)\}\s*<\/h1>/);
-  assert.match(src, /cheapestStoreOffer\(s\.offers, country\)/);
+  assert.match(src, /sealedLine\(.*s\.offers, country, s\.presale\)/); // store rows only: tests/answer-lines.test.ts
+  assert.doesNotMatch(src, /cheapestStoreOffer\(s\.offers, country\)/);
 });

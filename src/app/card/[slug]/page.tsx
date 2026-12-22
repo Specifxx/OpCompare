@@ -473,8 +473,9 @@ export default async function CardPage({ params }: Props) {
                     </>
                   ) : null}
                 </p>
-                {answerLine ? <p data-answer className="mt-2 text-sm text-slate-300">{answerLine}</p> : null}
               </div>
+              {/* Right after the heading in the HTML, drawn under the buttons at full width: beside them it ran to many short lines on a phone. */}
+              {answerLine ? <p data-answer className="order-last basis-full text-sm leading-relaxed text-slate-300">{answerLine}</p> : null}
               <div className="flex shrink-0 items-start gap-2">
                 <PriceWatchButton cardId={card.id} slug={card.slug} name={title} variant="responsive" />
                 <ShareButton responsive name={title} texts={shareTexts} medium="card" />

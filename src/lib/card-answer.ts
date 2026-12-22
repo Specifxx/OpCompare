@@ -9,7 +9,7 @@
 // invented: no open store row, no sentence (null). Pure.
 
 import { COUNTRIES, type Country } from "./country";
-import { fixedShortDate, money } from "./format";
+import { endStop, fixedShortDate, money } from "./format";
 import { SITE_NAME } from "./site";
 import { sourceLabel } from "./stores";
 import type { OfferRow } from "./data";
@@ -25,9 +25,11 @@ export function cardAnswer(offers: readonly OfferRow[], market: Country, name: s
   const best = open[0];
   const n = new Set(open.map((o) => o.source)).size;
   const day = best.updatedAt && !Number.isNaN(Date.parse(best.updatedAt)) ? fixedShortDate(best.updatedAt) : null;
+  // The price before the name (2026-12-22): the name, its printing and its set stand right above, and said again first they pushed the
+  // price past the 200 characters or so an assistant's index keeps, on 1,514 of 7,438 cards.
   return (
-    `Cheapest in-stock price for ${name} in ${COUNTRIES[market].place}${day ? ` (checked ${day})` : ""}: ` +
-    `${money(best.priceCents, market)} at ${sourceLabel(best.source, market)}. ` +
+    `${day ? `As of ${day}: ` : ""}${money(best.priceCents, market)} at ${sourceLabel(best.source, market)} is the cheapest in-stock price in ` +
+    `${COUNTRIES[market].adjective} stores for ${endStop(name)} ` +
     `${n} ${n === 1 ? "store" : "stores"} ${SITE_NAME} tracks ${n === 1 ? "has" : "have"} it in stock.`
   );
 }
