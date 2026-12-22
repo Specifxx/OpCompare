@@ -6328,3 +6328,10 @@ much of us, repels people"), so nothing here adds an ad block: it changes ORDER 
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the return nudge card (`RETURN_CARD_ON`) and the smart-ad test's "bar" format, which slid up over the foot of the screen (`SMART_BAR_ON`; its arm now sees nothing, so read op-bar as no change; fit and picks stay, they sit inside the page). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+
+## 2026-12-22: No floating Feedback button (owner: "make it better")
+
+After "I want all the intrusive stuff removed", the owner took our recommendation: the floating Feedback button is off
+(`FEEDBACK_FLOAT_ON = false`), so nothing floats over the page. Feedback stays inline: the footer's "Was this page useful?" line
+and the /feedback (or /contact) page.
