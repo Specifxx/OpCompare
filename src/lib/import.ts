@@ -52,7 +52,7 @@ import { STORES, platformOf, type StorePlatform, type StoreInfo } from "./stores
 import { fetchStoreListings, productUrl, type StoreRead } from "./store-import";
 import { withShopifyVariant } from "./checkout-link";
 import { SITE_URL } from "./site";
-import { HISTORY_BUCKETS, KEEP_DAYS, addDays, bucketOf, changeOver, dayNum, highOver, nextIndex, withPoint, type DayFile } from "./history";
+import { HISTORY_BUCKETS, KEEP_DAYS, addDays, bucketOf, dayNum, highOver, moveOver, nextIndex, withPoint, type DayFile } from "./history";
 import { historyDir, readBucket, readIndex, recentOf, writeBucket, writeDay, writeIndex, writeRecentBucket } from "./history-store";
 
 type Log = (...a: unknown[]) => void;
@@ -500,12 +500,12 @@ export async function recordHistory(log: Log, today: Date = utcDay()): Promise<H
         dayFile.p[key] = [p.marketUsd, ...lows];
       }
       const series = file.p[key] ?? [];
-      const c7 = p.marketUsd != null ? changeOver(series, dn, 7) : null;
+      const c7 = p.marketUsd != null ? moveOver(series, dn, 7) : null;
       if (!isCard.has(p.id)) {
         sealedRows.push([p.id, c7]);
         continue;
       }
-      cardRows.push([p.id, c7, p.marketUsd != null ? changeOver(series, dn, 30) : null, highOver(series, dn, 90)]);
+      cardRows.push([p.id, c7, p.marketUsd != null ? moveOver(series, dn, 30) : null, highOver(series, dn, 90)]);
       if ((p.marketUsd ?? 0) >= 100) {
         total += p.marketUsd!;
         n++;

@@ -28,7 +28,7 @@ export function EbaySearchPanel({ heading, sub, links, country, page }: { headin
             rel={outboundRel()}
             data-retailer="ebay_search"
             data-page={page}
-            className="btn-soft min-h-9 px-3 py-1.5 text-xs"
+            className="btn-ghost min-h-9 px-3 py-1.5 text-xs"
           >
             {l.label}
           </a>

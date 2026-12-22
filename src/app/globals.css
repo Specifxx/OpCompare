@@ -378,6 +378,11 @@ html[data-f1="fold"] .f1-rest:not([data-open]):not([data-f1-open] *) {
   .btn-primary {
     @apply btn bg-brand-500 text-[#ffffff] hover:bg-brand-600;
   }
+  /* The Buy button of the movers lists, the Hot 100, the US box line, the TCGplayer price and the come-back line. Their markup came
+     from RiftCompare in November without this rule, so until 22 Dec 2026 every one of them was plain text. The site's red button. */
+  .btn-buy {
+    @apply btn bg-brand-500 text-[#ffffff] hover:bg-brand-600;
+  }
   /* Amazon's own action (owner, 2026-11-18): a calm amber with DARK ink in both themes, so the Amazon row is never mistaken for the
      red store button or the eBay and TCGplayer blues. Fixed hexes (the themed ink inverts in light); tests/amazon-button.test.ts. */
   .btn-amazon {

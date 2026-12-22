@@ -45,6 +45,25 @@ export function CheapestNow({ low, marketUsd, children }: { low: BuyCard["low"];
   );
 }
 
+/**
+ * The Hot 100's price column (2026-12-22): TCGplayer's market price, which is the number the chart ranks by, the rise, and a Buy
+ * pill with the cheapest copy in stock in the visitor's market. Two numbers because they can be far apart: a card at US$5.13 with
+ * a US$1.79 copy in a store is the best line on the chart.
+ */
+export function RisePrice({ low, marketUsd, children }: { low: BuyCard["low"]; marketUsd: number | null; children?: React.ReactNode }) {
+  const country = useCountryMaybe()?.country ?? "US";
+  const local = low[country];
+  return (
+    <span className="flex shrink-0 flex-col items-end">
+      <span className="num text-sm font-semibold text-accent" title="TCGplayer market price">{money(marketUsd, "US")}</span>
+      {children}
+      <span data-movers-buy="" className="btn-buy mt-1 inline-flex min-h-0 whitespace-nowrap px-2.5 py-1 text-[11px] tabular-nums">
+        {local != null ? `Buy ${money(local, country)}` : "Buy"}
+      </span>
+    </span>
+  );
+}
+
 function ShopRow({ c }: { c: BuyCard }) {
   const now = useNow(c);
   return (
