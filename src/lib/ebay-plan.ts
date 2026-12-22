@@ -528,11 +528,11 @@ export function pairWrite(o: SearchOutcome): { offer: "upsert" | "delete" | "kee
   return o.matched ? { offer: "upsert", check: "matched" } : { offer: "delete", check: "unmatched" };
 }
 
-/** A singles pair needs every query it sent to complete: a 429 on the retry is NOT completed. */
+/** A pair needs every query it sent to complete: a 429 on the second (Europe asked again for the English listings) is NOT completed. */
 export type QueryStatus = "ok" | "failed" | "rate-limited" | "budget";
-export function combineQueries(strict: QueryStatus, retry: QueryStatus | null): QueryStatus {
-  if (strict !== "ok") return strict;
-  return retry ?? "ok";
+export function combineQueries(first: QueryStatus, second: QueryStatus | null): QueryStatus {
+  if (first !== "ok") return first;
+  return second ?? "ok";
 }
 
 // ── The failure breaker (lib/ebay-import.ts) ─────────────────────────────────

@@ -22,7 +22,7 @@ export const FOREIGN_LANG =
 // shopper is pricing. A "binder" is an accessory, but the "Seven Warlords of the
 // Sea Binder Set" is a promo distribution TCGplayer prints as a variant.
 const NOT_A_RAW_SINGLE =
-  /\b(psa|bgs|cgc|beckett|sgc|graded|slab(bed)?|gem mint|live break|serialized|serialised|lot of|playset|proxy|proxies|custom|replica|sticker|sleeves?|playmat|binder(?!\s+set)|figure|pop!|ace grading)\b|\b(?:tag|ags)\s?(?:10|[1-9](?:\.5)?)\b|\b\d{1,4}\/\d{2,4}\b(?!\s*cards)|\bx\s?[2-9]\b|\b[2-9]\s?x\b/i;
+  /\b(psa|bgs|cgc|beckett|sgc|graded|slab(bed)?|gem mint|live break|serialized|serialised|lot of|playset|prox(?:y|ies)\w*|custom|replica|sticker|sleeves?|playmat|binder(?!\s+set)|figure|pop!|ace grading)\b|\b(?:tag|ags)\s?(?:10|[1-9](?:\.5)?)\b|\b\d{1,4}\/\d{2,4}\b(?!\s*cards)|\bx\s?[2-9]\b|\b[2-9]\s?x\b/i;
 
 /**
  * Language words the stores of mainland Europe and South America write for a
@@ -34,18 +34,27 @@ const NOT_A_RAW_SINGLE =
  * word ("Koreanische Version", "Japanisches Booster-Display": ten boxes at Heart for
  * Cards, the cheapest OP-08 and OP-12 in Europe), Dutch writes "Koreaans", and OTK
  * Cards says "(JAPAN)" (2026-12-22). "MADE IN JAPAN" is where an English card was printed, not its language.
+ * eBay Spain turns every European title into Spanish: "Tarjeta One Piece OP06 OP04-024 Sugar SR SP Era Japonesa", "Mosaico
+ * chino One Piece TCG Enel Op05-100", "Tarjeta One Piece Francesa - Nami ALT PL OP11-041" (16 of Europe's 101 first eBay rows
+ * for a card, 2026-12-23). Sellers misspell the word too ("Japanish"), and no card, set or product of ours begins with "jap".
  */
 export const FOREIGN_LANG_MORE =
-  /\b(japanisch\w*|(?<!made in )japan|japonais(?:e)?|japon[eé]s|japon[eê]s|japans|japanse|giapponese|japon|chinesisch\w*|chinois(?:e)?|koreanisch\w*|koreaans(?:e)?|cor[eé]en(?:ne)?|fr|vf|fran[cç]aise|franz[oö]sisch\w*)\b|\b(?:OP|EB|PRB|ST)[-\s]?\d{2}[-\s]?J\b|[\[(]\s*(?:J|JP|JPN|JAP)\s*[\])]/i;
+  /\b((?<!made in )jap\w*|giappones[ei]|chinesisch\w*|chinois(?:e)?|chin[oa]s?|koreanisch\w*|koreaans(?:e)?|cor[eé]en(?:ne)?|corean[oa]s?|fr|vf|fran[cç]aise|franc[eé]s(?:as?|es)?|franz[oö]sisch\w*)\b|\b(?:OP|EB|PRB|ST)[-\s]?\d{2}[-\s]?J\b|[\[(]\s*(?:J|JP|JPN|JAP)\s*[\])]/i;
+
+/**
+ * The flag of a language the game is printed in, beside a title that does not say English: "✨️ Shanks OP09-004 SR Alt Art 🇯🇵 One
+ * Piece Emperors New World", "One Piece – Starter Deck – ST29 « Egghead » 🇫🇷" (2026-12-23). "🇬🇧 One Piece - The Desert Princess" is English.
+ */
+const FOREIGN_FLAG = /🇯🇵|🇨🇳|🇹🇼|🇭🇰|🇰🇷|🇹🇭|🇫🇷/u;
 
 export function isForeign(title: string): boolean {
-  return FOREIGN_LANG.test(title) || FOREIGN_LANG_MORE.test(title);
+  return FOREIGN_LANG.test(title) || FOREIGN_LANG_MORE.test(title) || (FOREIGN_FLAG.test(title) && !saysEnglish(title));
 }
 
 /** A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)"). */
 const SAYS_ENGLISH = /\b(english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk)\b|[([]\s*(?:en|eng)\s*[)\]]/i;
 /** The same said more ways ("Version Anglaise", "OP-17 | ENG", "ST-34 EN"), asked before a sentence of the page is believed over the title. */
-const saysEnglish = (title: string) => SAYS_ENGLISH.test(title) || /\b(?:englisch\w+|anglaises?|inglesa)\b/i.test(title) || /(?<![A-Za-z])ENG?(?![A-Za-z])/.test(title);
+export const saysEnglish = (title: string) => SAYS_ENGLISH.test(title) || /\b(?:englisch\w+|anglaises?|inglesa)\b/i.test(title) || /(?<![A-Za-z])ENG?(?![A-Za-z])/.test(title);
 
 /** A store's URL handle read as words ("one-piece-op-16-booster-box-japanisch" → "... japanisch"). */
 export function isForeignHandle(handle: string | null | undefined): boolean {

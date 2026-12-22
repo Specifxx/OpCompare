@@ -138,6 +138,17 @@ test("prime: live count → budget; the dispatch cap lowers it; spend stops at i
   assert.match(s.url, /sort=price/);
 });
 
+test("a search carries its category and the seller's own language field, and neither when it has none", async () => {
+  await primeEbayBudget();
+  await searchBrowse({ ...query, category: "2536", aspects: "categoryId:2536,Idioma:{Inglés}" });
+  await searchBrowse(query);
+  const [asked, plain] = calls.filter((c) => c.url.includes("/item_summary/search")).map((c) => new URL(c.url).searchParams);
+  assert.equal(asked.get("category_ids"), "2536");
+  assert.equal(asked.get("aspect_filter"), "categoryId:2536,Idioma:{Inglés}");
+  assert.equal(plain.get("category_ids"), null);
+  assert.equal(plain.get("aspect_filter"), null);
+});
+
 test("prime: unknown live count → the cap; an empty variable is unset, not 0", async () => {
   remaining = null;
   process.env.EBAY_QUOTA_RESERVE = "";
