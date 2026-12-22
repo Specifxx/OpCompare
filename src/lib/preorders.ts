@@ -18,7 +18,9 @@ import { affiliateUrl, ebayAffiliateUrl } from "./affiliate";
 import type { PanelListing } from "./listing-panel";
 import { buyRow, marketRows, type BuyRow } from "./quick-view";
 import { compareBoardRows, postageLine, retailerSubId } from "./board";
+import { longDate, money } from "./format";
 import { offerStock } from "./sealed-offers";
+import { SITE_NAME } from "./site";
 import { sourceLabel, storesIn } from "./stores";
 
 /** The date a sealed product releases: its own, else its set's. */
@@ -296,8 +298,8 @@ export interface PreorderSummary {
   checked: number;
   /** Distinct stores with an open pre-order here for any of the release's products. Never TCGplayer or eBay. */
   taking: number;
-  /** The cheapest open STORE pre-order here for the release's booster box, and who has it. */
-  box: { priceCents: number; label: string } | null;
+  /** The cheapest open STORE pre-order here for the release's booster box, who has it and when we read it. */
+  box: { priceCents: number; label: string; readAt: string } | null;
   /** Across all six markets: distinct stores listing any of the release's products on a fresh read (open or sold out), how many of them are open, and in how many markets. */
   all: { listing: number; taking: number; markets: number };
 }
@@ -329,9 +331,23 @@ export function preorderSummary(items: PreorderItem[], country: Country, now: nu
   return {
     checked: storesIn(country).length,
     taking: taking.size,
-    box: boxRow ? { priceCents: boxRow.priceCents, label: boxRow.label } : null,
+    box: boxRow ? { priceCents: boxRow.priceCents, label: boxRow.label, readAt: boxRow.updatedAt } : null,
     all: { listing: listing.size, taking: open.size, markets: markets.size },
   };
+}
+
+/**
+ * The page's first line while the set is on pre-order (DECISIONS.md, 2026-12-22): the cheapest open STORE booster box, where, the
+ * day we read it, and who checked. AI answers often have only a page's title and the first 200 or so characters after its heading.
+ */
+export function preorderAnswer({ label, country, summary, now = Date.now() }: { label: string; country: Country; summary: PreorderSummary; now?: number }): string {
+  const { place, adjective } = COUNTRIES[country];
+  const { box, checked, taking } = summary;
+  const today = longDate(new Date(now));
+  const stores = `${checked} ${adjective} ${checked === 1 ? "store" : "stores"}`;
+  if (box) return `As of ${longDate(box.readAt)}, the cheapest ${label} booster box pre-order in ${place} is ${money(box.priceCents, country)} at ${box.label}. ${SITE_NAME} checks ${stores}; ${taking} ${taking === 1 ? "takes" : "take"} ${label} pre-orders.`;
+  if (taking) return `As of ${today}, no store in ${place} has an open ${label} booster box pre-order. ${SITE_NAME} checks ${stores}; ${taking} ${taking === 1 ? "takes" : "take"} other ${label} pre-orders.`;
+  return `As of ${today}, none of the ${stores} ${SITE_NAME} checks has an open ${label} pre-order.`;
 }
 
 /** "20 November 2026" from YYYY-MM-DD. */

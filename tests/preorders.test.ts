@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { OfferRow, SealedLite, SetLite } from "../src/lib/data";
 import type { PanelListing } from "../src/lib/listing-panel";
-import { AUTO_PREORDER_KINDS, codeSlug, preorderPageRetired, preorderRouteOf, setForPreorderSlug, daysUntil, groupForSet, longDateOf, PREORDER_PAGES, preorderGroups, preorderPageFor, preorderSummary, productBoard, releaseDateOf, releasedSetProducts, shortDateOf, upcomingPreorderPages } from "../src/lib/preorders";
+import { AUTO_PREORDER_KINDS, codeSlug, preorderPageRetired, preorderRouteOf, setForPreorderSlug, daysUntil, groupForSet, longDateOf, PREORDER_PAGES, preorderAnswer, preorderGroups, preorderPageFor, preorderSummary, productBoard, releaseDateOf, releasedSetProducts, shortDateOf, upcomingPreorderPages } from "../src/lib/preorders";
 import { storesIn } from "../src/lib/stores";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -180,7 +180,7 @@ test("preorderSummary: stores checked from the registry, stores taking pre-order
   const us = preorderSummary(items, "US", NOW);
   assert.equal(us.checked, storesIn("US").length, "the registry's count, the EB05 post's 'We track N stores'");
   assert.equal(us.taking, 3, "castlegames, triadcards, wulfgaming: never eBay or TCGplayer");
-  assert.deepEqual(us.box, { priceCents: 32999, label: "The Castle Games" }, "the cheapest STORE box, not the cheaper eBay or TCGplayer listing");
+  assert.deepEqual(us.box, { priceCents: 32999, label: "The Castle Games", readAt: boxOffers[2].updatedAt }, "the cheapest STORE box, not the cheaper eBay or TCGplayer listing");
   // Every market: listing = open or sold out on a fresh read (the stale UK row is neither).
   assert.deepEqual(us.all, { listing: 6, taking: 4, markets: 3 });
   const au = preorderSummary(
@@ -192,6 +192,25 @@ test("preorderSummary: stores checked from the registry, stores taking pre-order
   assert.equal(au.taking, 0);
   assert.equal(au.box, null);
   assert.deepEqual(au.all, us.all, "the all-market line is the same in every market");
+});
+
+test("preorderAnswer: price, store, country, the day we read it and our name, in the first sentences", () => {
+  const all = { listing: 0, taking: 0, markets: 0 };
+  const summary = { checked: 45, taking: 14, box: { priceCents: 32999, label: "The Castle Games", readAt: "2026-12-21T19:05:00.000Z" }, all };
+  const now = Date.parse("2026-12-22T03:00:00Z");
+  assert.equal(
+    preorderAnswer({ label: "EB06", country: "US", summary, now }),
+    "As of 21 December 2026, the cheapest EB06 booster box pre-order in the United States is US$329.99 at The Castle Games. OP Compare checks 45 US stores; 14 take EB06 pre-orders.",
+  );
+  // No store box open: say so, and never name a price or a marketplace in its place.
+  assert.equal(
+    preorderAnswer({ label: "EB06", country: "UK", summary: { checked: 20, taking: 1, box: null, all }, now }),
+    "As of 22 December 2026, no store in the United Kingdom has an open EB06 booster box pre-order. OP Compare checks 20 UK stores; 1 takes other EB06 pre-orders.",
+  );
+  assert.equal(
+    preorderAnswer({ label: "EB06", country: "SG", summary: { checked: 6, taking: 0, box: null, all }, now }),
+    "As of 22 December 2026, none of the 6 Singapore stores OP Compare checks has an open EB06 pre-order.",
+  );
 });
 
 test("productBoard: the panel's headline listing stands in for a missing eBay offer", () => {

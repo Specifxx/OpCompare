@@ -15,13 +15,14 @@ import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { itemListLd } from "@/lib/jsonld";
 import { filterSealed, isSealedFiltered, parseSealedQuery, sortSealed, type SealedCtx } from "@/lib/sealed-query";
 import { COUNTRIES, type Country } from "@/lib/country";
-import { getCatalog, getSealedCatalog, getSealedSoldOut } from "@/lib/data";
-import { int } from "@/lib/format";
+import { getCatalog, getSealedCatalog, getSealedSoldOut, getSiteStats } from "@/lib/data";
+import { int, longDate, money } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { longDateOf, preorderGroups, preorderRouteOf } from "@/lib/preorders";
 import { newestBoosterSet } from "@/lib/selectors";
 import { pageOg } from "@/lib/og/meta";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { storesIn } from "@/lib/stores";
 
 const SHORT_PLACE: Record<Country, string> = { AU: "Australia", US: "the US", UK: "the UK", SG: "Singapore", CA: "Canada", EU: "Europe" };
 
@@ -45,7 +46,7 @@ export function generateMetadata({ searchParams }: { searchParams: Record<string
 export default async function SealedPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const country = getCountry();
   const c = COUNTRIES[country];
-  const [cat, sealed, soldOutIds] = await Promise.all([getCatalog(), getSealedCatalog(), getSealedSoldOut().catch(() => null)]);
+  const [cat, sealed, soldOutIds, stats] = await Promise.all([getCatalog(), getSealedCatalog(), getSealedSoldOut().catch(() => null), getSiteStats().catch(() => null)]);
   const query = parseSealedQuery(searchParams);
   const filtered = isSealedFiltered(query);
   const ctx: SealedCtx = {
@@ -71,6 +72,9 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
   const types = SEALED_KINDS.filter((k) => sealed.some((s) => s.kind === k));
   const shown = rows.slice(0, 120);
   const inStockHere = sealed.filter((s) => s.stores[country] > 0 && s.kind !== "Promo Pack").length;
+  // The first line's price and day (AI answers often have only the title and the first 200 characters; DECISIONS.md, 2026-12-22).
+  const boxFrom = sealed.reduce<number | null>((min, s) => (s.kind === "Booster Box" && s.stores[country] > 0 && s.low[country] != null && (min == null || s.low[country]! < min) ? s.low[country] : min), null);
+  const readAt = stats?.lastImportAt ?? null;
   const families = [
     { label: "Booster boxes", q: "One Piece Card Game booster box sealed" },
     { label: "Starter decks", q: "One Piece Card Game starter deck sealed" },
@@ -106,8 +110,14 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
       <header className="max-w-[65ch]">
         <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Compare One Piece sealed prices in {SHORT_PLACE[country]}</h1>
         <p className="mt-2 text-[15px] text-slate-300">
-          <span className="num font-semibold text-white">{int(inStockHere)}</span> products in stock at {c.currency} stores, beside TCGplayer
-          and eBay. Prices are in {c.currency} and exclude shipping.
+          <span className="num font-semibold text-white">{int(inStockHere)}</span> products in stock at {c.adjective} stores
+          {readAt ? ` on ${longDate(readAt)}` : ""}
+          {boxFrom != null ? (
+            <>
+              , booster boxes from <span className="num font-semibold text-white">{money(boxFrom, country)}</span>
+            </>
+          ) : null}
+          . {SITE_NAME} checks {storesIn(country).length} {c.adjective} stores, beside TCGplayer and eBay. Prices are in {c.currency} and exclude shipping.
         </p>
         <HubIntro path="/sealed" />
       </header>

@@ -10,6 +10,7 @@
 
 import { COUNTRIES, type Country } from "./country";
 import { fixedShortDate, money } from "./format";
+import { SITE_NAME } from "./site";
 import { sourceLabel } from "./stores";
 import type { OfferRow } from "./data";
 
@@ -27,6 +28,6 @@ export function cardAnswer(offers: readonly OfferRow[], market: Country, name: s
   return (
     `Cheapest in-stock price for ${name} in ${COUNTRIES[market].place}${day ? ` (checked ${day})` : ""}: ` +
     `${money(best.priceCents, market)} at ${sourceLabel(best.source, market)}. ` +
-    `${n} ${n === 1 ? "store" : "stores"} we track ${n === 1 ? "has" : "have"} it in stock.`
+    `${n} ${n === 1 ? "store" : "stores"} ${SITE_NAME} tracks ${n === 1 ? "has" : "have"} it in stock.`
   );
 }
