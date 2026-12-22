@@ -6475,3 +6475,16 @@ build. This entry is that release; no code changes with it.
 - It is its own post, not a `SET_VALUE_SPECS` row: that shape talks about Manga Rares, SPs and booster boxes, none of which a deck has.
 - Bandai's pages list a 3-card Bonus Pack without saying what it holds or any odds, so the post says that is unknown.
 - The two Leader guides link to it.
+
+## 2026-12-22: Closed shops, from one daily list of every shop
+
+- The rule of this morning (a shop whose own pages say it posts nothing is sold out here) knew only the shops DexCompare and MTG Compare read. A
+  read of every shop on our lists found more, and here they led the most prices of any site: Atomili ("Order online and pick up at the
+  counter"), CardRush UK ("for local pickup only at the Newcastle store") and Evolution Trading Cards ("collection from store only") were the
+  cheapest on 559 cards and products and the only shop on 80. With them in the list Trafalgar Law OP01-002 is £362.75, not £324.
+- RiftCompare now asks every card and wargame shop once a day, on its home page and shipping policy, and publishes one list (`closed-shops`
+  branch of TCGEmpire). `lib/closed-shops.ts` reads it beside the two it had. Same terms: only the shop's own words, 72 hours, a list that cannot
+  be read closes nobody.
+- **A shop may post some things only.** Game Grid Lehi posts single cards and nothing else ("All other items we are unable to ship"), so the import
+  asks for cards and sealed products apart: its cards stay, its boxes are sold out.
+- `tests/closed-shops.test.ts`. Undo: the `EVERY_SHOP` line in `loadClosedShops`.
