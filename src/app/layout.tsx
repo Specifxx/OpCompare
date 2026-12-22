@@ -219,7 +219,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="relative">
                   {/* Black Friday, then Cyber Monday (lib/holiday-strip.ts): one server-rendered line above the content. */}
                   <HolidayStrip />
-                  <main id="main-content" className="container-app min-w-0 py-6">
+                  <main id="main-content" className="container-app min-h-[100svh] min-w-0 py-6">
                     {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
                     <PhoneTopAd />
                     {children}

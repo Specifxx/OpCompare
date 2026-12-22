@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { useCountry } from "./CountryProvider";
 import { money } from "@/lib/format";
 import { pickMarket, type PerMarket } from "@/lib/per-market";
-import { priceGap, shareText, shareUrl, type GapRow, type ShareMedium , pickShareArm, SHARE_ARM_KEY, type ShareArm } from "@/lib/share-link";
+import { priceGap, shareText, shareUrl, type GapRow, type ShareMedium, type ShareArm } from "@/lib/share-link";
 import { DealFinderName } from "@/components/DealFinderName";
 import { myRef, withRef } from "@/lib/member-ref";
 
@@ -18,6 +18,8 @@ import { myRef, withRef } from "@/lib/member-ref";
 // on the server, the island picks), the quick view its market's rows.
 // One Vercel event per tap, share { medium }; the growth report counts them.
 // `responsive` gives an icon square below sm.
+// The label test ended 22 Dec 2026: "Share" grew into "Share · get a deal" after the page had drawn and pushed the price
+// table about on phones. Everyone sees the one steady label, and everyone gets the thank-you deal after a share.
 export function ShareButton({
   className,
   responsive = false,
@@ -42,18 +44,9 @@ export function ShareButton({
 }) {
   const [copied, setCopied] = useState(false);
   // Share-for-a-deal (lib/share-link.ts): the arm, and the thank-you card once a share completes.
-  const [arm, setArm] = useState<ShareArm>("plain");
+  const arm: ShareArm = "reward";
   const [thanks, setThanks] = useState(false);
-  useEffect(() => {
-    try {
-      const a = pickShareArm(localStorage.getItem(SHARE_ARM_KEY), Math.random());
-      localStorage.setItem(SHARE_ARM_KEY, a);
-      setArm(a);
-    } catch {}
-  }, []);
-  const reward = arm === "reward";
   const unlock = () => {
-    if (!reward) return;
     setThanks(true);
     try {
       track("share_unlock", { medium });
@@ -94,7 +87,7 @@ export function ShareButton({
       }}
       aria-label={name ? `Share ${name}` : "Share this page"}
       title="Share"
-      className={`btn-ghost whitespace-nowrap${responsive && !reward ? " w-12 px-0 sm:w-auto sm:px-4" : ""} ${className ?? ""}`}
+      className={`btn-ghost whitespace-nowrap${responsive ? " w-12 px-0 sm:w-auto sm:px-4" : ""} ${className ?? ""}`}
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {copied ? (
@@ -107,7 +100,7 @@ export function ShareButton({
           </>
         )}
       </svg>
-      <span className={responsive && !reward ? "hidden sm:inline" : reward ? "text-xs sm:text-sm" : undefined}>{copied ? "Link copied" : reward ? "Share · get a deal" : "Share"}</span>
+      <span className={responsive ? "hidden sm:inline" : undefined}>{copied ? "Link copied" : "Share"}</span>
     </button>
     {thanks && (
       <span className="absolute right-0 top-full z-20 mt-2 flex w-72 max-w-[85vw] flex-col gap-1.5 card-surface p-3 text-left text-sm shadow-lg">

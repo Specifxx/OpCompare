@@ -1,16 +1,20 @@
 import Link from "next/link";
-import type { Catalog } from "@/lib/data";
+import { PostCover } from "@/components/blog/PostCover";
 import { POSTS, postHref } from "@/lib/blog";
+import { postContext } from "@/lib/blog/context";
+import { postPhotoCards } from "@/lib/blog/photos";
+import { DEFAULT_COUNTRY } from "@/lib/country";
+import type { Catalog } from "@/lib/data";
 
-// Guides with thumbnails on the home page (owner, 2026-11-09): the six newest posts, each with its own share image
-// (/blog/<slug>/opengraph-image or /guides/<slug>/opengraph-image, drawn once a day and cached: real card art from
-// postPhotoCards, never a drawn cover). Server-rendered, no script. Since 2026-12-20 (owner: guides are the biggest visitor
+// Guides with thumbnails on the home page (owner, 2026-11-09): the six newest posts, each with its real card photos
+// (PostCover over postPhotoCards, never a drawn cover). Server-rendered, no script. Since 2026-12-20 (owner: guides are the biggest visitor
 // lever) it sits right after the first product rows on "/" and every region home, not near the bottom.
 const COUNT = 6;
 
-export function HomeGuides({ cat }: { cat: Catalog }) {
+export async function HomeGuides({ cat }: { cat: Catalog }) {
   const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date)).slice(0, COUNT);
   if (!posts.length) return null;
+  const ctx = await postContext(DEFAULT_COUNTRY);
   return (
     <section aria-labelledby="home-guides-h" data-home-guides="">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -29,16 +33,7 @@ export function HomeGuides({ cat }: { cat: Catalog }) {
           return (
             <li key={p.slug} className="w-[78%] shrink-0 snap-start sm:w-auto">
               <Link href={href} className="card-surface group flex h-full flex-col overflow-hidden transition-colors hover:border-brand-300/60">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${href}/opengraph-image`}
-                  alt={`${title}: cover`}
-                  width={1200}
-                  height={630}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[1200/630] w-full border-b border-white/10 bg-black/20 object-cover"
-                />
+                <PostCover cards={postPhotoCards(p, p.build(ctx), ctx.cat)} title={title} />
                 <span className="flex flex-1 flex-col p-4">
                   <span className="font-bold leading-snug text-white group-hover:text-brand-300">{title}</span>
                   <span className="mt-1.5 line-clamp-2 text-sm leading-6 text-slate-400">{p.description}</span>

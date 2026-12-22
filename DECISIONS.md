@@ -6346,3 +6346,13 @@ the Monday report's "What the data says, what we change" list. Never add a step 
 After "I want all the intrusive stuff removed", the owner took our recommendation: the floating Feedback button is off
 (`FEEDBACK_FLOAT_ON = false`), so nothing floats over the page. Feedback stays inline: the footer's "Was this page useful?" line
 and the /feedback (or /contact) page.
+
+## 2026-12-22: Pages that hold still, lighter pictures, more life
+
+Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more
+dynamic", with page visitors as the first goal. An audit of Rift, Dex, MTG, TCG Prices and OP (Playwright in Actions, phone at 4x
+CPU slowdown and desktop, axe) set the list. The page body and the pages drawn in the browser keep their height while they load, so
+the footer no longer jumps. The share button says "Share" from the first paint (its "get a deal" label test ended: the longer label
+pushed the price table down on phones; the deal itself stays for everyone). Discord and Telegram buttons, the vote buttons and small
+dots and arrows meet contrast and tap sizes. Guide cards on the home page and /blog draw the post's own card photos (`PostCover`) in
+place of its 500 KB share image: 3 MB off the desktop home page. The share image itself is unchanged.
