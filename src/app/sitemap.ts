@@ -88,12 +88,17 @@ async function deckEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   const decks = await getLibraryDecks().catch(() => []);
   if (!decks.length) return [];
   const leaders = new Map<string, string>();
-  for (const d of decks) if (!leaders.has(d.leaderSlug)) leaders.set(d.leaderSlug, d.createdAt);
+  const perLeader = new Map<string, number>();
+  for (const d of decks) {
+    perLeader.set(d.leaderSlug, (perLeader.get(d.leaderSlug) ?? 0) + 1);
+    if (!leaders.has(d.leaderSlug)) leaders.set(d.leaderSlug, d.createdAt);
+  }
   return [
     { url: `${SITE_URL}/decks`, changeFrequency: "daily", priority: 0.7, lastModified: new Date(decks[0].createdAt) },
     // /decks/meta only with a real week behind it (lib/meta-decks.ts META_PAGE_MIN; the page is noindex below it).
     ...metaPageEntry(decks),
-    ...[...leaders].map(([slug, at]) => ({ url: `${SITE_URL}/decks/leader/${slug}`, changeFrequency: "weekly" as const, priority: 0.5, lastModified: new Date(at) })),
+    // A Leader with one deck is noindex on its own page (decks/leader/[leader]), so it is not listed here either.
+    ...[...leaders].filter(([slug]) => perLeader.get(slug)! >= 2).map(([slug, at]) => ({ url: `${SITE_URL}/decks/leader/${slug}`, changeFrequency: "weekly" as const, priority: 0.5, lastModified: new Date(at) })),
     ...decks.map((d) => ({ url: `${SITE_URL}/decks/${d.slug}`, changeFrequency: "weekly" as const, priority: 0.5, lastModified: new Date(d.createdAt) })),
   ];
 }

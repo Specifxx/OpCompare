@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
+  description: "What OP Compare stores about you, why, who it is shared with, and how to see it or have it deleted.",
   alternates: { canonical: "/privacy" },
 };
 

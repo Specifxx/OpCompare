@@ -6346,3 +6346,8 @@ the Monday report's "What the data says, what we change" list. Never add a step 
 After "I want all the intrusive stuff removed", the owner took our recommendation: the floating Feedback button is off
 (`FEEDBACK_FLOAT_ON = false`), so nothing floats over the page. Feedback stays inline: the footer's "Was this page useful?" line
 and the /feedback (or /contact) page.
+
+## 2026-12-22: Sitemap leaves out one-deck Leader pages; privacy and terms get their own descriptions
+
+From the 22 Dec SEO and AEO audit. `/decks/leader/<leader>` is noindex under two decks, but the sitemap listed it from one: a page we
+ask Google to read and then refuse. The sitemap now uses the page's own rule. `/privacy` and `/terms` carried the home page's description.
