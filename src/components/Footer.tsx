@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, DISCORD_URL, SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, DISCORD_URL, INSTAGRAM_URL, SITE_NAME } from "@/lib/site";
 import { FooterNav } from "./FooterNav";
 import { ShareRow } from "./ShareRow";
 import { FeedbackAsk } from "@/components/FeedbackAsk";
@@ -52,6 +52,9 @@ export function Footer({ newsletter = null }: { newsletter?: React.ReactNode }) 
               Discord
             </a>
           ) : null}
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="tap-link text-slate-300 hover:text-[#E1306C]">
+            Instagram
+          </a>
           <a href={`mailto:${CONTACT_EMAIL}`} className="tap-link text-gold hover:underline">{CONTACT_EMAIL}</a>
         </div>
         {/* One link to the page that lists our other sites (2026-11-08, DECISIONS.md "One Our sites page instead
