@@ -427,10 +427,25 @@ test("brand fonts are bundled as TTF/OTF (never WOFF2) and load", async () => {
 });
 
 // ── 8. Render smoke test ─────────────────────────────────────────────────────
-test("GuideImage and FallbackImage render to PNGs under 1 MB with the bundled fonts", async () => {
+test("the site's default picture is a finished file: 1200x630, real cards on it, small enough for WhatsApp", () => {
+  const png = fs.readFileSync(path.join(APP, "opengraph-image.png"));
+  assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [DEFAULT_OG_IMAGE.width, DEFAULT_OG_IMAGE.height]);
+  // The empty price table it was until 2026-12-23 is 109 KB; five card photos cannot be that small. WhatsApp shows nothing over 600 KB.
+  assert.ok(png.length > 150_000 && png.length < 600_000, `${png.length} bytes`);
+  // The words read out for the picture name the cards the script draws.
+  const drawn = [...fs.readFileSync(path.join(ROOT, "scripts", "draw-home-picture.tsx"), "utf8").matchAll(/\{ id: \d+, card: "([^"]+)" \}/g)].map((m) => m[1]);
+  assert.equal(drawn.length, 5);
+  for (const name of ["Nami", "Zoro", "Luffy", "Shanks", "Law"]) {
+    assert.ok(drawn.some((c) => c.includes(name)), `${name} is not in the script`);
+    assert.ok(DEFAULT_OG_IMAGE.alt.includes(name), `${name} is not in the alt text`);
+  }
+});
+
+test("GuideImage, HomeImage and FallbackImage render to PNGs under 1 MB with the bundled fonts", async () => {
   // tsx compiles JSX in the classic runtime (React.createElement); Next uses the automatic one.
   (globalThis as unknown as { React: typeof React }).React = React;
-  const { GuideImage, FallbackImage, HotImage, SetImage, CardImage } = await import("../src/lib/og/compose");
+  const { GuideImage, HomeImage, FallbackImage, HotImage, SetImage, CardImage } = await import("../src/lib/og/compose");
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { ImageResponse } = require("next/dist/compiled/@vercel/og/index.node.js");
   const fonts = await loadOgFonts();
@@ -439,6 +454,8 @@ test("GuideImage and FallbackImage render to PNGs under 1 MB with the bundled fo
   const els = [
     React.createElement(GuideImage, { rows, cards: 7255, stores: 231, variant: "home" }),
     React.createElement(HotImage, { rows: hot.rows, name: hotName(100), day: "22 Dec 2026" }),
+    // Any picture will do as the art: no network here.
+    React.createElement(HomeImage, { arts: Array.from({ length: 5 }, () => `data:image/png;base64,${fs.readFileSync(path.join(APP, "apple-icon.png")).toString("base64")}`) }),
     React.createElement(FallbackImage),
     React.createElement(SetImage, { code: "OP18", name: "The Dominance of God", kindLabel: "Booster set", printings: 21, topCard: null, released: "20 Nov 2026", upcoming: true, rows: [], preview: [] }),
     React.createElement(CardImage, {

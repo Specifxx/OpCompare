@@ -6504,3 +6504,13 @@ the name in the heading, the set and its release day under it, and then said the
 - **/movers** opens with the week's biggest rise and fall and the day (`moversAnswer`): the first card of the page's own two lists.
 - Text under the heading only: titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`,
   `tests/card-answer.test.ts`.
+
+## 2026-12-23: The home page's link shows five real cards
+
+- The picture Reddit, Discord, X and WhatsApp show for a link to the home page, a market's home and every page without a picture of its own was, since
+  2026-10-16, the data-free price guide: an empty table with grey bars. A look at the live pages found it.
+- It is still ONE static file, so nothing is drawn on a visit. It now shows Nami, Zoro, Luffy, Shanks and Trafalgar Law in TCGplayer's own photos (the
+  official pictures, Bandai's "SAMPLE" mark included), the site's name, what it does and the six markets. No price: nothing refreshes a file.
+- `scripts/draw-home-picture.tsx` draws it from `HomeImage` (`lib/og/compose.tsx`). The photos cannot be reached from the work container, so it was drawn
+  in a one-off GitHub Actions job on the branch and looked at before the commit. A photo that does not load stops the script and leaves the file as it was.
+- A 256-colour PNG of about 230 KB: WhatsApp shows no picture over 600 KB. `tests/og.test.ts` pins the size, the file and that the alt text names the cards.

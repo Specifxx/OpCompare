@@ -325,6 +325,36 @@ export function GuideImage({ rows, cards, stores, variant = "home" }: { rows: Og
   );
 }
 
+/**
+ * The site's default link picture: the home page, the market homes and every page without its own (scripts/draw-home-picture.tsx draws it
+ * into src/app/opengraph-image.png). Five real cards and no price, because it is a file that nothing refreshes. `arts` are data URIs.
+ */
+export function HomeImage({ arts }: { arts: string[] }) {
+  const w = 200;
+  const gap = Math.floor((1104 - w * arts.length) / Math.max(arts.length - 1, 1));
+  return (
+    <Canvas padding="28px 48px 0" column>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
+        <Lockup hat={54} text={34} />
+        <div style={{ display: "flex", marginTop: 12 }}>
+          <GuideTitle size={70} />
+        </div>
+        <div style={{ display: "flex", ...F.semi, fontSize: 28, color: OG.slate300, marginTop: 12 }}>
+          {`Every card's cheapest price, compared across stores in ${MARKETS.length} markets`}
+        </div>
+      </div>
+      <div style={{ display: "flex", marginTop: 26 }}>
+        {arts.map((src, i) => (
+          <div key={i} style={{ display: "flex", marginLeft: i ? gap : 0 }}>
+            <Art src={src} width={w} height={279} radius={11} shadow="0 14px 30px rgba(0,0,0,0.6)" />
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "center", ...F.semi, fontSize: 21, color: OG.straw, letterSpacing: 3, marginTop: 20 }}>{MARKETS_LINE}</div>
+    </Canvas>
+  );
+}
+
 /** No data, no remote images: what any route draws when the catalogue is empty or a read throws. */
 export function FallbackImage() {
   const widths = [300, 240, 330, 210, 270];
