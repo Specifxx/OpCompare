@@ -50,6 +50,7 @@ import {
   type StoreMatchIndexes,
 } from "./match";
 import { STORES, platformOf, type StorePlatform, type StoreInfo } from "./stores";
+import { listingBySetName, ownOptions } from "./stray";
 import { fetchStoreListings, productUrl, type StoreRead } from "./store-import";
 import { withShopifyVariant } from "./checkout-link";
 import { SITE_URL } from "./site";
@@ -324,6 +325,8 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
   const ix: StoreMatchIndexes = { cards: idx, names: nameIdx, dons: donIdx, sealed: sealedRefs };
   const market = new Map<number, number | null>([...cards.map((c) => [c.id, c.marketUsd] as const), ...sealedRows.map((s) => [s.id, s.marketUsd] as const)]);
   const isSealed = new Set(sealedRows.map((s) => s.id));
+  const sealedKind = new Map(sealedRows.map((s) => [s.id, s.kind] as const));
+  const sealedSet = new Map(sealedRows.map((s) => [s.id, s.set?.name] as const));
   const sealedFloor = sealedPriceFloors(sealedRows.map((s) => ({ id: s.id, kind: s.kind, marketUsd: s.marketUsd, setKey: s.set ? `${s.set.code ?? ""}|${s.set.name}` : null })));
 
   // The shared scam denylist (TCGEmpire scam sweep, owner 2026-11-16): denied stores are skipped and their offers removed.
@@ -361,7 +364,7 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
     }
     const drafts = new Map<number, OfferDraft>();
     // Card number → TCGplayer name → DON!! → SKU number → sealed (lib/match.ts).
-    const matched = fetched.products.map((p) => ({ p, m: matchStoreProduct(p.title, (p.variants ?? []).map((v) => v.sku), ix, { tags: p.tags, productType: p.product_type, sealedOnly: store.sealedOnly, handle: p.handle, body: p.body_html }) }));
+    const matched = fetched.products.map((p) => ({ p, m: matchStoreProduct(p.title, (p.variants ?? []).map((v) => v.sku), ix, { tags: p.tags, productType: p.product_type, sealedOnly: store.sealedOnly, handle: p.handle, body: p.body_html, options: (p.variants ?? []).map((v) => v.title), defaultPrint: store.defaultPrint }) }));
     // A bare "Name [Set]" title that several of this store's products share is
     // several different cards (the store numbers them -1, -2 ... in the handle),
     // and with no SKU number to tell them apart none of them is safe to price.
@@ -381,8 +384,10 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
         continue;
       }
       const id = m.id;
-      const best = bestVariant(p.variants ?? []);
-      const price = best?.priceCents ?? anyVariant(p.variants ?? []);
+      // A sealed listing's options can be the box, its packs and the case: only the product's own are priced (lib/stray.ts).
+      const variants = isSealed.has(id) ? ownOptions(sealedKind.get(id), p.variants ?? []) : p.variants ?? [];
+      const best = bestVariant(variants);
+      const price = best?.priceCents ?? anyVariant(variants);
       if (price == null) continue;
       const usdCents = toUsdCents(price, cur);
       const mk = market.get(id) ?? null;
@@ -396,7 +401,7 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
       const offerUrl = best && res.platform === "shopify" && !p.url ? withShopifyVariant(productUrl(store, p), best.variantId) : productUrl(store, p);
       const d: OfferDraft = { productId: id, priceCents: price, inStock: Boolean(best), condition: isSealed.has(id) ? null : best?.condition ?? null, title: p.title.slice(0, 300), url: offerUrl };
       const prev = drafts.get(id);
-      drafts.set(id, prev ? better(prev, d) : d);
+      drafts.set(id, prev ? listingBySetName(prev, d, sealedSet.get(id)) ?? better(prev, d) : d);
     }
     const now = new Date();
     const source = `store:${store.key}`;
