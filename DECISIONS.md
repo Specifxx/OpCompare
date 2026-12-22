@@ -6341,6 +6341,14 @@ the Monday report's "What the data says, what we change" list. Never add a step 
 (Vercel answers 100 groups a query; `tests/visit-signals.test.ts`).
 
 
+## 2026-12-22: Crawl audit: pages Google can read whole, and reach
+
+Bill: "I want fully optimised for crawling", and visitors first. From a crawl of the network's sites as phone and desktop Google.
+
+- **Long lists are sent once.** A list drawn by a server component goes out twice: as HTML, then again as React's data. Google reads only the first 2 MB (uncompressed) of a page. /sets/one-piece-promotion-cards was 2.2 MB and is now 1.44 MB. The rows are now a `"use client"` component fed plain values: the server still writes the same HTML, but the data is only the values. Keep long lists that way; `tests/long-lists.test.ts`.
+- **The hero's market toggle is made of links.** Its chips were buttons that called the router, so no crawler could reach /au, /uk, /sg, /ca or /eu from the home page. They look the same and still call `setCountry`.
+- **/learn and /gallery are in the footer.** They were in the sitemap with no link to them.
+
 ## 2026-12-22: No floating Feedback button (owner: "make it better")
 
 After "I want all the intrusive stuff removed", the owner took our recommendation: the floating Feedback button is off

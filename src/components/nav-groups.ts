@@ -185,6 +185,8 @@ export const RAIL_GROUPS: NavGroup[] = [
     links: [
       { href: "/guides", label: "Guides" },
       { href: "/blog", label: "Blog" },
+      { href: "/learn", label: "How to play" },
+      { href: "/gallery", label: "Card gallery" },
     ],
   },
 ];
