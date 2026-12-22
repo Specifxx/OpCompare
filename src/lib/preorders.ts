@@ -18,7 +18,7 @@ import { affiliateUrl, ebayAffiliateUrl } from "./affiliate";
 import type { PanelListing } from "./listing-panel";
 import { buyRow, marketRows, type BuyRow } from "./quick-view";
 import { compareBoardRows, postageLine, retailerSubId } from "./board";
-import { longDate, money } from "./format";
+import { endStop, longDate, money } from "./format";
 import { offerStock } from "./sealed-offers";
 import { SITE_NAME } from "./site";
 import { sourceLabel, storesIn } from "./stores";
@@ -345,7 +345,7 @@ export function preorderAnswer({ label, country, summary, now = Date.now() }: { 
   const { box, checked, taking } = summary;
   const today = longDate(new Date(now));
   const stores = `${checked} ${adjective} ${checked === 1 ? "store" : "stores"}`;
-  if (box) return `As of ${longDate(box.readAt)}, the cheapest ${label} booster box pre-order in ${place} is ${money(box.priceCents, country)} at ${box.label}. ${SITE_NAME} checks ${stores}; ${taking} ${taking === 1 ? "takes" : "take"} ${label} pre-orders.`;
+  if (box) return `As of ${longDate(box.readAt)}, the cheapest ${label} booster box pre-order in ${place} is ${endStop(`${money(box.priceCents, country)} at ${box.label}`)} ${SITE_NAME} checks ${stores}; ${taking} ${taking === 1 ? "takes" : "take"} ${label} pre-orders.`;
   if (taking) return `As of ${today}, no store in ${place} has an open ${label} booster box pre-order. ${SITE_NAME} checks ${stores}; ${taking} ${taking === 1 ? "takes" : "take"} other ${label} pre-orders.`;
   return `As of ${today}, none of the ${stores} ${SITE_NAME} checks has an open ${label} pre-order.`;
 }

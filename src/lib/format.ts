@@ -41,6 +41,9 @@ export function longDate(d: Date | string | null | undefined): string {
   return dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** A sentence that ends in a shop's name: "Yume Cards Inc." keeps its one full stop. */
+export const endStop = (s: string): string => (s.endsWith(".") ? s : `${s}.`);
+
 export function shortDate(d: Date | string | null | undefined): string {
   if (!d) return "";
   const dt = typeof d === "string" ? new Date(d) : d;

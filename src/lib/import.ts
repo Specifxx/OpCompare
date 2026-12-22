@@ -10,6 +10,7 @@
 // stores<M>, which counts every store plus TCGplayer, and never eBay).
 import fs from "node:fs";
 import path from "node:path";
+import { closedKeys, loadClosedShops } from "./closed-shops";
 import { deniedKeys, loadDenylist } from "./denylist";
 import { pub } from "./pubdb";
 import {
@@ -336,7 +337,7 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
   if (opts.only?.length) stores = stores.filter((s) => opts.only!.includes(s.key));
   if (opts.market) stores = stores.filter((s) => s.country === opts.market);
 
-  return pool(stores, 8, async (store): Promise<StoreResult> => {
+  const results = await pool(stores, 8, async (store): Promise<StoreResult> => {
     const res: StoreResult = { key: store.key, country: store.country, platform: platformOf(store), products: 0, cards: 0, sealed: 0, inStock: 0, failed: false, misses: {} };
     // A store configured to charge in another currency cannot be priced in this
     // market (RiftCompare's offer-currency rule).
@@ -412,6 +413,14 @@ export async function importStores(log: Log, opts: { only?: string[]; market?: C
     log(`  ${store.country} ${store.name}${res.platform === "shopify" ? "" : ` [${res.platform}]`}: ${res.products} products → ${res.cards} cards, ${res.sealed} sealed (${res.inStock} in stock)${fetched.note ? ` — ${fetched.note}` : ""}`);
     return res;
   });
+  // A shop whose own pages say it takes no online orders or posts nothing is sold out here (lib/closed-shops.ts), rows kept from an
+  // earlier run included: its feed says "in stock" all the same.
+  const closed = closedKeys(STORES, await loadClosedShops());
+  if (closed.length) {
+    const out = await pub.offer.updateMany({ where: { source: { in: closed.map((k) => `store:${k}`) }, inStock: true }, data: { inStock: false } });
+    log(`Written as sold out (no online orders, or nothing posted): ${closed.join(", ")}, ${out.count} offers`);
+  }
+  return results;
 }
 
 // ── Aggregates, history, index ───────────────────────────────────────────────

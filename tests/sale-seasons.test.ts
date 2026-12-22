@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { listRegions, saleDates, saleInSeason, saleIntro, salesInSeason, saleYear, zodiacAnimal, CORE_SALES } from "../src/lib/sale-seasons";
+import { listRegions, saleDates, saleAbout, saleInSeason, salesInSeason, saleWhen, saleYear, zodiacAnimal, CORE_SALES } from "../src/lib/sale-seasons";
 
 test("event dates", () => {
   assert.deepEqual(saleDates("boxing-day", 2026), { start: "2026-12-26", end: "2026-12-26" });
@@ -39,12 +39,17 @@ test("the homepage links a page only in its run-up", () => {
 
 test("the wording names every region, never one country", () => {
   assert.equal(listRegions(["Australia", "the UK", "the US"]), "Australia, the UK and the US");
-  const intro = saleIntro("boxing-day", 2026, "Australia and the UK");
-  assert.match(intro, /Saturday 26 December 2026/);
-  assert.match(intro, /across Australia and the UK/);
-  assert.match(saleIntro("lunar-new-year", 2027, "Singapore"), /Saturday 6 February 2027.*Year of the Goat/);
+  assert.match(saleAbout("boxing-day", 2026), /Saturday 26 December 2026.*Australia, New Zealand, the UK and Canada, and stores in other countries/);
+  assert.match(saleAbout("lunar-new-year", 2027), /Saturday 6 February 2027.*Year of the Goat/);
   for (const s of ["boxing-day", "january-sales", "lunar-new-year", "valentines-day"] as const)
-    assert.doesNotMatch(saleIntro(s, 2027, "x"), /\bwas\b|ends soon|limited time/i);
+    assert.doesNotMatch(saleAbout(s, 2027), /\bwas\b|ends soon|limited time/i);
+});
+
+test("when the day is fits in one short sentence, after the deals", () => {
+  assert.equal(saleWhen("boxing-day", 2026), "Boxing Day is Saturday 26 December 2026.");
+  assert.equal(saleWhen("january-sales", 2027), "The January sales run to 31 January 2027.");
+  assert.equal(saleWhen("lunar-new-year", 2027), "Lunar New Year is Saturday 6 February 2027.");
+  assert.equal(saleWhen("lunar-new-year", 2041), "");
 });
 
 test("sale pages are indexed only in season; Lunar New Year and Valentine's Day never (2026-11-19)", async () => {

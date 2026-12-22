@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
 import { COUNTRY_LIST } from "@/lib/country";
+import { homeLine, saleLine } from "@/lib/answer-lines";
 import { getSealedCatalog } from "@/lib/data";
 import { money } from "@/lib/format";
+import { rankSealed } from "@/lib/home-demand";
 import { pageOg } from "@/lib/og/meta";
 import { underMarket } from "@/lib/black-friday";
-import { listRegions, saleHeading, saleIntro, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
+import { listRegions, saleAbout, saleHeading, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Country } from "@/lib/country";
 
 // The seasonal sale pages, /boxing-day, /january-sales and /lunar-new-year (DECISIONS.md, "Seasonal sale pages",
@@ -41,17 +43,19 @@ export async function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
   const now = today();
   const y = saleYear(slug, now);
   const sealed = await getSealedCatalog();
-  const under = underMarket(sealed);
+  // The most wanted first (2026-12-22): the 30 widest gaps were promo and judge packs, no shop's deal among them.
+  const under = rankSealed(underMarket(sealed, sealed.length), { explore: false }).slice(0, 30);
   const boxes = sealed.filter((s) => s.kind === "Booster Box" && !s.presale);
+  const answer = await saleLine(under).then((line) => line ?? homeLine("US")).catch(() => null);
   return (
     <div className="flex max-w-4xl flex-col gap-8 py-6">
       <Breadcrumbs trail={[{ name: SALE_SEASONS[slug].linkLabel }]} />
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-black">One Piece {saleHeading(slug, y)}</h1>
+        {/* The most wanted deals first, then when the day is (AI answers, 2026-12-22): what it is stands under the lists. */}
         <p className="text-slate-300">
-          {saleIntro(slug, y, REGIONS)} Below are
-          the sealed products whose cheapest listing we track is under TCGplayer&apos;s market price today, and the cheapest booster boxes in each market. The page
-          updates every day through the sales. We only see what a listing asks when we read it, so check the price at checkout.
+          {answer ? `${answer} ` : null}
+          {saleWhen(slug, y)}
         </p>
       </header>
 
@@ -104,6 +108,11 @@ export async function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
         </div>
         <p className="text-xs text-slate-400">Each market in its own currency, from the stores that charge in it.</p>
       </section>
+
+      <p className="text-sm leading-relaxed text-slate-400">
+        {saleAbout(slug, y)} Above are the 30 most wanted sealed products whose cheapest listing we track is under TCGplayer&apos;s market price today, and the
+        cheapest booster boxes in {REGIONS}. We only see what a listing asks when we read it, so check the price at checkout.
+      </p>
 
       <p className="text-sm">
         <Link className="text-brand-400 hover:underline" href="/black-friday">Black Friday deals →</Link> · <Link className="text-brand-400 hover:underline" href="/sealed">Every sealed product →</Link> · <Link className="text-brand-400 hover:underline" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}

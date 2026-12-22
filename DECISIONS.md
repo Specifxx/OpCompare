@@ -6410,3 +6410,27 @@ best week the sites had came from ranked lists opened on a phone, so every such 
 
 The owner asked for one urgent release of everything merged on 22 December ("When all pending tasks are done do an urgent deploys of all
 these changes"), rather than waiting for the next scheduled build. This entry is that release; no code changes with it.
+
+## 2026-12-22: The home and sale pages open with a price, a store and a day
+
+- We counted which pages ChatGPT opens for its users on every site (Vercel's own request counts, 24 hours to 07:00 UTC). Home pages lead,
+  57 times in the day here, and ours held no price and no day in the first 200 characters, which is all its free answers read.
+- `homeLine` (`lib/answer-lines.ts`), on `/` and each country's home page: "Cheapest EB05 One Piece Heroines Edition Vol.2 Booster Box in
+  US stores on 22 December 2026: US$174.99 at Gamelandia." The released box people want most (`rankSealed`) whose lowest store price a
+  second store backs up (it asks at most a fifth more). Never eBay or TCGplayer, a pre-order, a stale row or another country's price. No
+  such box, no line: Singapore has none today. It is one HTML for everyone, so `/` states the US price and says "US stores".
+- The line follows "Booster boxes, cases and decks at the best price", and the sentence after it is shorter to make room. The hero still
+  hides it on phones and short laptops, as before.
+- Boxing Day, January sales, Lunar New Year and Valentine's pages name the two deals people want most, or the home line on a day with
+  none. Their table shows the 30 most wanted of everything under market; it showed the 30 widest gaps, nearly all promo and judge packs.
+  What the sale is moved under the lists.
+- Titles, headings, descriptions and links are unchanged (Google's freeze to 25 December). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: A store that ships nothing is no longer the cheapest
+
+- Five stores here say on their own pages that they take no online orders or post nothing (Columbus Card Shop: "Our online store is not
+  currently accepting orders"), while their feeds say "in stock". One of them was the lowest price on 74 products, and two were the first
+  deals the January sales page would have named.
+- DexCompare and MTG Compare open a page of every shop they read and publish the ones that say so (`data/public/closed-shops.json`). The
+  store import reads both lists (`lib/closed-shops.ts`) and writes those stores' rows as sold out, as TCG Prices and WargameCompare do.
+  An entry lapses 72 hours after the shop last said it; a list that cannot be read closes nobody. Undo: the last block of `importStores`.

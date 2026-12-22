@@ -15,6 +15,7 @@ import { HomeBoxFirst } from "@/components/home/HomeBoxFirst";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
 import { loadHomeData } from "@/components/home/home-data";
+import { homeLine } from "@/lib/answer-lines";
 import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getSiteStats } from "@/lib/data";
 import { homeFaqs } from "@/lib/home-faq";
@@ -40,7 +41,7 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [data, site] = await Promise.all([loadHomeData(), getSiteStats().catch(() => null)]);
+  const [data, site, answer] = await Promise.all([loadHomeData(), getSiteStats().catch(() => null), homeLine(DEFAULT_COUNTRY).catch(() => null)]);
   const faqs = homeFaqs({ ebayLive: site?.ebayLive ?? false });
   const storeCount = data.stats.statsByCountry[DEFAULT_COUNTRY].stores;
   return (
@@ -51,6 +52,7 @@ export default async function HomePage() {
         trendingCards={data.trending}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
+        answer={answer}
       />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters className="-mt-6" />
