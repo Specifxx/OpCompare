@@ -6347,6 +6347,10 @@ After "I want all the intrusive stuff removed", the owner took our recommendatio
 (`FEEDBACK_FLOAT_ON = false`), so nothing floats over the page. Feedback stays inline: the footer's "Was this page useful?" line
 and the /feedback (or /contact) page.
 
+## 2026-12-22: Sitemap leaves out one-deck Leader pages; privacy and terms get their own descriptions
+
+From the 22 Dec SEO and AEO audit. `/decks/leader/<leader>` is noindex under two decks, but the sitemap listed it from one: a page we
+ask Google to read and then refuse. The sitemap now uses the page's own rule. `/privacy` and `/terms` carried the home page's description.
 ## 2026-12-22: Pages that hold still, lighter pictures, more life
 
 Owner: "surely opus 5.6 can further help improve other areas of the website", then "easier to use and more inviting and more

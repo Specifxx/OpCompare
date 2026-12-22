@@ -5,6 +5,7 @@ import { pageOg } from "@/lib/og/meta";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
+  description: "The terms for using OP Compare: how prices are shown, affiliate links, accounts and memberships.",
   alternates: { canonical: "/terms" },
   openGraph: pageOg("/terms"),
 };
