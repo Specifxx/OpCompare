@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
 import { COUNTRY_LIST } from "@/lib/country";
 import { REGION_HOME_PATH } from "@/lib/seo";
 import { useCountry } from "./CountryProvider";
@@ -35,8 +35,6 @@ import { Flag } from "./Flag";
 // event here would just double-count every hero-triggered switch.
 export function CountryHeroToggle() {
   const { country, setCountry, currency } = useCountry();
-  const router = useRouter();
-  const pathname = usePathname();
 
   return (
     // data-region-control: scripts/homepage-audit.mjs's selector for "how many
@@ -66,18 +64,15 @@ export function CountryHeroToggle() {
           const currencyId = `chc-${c.code}-currency`;
           const descId = `chc-${c.code}-desc`;
           return (
-            <button
+            <Link
               key={c.code}
-              onClick={() => {
-                // setCountry() is the one shared choke point (see the file
-                // header) — it already fires `region_changed` and no-ops when
-                // c.code === country, so this only needs to navigate, since
-                // this control alone represents a real, crawlable per-market URL.
-                setCountry(c.code);
-                const target = REGION_HOME_PATH[c.code];
-                if (target !== pathname) router.push(target);
-              }}
-              aria-pressed={active}
+              // A real link, not a button that calls the router: these are the only links to the region homes, and a crawler
+              // follows an href, never an onClick (crawl audit, 2026-12-22). setCountry() is the one shared choke point (see
+              // the file header): it fires `region_changed` and no-ops when c.code === country.
+              href={REGION_HOME_PATH[c.code]}
+              prefetch={false}
+              onClick={() => setCountry(c.code)}
+              aria-current={active ? "true" : undefined}
               aria-labelledby={active ? `${codeId} ${currencyId} ${descId}` : `${codeId} ${descId}`}
               // min-w-11 alongside the existing min-h-11: measured a 2-letter
               // inactive chip ("SG", no currency suffix shown) at ~37px wide on
@@ -97,7 +92,7 @@ export function CountryHeroToggle() {
               <span id={descId} className="sr-only">
                 — {c.label}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>

@@ -1,13 +1,11 @@
 import Link from "next/link";
-import CardQuickLink from "@/components/CardQuickLink";
-import { RARITIES } from "@/lib/constants";
+import { SetPriceGuideRows } from "@/components/sets/SetPriceGuideRows";
 import type { Country } from "@/lib/country";
-import { money } from "@/lib/format";
 import type { SetPriceGuideRow } from "@/lib/set-price-guide";
 
 // Server-rendered price list for every card in a set, dearest first, under the
 // H2 "{Set} price guide" (#price-guide). RiftCompare's SetPriceGuide: a sticky
-// header over a scroll box, one row per printing, nothing client-side.
+// header over a scroll box, one row per printing. The rows are SetPriceGuideRows.tsx.
 export function SetPriceGuide({ setName, rows, country, adjective, currency }: { setName: string; rows: SetPriceGuideRow[]; country: Country; adjective: string; currency: string }) {
   if (!rows.length) return null;
   const priced = rows.filter((r) => r.priceCents != null).length;
@@ -32,21 +30,7 @@ export function SetPriceGuide({ setName, rows, country, adjective, currency }: {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-800" data-tick-rows="">
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="px-4 py-1.5">
-                  <CardQuickLink slug={r.slug} className="text-slate-100 hover:text-brand-300 hover:underline">
-                    {r.name}
-                  </CardQuickLink>{" "}
-                  <span className="num text-xs text-slate-500">{r.number}</span>
-                </td>
-                <td className="whitespace-nowrap px-3 py-1.5 text-slate-300">{r.rarity ? RARITIES[r.rarity]?.label ?? r.rarity : "—"}</td>
-                <td className="num whitespace-nowrap px-3 py-1.5 text-right font-semibold text-white">
-                  {r.priceCents != null ? money(r.priceCents, country) : <span className="font-normal text-slate-600">—</span>}
-                </td>
-                <td className="num px-4 py-1.5 text-right text-slate-300">{r.stores || "—"}</td>
-              </tr>
-            ))}
+            <SetPriceGuideRows rows={rows} country={country} />
           </tbody>
         </table>
       </div>
