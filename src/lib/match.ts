@@ -9,6 +9,7 @@
 // exactly one printing of that number fits it; anything ambiguous is skipped.
 
 import type { SealedKind } from "./constants";
+import { cardNames, strayListing } from "./stray";
 
 // ── Shared filters ───────────────────────────────────────────────────────────
 
@@ -29,10 +30,13 @@ const NOT_A_RAW_SINGLE =
  * "Boîte japonaise", "-japans", "Version Française", "st34-fr"), and Bandai's own
  * "J" after the set code ("OP-18 J Booster Box", "OP18J", "[J]"). Unread, a
  * Japanese OP-18 box at Smoke and Mirrors (US$94.99) and Misticards' "Display
- * japanisch" were the cheapest English OP-18 box (2026-12-17).
+ * japanisch" were the cheapest English OP-18 box (2026-12-17). German bends the
+ * word ("Koreanische Version", "Japanisches Booster-Display": ten boxes at Heart for
+ * Cards, the cheapest OP-08 and OP-12 in Europe), Dutch writes "Koreaans", and OTK
+ * Cards says "(JAPAN)" (2026-12-22). "MADE IN JAPAN" is where an English card was printed, not its language.
  */
 export const FOREIGN_LANG_MORE =
-  /\b(japanisch|japonais(?:e)?|japon[eé]s|japon[eê]s|japans|japanse|giapponese|japon|chinesisch|chinois|koreanisch|cor[eé]en|fr|vf|fran[cç]aise|franz[oö]sisch)\b|\b(?:OP|EB|PRB|ST)[-\s]?\d{2}[-\s]?J\b|[\[(]\s*(?:J|JP|JPN|JAP)\s*[\])]/i;
+  /\b(japanisch\w*|(?<!made in )japan|japonais(?:e)?|japon[eé]s|japon[eê]s|japans|japanse|giapponese|japon|chinesisch\w*|chinois(?:e)?|koreanisch\w*|koreaans(?:e)?|cor[eé]en(?:ne)?|fr|vf|fran[cç]aise|franz[oö]sisch\w*)\b|\b(?:OP|EB|PRB|ST)[-\s]?\d{2}[-\s]?J\b|[\[(]\s*(?:J|JP|JPN|JAP)\s*[\])]/i;
 
 export function isForeign(title: string): boolean {
   return FOREIGN_LANG.test(title) || FOREIGN_LANG_MORE.test(title);
@@ -40,6 +44,8 @@ export function isForeign(title: string): boolean {
 
 /** A title that says English in a shop's own language ("Englisch", "Inglés", "Anglais", "(EN)"). */
 const SAYS_ENGLISH = /\b(english|englisch|ingl[eé]s|anglais|inglese|engels|engelsk)\b|[([]\s*(?:en|eng)\s*[)\]]/i;
+/** The same said more ways ("Version Anglaise", "OP-17 | ENG", "ST-34 EN"), asked before a sentence of the page is believed over the title. */
+const saysEnglish = (title: string) => SAYS_ENGLISH.test(title) || /\b(?:englisch\w+|anglaises?|inglesa)\b/i.test(title) || /(?<![A-Za-z])ENG?(?![A-Za-z])/.test(title);
 
 /** A store's URL handle read as words ("one-piece-op-16-booster-box-japanisch" → "... japanisch"). */
 export function isForeignHandle(handle: string | null | undefined): boolean {
@@ -84,8 +90,32 @@ const FOREIGN_NAME = new RegExp(
  * ("Language: English / French") is no refusal, and neither is the word anywhere but in a label. Pure.
  */
 export function foreignByLabel(bodyHtml: string | null | undefined): boolean {
+  const said = labelled(bodyHtml);
+  return said.some((v) => FOREIGN_NAME.test(v)) && !said.some((v) => ENGLISH_NAME.test(v));
+}
+
+const labelled = (bodyHtml: string | null | undefined) => (bodyHtml ? [...pageWords(bodyHtml).matchAll(LANGUAGE_LABEL)].map((m) => m[1].trim()) : []);
+
+// What a page says its own cards, packs or box are. "Expédié du Japon", "made in Japan", "the illustration is of the
+// Japanese version" and "l'édition japonaise contient 6 cartes" say nothing about them, and are not here.
+const FOREIGN_GOODS =
+  /(?<![a-z])(?:cartes? officielles? (?:japonaises?|coreennes?|chinoises?)|version ?: ?(?:japonaise?|francaise?|coreenne?|chinoise?)|(?:cartes?|boosters?|paquets?|produits?|displays?|decks?) (?:officiels? )?en (?:japonais|francais|coreen|chinois)|(?:cartes?|boosters?|displays?|decks?|produits?|produits? originaux?|produit original) (?:japonaise?s?|coreen(?:ne)?s?)|sealed (?:japanese|korean|chinese) (?:booster )?(?:box|pack|display)|(?:in )?lingua (?:giapponese|coreana|cinese)|japanische karten|cartas (?:en|em) japones|card game (?:en )?(?:edition |version )?(?:japonaise?|francaise?|coreen(?:ne)?|chinoise?)|set (?:op|eb|prb|st)-?\d\d en (?:japonais|francais|coreen|chinois))(?![a-z])/;
+const ENGLISH_ANYWHERE = /(?<![a-z])(?:english|englisch\w*|anglaise?s?|ingles[ae]?|engels\w*)(?![a-z])/;
+
+/**
+ * The print's language in a sentence of the shop's own page: "Cartes Officielles Japonaises", "10 cartes en japonais",
+ * "24 boosters japonais scellés", "Lingua Giapponese". Only where the page names English nowhere: a page that weighs the
+ * two editions against each other says nothing about which one is in the box (2026-12-22). Pure.
+ */
+export function foreignBySentence(bodyHtml: string | null | undefined): boolean {
   if (!bodyHtml) return false;
-  const text = bodyHtml
+  const text = pageWords(bodyHtml);
+  return FOREIGN_GOODS.test(text) && !ENGLISH_ANYWHERE.test(text);
+}
+
+/** A page's text for the two rules above: no tags, no accents, one space, lower case. */
+function pageWords(bodyHtml: string): string {
+  return bodyHtml
     .replace(/<[^>]*>/g, " ")
     .replace(/&([a-z])(?:acute|grave|circ|cedil|uml|tilde);/gi, "$1")
     .replace(/&nbsp;|&#160;|\u00a0/gi, " ")
@@ -93,8 +123,6 @@ export function foreignByLabel(bodyHtml: string | null | undefined): boolean {
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/\s+/g, " ");
-  const said = [...text.matchAll(LANGUAGE_LABEL)].map((m) => m[1].trim());
-  return said.some((v) => FOREIGN_NAME.test(v)) && !said.some((v) => ENGLISH_NAME.test(v));
 }
 
 // ── Card numbers ─────────────────────────────────────────────────────────────
@@ -528,12 +556,12 @@ export function skuCardNumber(skus: (string | null | undefined)[]): string | nul
 
 export type SkuMiss = "no-sku-number" | "unknown-set" | "set-mismatch" | MatchMiss;
 
-const indexMeta = new WeakMap<CardIndex, { byId: Map<number, Indexed>; canon: Set<string> }>();
+const indexMeta = new WeakMap<CardIndex, { byId: Map<number, Indexed>; canon: Set<string>; names: Set<string> }>();
 function metaOf(idx: CardIndex) {
   let m = indexMeta.get(idx);
   if (!m) {
     const all = [...idx.values()].flat();
-    m = { byId: new Map(all.map((c) => [c.id, c])), canon: new Set(all.flatMap((c) => c.canon)) };
+    m = { byId: new Map(all.map((c) => [c.id, c])), canon: new Set(all.flatMap((c) => c.canon)), names: cardNames(all.map((c) => c.name)) };
     indexMeta.set(idx, m);
   }
   return m;
@@ -667,9 +695,11 @@ export const GRADED_VARIANT =
 
 // A variant that is another language's printing, in the store's own language too:
 // zillerstore.it's "NM / Giapponese / SECRETRARE" was priced as the English card
-// (2026-11-19). "Inglese", "Englisch" and "English" variants stay.
+// (2026-11-19), and so were 72 French cards at Eldar TCG, "Français / Near Mint /
+// Régulière" (Carrying On His Will's Ace, EUR 2.00; 2026-12-22). "Inglese",
+// "Englisch" and "English" variants stay.
 const FOREIGN_VARIANT =
-  /japanese|jp\b|jpn\b|chinese|korean|giapponese|cinese|coreano|japonais|chinois|cor[ée]en|japanisch|chinesisch|koreanisch|japon[ée]s|\bchino\b|[㐀-鿿぀-ヿ가-힯]/i;
+  /japanese|\b(?<!made in )japan\b|jp\b|jpn\b|chinese|korean|giapponese|cinese|coreano|japonais|chinois|cor[ée]en|japanisch|chinesisch|koreanisch|japon[ée]s|\bchino\b|[㐀-鿿぀-ヿ가-힯]|\b(?:french|fran[cç]aise?|franz[oö]sisch|francese|franc[eé]s|german|deutsch|allemande?|tedesc[oa]|alem[aá]n|italian[oa]?|italienne?|italienisch|spanish|espa[nñ]ol|espagnole?|castellano|spagnol[oa]|spanisch|portuguese|portugu[eê]s|portugaise?)\b/i;
 
 export function isGradedVariant(title: string | null | undefined): boolean {
   return !!title && GRADED_VARIANT.test(title);
@@ -710,7 +740,7 @@ export function bestVariant(variants: StoreVariant[]): { priceCents: number; con
 
 /** Cheapest variant of any condition (for out-of-stock listings we still show greyed). */
 export function anyVariant(variants: StoreVariant[]): number | null {
-  const ps = variants.filter((v) => !isGradedVariant(v.title)).map((v) => parseFloat(v.price)).filter((p) => p > 0);
+  const ps = variants.filter((v) => !isGradedVariant(v.title) && !FOREIGN_VARIANT.test(v.title)).map((v) => parseFloat(v.price)).filter((p) => p > 0);
   return ps.length ? Math.round(Math.min(...ps) * 100) : null;
 }
 
@@ -986,6 +1016,10 @@ function sealedOnlyMiss(miss: string): string {
   return miss === "no-kind" ? "not-sealed" : miss;
 }
 
+/** A listing read as a sealed product that is really a card out of it, a pack opened on camera, an event... (lib/stray.ts). */
+const isStray = (title: string, id: number, ix: StoreMatchIndexes, options: string[] = []) =>
+  strayListing(title, options, ix.sealed.find((s) => s.id === id)?.name ?? "", metaOf(ix.cards).names) != null;
+
 /**
  * The one product a store listing is, by the strict paths in order — its card
  * number, TCGplayer name + set, a DON!! card, the number in its SKUs, a sealed
@@ -999,21 +1033,27 @@ export function matchStoreProduct(
   title: string,
   skus: (string | null | undefined)[],
   ix: StoreMatchIndexes,
-  meta: { tags?: string[] | string | null; productType?: string | null; sealedOnly?: boolean; handle?: string | null; body?: string | null } = {},
+  meta: { tags?: string[] | string | null; productType?: string | null; sealedOnly?: boolean; handle?: string | null; body?: string | null; options?: string[]; defaultPrint?: string } = {},
 ): { id: number; path: StoreMatchPath } | { miss: string } {
   if (foreignByTags(meta.tags, meta.productType)) return { miss: "foreign" };
   // A store's handle keeps the language when its title drops it ("…-op-18-j-booster-box"), and its page's own label does.
   // Unless the title itself says English (a German shop's "(Englisch)" listing copied from its German one).
   if (!SAYS_ENGLISH.test(title) && (isForeignHandle(meta.handle) || foreignByLabel(meta.body))) return { miss: "foreign" };
+  if (!saysEnglish(title) && foreignBySentence(meta.body)) return { miss: "foreign" };
+  // A shop whose own cards are the Japanese or French print (lib/stores.ts `defaultPrint`) names neither: what it sells
+  // is the English card only where a title, an option or the page's label says so.
+  if (meta.defaultPrint && !saysEnglish(title) && !(meta.options ?? []).some(saysEnglish) && !labelled(meta.body).some((v) => ENGLISH_NAME.test(v))) return { miss: "foreign" };
   if (gradedByListing(meta.handle, meta.tags, meta.productType)) return { miss: "graded" };
   // The handle too: a shop can keep the day and time only there ("...-event-samedi-19-decembre-a-16h").
   if (isEventListing(title, meta.productType) || (meta.handle && isFrenchEventWords(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
   if (meta.sealedOnly) {
     const s = matchSealedTitle(title, ix.sealed);
-    return "id" in s ? { id: s.id, path: "sealed" } : { miss: sealedOnlyMiss(s.miss) };
+    if (!("id" in s)) return { miss: sealedOnlyMiss(s.miss) };
+    return isStray(title, s.id, ix, meta.options) ? { miss: "sealed-stray" } : { id: s.id, path: "sealed" };
   }
   const r = matchStoreProductInner(title, skus, ix);
   if (!("id" in r)) return r;
+  if (r.path === "sealed" && isStray(title, r.id, ix, meta.options)) return { miss: "sealed-stray" };
   // The one rule every path answers to: when the product's SKUs agree on ONE card
   // number, the card we picked must be that number. A title that says one number
   // and a SKU another, or a name the catalogue knows for a different card, is not

@@ -20,7 +20,9 @@ import {
   matchSealedTitle,
   matchStoreProduct,
   foreignByLabel,
+  foreignBySentence,
   foreignByTags,
+  isForeign,
   isEventListing,
   isFrenchEventWords,
   plausibleSealedPrice,
@@ -34,6 +36,7 @@ import {
   type SealedRef,
   type StoreMatchIndexes,
 } from "../src/lib/match";
+import { STORES } from "../src/lib/stores";
 
 // A slice of the real catalogue: OP01-120 Shanks's three printings, a release-
 // event reprint, a Premium Booster alt art and promo prints that share a number.
@@ -287,6 +290,10 @@ test("graded slab variants never price the raw card (Stomping Grounds, 2026-11-1
     1900,
   );
   assert.equal(bestVariant([{ title: "Englisch / Near Mint / Regulär", price: "5.00", available: true }])?.priceCents, 500);
+  // eldartcg.com's Portgas.D.Ace OP13-119 comes in French alone: not the English card's price, in stock or greyed.
+  const french = [{ title: "Français / Near Mint / Régulière", price: "2.00", available: true }];
+  assert.equal(bestVariant(french), null);
+  assert.equal(anyVariant(french), null);
   // Out of stock: the greyed price is the raw card's, never the slab's.
   assert.equal(anyVariant([{ title: "PSA 10", price: "40.00", available: false }, { title: "Near Mint", price: "90.00", available: false }]), 9000);
   assert.equal(anyVariant([{ title: "PSA 10", price: "40.00", available: false }]), null);
@@ -699,6 +706,103 @@ test("the language a shop's page states in a label (European shops, 2026-12-22)"
   assert.deepEqual(matchStoreProduct("One Piece Display OP-13 Booster Box (Englisch)", [], ix, { body: "<p>Sprache: Deutsch</p>" }), { id: 300, path: "sealed" });
 });
 
+test("the language in a sentence of the shop's page, where the page names English nowhere (2026-12-22)", () => {
+  // cartespokemon.com says it on 73 of its 79 sealed One Piece pages and nowhere in a title; the other shops as named.
+  for (const body of [
+    "<p>Display Box One Piece OP-13.</p><ul><li>Cartes Officielles Japonaises</li></ul>",
+    "<p>10 boosters scellés. <strong>Version :</strong> Japonais (JP)</p>",
+    "<p>Chaque booster contient 6 cartes en japonais.</p>",
+    "<p>La display contient 24 boosters japonais scellés.</p>", // tradehunter.fr
+    "<ul><li>Produit original japonais</li></ul>", // hikarudistribution.com
+    "<p>Each sealed Japanese booster box includes 24 packs.</p>", // commonlands.com
+    "<p>Carte in Lingua Giapponese</p>", // pokecardsstore.it
+    "<p>1 deck de 51 cartes en Fran&ccedil;ais</p>", // manamecha.com
+    "<p>Carte promotionnelle One Piece card game japonaise neuve, garantie sans défauts en provenance du Japon.</p>", // baroncollections.fr
+    "<p>One Piece Card Game en édition japonaise.</p>",
+    "<p>Carte provenant du set OP12 en japonais.</p>",
+  ])
+    assert.equal(foreignBySentence(body), true, body);
+  for (const body of [
+    // Both editions on one page: it weighs them against each other, or answers a question about them.
+    "<p>Cartes en Anglais ou en Français.</p>",
+    "<p>Les cartes sont-elles en français ? Non, elles sont en anglais.</p>",
+    "<p>ATTENTION: Image is of the Japanese booster, this product will be the English one.</p>",
+    // The country, the maker, the picture and the other edition are not the print.
+    "<p>English version, made in Japan.</p>",
+    "<p>The illustration is of the Japanese version.</p>",
+    "<p>Expédié du Japon en 2 à 5 jours ouvrés.</p>",
+    "<p>Fabricant : Bandai Co., Ltd., Tokyo, Japan</p>",
+    "<p>12 cartes par booster, alors que l'édition japonaise en contient 6.</p>",
+    "<p>…with art by Some of Japan's Most Skilled Animators!</p>",
+    "",
+    null,
+    undefined,
+  ])
+    assert.equal(foreignBySentence(body), false, String(body));
+
+  const sealed: SealedRef[] = [{ id: 300, name: "Carrying On His Will Booster Box", kind: "Booster Box", setCode: "OP13", setName: "Carrying On His Will" }];
+  const ix: StoreMatchIndexes = {
+    cards: buildCardIndex([{ id: 2, name: "Shanks", number: "OP01-120", variant: null, setCode: "OP01", setName: "Romance Dawn" }]),
+    names: buildNameIndex([]),
+    dons: [],
+    sealed,
+  };
+  const says = "<li>Cartes Officielles Japonaises</li>";
+  assert.deepEqual(matchStoreProduct("Display Box One Piece Inherited Will OP-13", [], ix), { id: 300, path: "sealed" }, "the title alone reads as the English box");
+  assert.deepEqual(matchStoreProduct("Display Box One Piece Inherited Will OP-13", [], ix, { body: says }), { miss: "foreign" });
+  assert.deepEqual(matchStoreProduct("Carte One Piece Romance Dawn OP01-120 : Shanks", [], ix, { body: says }), { miss: "foreign" }, "a card's page too");
+  // A title that says English, in any of the ways shops do, outranks a sentence.
+  for (const t of ["One Piece OP-13 Booster Box ENG", "One Piece Card Game - Display OP13 - Version Anglaise !", "One Piece Card Game Booster Display OP13 (24 Packs) - EN"])
+    assert.deepEqual(matchStoreProduct(t, [], ix, { body: says }), { id: 300, path: "sealed" }, t);
+});
+
+test("another language's name bent by German, Dutch and French, and in brackets (European shops, 2026-12-22)", () => {
+  for (const t of [
+    "Bandai One Piece OP-08 Two Legends Booster Display | Koreanische Version | 24 Booster | 6 Karten pro Pack",
+    "OP-12 Legacy of the Master – One Piece Card Game Display (24 Booster Packs, Japanische Version)",
+    "One Piece Card Game – The Azure Sea’s Seven OP14 Japanisches Booster-Display (24 Boosterpacks)",
+    "One Piece OP08 Koreaans Booster Box",
+    "One Piece – Royal Blood Booster Box OP-10 (JAPAN)",
+  ])
+    assert.equal(isForeign(t), true, t);
+  for (const t of [
+    // Where an English card was printed is not its language: seven US shops write TCGplayer's own name for this one.
+    "Come On!! We'll Fight You!! (OP09-020 — MADE IN JAPAN) [Emperors in the New World]",
+    "One Piece OP-18 – The Dominance of God – Display & Booster (Englisch)",
+    "One Piece Card Game ! Display 24 boosters OP11 \"A Fist of Divine Speed\" Version Anglaise !",
+    "One Piece Card Game OP-15 Adventure on Kami's Island Booster Box",
+  ])
+    assert.equal(isForeign(t), false, t);
+});
+
+test("a shop whose own cards are the Japanese or French print: only what says English there is the English card (2026-12-22)", () => {
+  const ix: StoreMatchIndexes = {
+    cards: buildCardIndex([
+      { id: 1, name: "Roronoa Zoro", number: "OP06-118", variant: null, setCode: "OP06", setName: "Wings of the Captain" },
+      { id: 2, name: "Nefertari Vivi", number: "EB03-001", variant: null, setCode: "EB03", setName: "Extra Booster: One Piece Heroines Edition" },
+    ]),
+    names: buildNameIndex([]),
+    dons: [],
+    sealed: [],
+  };
+  // cartespokemon.com ships from Japan and says so of its boxes; its 3,490 single cards name no language at all.
+  const zoro = "Carte One Piece  Wings Of Captain OP06-118 : Roronoa Zoro";
+  const sleeves = ["Sleeve", "⭐ Protection Top-Loader ⭐", "🔒 Protection Magnetic Loader 🔒"];
+  assert.deepEqual(matchStoreProduct(zoro, ["OPC-OP06-118"], ix, { options: sleeves }), { id: 1, path: "number" }, "anywhere else it is the English card");
+  assert.deepEqual(matchStoreProduct(zoro, ["OPC-OP06-118"], ix, { options: sleeves, defaultPrint: "Japanese" }), { miss: "foreign" });
+  // lorenzone.fr's own cards are French; what is not says so in the title, an option or the label.
+  assert.deepEqual(matchStoreProduct("EB03-001 - Nefertari Vivi V1", ["OPC-EB03-001"], ix, { defaultPrint: "French", body: "<p>Extension EB03 Heroines Edition</p>" }), { miss: "foreign" });
+  for (const [t, defaultPrint] of [
+    ["Booster - The Dominance of God / OP-18 (Anglais)", "French"],
+    ["Carte One Piece  CARD GAME English 2nd ANNIVERSARY SET OP09-051 (Parallèle 4): Buggy", "Japanese"],
+  ])
+    assert.notDeepEqual(matchStoreProduct(t, [], ix, { defaultPrint }), { miss: "foreign" }, t);
+  assert.deepEqual(matchStoreProduct("EB03-001 - Nefertari Vivi V1", [], ix, { defaultPrint: "French", options: ["EN", "JP"] }), { id: 2, path: "number" });
+  assert.deepEqual(matchStoreProduct("EB03-001 - Nefertari Vivi V1", [], ix, { defaultPrint: "French", body: "<p>Langue : Anglais | État : Neuf</p>" }), { id: 2, path: "number" });
+  assert.equal(bestVariant([{ title: "JP", price: "1.00", available: true }, { title: "EN", price: "2.00", available: true }])?.priceCents, 200, "and the English option is the one priced");
+  assert.deepEqual(STORES.filter((s) => s.defaultPrint).map((s) => [s.key, s.defaultPrint]), [["cartespokemon", "Japanese"], ["lorenzone", "French"]], "a shop is added with its own DECISIONS entry");
+});
+
 test("a slab titled like the raw card is refused by its handle, tag or type (2026-11-19 snapshot)", () => {
   // Real handles from the 19 Nov snapshot, each published as the raw card's price.
   for (const h of [
@@ -938,10 +1042,10 @@ test("a sealed-only store prices nothing as a single, and every title of Beaches
   assert.ok("id" in matchStoreProduct("Shanks (OP12-007) [Legacy of the Master]", [], ix));
 });
 
-test("the import and the probe hand the store's sealed-only flag, the handle and the page's text to the matcher", () => {
+test("the import and the probe hand the store's flags, the handle, the page's text and the options to the matcher", () => {
   for (const f of ["../src/lib/import.ts", "../scripts/probe-stores.ts"]) {
     const src = fs.readFileSync(path.resolve(__dirname, f), "utf8");
-    assert.match(src, /tags: p\.tags, productType: p\.product_type, sealedOnly: store\.sealedOnly, handle: p\.handle, body: p\.body_html/, f);
+    assert.match(src, /tags: p\.tags, productType: p\.product_type, sealedOnly: store\.sealedOnly, handle: p\.handle, body: p\.body_html, options: .+, defaultPrint: store\.defaultPrint \}/, f);
   }
 });
 

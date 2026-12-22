@@ -6514,3 +6514,30 @@ the name in the heading, the set and its release day under it, and then said the
 - `scripts/draw-home-picture.tsx` draws it from `HomeImage` (`lib/og/compose.tsx`). The photos cannot be reached from the work container, so it was drawn
   in a one-off GitHub Actions job on the branch and looked at before the commit. A photo that does not load stops the script and leaves the file as it was.
 - A 256-colour PNG of about 230 KB: WhatsApp shows no picture over 600 KB. `tests/og.test.ts` pins the size, the file and that the alt text names the cards.
+
+## 2026-12-22: A listing under a product's name that is something else, and two shops that sell another print
+
+Thirteen of our lowest sealed prices were not the product: a US$17 single card as Starter Deck 4, a €5.95 release-event pack as the OP-12 pack, packs
+opened on a live stream (EB-01 US$37, PRB-02 US$19), a C$24.99 event ticket as Starter Deck 37, a C$14.95 deck without its box, a Dragon Ball pack as
+Starter Deck 2. The matcher reads WHICH product a title names. Nothing asked whether the listing IS that product.
+
+- **`lib/stray.ts` asks it**, after a sealed match and only to refuse: another game, a single card (every option a card condition, a card's number, a
+  card's whole name in front), opened on a stream, an event or its pack, not posted, a deck without its box, damaged, a cover for it, several of them, one
+  pack of it. A word in the product's own name is no reason ("Tin Pack Set"). All 9,588 sealed listings of the 502 shops were read through it:
+  355 refused, 132 of them in stock. The miss is `sealed-stray` in the store report.
+- **A listing's options** (`ownOptions`): the box, its packs and the case are often one listing, and the cheapest option, the pack, stood for the box. The
+  price band then dropped it, so the shop's real box price was missing, or showed wrong where TCGplayer has no price. The options that name the product's
+  own unit are priced; 78 listings change.
+- **Language**: German and Dutch endings ("Koreanische Version", "Koreaans"), "(JAPAN)" (not "MADE IN JAPAN", where an English card was printed), and an
+  option that is a language: Eldar TCG's 73 French cards ("Français / Near Mint") were priced as the English ones. A sentence of the page about its own
+  goods ("Cartes Officielles Japonaises", "10 cartes en japonais") counts only where the page names English nowhere (`foreignBySentence`).
+- **`defaultPrint` in `lib/stores.ts`**: Cartes Pokémon ships its cards "en direct du Japon" and calls its boxes "Cartes Officielles Japonaises", but its
+  4,549 card titles name no language; it led Europe's price on 271 cards. LorenZone's own cards are the French ones. There a listing counts only where a
+  title, an option or the page's label says English. The shops stay on the list, so their store pages do too. Only for a shop that says so itself.
+- **One shop, one product, two prices** (`listingBySetName`): Collectors Emporium asks US$214.99 for the OP-18 box and US$114.99 for "God Rule OP-18 (Box)",
+  the Japanese set's name. When two listings are over a quarter apart and one alone carries the set's name, that one is priced. A Japanese set name
+  alone refuses nothing: four other shops sell the English box as "Fist of God Speed".
+- Checked before the merge: old code against new over all 502 shops (632 of 670,380 matched listings change, all read), then the last version over every
+  European and Canadian shop again: beyond those two only 12 listings differ, seven of them English cards the first version had refused.
+- Undo: the two `isStray` lines, the `foreignBySentence` and `defaultPrint` lines (`lib/match.ts`), the `ownOptions` and `listingBySetName` calls
+  (`lib/import.ts`). `tests/stray.test.ts`, `tests/match.test.ts`.

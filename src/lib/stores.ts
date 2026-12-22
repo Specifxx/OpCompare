@@ -58,6 +58,12 @@ export interface StoreInfo {
    * ("sealed-only-single"); /admin/store-health shows it if singles appear.
    */
   sealedOnly?: boolean;
+  /**
+   * The print this shop sells when a listing names no language, ONLY where the shop says so itself: its cards are the
+   * Japanese or French ones, under titles that read like the English card's. Only what says English there is read as the
+   * English card (lib/match.ts matchStoreProduct; DECISIONS.md, 2026-12-22).
+   */
+  defaultPrint?: "Japanese" | "French";
   /** Ecwid only: the store id. The public token is re-read from the storefront on every run. */
   ecwidStoreId?: number;
 }
@@ -516,7 +522,8 @@ const RAW_STORES: StoreInfo[] = [
   // 25 matched in stock of 94 read
   { key: "collectorsavenue", name: "Collector's Avenue", base: "https://collectorsavenue.com", country: "CA", collections: ["one-piece"] },
   // 3379 matched in stock of 4187 read
-  { key: "cartespokemon", name: "Cartes Pokémon", base: "https://cartespokemon.com", country: "EU", collections: ["cartes-one-piece","display-one-piece","booster-one-piece","one-piece"] },
+  // The shop on itself: cards "en direct du Japon"; its box pages: "Cartes Officielles Japonaises", "Expédié du Japon"
+  { key: "cartespokemon", name: "Cartes Pokémon", base: "https://cartespokemon.com", country: "EU", collections: ["cartes-one-piece","display-one-piece","booster-one-piece","one-piece"], defaultPrint: "Japanese" },
   // 2047 matched in stock of 3386 read
   { key: "cardsbeyond", name: "Cards Beyond", base: "https://cardsbeyond.com", country: "EU", collections: ["one-piece-single","promos-one-piece","premium-bandai-products-one-piece","one-piece-products"] },
   // 517 matched in stock of 1057 read
@@ -628,7 +635,7 @@ const RAW_STORES: StoreInfo[] = [
   { key: "laconteacardsandgames", name: "La Contea Cards and Games", base: "https://laconteacardsandgames.it", country: "EU", collections: ["bandai-one-piece"] }, // EU sweep 2026-11-26: 3 matched in stock
   { key: "laescotillajuegos", name: "La Escotilla", base: "https://laescotillajuegos.com", country: "EU", collections: ["one-piece-tcg"] }, // EU sweep 2026-11-26: 6 matched in stock
   { key: "lairos", name: "Lairo's Shop", base: "https://lairos.shop", country: "EU", collections: ["one-piece"] }, // EU sweep 2026-11-26: 4 matched in stock
-  { key: "lorenzone", name: "LorenZone", base: "https://lorenzone.fr", country: "EU", collections: ["one-piece", "cartes-one-piece-unite-fr", "don-one-piece-cartes", "produits-officiels-one-piece-bandai", "abonnements-tcg-pokemon-one-piece-lorcana", "case-blister-one-piece", "blister-one-piece", "deck-one-piece"] }, // EU sweep 2026-11-26: 695 matched in stock
+  { key: "lorenzone", name: "LorenZone", base: "https://lorenzone.fr", country: "EU", collections: ["one-piece", "cartes-one-piece-unite-fr", "don-one-piece-cartes", "produits-officiels-one-piece-bandai", "abonnements-tcg-pokemon-one-piece-lorcana", "case-blister-one-piece", "blister-one-piece", "deck-one-piece"], defaultPrint: "French" }, // EU sweep 2026-11-26: 695 matched in stock; "Carte officielle FR", and "(Anglais)" where it is not
   { key: "mabasso", name: "MaBasso", base: "https://mabasso.com", country: "EU", collections: ["one-piece"] }, // EU sweep 2026-11-26: 4 matched in stock
   { key: "madridnortetcg", name: "Madrid Norte TCG", base: "https://madridnortetcg.com", country: "EU", collections: ["one-piece-tcg"] }, // EU sweep 2026-11-26: 5 matched in stock
   { key: "magicomens", name: "Magic Omens", base: "https://magicomens.com", country: "EU", collections: ["one-piece-card-game"] }, // EU sweep 2026-11-26: 3 matched in stock
