@@ -19,6 +19,7 @@ import {
   matchDonTitle,
   matchSealedTitle,
   matchStoreProduct,
+  foreignByLabel,
   foreignByTags,
   isEventListing,
   isFrenchEventWords,
@@ -656,6 +657,48 @@ test("a store's own language tag marks a foreign card even when the title says n
   assert.ok("id" in matchStoreProduct(title, [], ix, { tags: ["English"] }));
 });
 
+test("the language a shop's page states in a label (European shops, 2026-12-22)", () => {
+  // The words of real pages: tradingcardsxxx.fr and dracaugames.com ("Langue : Française", the English boxes "Langue : Anglaise"),
+  // cartespokemon.com ("Langue : Japonais (JP)"), lorenzone.fr ("Langue : Français"), sunnystore.es ("IDIOMA: JAPONÉS").
+  for (const body of [
+    "<ul><li><strong>Langue :</strong> Française</li><li>24 boosters</li></ul>",
+    "<p>Langue&nbsp;: Fran&ccedil;aise</p>",
+    "<li>Langue : Japonais (JP)</li>",
+    "<p>IDIOMA: JAPONÉS</p>",
+    "<p>Sprache: Deutsch</p>",
+    "<p>Lingua: Italiano</p>",
+    "<p>Language: Traditional Chinese</p>",
+  ])
+    assert.equal(foreignByLabel(body), true, body);
+  for (const body of [
+    "<ul><li><strong>Langue :</strong> Anglaise</li></ul>",
+    "<p>Language: English</p>",
+    "<p>Language: English / French</p>",
+    "<p>Langue : Français ou Anglais</p>",
+    // A word in a sentence is no label: "Sprache: ist ein ..." names no language, and a French shop writes French.
+    "<p>Die Sprache: ist ein spannendes Thema. Deutsch und Englisch.</p>",
+    "<p>Le display français arrive plus tard ; celui-ci contient 24 boosters.</p>",
+    "",
+    null,
+    undefined,
+  ])
+    assert.equal(foreignByLabel(body), false, String(body));
+
+  const sealed: SealedRef[] = [
+    { id: 300, name: "Carrying On His Will Booster Box", kind: "Booster Box", setCode: "OP13", setName: "Carrying On His Will" },
+    { id: 301, name: "Starter Deck 35: RED/BLACK Sabo", kind: "Starter Deck", setCode: "ST35", setName: "Starter Deck 35: RED/BLACK Sabo" },
+  ];
+  const ix: StoreMatchIndexes = { cards: buildCardIndex([]), names: buildNameIndex([]), dons: [], sealed };
+  const box = "One Piece - Display 24 boosters OP-13 : Successeurs";
+  const french = "<li><strong>Langue :</strong> Française</li>";
+  assert.deepEqual(matchStoreProduct(box, ["OP-2025-09 / DIS-OP13-FR"], ix), { id: 300, path: "sealed" }, "the title alone reads as the English box");
+  assert.deepEqual(matchStoreProduct(box, ["OP-2025-09 / DIS-OP13-FR"], ix, { body: french }), { miss: "foreign" });
+  assert.deepEqual(matchStoreProduct("Starter Deck Rouge & Noir Sabo ST-35 – ONE PIECE Card Game", ["TD-OPST35"], ix, { body: "<li>Langue : Japonais (JP)</li>" }), { miss: "foreign" });
+  // The same shop's English box, and a title that says English over a label copied from the French listing.
+  assert.deepEqual(matchStoreProduct(box, [], ix, { body: "<li><strong>Langue :</strong> Anglaise</li>" }), { id: 300, path: "sealed" });
+  assert.deepEqual(matchStoreProduct("One Piece Display OP-13 Booster Box (Englisch)", [], ix, { body: "<p>Sprache: Deutsch</p>" }), { id: 300, path: "sealed" });
+});
+
 test("a slab titled like the raw card is refused by its handle, tag or type (2026-11-19 snapshot)", () => {
   // Real handles from the 19 Nov snapshot, each published as the raw card's price.
   for (const h of [
@@ -895,10 +938,10 @@ test("a sealed-only store prices nothing as a single, and every title of Beaches
   assert.ok("id" in matchStoreProduct("Shanks (OP12-007) [Legacy of the Master]", [], ix));
 });
 
-test("the import and the probe hand the store's sealed-only flag and the handle to the matcher", () => {
+test("the import and the probe hand the store's sealed-only flag, the handle and the page's text to the matcher", () => {
   for (const f of ["../src/lib/import.ts", "../scripts/probe-stores.ts"]) {
     const src = fs.readFileSync(path.resolve(__dirname, f), "utf8");
-    assert.match(src, /tags: p\.tags, productType: p\.product_type, sealedOnly: store\.sealedOnly, handle: p\.handle/, f);
+    assert.match(src, /tags: p\.tags, productType: p\.product_type, sealedOnly: store\.sealedOnly, handle: p\.handle, body: p\.body_html/, f);
   }
 });
 

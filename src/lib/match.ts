@@ -60,6 +60,43 @@ export function foreignByTags(tags: string[] | string | null | undefined, produc
   return list.some((t) => FOREIGN_TAG.test(t));
 }
 
+// "Langue : Française", "Sprache: Deutsch", "Lingua: Italiano", read with the accents off: the label, then what it says.
+const LANGUAGE_LABEL = /(?<![a-z])(?:langues?|languages?|(?:produkt)?sprachen?|lingua|idiomas?|taal)\s?: ?([^:]{2,40})/g;
+const ENGLISH_NAME = /^eng?(?![a-z])|(?<![a-z])(?:english|englisch\w*|anglaise?s?|ingles[ae]?|engels\w*)(?![a-z])/;
+const FOREIGN_NAME = new RegExp(
+  `^(?:(?:simplified|traditional) )?(?:${[
+    "francaise?s?|french|franzosisch\\w*|frances[ae]?|frans(?:e)?",
+    "deutsch\\w*|german|allemande?s?|tedesc[oa]|aleman[ae]?|alemao?|duits(?:e)?",
+    "italien(?:ne)?s?|italian[oa]?|italienisch\\w*|italiaans(?:e)?",
+    "espagnole?s?|espanola?|castellano|spanish|spanisch\\w*|spagnol[oa]|spaans(?:e)?",
+    "portugaise?s?|portugues[ae]?|portuguese|portugiesisch\\w*|portoghese|portugees",
+    "japonaise?s?|japanese|japanisch\\w*|giapponese|japones[ae]?|japans(?:e)?",
+    "chinoise?s?|chinese|chinesisch\\w*|cinese|chin[oa]|chinees",
+    "coreen(?:ne)?s?|korean|koreanisch\\w*|corean[oa]|koreaans",
+  ].join("|")})(?![a-z])`,
+);
+
+/**
+ * The print's language as the shop's own page states it. A shop in France sells the French and the English box under one
+ * style of title and tells them apart only here: "One Piece - Display 24 boosters OP-13 : Successeurs" says "Langue :
+ * Française", its English boxes "Langue : Anglaise". The French one (€299.90) was Europe's lowest price for the English
+ * OP-13 box, and five more like it led their products (2026-12-22). A label that names English beside another language
+ * ("Language: English / French") is no refusal, and neither is the word anywhere but in a label. Pure.
+ */
+export function foreignByLabel(bodyHtml: string | null | undefined): boolean {
+  if (!bodyHtml) return false;
+  const text = bodyHtml
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&([a-z])(?:acute|grave|circ|cedil|uml|tilde);/gi, "$1")
+    .replace(/&nbsp;|&#160;|\u00a0/gi, " ")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  const said = [...text.matchAll(LANGUAGE_LABEL)].map((m) => m[1].trim());
+  return said.some((v) => FOREIGN_NAME.test(v)) && !said.some((v) => ENGLISH_NAME.test(v));
+}
+
 // ── Card numbers ─────────────────────────────────────────────────────────────
 
 /**
@@ -962,12 +999,12 @@ export function matchStoreProduct(
   title: string,
   skus: (string | null | undefined)[],
   ix: StoreMatchIndexes,
-  meta: { tags?: string[] | string | null; productType?: string | null; sealedOnly?: boolean; handle?: string | null } = {},
+  meta: { tags?: string[] | string | null; productType?: string | null; sealedOnly?: boolean; handle?: string | null; body?: string | null } = {},
 ): { id: number; path: StoreMatchPath } | { miss: string } {
   if (foreignByTags(meta.tags, meta.productType)) return { miss: "foreign" };
-  // A store's handle keeps the language when its title drops it ("…-op-18-j-booster-box").
+  // A store's handle keeps the language when its title drops it ("…-op-18-j-booster-box"), and its page's own label does.
   // Unless the title itself says English (a German shop's "(Englisch)" listing copied from its German one).
-  if (!SAYS_ENGLISH.test(title) && isForeignHandle(meta.handle)) return { miss: "foreign" };
+  if (!SAYS_ENGLISH.test(title) && (isForeignHandle(meta.handle) || foreignByLabel(meta.body))) return { miss: "foreign" };
   if (gradedByListing(meta.handle, meta.tags, meta.productType)) return { miss: "graded" };
   // The handle too: a shop can keep the day and time only there ("...-event-samedi-19-decembre-a-16h").
   if (isEventListing(title, meta.productType) || (meta.handle && isFrenchEventWords(meta.handle.replace(/-/g, " ")))) return { miss: "event" };
