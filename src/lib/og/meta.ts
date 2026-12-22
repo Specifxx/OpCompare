@@ -13,7 +13,8 @@ export const OG_BASE = { siteName: SITE_NAME, locale: "en_US", type: "website" }
 type OpenGraph = NonNullable<Metadata["openGraph"]>;
 
 /**
- * The site default share image (src/app/opengraph-image.png, a static file). A page that sets
+ * The site default share image (src/app/opengraph-image.png, a static file with five real cards that
+ * scripts/draw-home-picture.tsx draws). A page that sets
  * its own openGraph loses the root's file-based image (Next replaces the whole
  * object, images included), so pageOg() names it again. `alt` must match the
  * route's own export (tests/og.test.ts).
@@ -23,7 +24,7 @@ export const DEFAULT_OG_IMAGE = {
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "OP Compare's One Piece price guide: every card's cheapest price compared across stores in six markets",
+  alt: "Five One Piece cards (Nami, Zoro, Luffy, Shanks and Trafalgar Law) under OP Compare's price guide: every card's cheapest price, compared across stores in six markets",
 } as const;
 
 function build(path: string, extra: Partial<OpenGraph>): OpenGraph {

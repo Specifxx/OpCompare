@@ -268,10 +268,13 @@ request, whatever `revalidate` says), and calls a loader-and-draw function in
   every image to six hours and redraw all of them after each import (Next keeps
   the lowest `revalidate` any cached read declares). Pages never read the image
   loaders. Any loader an image reads must be held at least a day.
-- **What each shows.** `/` and every page without its own image: the price
-  guide (logo, "ONE PIECE PRICE GUIDE", card/store/market counts, five real
+- **What each shows.** `/` and every page without its own image: one static file,
+  `src/app/opengraph-image.png` (logo, "ONE PIECE PRICE GUIDE", five real cards, the six
+  markets; no price, because nothing refreshes it). `scripts/draw-home-picture.tsx` draws it:
+  run it where TCGplayer's photos can be reached (GitHub Actions) and look at it before
+  committing. `/price-guide`: the guide with live rows (card/store/market counts, five
   top cards with art, printing, cheapest US price, TCGplayer market, number and
-  store count or 7-day change). `/price-guide`: the same with the guide footer.
+  store count or 7-day change).
   `/hot-100`: the chart's top five with their art, place, rise and market price (`pickHotRows`, the page's own order).
   `/sets/[slug]`: the set's top five cards (or its release date when unpriced).
   `/sealed/[slug]`: product art on a white plate with its price.
