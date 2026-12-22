@@ -6449,3 +6449,17 @@ these changes"), rather than waiting for the next scheduled build. This entry is
 
 The owner picked "Release now" when asked whether to release what merged after the first release of the day or wait for the next scheduled
 build. This entry is that release; no code changes with it.
+
+## 2026-12-22: A shop's page says which language its box is, and the import reads it
+
+- The lowest European price of the OP-13 box (€299.90) was the French print. Its title ("One Piece - Display 24 boosters OP-13 :
+  Successeurs") and its address name no language; the page's own text does: "Langue : Française". The same shop sells the English box
+  under the same style of title with "Langue : Anglaise". Five more led their products the same way: Double Pack Sets 11, 12 and 13 and
+  starter decks ST-20 and ST-29.
+- `foreignByLabel` (`lib/match.ts`) reads only a label ("Langue", "Language", "Sprache", "Lingua", "Idioma", "Taal", then a colon) that
+  names a language first. A label naming English as well is no refusal, a title that says English outranks the label, and a language
+  word anywhere else in the text counts for nothing.
+- Run over all 482 Shopify stores before merging (107,070 listings, 71,222 matched): 2,821 carry such a label, nearly all refused by
+  title already, and 56 more go, every one a French, Japanese or Chinese print from seven European shops. No store outside Europe loses
+  a row. The text comes with the listing (`body_html`), so no store is asked for anything more.
+- Undo: drop `foreignByLabel(meta.body)` from `matchStoreProduct`. `tests/match.test.ts`.

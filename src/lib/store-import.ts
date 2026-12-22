@@ -34,6 +34,8 @@ export interface ShopifyProduct {
   variants: ShopifyVariant[];
   product_type?: string;
   tags?: string[] | string;
+  // The page's own text, read only for a language label ("Langue : Française", lib/match.ts foreignByLabel).
+  body_html?: string | null;
 }
 
 /** A listing from any platform: the Shopify shape, plus its page when that isn't /products/<handle>. */
