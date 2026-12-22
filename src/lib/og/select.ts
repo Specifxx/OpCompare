@@ -4,6 +4,7 @@ import type { Country } from "../country";
 import { MARKETS } from "../country";
 import type { CardLite, SetLite, SealedLite, SiteStats } from "../data";
 import { usdCentsToCountry } from "../fx";
+import { hotCards } from "../hot100";
 import { STORES } from "../stores";
 import { OG_FALLBACK_ORDER } from "./theme";
 
@@ -134,6 +135,16 @@ export function pickDropRows(cat: CatalogLike, n = 3): OgRow[] {
     .filter((c) => c.hasImage && c.change7d != null && c.change7d < 0 && c.change7d > -80 && (c.marketUsd ?? 0) >= 300)
     .sort((a, b) => (a.change7d ?? 0) - (b.change7d ?? 0) || a.id - b.id);
   return dedupeByName(down, n).map((c) => toRow(c, cat.setById.get(c.setId)?.code ?? ""));
+}
+
+/**
+ * /hot-100's share image: the top of the page's own chart (lib/hot100.ts), each card with the place it holds there, and how many
+ * cards the chart has. A card without art is passed over, its place kept, so a number here is always the number on the page.
+ */
+export function pickHotRows(cat: CatalogLike, n = 5): { rows: (OgRow & { place: number })[]; total: number } {
+  const chart = hotCards(cat.cards);
+  const rows = chart.flatMap((c, i) => (c.hasImage ? [{ ...toRow(c, cat.setById.get(c.setId)?.code ?? ""), place: i + 1 }] : []));
+  return { rows: rows.slice(0, n), total: chart.length };
 }
 
 /** The last column shows 7-day moves only once at least 3 rows really moved; until then, store counts. */

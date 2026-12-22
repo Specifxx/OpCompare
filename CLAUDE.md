@@ -272,6 +272,7 @@ request, whatever `revalidate` says), and calls a loader-and-draw function in
   guide (logo, "ONE PIECE PRICE GUIDE", card/store/market counts, five real
   top cards with art, printing, cheapest US price, TCGplayer market, number and
   store count or 7-day change). `/price-guide`: the same with the guide footer.
+  `/hot-100`: the chart's top five with their art, place, rise and market price (`pickHotRows`, the page's own order).
   `/sets/[slug]`: the set's top five cards (or its release date when unpriced).
   `/sealed/[slug]`: product art on a white plate with its price.
   `/card/[slug]`: card art, printing and rarity chips, and per-market prices.

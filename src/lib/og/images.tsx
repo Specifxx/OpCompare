@@ -23,6 +23,7 @@ import {
   getSiteStatsForImages,
   type Catalog,
 } from "../data";
+import { hotName } from "../hot100";
 import { hotListName } from "../rising-snapshot";
 import { setForPreorderSlug } from "../preorders";
 import { cardImage } from "../images";
@@ -31,10 +32,10 @@ import { postContextForImages } from "../blog/context";
 import { ogArt, withThumbs } from "./art";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { BlogImage, CardImage, FallbackImage, GuideImage, MoversImage, PreorderImage, SealedImage, SetImage, type GuideVariant } from "./compose";
+import { BlogImage, CardImage, FallbackImage, GuideImage, HotImage, MoversImage, PreorderImage, SealedImage, SetImage, type GuideVariant } from "./compose";
 import { OG_AFTER_ERROR, OG_CACHED, OG_FALLBACK_TTL, ogResponse } from "./respond";
 import { ogDate } from "./theme";
-import { findSealed, ogPriceLines, setBoxImage, pickGuideRows, pickDropRows, pickMoverRows, setPreviewCards, setTopRows, storesTracked } from "./select";
+import { findSealed, ogPriceLines, setBoxImage, pickGuideRows, pickDropRows, pickHotRows, pickMoverRows, setPreviewCards, setTopRows, storesTracked } from "./select";
 
 function warn(where: string, err: unknown) {
   console.error(`[og] ${where} fell back:`, err instanceof Error ? err.message : err);
@@ -91,6 +92,19 @@ export async function moversOg(): Promise<ImageResponse> {
     return ogResponse(<MoversImage ups={a} downs={b} />, OG_CACHED);
   } catch (err) {
     warn("movers", err);
+    return fallbackOg();
+  }
+}
+
+/** /hot-100: the chart's own top five with their art (2026-12-22); the week's movers while it has fewer than five. */
+export async function hotOg(): Promise<ImageResponse> {
+  try {
+    const cat = await getCatalogForImages();
+    const { rows, total } = pickHotRows(cat, 5);
+    if (rows.length < 5) return moversOg();
+    return ogResponse(<HotImage rows={await withThumbs(rows, "tile")} name={hotName(total)} day={ogDate(cat.pricesAt)} />, OG_CACHED);
+  } catch (err) {
+    warn("hot-100", err);
     return fallbackOg();
   }
 }
