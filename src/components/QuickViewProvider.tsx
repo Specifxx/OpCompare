@@ -6,6 +6,7 @@ import Dialog from "./Dialog";
 import { QUICK_VIEW_SHEET } from "./ui/Dialog";
 import { QuickView, loadQuickView } from "./QuickView";
 import { useLinkQuickView } from "./useLinkQuickView";
+import { visitStep } from "@/lib/visit-signals";
 
 // The card QuickView (RiftCompare's QuickViewProvider): a plain left click on any
 // card link (CardQuickLink) opens the card in a dialog instead of loading its
@@ -87,6 +88,7 @@ export default function QuickViewProvider({ children, providers = [] }: { childr
         pushFor(slug);
       }
       (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.("event", "quickview_open", { card: slug });
+      visitStep("qv");
     },
     [pushFor],
   );

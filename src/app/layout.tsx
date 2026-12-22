@@ -53,6 +53,7 @@ import { THEME_BOOT_SCRIPT } from "@/lib/theme-shared";
 import { CHRISTMAS_FESTIVE_LAYER, SEASON_BOOT_SCRIPT } from "@/lib/season";
 import { OG_BASE } from "@/lib/og/meta";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
+import { VisitSignals } from "@/components/VisitSignals";
 import { BuyBtnArm } from "@/components/BuyBtnArm";
 import { ImageRescue } from "@/components/ImageRescue";
 import { PartnerRef } from "@/components/PartnerRef";
@@ -275,6 +276,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ShareArrival />
         <GAPageViewTracker />
         <ReturnBeacon />
+        <VisitSignals products={["card", "sealed"]} />
         <DealFinderNameTracker />
         <BxTracker />
       </body>
