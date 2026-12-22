@@ -6444,3 +6444,8 @@ these changes"), rather than waiting for the next scheduled build. This entry is
   and the day the prices were read. The rows are the page's own (`pickHotRows` reads `hotCards`), so a place in the picture is the
   place on the page; a card without art is passed over and its place kept. Under five cards it draws the week's movers instead.
 - Drawn at most once a day from the image loaders, like every share image (owner, 2026-10-14). `tests/og.test.ts`.
+
+## 2026-12-22: Second release of the day, on the owner's yes
+
+The owner picked "Release now" when asked whether to release what merged after the first release of the day or wait for the next scheduled
+build. This entry is that release; no code changes with it.
