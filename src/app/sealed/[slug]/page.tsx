@@ -283,7 +283,7 @@ export default async function SealedDetailPage({ params }: Props) {
                     As of {longDate(newestCheck)}: the cheapest {sealedHeading(s.name, set?.code)}
                     {searchCode(set?.code) && set?.name ? ` (${searchCode(set?.code)!.hyphen} ${set.name})` : ""} in {co.place} is{" "}
                     <strong className="text-white">{money(answerBest.priceCents, country)}</strong> at {sourceLabel(answerBest.source, country)}, in stock at{" "}
-                    {answerStores} {answerStores === 1 ? "store" : "stores"} we track.
+                    {answerStores} {answerStores === 1 ? "store" : "stores"} {SITE_NAME} tracks.
                   </p>
                 ) : null}
               </div>

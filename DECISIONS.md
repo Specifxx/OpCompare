@@ -6362,3 +6362,18 @@ dots and arrows meet contrast and tap sizes. Guide cards on the home page and /b
 place of its 500 KB share image: 3 MB off the desktop home page. The share image itself is unchanged.
 
 Released the same day instead of with the weekly build: the owner tapped "Release OP today" (2026-12-22).
+
+## 2026-12-22: The first line of a pre-order page answers the question (AI answers)
+
+Bill, 22 Dec: "Im starting to realise how important AEO is so we need to focus". Studies of ChatGPT's own index this month found that
+its free, instant answers use a page's title and about 200 characters from its heading on, and open no page at all. `/preorders/eb06`
+is the page its reader opens most here after the home page, and it began "EB06 is "Extra Booster East Blue", an extra booster set.
+Nothing has shipped yet, so every seller is simply picking an opening price…": no price, no day, no name to credit.
+
+- A pre-order page now opens with the cheapest open STORE booster box, where, the day we read it, and who checked (`preorderAnswer`,
+  `lib/preorders.ts`); no store box open says so, and never names eBay or TCGplayer in its place. The paragraph under it is shorter
+  and gives the release date.
+- `/sealed` opens with the count in stock, the day of the last import and the lowest booster box price. The answer lines sealed, card
+  and released-set pages already had now say "OP Compare" where they said "we"; the released line's day is the day the older of its
+  two rows was read.
+- No title, heading or link changed (Google freeze to 25 Dec).
