@@ -19,12 +19,17 @@ import { pub } from "./pubdb";
 import type { Country } from "./country";
 import { convertUsdCents, toUsdCents } from "./fx";
 import { buildCardIndex, type SealedRef } from "./match";
-import { EBAY_MARKETPLACE, capEbayBudget, ebaySpentThisRun, isEbayRateLimited, primeEbayBudget, searchBrowse, type BrowseItem } from "./ebay";
+import { SNAPSHOT_FRESH_MS } from "./price-snapshot";
+import { EBAY_MARKETPLACE, capEbayBudget, ebaySpentThisRun, isEbayRateLimited, primeEbayBudget, searchBrowse, type BrowseItem, type BrowseResult } from "./ebay";
 import {
+  CARD_GAMES_CATEGORY,
   CARD_LIMIT,
   SEALED_LIMIT,
   cardFilter,
   cardQuery,
+  englishAspect,
+  englishListings,
+  languageInDoubt,
   pickListing,
   screenItems,
   sealedFilter,
@@ -163,6 +168,8 @@ interface SealedRow {
   name: string;
   marketUsd: number | null;
   refUsd: number | null;
+  /** The cheapest shop with it in stock, per market, in US cents (ebay-match.ts sealedFloorUsd). */
+  shopUsd: Partial<Record<string, number>>;
 }
 
 /** A GitHub Actions annotation, shown on the run's summary page (never carries a secret). */
@@ -269,7 +276,16 @@ export async function runEbayPass(
   const cards = new Map<number, CardRow>(
     cardsRaw.map((c) => [c.id, { id: c.id, name: c.name, number: c.number, variant: c.variant, marketUsd: c.marketUsd, refUsd: refUsd.get(c.id) ?? null, setName: c.set.name }]),
   );
-  const sealed = new Map<number, SealedRow>(sealedRaw.map((s) => [s.id, { id: s.id, name: s.name, marketUsd: s.marketUsd, refUsd: refUsd.get(s.id) ?? null }]));
+  const sealed = new Map<number, SealedRow>(sealedRaw.map((s) => [s.id, { id: s.id, name: s.name, marketUsd: s.marketUsd, refUsd: refUsd.get(s.id) ?? null, shopUsd: {} }]));
+  const shopOffers = await pub.offer.findMany({
+    where: { productId: { in: [...sealed.keys()] }, source: { startsWith: "store:" }, inStock: true, updatedAt: { gte: new Date(now.getTime() - SNAPSHOT_FRESH_MS) } },
+    select: { productId: true, market: true, priceCents: true, currency: true },
+  });
+  for (const o of shopOffers) {
+    const usd = toUsdCents(o.priceCents, o.currency);
+    const at = sealed.get(o.productId)!.shopUsd;
+    if (usd > 0 && usd < (at[o.market] ?? Infinity)) at[o.market] = usd;
+  }
   // A printing whose own canonical title can't match it is never searched (a
   // "Japanese Version" promo, a Playmat promo, two same-tag printings in a set).
   const matchable = (c: (typeof cardsRaw)[number]) =>
@@ -472,24 +488,42 @@ export async function runEbayPass(
     }
   };
 
-  const search = async (pair: Pair): Promise<{ status: QueryStatus; items: BrowseItem[]; target: ChooseTarget | null }> => {
-    const marketplace = EBAY_MARKETPLACE[pair.market];
+  /** One search of the card games category; `english`: only listings whose seller says they are English (ebay-match.ts englishAspect). */
+  const ask = (market: EbayMarket, q: string, filter: string, limit: number, english: boolean): Promise<BrowseResult> =>
+    searchBrowse({ marketplace: EBAY_MARKETPLACE[market], q, filter, limit, category: CARD_GAMES_CATEGORY, aspects: english ? englishAspect(market) : undefined });
+
+  /** What to ask for a pair, and what a listing has to be. `retry`: the broader words, sent when the first find nothing. */
+  const question = (pair: Pair): { target: ChooseTarget; q: string; retry: string | null; filter: string; limit: number } => {
+    const market = pair.market as Country;
     if (pair.kind === "single") {
       const c = cards.get(pair.productId)!;
+      const { strict, retry } = cardQuery({ number: c.number!, name: c.name });
       const target: ChooseTarget = { kind: "single", id: c.id, name: c.name, variant: c.variant, setName: c.setName, marketUsd: c.marketUsd, refUsd: c.refUsd, idx };
-      const q = cardQuery({ number: c.number!, name: c.name });
-      const filter = cardFilter(pair.market as Country, c.marketUsd ?? c.refUsd);
-      const r1 = await searchBrowse({ marketplace, q: q.strict, filter, limit: CARD_LIMIT });
-      if (r1.status !== "ok") return { status: r1.status, items: [], target };
-      if (r1.items.length || !q.retry) return { status: "ok", items: r1.items, target };
-      summary.byMarket[pair.market].retries++;
-      const r2 = await searchBrowse({ marketplace, q: q.retry, filter, limit: CARD_LIMIT });
-      return { status: combineQueries(r1.status, r2.status), items: r2.status === "ok" ? r2.items : [], target };
+      return { target, q: strict, retry, filter: cardFilter(market, c.marketUsd ?? c.refUsd), limit: CARD_LIMIT };
     }
     const s = sealed.get(pair.productId)!;
-    const target: ChooseTarget = { kind: "sealed", id: s.id, name: s.name, marketUsd: s.marketUsd, refUsd: s.refUsd, refs: sealedRefs };
-    const r = await searchBrowse({ marketplace, q: sealedQuery(s.name), filter: sealedFilter(pair.market as Country, s.marketUsd ?? s.refUsd), limit: SEALED_LIMIT });
-    return { status: r.status, items: r.status === "ok" ? r.items : [], target };
+    const shopUsd = s.shopUsd[pair.market] ?? null;
+    const target: ChooseTarget = { kind: "sealed", id: s.id, name: s.name, marketUsd: s.marketUsd, refUsd: s.refUsd, shopUsd, refs: sealedRefs };
+    return { target, q: sealedQuery(s.name), retry: null, filter: sealedFilter(market, s.marketUsd ?? s.refUsd, shopUsd), limit: SEALED_LIMIT };
+  };
+
+  const search = async (pair: Pair): Promise<{ status: QueryStatus; items: BrowseItem[]; target: ChooseTarget | null }> => {
+    const { target, retry, filter, limit, ...first } = question(pair);
+    const english = pair.market !== "EU";
+    let q = first.q;
+    let r = await ask(pair.market, q, filter, limit, english);
+    if (r.status === "ok" && !r.items.length && retry) {
+      summary.byMarket[pair.market].retries++;
+      q = retry;
+      r = await ask(pair.market, q, filter, limit, english);
+    }
+    if (r.status !== "ok" || english) return { status: r.status, items: r.status === "ok" ? r.items : [], target };
+    // Europe: what the title does not say, eBay's language field does (one more call, and only when it can change the row).
+    const stated = languageInDoubt(r.items, target, pair.market as Country) ? await ask(pair.market, q, filter, limit, true) : null;
+    const status = combineQueries(r.status, stated?.status ?? null);
+    const items = status === "ok" ? englishListings(r.items, stated?.status === "ok" ? stated.items : []) : [];
+    if (status === "ok" && items.length < r.items.length) summary.rejects["language-unsaid"] = (summary.rejects["language-unsaid"] ?? 0) + r.items.length - items.length;
+    return { status, items, target };
   };
 
   let saw429 = false;

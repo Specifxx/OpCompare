@@ -54,7 +54,10 @@ export default async function Methodology() {
             it again. We show the
             cheapest matching Buy It Now listing as an asking price, never
             re-ranked: it sits in the first rows of the table with the other marketplace, like a store row. Canadian card rows
-            are the US listing, shipped from the US. Every market also gets a
+            are the US listing, shipped from the US. A listing counts only when
+            its seller says it is the English version, in eBay&apos;s language
+            field or in the title: Japanese and Chinese copies cost less and
+            often do not say so. Every market also gets a
             search link to its own eBay. We are an eBay Partner Network affiliate.
           </li>
         ) : (

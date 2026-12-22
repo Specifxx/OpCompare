@@ -205,6 +205,10 @@ export interface BrowseQuery {
   q: string;
   filter: string;
   limit: number;
+  /** The eBay category the search stays in (lib/ebay-match.ts CARD_GAMES_CATEGORY). */
+  category?: string;
+  /** What the seller filled in beside the title, "categoryId:2536,Language:{English}" (ebay-match.ts englishAspect). Needs the category. */
+  aspects?: string;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -219,6 +223,8 @@ export async function searchBrowse(query: BrowseQuery): Promise<BrowseResult> {
   if (wait > 0) await sleep(wait);
   lastCallAt = Date.now();
   const params = new URLSearchParams({ q: query.q, filter: query.filter, sort: "price", limit: String(query.limit) });
+  if (query.category) params.set("category_ids", query.category);
+  if (query.aspects) params.set("aspect_filter", query.aspects);
   try {
     const res = await fetch(`${SEARCH_URL}?${params}`, {
       headers: {

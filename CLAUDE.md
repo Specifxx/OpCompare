@@ -90,6 +90,12 @@ read rows through `public-data.ts` / `public-db.ts` (a Prisma-shaped read-only c
   `src/lib/ebay-match.ts`, each with a real title in `tests/ebay-match.test.ts`.
   No eBay price is trusted without a reference: TCGplayer's market price, or
   for an unpriced launch product the cheapest non-eBay offer.
+- **English copies only, asked of eBay itself (2026-12-23):** every search stays in the card games category (`CARD_GAMES_CATEGORY`) and
+  asks for listings whose seller filed them as English (`englishAspect`). Europe's sellers leave that field empty half the time, so the
+  EU is asked for everything first and a second time for English only when that can change the row (`languageInDoubt`); there a title
+  that says English counts too. A sealed row asks at least 70% of the lower of TCGplayer's price and the cheapest shop
+  (`SEALED_FLOOR`); "read description" and a box opened, marked or without its box are refused. Never drop these to fill a row: read
+  the photos first (43 of 111 cheap first rows were Japanese or Chinese cards).
 - eBay rows are never re-ranked (item price, like every row), never in alerts
   or the Buy List Planner's baskets, never counted as a store, and never
   "delivered" without known postage. No "money back"/"buyer protection" copy.

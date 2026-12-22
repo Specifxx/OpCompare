@@ -200,6 +200,31 @@ test("never matched: foreign, graded, playsets, wrong names, unknown printings",
   assert.equal(id("Shanks OP01-120 / Shanks OP01-121"), "many-numbers");
 });
 
+// Real eBay titles of 22 December 2026, first rows on Europe's and the UK's card pages until then.
+test("a foreign card says so in more words than Japanese", () => {
+  for (const t of [
+    "One Piece Tcg OP-14 The Azure Sea's Seven Booster Box JAPONESA",
+    "Yamato - OP06-022 (Alt Art, Japanish) - One Piece Card Game",
+    "One Piece Card Game - The Azure Sea’s Seven OP14 Japanisches Booster-Display",
+    "Mosaico chino One Piece TCG Enel Op05-100 SP SR casi nuevo",
+    "Tarjeta One Piece Francesa - Nami ALT PL OP11-041",
+    "One Piece Juego de Cartas Oden Kozuki ST32-002 SR SP Holo Francés",
+    "Buggy OP09-051 R Alt Art 🇯🇵 One Piece Emperors The New World CCG",
+    "One Piece  – Starter Deck – ST29 « Egghead » 🇫🇷",
+    "JAP One Piece Box Op10 Royal Blood",
+    "One Piece Royal Blood OP-10-J Booster Box",
+    "Carta One Piece Zoro OP01-001 (JP)",
+  ]) assert.equal(isForeign(t), true, t);
+  for (const t of [
+    "One Piece TCG OP07 Booster Box 500 AÑOS EN EL FUTURO - ENG",
+    "🇫🇷 One Piece OP-13 Booster Box ENG",
+    "One Piece OP-13 Booster Box English, made in Japan",
+    "Vinsmoke Judge OP06-062 Leader Wings of the Captain",
+    "Franky OP04-083 Kingdoms of Intrigue",
+  ]) assert.equal(isForeign(t), false, t);
+  assert.equal(id("MLB Shanks OP01-120 Leader One Piece ProxyFoil Near Mint"), "not-single");
+});
+
 test("the TCGplayer-name path", () => {
   const n = buildNameIndex([
     { id: 7, tcgName: "Arlong (Alternate Art)", setNames: ["A Fist of Divine Speed", "A Fist of Divine Speed"] },

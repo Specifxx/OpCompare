@@ -6,8 +6,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildCardIndex, type SealedRef } from "../src/lib/match";
 import {
+  CARD_GAMES_CATEGORY,
   EBAY_JUNK,
   NUMBER_RANGE_OP,
+  SEALED_FLOOR,
+  englishAspect,
+  englishListings,
+  identityReject,
+  languageInDoubt,
+  sealedFloorUsd,
   canonicalTitle,
   selfMatches,
   REJECT_LOCATIONS,
@@ -313,7 +320,8 @@ test("local sellers only: the market's own country, any EU country for the EU (v
   assert.ok(pick([item(z, "12.00", { itemLocation: { country: "US" } })], 80).listing);
   assert.ok(isLocalSeller("EU", "FR") && isLocalSeller("EU", "ES") && !isLocalSeller("EU", "GB"));
   assert.ok(isLocalSeller("UK", "GB") && !isLocalSeller("UK", "US") && isLocalSeller("SG", "SG"));
-  assert.deepEqual(locationFilter("EU"), [], "eBay Spain stands for the EU: EU sellers are kept after the search");
+  assert.deepEqual(locationFilter("EU"), ["itemLocationRegion:EUROPEAN_UNION"], "eBay Spain stands for the EU: sellers in any EU country");
+  assert.deepEqual(locationFilter("AU"), ["itemLocationCountry:AU"]);
 });
 
 const L = (cents: number, i: number): EbayListing => ({ itemId: String(i), title: "", priceCents: cents, currency: "USD", shippingCents: 0, url: "", condition: null, location: "US", imageUrl: null });
@@ -351,9 +359,9 @@ test("queries: one name word, no variant words, P- numbers keep One Piece and ge
 test("filters: delivery country, price floor in the market currency with 5% FX slack", () => {
   assert.match(priceFilter(1234 / 0.79, "GBP"), /^price:\[12\.3[34]\.\.\],priceCurrency:GBP$/);
   assert.equal(cardFilter("US", 250), "buyingOptions:{FIXED_PRICE},deliveryCountry:US,itemLocationCountry:US");
-  assert.equal(cardFilter("EU", 10000), "buyingOptions:{FIXED_PRICE},deliveryCountry:ES,price:[26.22..],priceCurrency:EUR");
+  assert.equal(cardFilter("EU", 10000), "buyingOptions:{FIXED_PRICE},deliveryCountry:ES,itemLocationRegion:EUROPEAN_UNION,price:[26.22..],priceCurrency:EUR");
   assert.equal(cardFilter("UK", 10000), "buyingOptions:{FIXED_PRICE},deliveryCountry:GB,itemLocationCountry:GB,price:[22.52..],priceCurrency:GBP");
-  assert.equal(sealedFilter("AU", 10000), "buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:AU,itemLocationCountry:AU,price:[71.25..],priceCurrency:AUD");
+  assert.equal(sealedFilter("AU", 10000), "buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:AU,itemLocationCountry:AU,price:[99.75..],priceCurrency:AUD");
   assert.equal(sealedFilter("CA", null), "buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:CA,itemLocationCountry:CA");
 });
 
@@ -451,4 +459,84 @@ test("a Booster Box Case listing of another quantity is not the twelve-box case"
     "One Piece OP-14 The Azure Sea's Seven Booster Box with Acrylic Case",
     "One Piece OP-14 Sleeved Booster Pack Case",
   ]) assert.equal(wrongCaseQuantity(t), true, t);
+});
+
+// ── 23 December 2026: what a title does not say ──────────────────────────────
+// 187 first eBay rows were looked at by eye: of the 111 cards asking under 62% of TCGplayer's price, 43 were photos of a Japanese or
+// Chinese card under a title that names no language. The titles below are worded as the real rows stored that day were.
+const SEALED_REFS: SealedRef[] = [
+  { id: 910, name: "Legacy of the Master Booster Box", kind: "Booster Box", setCode: "OP12", setName: "Legacy of the Master" },
+  { id: 911, name: "Starter Deck 24: GREEN Jewelry Bonney", kind: "Starter Deck", setCode: "ST-24", setName: "Starter Deck 24: GREEN Jewelry Bonney" },
+  { id: 914, name: "Starter Deck 29: Egghead", kind: "Starter Deck", setCode: "ST-29", setName: "Starter Deck 29: Egghead" },
+  { id: 912, name: "The Dominance of God Booster Box", kind: "Booster Box", setCode: "OP18", setName: "The Dominance of God" },
+  { id: 913, name: "Wings of the Captain - Booster Box", kind: "Booster Box", setCode: "OP06", setName: "Wings of the Captain" },
+  { id: 914, name: "Learn Together Deck Set", kind: "Collection", setCode: "LD-01", setName: "Learn Together Deck Set" },
+];
+const box = (id: number, marketUsd: number, shopUsd: number | null = null): ChooseTarget => ({ kind: "sealed", id, name: SEALED_REFS.find((r) => r.id === id)!.name, marketUsd, shopUsd, refs: SEALED_REFS });
+
+test("eBay is asked inside its card games category, for listings whose seller chose English", () => {
+  assert.equal(CARD_GAMES_CATEGORY, "2536");
+  for (const m of ["US", "UK", "AU", "CA"] as const) assert.equal(englishAspect(m), "categoryId:2536,Language:{English}");
+  assert.equal(englishAspect("EU"), "categoryId:2536,Idioma:{Inglés}", "eBay Spain names its fields in Spanish");
+});
+
+test("Europe: the language field is asked only when it can change the row, and a listing needs it or a title that says English", () => {
+  const de = { cur: "EUR", itemLocation: { country: "DE" } };
+  const silent = item("Roronoa Zoro OP01-001 L Leader Romance Dawn ONE PIECE Card", "9.00", de);
+  const said = item("Roronoa Zoro OP01-001 Leader Romance Dawn One Piece Englisch NM", "21.00", de);
+  const other = item("Nami OP01-016 Romance Dawn One Piece", "3.00", de);
+  const zoro = single(80);
+  assert.equal(languageInDoubt([silent, said], zoro, "EU"), true, "the cheaper one names no language");
+  assert.equal(languageInDoubt([said, other], zoro, "EU"), false, "nothing else is this card");
+  assert.equal(languageInDoubt([item(silent.title!, "9.00", { cur: "EUR", itemLocation: { country: "JP" } }), said], zoro, "EU"), false, "refused whatever its language");
+  // A slab that names no language is in doubt too: it would stand on the card's Graded tab.
+  assert.equal(languageInDoubt([item("PSA 10 Roronoa Zoro OP01-001 Leader Romance Dawn One Piece", "90.00", { ...de, conditionId: "2750", condition: "Graded" })], zoro, "EU"), true);
+  assert.deepEqual(englishListings([silent, said, other], []), [said], "nobody called the cheap one English");
+  assert.deepEqual(englishListings([silent, said], [silent]), [silent, said], "its seller did");
+  assert.deepEqual(englishListings([silent, said], [silent, said]), [silent, said], "never twice");
+  assert.equal(chooseListing(englishListings([silent, said], []), zoro, "EU").listing?.itemId, said.itemId);
+});
+
+test("a title that sends the buyer to the description is not a row", () => {
+  for (const t of [
+    "Koby EB04-044 Alt Art Manga Foil English (read description)",
+    "OP15-118 Enel (SEC) Alt Art ONE PIECE Card TCG NM English (see desc)",
+    "Edward.Newgate (SP) OP13-042 SR  (READ DESCRIPTION) ",
+    "One Piece Kingdoms of Intrigue Booster Box (OP-04) *New/Sealed *Read*",
+  ]) assert.equal(identityReject(t, single(1)), "read-on", t);
+  assert.notEqual(identityReject("Shanks OP01-120 SEC Romance Dawn English NM see photos", single(1)), "read-on");
+});
+
+test("a box that is opened, marked, without its box or only an accessory is not the product", () => {
+  for (const [id, t] of [
+    [910, "Open Live One Piece TCG Legacy of the Master OP-12 Booster Box English"],
+    [910, "Sealed & Dinged Legacy of the Master Booster Box OP-12 One Piece"],
+    [913, "✅UNSEALED✅One Piece TCG OP-06 Wings of the Captain Booster Box"],
+    [911, "One Piece ST-24 Green Jewelry Bonney Sealed Deck Only - Free Shipping!"],
+    [911, "One Piece TCG Starter Deck 24 Green Jewelry Bonney ST-24 Deck Brick Sealed – NO PACK"],
+    [914, "One Piece Egghead Starter Deck [ST29] DECK BLOCK ONLYx 2 "],
+    [910, "RIP & SHIP One Piece Legacy Of The Master Booster Box OP12"],
+  ] as const) assert.equal(identityReject(t, box(id, 25000)), "not-as-sold", t);
+  for (const [id, t] of [
+    [910, "One Piece TCG Legacy of the Master OP-12 Booster Box English Factory Sealed"],
+    [911, "One Piece Card Game Starter Deck GREEN Jewelry Bonney ST-24 Sealed English"],
+    [913, "One Piece OP-06 Wings of the Captain Booster Box English Unopened"],
+  ] as const) assert.equal(identityReject(t, box(id, 25000)), null, t);
+});
+
+test("a sealed row far under the shops and TCGplayer is not the product; eBay is not asked for one either", () => {
+  assert.equal(SEALED_FLOOR, 0.7);
+  assert.equal(sealedFloorUsd(20000, 30000), 14000);
+  assert.equal(sealedFloorUsd(30000, 20000), 14000, "the lower of the two prices");
+  assert.equal(sealedFloorUsd(null, 20000), 14000);
+  assert.equal(sealedFloorUsd(null, null), null);
+  // The UK, 22 December: GBP 72.99 where four shops ask 119 to 120. Its photo shows the Japanese box.
+  const gb = { cur: "GBP", itemLocation: { country: "GB" }, condition: "New" };
+  const cheap = item("One Piece OP-18 The Dominance of God Booster Box Sealed Ban Dai", "72.99", gb);
+  const right = item("One Piece Card Game OP18 The Dominance of God Booster Box English Sealed", "125.00", gb);
+  const r = chooseListing([cheap, right], box(912, 15487, 15100), "UK");
+  assert.equal(r.listing?.itemId, right.itemId);
+  assert.deepEqual(r.rejects, { "far-under-the-shops": 1 });
+  assert.match(sealedFilter("US", 20000, 30000), /price:\[133\.00\.\.\]/, "0.95 of the floor, for the exchange rate");
+  assert.match(sealedFilter("US", 30000, 10000), /price:\[142\.50\.\.\]/, "never under half of TCGplayer's price");
 });

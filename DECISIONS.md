@@ -6541,3 +6541,26 @@ Starter Deck 2. The matcher reads WHICH product a title names. Nothing asked whe
   European and Canadian shop again: beyond those two only 12 listings differ, seven of them English cards the first version had refused.
 - Undo: the two `isStray` lines, the `foreignBySentence` and `defaultPrint` lines (`lib/match.ts`), the `ownOptions` and `listingBySetName` calls
   (`lib/import.ts`). `tests/stray.test.ts`, `tests/match.test.ts`.
+
+## 2026-12-23: eBay is asked for English copies, and a cheap box has to be the box
+
+The eBay row stands first in every price table. The photos of 187 doubtful first rows were read by eye (single cards under 62% of TCGplayer's price, boxes
+under 72%, Europe's rows with no English word in the title). 44 of the 111 cheap cards were not the card: 43 Japanese or Chinese copies and a proxy, under
+titles that say neither. So were 23 of 53 in Europe, and 17 of 23 boxes and decks (8 Japanese, 7 decks without their box, a French one, an acrylic case).
+
+- **The language is in a field beside the title.** eBay's search takes it (`aspect_filter`, inside its card games category 2536), so the US, the UK, Australia and
+  Canada are asked for listings filed as English, at no extra call. One listing in twenty there leaves the field empty, and those were mostly
+  Japanese or could not be told. Matched products in 66 pairs asked both ways: US 16 and 16, UK 14 and 14, Australia 14 and 13.
+- **Europe leaves it empty half the time.** It is asked for everything first, and a second time for English only when a title that does not say English could
+  become the row (54 of 76 doubtful pairs). A listing counts when the field or the title says English. All 48 titles there with a bare "EN" or "ENG" were
+  English cards. eBay has no value for "not stated": `{Not Specified}` is ignored and returns everything.
+- **Europe is asked for its own sellers** (`itemLocationRegion:EUROPEAN_UNION`). It was asked for the world and the rest thrown away: a page of a hundred was
+  full of Japan before it reached Germany (13,234 listings a pass).
+- **A sealed row asks at least 70% of the lower of TCGplayer's price and the cheapest shop** (`SEALED_FLOOR`; it was half of TCGplayer's). Of 1,284 stored rows
+  thirteen asked less, and none was the product. No such floor for cards: real English copies sit in the same low band, played ones above all.
+- **Refused by their words:** "(read description)" (it led the UK on Koby EB04-044 at £384), a box "Open Live", "UNSEALED" or "Dinged", a deck "Deck Only" or
+  "DECK BLOCK ONLY", "ProxyFoil", "miscut", and the language written another way: Jap., giapponese, japonés, chinesisch, "OP-10-J", "(JP)", a flag.
+- **What the new search picks for the same doubtful products:** 178 of 215 have a row (28 of the 37 without one are in Europe). 138 photos read: 125 English, 13
+  Japanese that their own seller files as English, none of them in Europe (48 rows, all English). Nothing in the listing tells those 13 apart, so they stay.
+- Undo: the `aspects` line in `ask` (`lib/ebay-import.ts`), `SEALED_FLOOR`, the `EBAY_READ_ON` and `EBAY_NOT_AS_SOLD` lines (`lib/ebay-match.ts`).
+  `tests/ebay-match.test.ts`, `tests/ebay-client.test.ts`, `tests/match.test.ts`.

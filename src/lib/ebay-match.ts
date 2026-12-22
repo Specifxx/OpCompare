@@ -10,7 +10,8 @@
 import { ebayAffiliateUrl, onePieceEbayQuery } from "./affiliate";
 import { currencyOf, isoCountry, type Country } from "./country";
 import { convertUsdCents, toUsdCents } from "./fx";
-import { cardNumbersIn, matchCardTitle, matchSealedTitle, plausibleSealedPrice, plausibleSinglePrice, titleNamesSet, type CardIndex, type SealedRef } from "./match";
+import { cardNumbersIn, matchCardTitle, matchSealedTitle, plausibleSealedPrice, plausibleSinglePrice, saysEnglish, titleNamesSet, type CardIndex, type SealedRef } from "./match";
+import { strayListing } from "./stray";
 
 /** The Browse item_summary fields we read. */
 export interface EbayItem {
@@ -71,10 +72,11 @@ export const EU_COUNTRIES: ReadonlySet<string> = new Set(["AT", "BE", "BG", "HR"
 /**
  * Local sellers only (visitor feedback on WargameCompare, 2026-10-31: overseas sellers' postage made eBay rows "a lot of
  * wasted clicks"): the search asks for items located in the market's own country, and for the EU (eBay Spain stands for
- * it) screenItems keeps any EU seller.
+ * it) in the EU. Until 2026-12-23 the EU was asked for everywhere and screenItems threw the rest away: a page of a hundred
+ * was full of Japan before it reached Germany. screenItems still checks each item's country.
  */
 export function locationFilter(market: Country): string[] {
-  return market === "EU" ? [] : [`itemLocationCountry:${isoCountry(market)}`];
+  return [market === "EU" ? "itemLocationRegion:EUROPEAN_UNION" : `itemLocationCountry:${isoCountry(market)}`];
 }
 export function isLocalSeller(market: Country, country: string): boolean {
   return market === "EU" ? EU_COUNTRIES.has(country) : country === isoCountry(market);
@@ -88,14 +90,60 @@ export function cardFilter(market: Country, marketUsd: number | null): string {
   return parts.join(",");
 }
 
-export function sealedFilter(market: Country, marketUsd: number | null): string {
+/** The least a sealed eBay row may ask, as a share of the lower of TCGplayer's market price and the market's cheapest shop. */
+export const SEALED_FLOOR = 0.7;
+
+/**
+ * That floor in US cents, or null when neither price is known. Of the 1,284 sealed rows stored on 22 December 2026, thirteen asked less
+ * and none of them read as the product: decks without their box ("BRICK SEALED", "NO PACK"), the same "OP09 ... (Check Description)"
+ * three times, and boxes at half the price of every shop whose titles name no language (OP-18 at £72.99 where four shops ask £119 to
+ * £120: the photo shows the Japanese box). plausibleSealedPrice's half of TCGplayer's price stays the least of all.
+ */
+export function sealedFloorUsd(marketUsd: number | null | undefined, shopUsd: number | null | undefined): number | null {
+  const known = [marketUsd, shopUsd].filter((c): c is number => c != null && c > 0);
+  return known.length ? Math.round(SEALED_FLOOR * Math.min(...known)) : null;
+}
+
+/** eBay sorts by price, so the floor asked of it is also what keeps fifty cheap wrong listings from filling the page before the right one. */
+export function sealedFilter(market: Country, marketUsd: number | null, shopUsd: number | null = null): string {
   const parts = ["buyingOptions:{FIXED_PRICE}", "conditions:{NEW}", `deliveryCountry:${isoCountry(market)}`, ...locationFilter(market)];
-  if (marketUsd != null) parts.push(priceFilter(Math.round(FX_SLACK * 0.5 * marketUsd), currencyOf(market)));
+  const floor = Math.max(marketUsd == null ? 0 : 0.5 * marketUsd, sealedFloorUsd(marketUsd, shopUsd) ?? 0);
+  if (floor > 0) parts.push(priceFilter(Math.round(FX_SLACK * floor), currencyOf(market)));
   return parts.join(",");
 }
 
 export const CARD_LIMIT = 100;
 export const SEALED_LIMIT = 50;
+
+/** eBay's "Collectible Card Games": single cards, boxes, packs and decks all sit under it, on every eBay site we ask. */
+export const CARD_GAMES_CATEGORY = "2536";
+
+/**
+ * Only the listings whose seller chose English in eBay's own language field, which stands beside the title and is often the one
+ * place a Japanese card says so. On 22 December 2026, 111 first rows of a single card asked under 62% of TCGplayer's price, and 43 of
+ * their photos showed a Japanese or Chinese card, under titles such as "Usopp EB02-022 Alternate Art One Piece TCG" (Australia, A$14).
+ * Asking for English kept as many matched products in the US and the UK and all but one in Australia (66 pairs asked both ways). A
+ * seller who files a Japanese card as English still gets through: 13 of the 138 first rows whose photos were read afterwards.
+ */
+export function englishAspect(market: Country): string {
+  return `categoryId:${CARD_GAMES_CATEGORY},${market === "EU" ? "Idioma:{Inglés}" : "Language:{English}"}`;
+}
+
+/**
+ * Europe's sellers leave that field empty about half the time (US, UK and Australia: one in twenty), so Europe is asked for everything
+ * first, and for the English listings (`stated`) only when that can change the row (languageInDoubt). What counts there is a listing
+ * whose seller chose English, or whose title says it.
+ */
+export function englishListings(all: EbayItem[], stated: EbayItem[]): EbayItem[] {
+  const ids = new Set(stated.map((i) => i.itemId));
+  return [...stated, ...all.filter((i) => saysEnglish(i.title ?? "") && !ids.has(i.itemId))];
+}
+
+/** Does something pass every other rule without its title saying English? Then the language field has to be asked. */
+export function languageInDoubt(all: EbayItem[], target: ChooseTarget, market: Country): boolean {
+  const silent = all.filter((i) => !saysEnglish(i.title ?? ""));
+  return screenItems(silent, target, market).survivors.length > 0 || screenGraded(silent, target, market).length > 0;
+}
 
 // ── Filters ──────────────────────────────────────────────────────────────────
 // Every word filter below is eBay-only (lib/match.ts stays the stores' matcher),
@@ -125,7 +173,24 @@ export const EBAY_FOREIGN_OR_FAKE =
  * Version") and damaged, signed or misprinted copies.
  */
 export const EBAY_NOT_RAW =
-  /\b(?:psa|bgs|cgc|sgc|ars|tag)\s?\d|\bace\s?(?:10|9(?:\.5)?)\b|\b(?:lots?|qty|u\s?pick|you pick|choose|damaged|creased?|dmg|heavily played|signed|autograph(?:ed)?|misprint|error)\b|\bx\s?\d{2,}\b|\b\d+\s*(?:copies|pcs)\b/i;
+  /\b(?:psa|bgs|cgc|sgc|ars|tag)\s?\d|\bace\s?(?:10|9(?:\.5)?)\b|\b(?:lots?|qty|u\s?pick|you pick|choose|damaged|creased?|dmg|heavily played|signed|autograph(?:ed)?|misprint|miscut|error)\b|\bx\s?\d{2,}\b|\b\d+\s*(?:copies|pcs)\b/i;
+
+/**
+ * "(read description)", "*READ*", "(Check Description)", "(see desc)": the seller has something to say that the title leaves out, and
+ * it is never good news. Koby EB04-044 Manga led the UK that way at £384 (2026-12-23). "See photos" is how sellers show a clean card.
+ */
+export const EBAY_READ_ON = /\b(?:read|see|check|note)\s+(?:the\s+)?(?:full\s+|item\s+)?desc\w*|\b(?:please|pls|plz|must)\s+read\b|[*([]\s*read\s*[*)\]]/i;
+
+/**
+ * A sealed product that is opened, marked, without its box, or only made for it, in eBay sellers' own words; what shops write is in
+ * lib/stray.ts, asked beside it. Each of these stood in a price table on 22 December 2026: "Open Live One Piece TCG Legacy of the
+ * Master OP-12 Booster Box", "✅UNSEALED✅One Piece TCG OP-07 500 Years In The Future Booster Box" (the UK's first row), "Sealed & Dinged
+ * Pillars of Strength Booster Box", "ST-24 Green Jewelry Bonney Sealed Deck Only" (US$19.95; the two shops with the whole deck ask $38
+ * and $42), "Egghead Starter Deck [ST29] DECK BLOCK ONLYx 2", "Estuche de acrílico adecuado para One Piece Learn Together Deck Set".
+ * "Unopened" and "never opened" are praise.
+ */
+export const EBAY_NOT_AS_SOLD =
+  /(?<!\b(?:never|not|un|to|be|been)[\s-]+)\bopen(?:ed)?\b(?!\s+(?:to|for)\b)|\bunsealed\b|\bnot\s+(?:factory\s+)?sealed\b|\bding(?:s|ed)?\b|\b(?:crushed|ripped|punctured?|scuff(?:s|ed)?)\b|\bdecks?\s+(?:blocks?\s+)?only|\b(?:no|without)\s+(?:the\s+)?(?:outer\s+)?(?:box|packs?|promos?)\b|\bacr[ií]li[ck]\w*|\bacryl\w*|\bestuche\b/i;
 
 /** Sealed words a single's title must not carry (unless its own printing or set says them). */
 export const SINGLE_SEALED_WORDS = /\b(booster|sealed|display|case|pack|box)\b/i;
@@ -251,7 +316,8 @@ export function pruneCheapOutliers(list: EbayListing[]): EbayListing[] {
 
 export type ChooseTarget =
   | { kind: "single"; id: number; name?: string; variant: string | null; setName: string | null; marketUsd: number | null; refUsd?: number | null; idx: CardIndex }
-  | { kind: "sealed"; id: number; name?: string; marketUsd: number | null; refUsd?: number | null; refs: SealedRef[] };
+  // `shopUsd`: the cheapest shop with it in stock in the market asked, in US cents (sealedFloorUsd).
+  | { kind: "sealed"; id: number; name?: string; marketUsd: number | null; refUsd?: number | null; shopUsd?: number | null; refs: SealedRef[] };
 
 export interface ChooseResult {
   listing: EbayListing | null;
@@ -317,6 +383,7 @@ export function identityReject(title: string, target: ChooseTarget, opts: { grad
   if (strayWords(title, EBAY_JUNK, own).length) return "junk";
   if (strayWords(title, EBAY_FOREIGN_OR_FAKE, own).length) return "foreign-or-fake";
   if (strayWords(title, EBAY_NOT_RAW, own).length) return "not-raw";
+  if (EBAY_READ_ON.test(title)) return "read-on";
   if (target.kind === "single") {
     if (strayWords(title, SINGLE_SEALED_WORDS, own).length) return "sealed-word";
     if (NUMBER_RANGE_OP.test(title)) return "number-range";
@@ -337,8 +404,10 @@ export function identityReject(title: string, target: ChooseTarget, opts: { grad
   if (!("id" in m)) return `match:${m.miss}`;
   if (m.id !== target.id) return "other-product";
   if (/\bbooster\s+(?:box\s+)?case\b/i.test(target.name ?? "") && wrongCaseQuantity(title)) return "case-quantity";
+  if (EBAY_NOT_AS_SOLD.test(title) || strayListing(title, [], target.name ?? "", NO_CARDS)) return "not-as-sold";
   return null;
 }
+const NO_CARDS: ReadonlySet<string> = new Set();
 
 /**
  * The title a careful seller would write for this printing — name, number,
@@ -369,6 +438,7 @@ export function screenItems(items: EbayItem[], target: ChooseTarget, market: Cou
   // cheapest store price (lib/ebay-import.ts). Neither → nothing is trusted.
   const ref = target.marketUsd ?? target.refUsd ?? null;
   const plausible = (usd: number) => (target.kind === "single" ? plausibleSinglePrice(usd, ref) : plausibleSealedPrice(usd, ref));
+  const floor = target.kind === "sealed" ? sealedFloorUsd(target.marketUsd, target.shopUsd) : null;
   let survivors: EbayListing[] = [];
   for (const it of items) {
     const title = it.title ?? "";
@@ -419,6 +489,10 @@ export function screenItems(items: EbayItem[], target: ChooseTarget, market: Cou
     const usd = toUsdCents(l.priceCents, l.currency);
     if (!plausible(usd)) {
       no("implausible-price");
+      continue;
+    }
+    if (floor != null && usd < floor) {
+      no("far-under-the-shops");
       continue;
     }
     // Postage: a cheap item with dear postage is a bait price, and the board and
