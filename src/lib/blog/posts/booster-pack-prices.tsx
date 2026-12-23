@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
-import { money } from "../../format";
+import { fixedShortDate, money } from "../../format";
 import { headline } from "../../price";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear } from "../util";
@@ -61,14 +61,11 @@ export const boosterPackPrices: Post = {
     return {
       heroCards,
       summary: [
-        cheapest ? (
+        cheapest && dearest ? (
           <>
-            <strong>Cheapest One Piece booster pack:</strong> <Link href={`/sealed/${cheapest.s.slug}`}>{cheapest.set!.name}</Link> at {money(cheapest.s.marketUsd, "US")}.
-          </>
-        ) : null,
-        dearest ? (
-          <>
-            <strong>Most expensive pack:</strong> <Link href={`/sealed/${dearest.s.slug}`}>{dearest.set!.name}</Link> at {money(dearest.s.marketUsd, "US")}.
+            On {fixedShortDate(cat.pricesAt)} the cheapest One Piece booster pack is{" "}
+            <Link href={`/sealed/${cheapest.s.slug}`}>{cheapest.set!.name}</Link> at {money(cheapest.s.marketUsd, "US")} and the dearest is{" "}
+            <Link href={`/sealed/${dearest.s.slug}`}>{dearest.set!.name}</Link> at {money(dearest.s.marketUsd, "US")}, by TCGplayer&apos;s market price.
           </>
         ) : null,
         withBox ? (

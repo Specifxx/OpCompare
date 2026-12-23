@@ -101,7 +101,7 @@ test("every price printed is one the catalogue holds (or Bandai's MSRP); an unli
   assert.match(html, /US\$12\.99 \(eBay only\)/, "an eBay-only low is labelled, never counted as a store");
   assert.match(html, /No store we track has listed the EB05 sleeved booster pack in any market yet\./);
   assert.match(html, /None of the \d+ stores we track in the United Kingdom has listed an EB05 product yet\./);
-  assert.match(html, /Cheapest EB05 booster box pre-order in the United States today: US\$299\.99/);
+  assert.match(html, /On \d+ \w+ \d{4} the cheapest EB05 booster box pre-order in the United States is US\$299\.99; 3 tracked sellers have it listed\./);
 });
 
 test("it links the live board, the set, the release dates, sealed and the OP18 board", () => {

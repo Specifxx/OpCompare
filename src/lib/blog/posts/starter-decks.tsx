@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
-import { money } from "../../format";
+import { fixedShortDate, money } from "../../format";
 import { headline } from "../../price";
 import type { Post } from "../types";
 import { monthYear } from "../util";
@@ -30,7 +30,7 @@ export const starterDecks: Post = {
       a: "The table on this page sorts every English starter deck by TCGplayer's market price, cheapest first, from today's data; the first row is the cheapest.",
     },
   ],
-  build: ({ sealed, country }) => {
+  build: ({ cat, sealed, country }) => {
     const c = COUNTRIES[country];
     const decks = sealed.filter((s) => s.kind === "Starter Deck" && s.marketUsd != null);
     const play = decks.filter((s) => !isCollector(s.name)).sort((a, b) => a.marketUsd! - b.marketUsd!);
@@ -44,13 +44,16 @@ export const starterDecks: Post = {
       ];
     };
     const cheapest = play[0];
+    const dearest = play[play.length - 1];
     const inStock = play.filter((s) => s.low[country] != null).length;
     return {
       heroCards: [],
       summary: [
         cheapest ? (
           <>
-            <strong>Cheapest One Piece starter deck:</strong> <Link href={`/sealed/${cheapest.slug}`}>{cheapest.name}</Link> at {money(cheapest.marketUsd, "US")}.
+            On {fixedShortDate(cat.pricesAt)} the cheapest One Piece starter deck is <Link href={`/sealed/${cheapest.slug}`}>{cheapest.name}</Link> at{" "}
+            {money(cheapest.marketUsd, "US")} and the dearest is <Link href={`/sealed/${dearest.slug}`}>{dearest.name}</Link> at {money(dearest.marketUsd, "US")}, by
+            TCGplayer&apos;s market price.
           </>
         ) : null,
         <>

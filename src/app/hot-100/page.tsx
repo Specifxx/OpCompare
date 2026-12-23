@@ -6,7 +6,8 @@ import { RisePrice } from "@/components/MoversBuy";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { ShareButton } from "@/components/ShareButton";
 import { Breadcrumbs, Delta } from "@/components/ui";
-import { getCatalog, type CardLite } from "@/lib/data";
+import { getCatalog, getIndexSeries, type CardLite } from "@/lib/data";
+import { fixedShortDate } from "@/lib/format";
 import { hotCards, hotName } from "@/lib/hot100";
 import { cardImage } from "@/lib/images";
 import { pageOgOwnImage } from "@/lib/og/meta";
@@ -61,7 +62,8 @@ function Rows({ cards, from, setCode }: { cards: CardLite[]; from: number; setCo
 }
 
 export default async function Hot100Page() {
-  const cat = await getCatalog();
+  const [cat, series] = await Promise.all([getCatalog(), getIndexSeries().catch(() => [])]);
+  const day = series.at(-1)?.day;
   const rows = hotCards(cat.cards);
   const n = rows.length;
   const name = `One Piece ${n ? hotName(n) : "Hot 100"}`;
@@ -70,7 +72,7 @@ export default async function Hot100Page() {
     <div className="max-w-3xl">
       <Breadcrumbs trail={[{ name: n ? hotName(n) : "Hot 100" }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">{name}</h1>
-      <p className="mt-1 text-sm text-slate-300">The cards whose price rose most in the last seven days, worth US$3 or more.</p>
+      <p className="mt-1 text-sm text-slate-300">The cards whose price rose most in {day ? `the week to ${fixedShortDate(day)}` : "the last seven days"}, worth US$3 or more.</p>
       {n ? (
         <>
           <Rows cards={rows.slice(0, BEFORE_EMAIL)} from={0} setCode={setCode} />

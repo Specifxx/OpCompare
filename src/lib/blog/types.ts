@@ -23,7 +23,7 @@ export interface PostSection {
 }
 
 export interface PostBody {
-  /** "The short version" — 3–5 bullets. */
+  /** 3–5 short statements. The first stands under the title, so it answers the title's question; the rest are "The short version". */
   summary: ReactNode[];
   /** Opening paragraph(s), above the table of contents. */
   lede: ReactNode;

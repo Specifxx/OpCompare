@@ -14,7 +14,10 @@ import { hubIntro } from "@/lib/content/hub-intros";
 // explains the tool, named in the sentence that needs it (2026-09-26). Only
 // site-relative paths become links; anything else stays literal text, so an
 // intro can never send a reader off-site or smuggle in an affiliate URL.
-export function HubIntro({ path, className }: { path: string; className?: string }) {
+//
+// `lead` is the page's own answer (a price, its store and the day, lib/answer-lines.ts), the first thing read after the heading. It is
+// the one line the owner's review asked for: shown whole at every width, with all of the explanation under "How it works" (2026-12-23).
+export function HubIntro({ path, lead, className }: { path: string; lead?: ReactNode; className?: string }) {
   const paragraphs = hubIntro(path);
   if (!paragraphs.length) return null;
   const id = path.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "home";
@@ -22,7 +25,8 @@ export function HubIntro({ path, className }: { path: string; className?: string
   // page's own content on the first screen; the intro ran to two screens before the first product on /sealed and /movers).
   // CSS only (globals.css .hub-intro): the whole text is in the HTML at every width, the toggle is a checkbox, no script.
   return (
-    <div className="hub-intro">
+    <div className={lead ? "hub-intro hub-intro-led" : "hub-intro"}>
+      {lead ? <p className="mt-3 max-w-[65ch] text-[15px] leading-relaxed text-slate-300">{lead}</p> : null}
       <input type="checkbox" id={`hub-intro-${id}`} className="hub-intro-toggle sr-only" aria-label="Show the whole introduction" />
       <div className={`hub-intro-body ${className ?? "mt-3 max-w-[65ch] space-y-3 text-[15px] leading-relaxed text-slate-300"}`}>
         {paragraphs.map((p, i) => (

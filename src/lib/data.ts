@@ -14,7 +14,7 @@ import { SNAPSHOT_FRESH_MS, snapshotFile } from "./price-snapshot";
 import { CLUSTER_FILE, validCluster, type FamilyFeed } from "./family-network";
 import { decodeLastKnownRow, type LastKnown, type LastKnownFile } from "./last-known";
 import {
-  snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapOffersOf, snapPrices,
+  freshFromSnapshot, snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapOffersOf, snapPrices,
   snapSealedCatalog, snapSealedDetail, snapSiteStats, snapSoldOut, snapStoreCheck, snapStoreListings, snapStorePrices, snapStoreStats,
 } from "./price-snapshot-read";
 
@@ -659,6 +659,7 @@ export async function getEmailStatus(): Promise<EmailStatus> {
 // reviews (cached). Pure rules live in lib/home.ts.
 import { homeStatsFrom, popularKind, recentMoves, type HomeStats, type PopularKind, type RecentMove } from "./home";
 import { mostValuable, newestBoosterSet } from "./selectors";
+import { pickWantedCard, type WantedCard } from "./wanted-card";
 import type { DayFile } from "./history";
 
 /** Per-market hero stats: cards, stores (store:* + TCGplayer in the US, never eBay), freshness. */
@@ -703,6 +704,26 @@ export async function getPopular(n = 12): Promise<{ kind: PopularKind; cards: Ca
   const newest = newestBoosterSet(cat.sets);
   return { kind: "chase", cards: newest ? mostValuable(cat.cards, n, (x) => x.setId === newest.id) : mostValuable(cat.cards, n) };
 }
+
+/**
+ * The card a list of cards names in its first line: the first of `ids` whose lowest store price in the market can be trusted
+ * (lib/wanted-card.ts). `ids` are the most searched cards, 24 at most, so an entry reads one small offers file per id range.
+ */
+export const getWantedCard = unstable_cache(
+  async (market: Country, ids: number[]): Promise<WantedCard | null> => {
+    const want = ids.slice(0, 24);
+    const [cards, offers] = await Promise.all([snapCardsById(), snapOffersOf(want)]);
+    return pickWantedCard(
+      want.flatMap((id) => {
+        const c = cards.get(id);
+        return c ? [{ name: c.name, variant: c.variant, number: c.number, offers: freshFromSnapshot(offers.get(id) ?? []) }] : [];
+      }),
+      market,
+    );
+  },
+  ["wanted-card-v1"],
+  { tags: [PRICES_TAG], revalidate: TTL },
+);
 
 /** Cards whose price changed between the two newest daily history files (lib/home.ts recentMoves). */
 export async function getRecentlyUpdated(n = 24): Promise<{ card: CardLite; pct: number }[]> {
@@ -1321,13 +1342,13 @@ export const getSealedSoldOut = unstable_cache(
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 
-/** The /graded guide's rows for one market (lib/graded-guide.ts). At most 250 rows: tens of KB. */
+/** The /graded guide's rows for one market (lib/graded-guide.ts). About 430 rows in the US, 600 at most: near 100 KB. */
 export const getGradedGuide = unstable_cache(
   async (market: Country): Promise<GradedGuideRow[]> => {
     const [graded, cards] = await Promise.all([snapEbayGraded(), snapCardsById()]);
     return gradedGuideRows(graded, cards, market);
   },
-  ["graded-guide-v1"],
+  ["graded-guide-v2"],
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 

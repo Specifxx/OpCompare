@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Breadcrumbs, InShort, SectionHeader } from "@/components/ui";
 import { SET_KINDS } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/country";
+import { setLine } from "@/lib/answer-lines";
 import { getCatalog, type CardLite, type SetLite } from "@/lib/data";
 import { int, longDate, money, shortDate } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
@@ -74,7 +75,7 @@ function SetCard({
 export default async function SetsPage() {
   const country = getCountry();
   const c = COUNTRIES[country];
-  const cat = await getCatalog();
+  const [cat, line] = await Promise.all([getCatalog(), setLine("newest", country).catch(() => null)]);
   const bySet = new Map<number, CardLite[]>();
   for (const card of cat.cards)
     (bySet.get(card.setId) ?? bySet.set(card.setId, []).get(card.setId)!).push(
@@ -104,7 +105,7 @@ export default async function SetsPage() {
         <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
           One Piece sets — card lists &amp; prices
         </h1>
-        <HubIntro path="/sets" />
+        <HubIntro path="/sets" lead={line} />
         <div className="mt-6">
           <InShort>
             The One Piece Card Game has {boosters} released booster sets plus

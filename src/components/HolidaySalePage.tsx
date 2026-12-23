@@ -2,6 +2,7 @@ import { InlineSignupPrompt } from "@/components/InlineSignupPrompt";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
+import { homeLine, saleLine } from "@/lib/answer-lines";
 import { COUNTRY_LIST } from "@/lib/country";
 import { getSealedCatalog } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -55,12 +56,18 @@ export async function HolidaySalePage({ event }: { event: SaleEvent }) {
   // price" merged, one price per row (lib/sale-deals*.ts, components/SaleDeals.tsx).
   const rows = await saleDealRows(sealed, DEFAULT_COUNTRY, event, event).catch(() => []);
   const best = Math.max(0, ...rows.map((r) => Math.max(r.typical?.pct ?? 0, r.tcg?.pct ?? 0)));
+  // The most wanted of the page's own deals first, as on the other sale pages (AI answers, 2026-12-23).
+  const listed = new Set(rows.map((r) => r.slug));
+  const answer = await saleLine(sealed.filter((s) => listed.has(s.slug)))
+    .then((line) => line ?? homeLine(DEFAULT_COUNTRY))
+    .catch(() => null);
   return (
     <div className="flex max-w-4xl flex-col gap-6 py-6">
       <Breadcrumbs trail={[{ name: `${name} deals` }]} />
       <header className="flex flex-col gap-1">
         <h1 className="text-3xl font-black">One Piece {name} deals {y}</h1>
         <p className="text-slate-300">
+          {answer ? `${answer} ` : null}
           {rows.length ? `${rows.length} US deals today, up to ${best}% off` : "Sealed product under its usual price"}, checked every day through the sales.
           {now < bf ? " Many stores start their sales earlier." : ""}{" "}
           <a href="#how-we-calculate" className="text-brand-400 hover:underline">How we calculate</a>

@@ -9,6 +9,7 @@
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
 import { Breadcrumbs, Faq, JsonLd, SectionHeader, StatTile } from "@/components/ui";
+import { cardLine } from "@/lib/answer-lines";
 import { COUNTRIES, COUNTRY_LIST, type Country } from "@/lib/country";
 import { getCatalog, getHomeStats, getPopular, getSealedCatalog } from "@/lib/data";
 import { PRINTING_FACETS, RARITY_FACETS } from "@/lib/facets";
@@ -24,12 +25,13 @@ export const revalidate = 21600; // six hours, like the homepage
 export async function CompareLandingPage({ country }: { country: Country }) {
   const info = COUNTRIES[country];
   const path = COMPARE_PATH[country];
-  const [cat, stats, popular, deals, sealed] = await Promise.all([
+  const [cat, stats, popular, deals, sealed, answer] = await Promise.all([
     getCatalog(),
     getHomeStats(),
     getPopular(24),
     getTopDeals(country),
     getSealedCatalog().catch(() => []),
+    cardLine(country).catch(() => null),
   ]);
   const market = stats.statsByCountry[country];
   const singles = cat.cards.filter((c) => c.printing !== "don");
@@ -84,12 +86,11 @@ export async function CompareLandingPage({ country }: { country: Country }) {
       <h1 className="text-2xl font-extrabold text-white sm:text-4xl">
         {country === "US" ? "Compare One Piece card prices" : `Compare One Piece card prices in ${info.place}`}
       </h1>
+      {/* One price first (AI answers, 2026-12-23): a card people look for, its store and the day; the tiles below hold the counts. */}
       <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
-        {int(singles.length)} One Piece Card Game printings, each priced at the cheapest in-stock listing among {int(market.stores)} {info.adjective}{" "}
-        {market.stores === 1 ? "store" : "stores"}
-        {country === "US" ? " in six markets" : ""}, plus TCGplayer in the US. {int(priced.length)} printings are in stock in {info.place} right now
-        {sealedPriced > 0 ? `, and ${int(sealedPriced)} sealed products have a price here` : ""}. Prices are imported twice a day and ranked cheapest
-        first by delivered total.
+        {answer ? `${answer} ` : null}
+        {int(singles.length)} One Piece Card Game printings compared across {int(market.stores)} {info.adjective} {market.stores === 1 ? "store" : "stores"}
+        {country === "US" ? " and TCGplayer" : ""}, cheapest delivered total first. Prices are imported twice a day.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

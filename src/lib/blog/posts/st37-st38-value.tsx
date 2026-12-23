@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CardTable, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
 import type { CardLite, SealedLite } from "../../data";
-import { longDate, money } from "../../format";
+import { fixedShortDate, longDate, money } from "../../format";
 import type { Post } from "../types";
 import { byMarketDesc, plural } from "../util";
 import { CardLink, empty, setByCode, setCards, withArt } from "./set-reveal-shared";
@@ -81,7 +81,7 @@ export const st37St38Value: Post = {
       summary: [
         top1 ? (
           <>
-            <strong>Most valuable card in the two decks:</strong> <CardLink c={top1} /> ({top1.number}) at {money(top1.marketUsd, "US")} on TCGplayer.
+            On {fixedShortDate(cat.pricesAt)} the most valuable card in ST37 and ST38 is <CardLink c={top1} /> ({top1.number}), at {money(top1.marketUsd, "US")} on TCGplayer.
           </>
         ) : null,
         total ? (

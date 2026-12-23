@@ -4,10 +4,10 @@ import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
 import { Breadcrumbs } from "@/components/ui";
 import { cardEbayQuery, ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { COUNTRIES } from "@/lib/country";
-import { getGradedGuide } from "@/lib/data";
-import { moneyCode, usd } from "@/lib/format";
+import { getGradedGuide, getPopular } from "@/lib/data";
+import { int, moneyCode, usd } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
-import { GUIDE_GRADES } from "@/lib/graded-guide";
+import { GUIDE_GRADES, gradedAnswer } from "@/lib/graded-guide";
 import { pageOg } from "@/lib/og/meta";
 
 // /graded — the graded price guide (lib/graded-guide.ts; DECISIONS.md, "Graded
@@ -28,15 +28,17 @@ export const metadata: Metadata = {
 export default async function GradedGuidePage() {
   const country = getCountry();
   const c = COUNTRIES[country];
-  const rows = await getGradedGuide(country).catch(() => []);
+  const [rows, popular] = await Promise.all([getGradedGuide(country).catch(() => []), getPopular(24).catch(() => null)]);
+  // One card people look for, its PSA 10 price and the day, before how to read the table (AI answers, 2026-12-23).
+  const answer = gradedAnswer(rows, popular?.kind === "popular" ? popular.cards.map((x) => x.slug) : [], country);
   return (
     <div>
       <Breadcrumbs trail={[{ name: "Graded prices" }]} />
       <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">{TITLE}</h1>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-400">
-        The cheapest live eBay listing for each grade of every One Piece card with a graded copy for sale in {c.place}, beside
-        TCGplayer&apos;s market price for a raw copy. These are <strong className="text-slate-200">asking prices</strong>, not
-        sales, item price before postage, refreshed every couple of days. A grade column is empty when none was listed.
+        {answer ? <span className="text-slate-200">{answer} </span> : null}
+        {rows.length ? `All ${int(rows.length)} cards we found graded on eBay are in the table` : "The cheapest live eBay listing of each grade"}, beside
+        TCGplayer&apos;s price for a raw copy. These are <strong className="text-slate-200">asking prices</strong>, not sales, before postage.
       </p>
       <AffiliateDisclosure partner="ebay" />
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES, COUNTRY_LIST, type Country } from "../../country";
 import type { SealedLite } from "../../data";
-import { longDate, money } from "../../format";
+import { fixedShortDate, longDate, money } from "../../format";
 import { PREORDER_PAGES, kindRank, upcomingPreorderPages } from "../../preorders";
 import { STORES } from "../../stores";
 import type { Post } from "../types";
@@ -144,19 +144,18 @@ export const whereToBuyEb05: Post = {
     return {
       heroCards: cards.filter((x) => x.hasImage).sort(byMarketDesc).slice(0, 3),
       summary: [
-        <>
-          <strong>EB05 is out 30 October 2026</strong> in English, by Bandai&apos;s product page; the Japanese edition follows on 31 October 2026.
-        </>,
         box && box.low[country] != null ? (
           <>
-            <strong>
-              Cheapest EB05 booster box {word} in {c.place} today: {money(box.low[country], country)}
-            </strong>
+            On {fixedShortDate(cat.pricesAt)} the cheapest EB05 booster box {word} in {c.place} is {money(box.low[country], country)}
             {box.stores[country] ? `; ${plural(box.stores[country], "tracked seller")} ${box.stores[country] === 1 ? "has" : "have"} it listed.` : ", an eBay listing (no tracked store has one yet)."}
           </>
         ) : (
           <>No store we track in {c.place} has listed an EB05 booster box yet; the table below shows the markets that have.</>
         ),
+        <>
+          <strong>EB05 {released ? "came out on" : "is out"} 30 October 2026</strong> in English, by Bandai&apos;s product page; the Japanese edition {released ? "followed" : "follows"} on
+          31 October 2026.
+        </>,
         products.length ? (
           <>
             {marketsWith.length

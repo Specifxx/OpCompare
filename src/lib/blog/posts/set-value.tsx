@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CardTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
-import { longDate, money } from "../../format";
+import { fixedShortDate, longDate, money } from "../../format";
 import type { Post } from "../types";
 import { byMarketDesc, plural } from "../util";
 import { CardLink, PrintingTable, boxSentence, cardName, empty, setByCode, setCards } from "./set-reveal-shared";
@@ -15,7 +15,7 @@ import { CardLink, PrintingTable, boxSentence, cardName, empty, setByCode, setCa
 // are literal paths (this file is imported by lib/blog/index.ts).
 
 export interface SetValueSpec {
-  /** The catalogue's set code (TCGplayer's, e.g. "OP15-EB04"). */
+  /** The catalogue's set code (TCGplayer's, e.g. "OP15-EB04"); setByCode reads it with or without its hyphens. */
   code: string;
   /** The code readers search for ("OP15"). */
   short: string;
@@ -42,8 +42,8 @@ export const SET_VALUE_SPECS: SetValueSpec[] = [
   { code: "EB03", short: "EB03", slug: "eb03-most-valuable-cards", path: "/blog/eb03-most-valuable-cards", date: "2026-10-29", name: "Extra Booster: One Piece Heroines Edition", kind: "extra" },
   { code: "EB02", short: "EB02", slug: "eb02-most-valuable-cards", path: "/blog/eb02-most-valuable-cards", date: "2026-10-29", name: "Extra Booster: Anime 25th Collection", kind: "extra" },
   { code: "EB01", short: "EB01", slug: "eb01-most-valuable-cards", path: "/blog/eb01-most-valuable-cards", date: "2026-10-29", name: "Extra Booster: Memorial Collection", kind: "extra" },
-  { code: "PRB-02", short: "PRB02", slug: "prb02-most-valuable-cards", path: "/blog/prb02-most-valuable-cards", date: "2026-10-29", name: "Premium Booster: The Best Vol. 2", kind: "premium" },
-  { code: "PRB-01", short: "PRB01", slug: "prb01-most-valuable-cards", path: "/blog/prb01-most-valuable-cards", date: "2026-10-29", name: "Premium Booster: The Best", kind: "premium" },
+  { code: "PRB02", short: "PRB02", slug: "prb02-most-valuable-cards", path: "/blog/prb02-most-valuable-cards", date: "2026-10-29", name: "Premium Booster: The Best Vol. 2", kind: "premium" },
+  { code: "PRB01", short: "PRB01", slug: "prb01-most-valuable-cards", path: "/blog/prb01-most-valuable-cards", date: "2026-10-29", name: "Premium Booster: The Best", kind: "premium" },
 ];
 
 const KIND_WORD = { booster: "booster set", extra: "Extra Booster", premium: "Premium Booster" } as const;
@@ -105,7 +105,7 @@ export function setMostValuable(spec: SetValueSpec): Post {
         summary: [
           top1 ? (
             <>
-              <strong>Most valuable {short} card:</strong> <CardLink c={top1} /> ({top1.number}) at {money(top1.marketUsd, "US")} on TCGplayer.
+              On {fixedShortDate(cat.pricesAt)} the most valuable {short} card is <CardLink c={top1} /> ({top1.number}), at {money(top1.marketUsd, "US")} on TCGplayer.
             </>
           ) : null,
           total ? (

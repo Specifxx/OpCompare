@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES, type Country } from "../../country";
-import type { Catalog, SealedLite, SetLite } from "../../data";
-import { money } from "../../format";
+import type { SealedLite, SetLite } from "../../data";
+import { fixedShortDate, money } from "../../format";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear } from "../util";
+import { setByCode } from "./set-reveal-shared";
 
 // Two buyer-question guides (owner, 2026-12-17: "add a couple more guides and blog posts on all of our websites"), in
 // the shape that has earned search traffic across the network ("A vs B", "which is better value") rather than another
@@ -15,10 +16,6 @@ import { byMarketDesc, monthYear } from "../util";
 // the Double Pack Set's contents (two booster packs and a DON!! card pack) are from the store listings of DP-13.
 
 const RECENT = ["OP18", "OP17", "OP16"] as const;
-
-function setByCode(cat: Catalog, code: string): SetLite | undefined {
-  return cat.sets.find((s) => s.code === code);
-}
 
 function product(sealed: SealedLite[], set: SetLite | undefined, kind: string): SealedLite | undefined {
   return set ? sealed.find((s) => s.setId === set.id && s.kind === kind) : undefined;
@@ -115,7 +112,7 @@ export const opBoxCompare: Post = {
       summary: [
         cheapest ? (
           <>
-            <strong>Cheapest of the three on TCGplayer:</strong> {name(cheapest)} at {money(cheapest.box!.marketUsd, "US")}, or{" "}
+            On {fixedShortDate(cat.pricesAt)} the cheapest of the three on TCGplayer is {name(cheapest)} at {money(cheapest.box!.marketUsd, "US")}, or{" "}
             {money(perPack(cheapest.box!.marketUsd, cheapest.box!.packCount ?? 24), "US")} a pack.
           </>
         ) : null,
@@ -293,7 +290,8 @@ export const opDoublePack: Post = {
       summary: [
         bestLine ? (
           <>
-            <strong>Cheapest per pack in {c.place} today:</strong> the {bestLine.label.toLowerCase()}, at {money(bestLine.per, country)} a pack.
+            On {fixedShortDate(cat.pricesAt)} the cheapest way to buy OP18 packs in {c.place} is the {bestLine.label.toLowerCase()}, at{" "}
+            {money(bestLine.per, country)} a pack.
           </>
         ) : null,
         dpLine && bestLine && dpLine !== bestLine ? (

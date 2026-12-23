@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, CardTable, SimpleTable } from "@/components/blog/BlogBits";
 import { PRINTINGS } from "../../constants";
 import { COUNTRIES } from "../../country";
-import { longDate, money } from "../../format";
+import { fixedShortDate, longDate, money } from "../../format";
 import { headline } from "../../price";
 import type { Post } from "../types";
 import { byMarketDesc } from "../util";
@@ -46,8 +46,9 @@ export function setReview(code: string, slug: string, date: string): Post {
         summary: [
           valued[0] ? (
             <>
-              <strong>Top chase card:</strong> <Link href={`/card/${valued[0].slug}`}>{valued[0].name}{valued[0].variant ? ` (${valued[0].variant})` : ""}</Link> at{" "}
-              {money(valued[0].marketUsd, "US")}.
+              On {fixedShortDate(cat.pricesAt)} the top chase card in {code} is{" "}
+              <Link href={`/card/${valued[0].slug}`}>{valued[0].name}{valued[0].variant ? ` (${valued[0].variant})` : ""}</Link>, at {money(valued[0].marketUsd, "US")} on
+              TCGplayer.
             </>
           ) : null,
           total ? (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES, MARKETS } from "../../country";
-import { money, shortDate } from "../../format";
+import { fixedShortDate, money, shortDate } from "../../format";
 import { headline } from "../../price";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear } from "../util";
@@ -78,8 +78,8 @@ const boxPost = ({ code: CODE, name, slug, date, chase: chasePost, preorders }: 
       summary: [
         box?.marketUsd ? (
           <>
-            <strong>{CODE} booster box market price:</strong> {money(box.marketUsd, "US")} on TCGplayer
-            {perPack ? <> — about {money(perPack, "US")} a pack</> : null}.
+            On {fixedShortDate(cat.pricesAt)} the {CODE} booster box costs {money(box.marketUsd, "US")} at TCGplayer&apos;s market price
+            {perPack ? <>, about {money(perPack, "US")} a pack</> : null}.
           </>
         ) : null,
         boxH?.kind === "listing" ? (

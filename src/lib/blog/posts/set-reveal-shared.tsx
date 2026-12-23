@@ -4,7 +4,7 @@ import { CardTable, SimpleTable } from "@/components/blog/BlogBits";
 import { PRINTINGS } from "../../constants";
 import { COUNTRIES, type Country } from "../../country";
 import type { CardLite, Catalog, SealedLite, SetLite } from "../../data";
-import { money } from "../../format";
+import { longDate, money } from "../../format";
 import { preorderRouteOf } from "../../preorders";
 import { byMarketDesc, plural } from "../util";
 
@@ -19,7 +19,10 @@ export const READ_ON = "24 October 2026";
 export const BANDAI_OP18 = "https://en.onepiece-cardgame.com/products/op18.html";
 export const BANDAI_EB05 = "https://en.onepiece-cardgame.com/products/eb05.html";
 
-export const setByCode = (cat: Catalog, code: string): SetLite | undefined => cat.sets.find((s) => s.code === code);
+/** A set code without its hyphens: TCGplayer has written the same set "PRB-02" and "PRB02". */
+const codeKey = (code: string) => code.replace(/[^a-z0-9]/gi, "").toUpperCase();
+/** The set with a code, however TCGplayer hyphenates it: both Premium Booster posts stood empty from the day it dropped the hyphen (found 2026-12-23). */
+export const setByCode = (cat: Catalog, code: string): SetLite | undefined => cat.sets.find((s) => codeKey(s.code) === codeKey(code));
 export const today = () => new Date().toISOString().slice(0, 10);
 export const isReleased = (s: SetLite | undefined) => Boolean(s?.releasedOn && s.releasedOn <= today());
 
@@ -129,6 +132,19 @@ export function priceBit(c: CardLite, country: Country): string {
   if (c.marketUsd != null) parts.push(`${money(c.marketUsd, "US")} on TCGplayer`);
   if (c.low[country] != null) parts.push(`${money(c.low[country], country)} cheapest in ${COUNTRIES[country].place}`);
   return parts.length ? parts.join(", ") : "not priced yet";
+}
+
+/** A card-list post's first statement: how many printings TCGplayer lists, and the day the set comes out. */
+export function listedSoFar(code: string, set: SetLite, cards: CardLite[]): ReactNode {
+  const standard = cards.filter((c) => c.printing === "standard").length;
+  const out = isReleased(set);
+  return (
+    <>
+      <strong>{cards.length ? plural(cards.length, `${code} printing`) : `No ${code} card`}</strong> {cards.length > 1 ? "are" : "is"} listed on TCGplayer{" "}
+      {cards.length ? `${out ? "" : "so far "}(${plural(standard, "standard card")})` : "yet"}
+      {set.releasedOn ? `; the set ${out ? "came" : "comes"} out on ${longDate(set.releasedOn)}` : ""}.
+    </>
+  );
 }
 
 export const empty = (code: string) => ({ heroCards: [], summary: [], lede: <p>{code} is not in our catalogue yet.</p>, sections: [] });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, CardTable, SimpleTable } from "@/components/blog/BlogBits";
 import { COLOR_KEYS } from "../../constants";
 import { COUNTRIES } from "../../country";
-import { money } from "../../format";
+import { fixedShortDate, money } from "../../format";
 import type { CardLite } from "../../data";
 import type { Post } from "../types";
 import { medianOf, plural } from "../util";
@@ -67,13 +67,17 @@ export const budgetAltArts: Post = {
       summary: [
         parallelTier ? (
           <>
-            <strong>{plural(parallelTier.n, "Parallel")}</strong> are in stock in {c.place}; the typical one costs {money(parallelTier.median, country)}.
+            On {fixedShortDate(cat.pricesAt)}, {plural(parallelTier.n, "Parallel")} are in stock in {c.place}; the typical one costs {money(parallelTier.median, country)}.
+          </>
+        ) : (
+          <>No Parallel is in stock at a store we track in {c.place} today.</>
+        ),
+        parallelTier ? (
+          <>
+            <strong>{under(300)}</strong> Parallels cost under {c.symbol}3 and <strong>{under(1000)}</strong> under {c.symbol}10: alternate art is not only for
+            chase cards.
           </>
         ) : null,
-        <>
-          <strong>{under(300)}</strong> Parallels cost under {c.symbol}3 and <strong>{under(1000)}</strong> under {c.symbol}10: alternate art is not only for
-          chase cards.
-        </>,
         medianExtra != null ? <>The typical Parallel costs {money(medianExtra, country)} more than the cheapest standard print of the same card.</> : null,
         <>SP, Treasure Rare and Manga prints are a different league: those are collector chases, not deck upgrades.</>,
         <>Prices are each card&apos;s cheapest in-stock listing in {c.place}, refreshed twice a day.</>,

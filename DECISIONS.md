@@ -6565,6 +6565,27 @@ titles that say neither. So were 23 of 53 in Europe, and 17 of 23 boxes and deck
 - Undo: the `aspects` line in `ask` (`lib/ebay-import.ts`), `SEALED_FLOOR`, the `EBAY_READ_ON` and `EBAY_NOT_AS_SOLD` lines (`lib/ebay-match.ts`).
   `tests/ebay-match.test.ts`, `tests/ebay-client.test.ts`, `tests/match.test.ts`.
 
+## 2026-12-23: The lists open with a price
+
+A free ChatGPT answer is written from a page's title and about the first 200 characters from its h1 on (22 Dec). Product and card pages have answered there since
+then. The lists its index reads most (market index, graded prices, price guide, compare pages, pre-orders, sets) still said what they are instead.
+
+- **Lists of cards** (`/price-guide`, `/browse`, `/cards/all`, `/singles`, the compare pages) name one of the 24 cards visitors search for most, its lowest price,
+  the store, the number of stores and the day, then what half of the cards in stock cost (`cardLine`, `lib/wanted-card.ts`). Passed over: a price no second
+  store comes within a fifth of, and a card eBay sells for less than every store. TCGplayer counts as a store here, as on the card page.
+- **`/sets` and `/preorders`** name the newest or the next set, its day and its box (`setLine`). `/release-dates` starts with the next set. `/leaders` says what half
+  of the Leaders cost, `/cards` the median price of each printing, `/market` where the index stands and what one of each of its cards costs, `/hot-100` its week.
+- **`/graded` had dropped its cheapest cards.** The list stopped at 250 while 434 cards had a slab for sale in the US, and it said "every card". The cap is 600
+  (`GRADED_GUIDE_MAX`); a list that reaches it says nothing about "half". The line names a searched card's PSA 10, never one asked under the ungraded price or
+  at over ten times it.
+- **The home and sale pages** no longer name a box as the cheapest when TCGplayer has it for less (`worthNaming`).
+- **Every post** says its first statement under its title, above the byline and the photos; "The short version" keeps the rest. Statements about today's prices
+  carry the day.
+- **Two posts were empty.** The most valuable cards of both Premium Boosters asked the catalogue for "PRB-02" and "PRB-01"; TCGplayer now writes PRB02 and PRB01.
+  `setByCode` reads a code with or without its hyphens.
+- **Phones:** an intro with an answer shows that answer whole and folds its explanation under "How it works" (`HubIntro` `lead`), where two cut lines stood.
+- Undo: take `cardLine`, `setLine` or `lead` off a page; `GRADED_GUIDE_MAX`; the `summary[0]` paragraph in `ArticleView`. `tests/lists-open-with-a-price.test.ts`.
+
 ## 2026-12-23: Boxing Day sales take over from Christmas Eve
 
 The owner, 23 Dec: "We need to start re theming the site for boxing day", "I don't think any of the Christmas theme is going to

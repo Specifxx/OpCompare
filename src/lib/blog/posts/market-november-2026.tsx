@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Callout, CardLink, CardTable, SimpleTable } from "@/components/blog/BlogBits";
-import { money, pct } from "../../format";
+import { fixedShortDate, money, pct } from "../../format";
 import type { CardLite, SetLite } from "../../data";
 import type { Post } from "../types";
 import { byMarketDesc, packPullable } from "../util";
@@ -75,8 +75,9 @@ export const marketNovember2026: Post = {
       summary: [
         indexChange != null && latest && monthAgo ? (
           <>
-            The <Link href="/market">OP Compare Index</Link> moved <strong>{pct(indexChange)}</strong> between {monthAgo.day} and {latest.day}
-            {latest.cardCount ? <> across {latest.cardCount.toLocaleString("en-US")} priced cards</> : null}.
+            The <Link href="/market">OP Compare Index</Link> moved <strong>{pct(indexChange)}</strong> between {fixedShortDate(monthAgo.day)} and{" "}
+            {fixedShortDate(latest.day)}
+            {latest.cardCount ? <>, across {latest.cardCount.toLocaleString("en-US")} priced cards</> : null}.
           </>
         ) : null,
         <>
