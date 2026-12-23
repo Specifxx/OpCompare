@@ -3,7 +3,7 @@
 // page's title and about its first 200 characters. Store rows only: eBay, TCGplayer and Amazon are never the store. The box is
 // the most wanted one, never the lowest number on the site.
 import { COUNTRIES, type Country } from "./country";
-import { getCatalog, getPopular, getSealedCatalog, getSealedDetail, getWantedCard, type CardLite, type OfferRow, type SealedLite, type SetLite } from "./data";
+import { getCatalog, getPopular, getSealedCatalog, getSealedDetail, getSiteStats, getWantedCard, type CardLite, type OfferRow, type SealedLite, type SetLite } from "./data";
 import { endStop, fixedShortDate, longDate, money } from "./format";
 import { rankSealed } from "./home-demand";
 import { AUTO_PREORDER_KINDS } from "./preorders";
@@ -162,6 +162,59 @@ export async function setLine(which: "newest" | "next", country: Country): Promi
   if (!set) return null;
   const box = sealed.find((s) => s.setId === set.id && s.kind === "Booster Box");
   return setAnswer(which, set, (box ? await getSealedDetail(box.slug) : null)?.offers ?? [], country);
+}
+
+/** The one product a set is bought as. */
+const MAIN_PRODUCT: Record<string, string | undefined> = { booster: "Booster Box", extra: "Booster Box", premium: "Booster Box", starter: "Starter Deck" };
+
+/**
+ * A set's own page: the two prices people ask a set for. "As of 22 Dec 2026, its most valuable card is Sabo (Red Super Alternate Art)
+ * OP13-120, US$4,800 at TCGplayer's market price. Its booster box is US$389.75 at Common Lands, the lowest of 10 US stores." A starter set
+ * says its deck first, because its cards are worth cents. A set that is not out has no card price yet, and its box is called a pre-order.
+ *
+ * `product` is the rows of its box or deck. Where TCGplayer asks less than every store its price is said first; a store's price that no
+ * second store backs up is not said at all, and then TCGplayer's is only when it is the lowest.
+ */
+export function setPageAnswer(
+  set: Pick<SetLite, "name" | "kind" | "releasedOn">,
+  card: Pick<CardLite, "name" | "variant" | "number" | "marketUsd"> | undefined,
+  product: OfferRow[],
+  country: Country,
+  readAt: string | null | undefined,
+  today: string,
+): string | null {
+  const upcoming = !!set.releasedOn && set.releasedOn > today;
+  const lowest = cheapestStoreOffer(product, country);
+  const tcg = tcgplayerRow(product, country);
+  const sellers: { row: OfferRow; at: string }[] = [];
+  if (tcg && !(lowest && lowest.priceCents <= tcg.priceCents)) sellers.push({ row: tcg, at: "on TCGplayer" });
+  const best = backedOffer(product, country);
+  if (best) sellers.push({ row: best, at: `at ${sourceLabel(best.source, country)}, the lowest of ${storesOpen(product, country)} ${inStores(country)}` });
+
+  const said: { text: string; day: string }[] = [];
+  if (!upcoming && card?.marketUsd && readAt) {
+    const name = `${card.name}${card.variant ? ` (${card.variant})` : ""}${card.number ? ` ${card.number}` : ""}`;
+    said.push({ text: `most valuable card is ${name}, ${money(card.marketUsd, "US")} at TCGplayer's market price`, day: readAt });
+  }
+  if (sellers.length) {
+    const noun = set.kind !== "starter" ? "booster box" : /\bdeck set\b/i.test(set.name) ? "deck set" : "deck";
+    const prices = sellers.map(({ row, at }, i) => `${money(row.priceCents, country)}${upcoming && i === 0 ? " to pre-order" : ""} ${at}`);
+    const box = { text: `${noun} is ${prices.join(" and ")}`, day: sellers.map(({ row }) => row.updatedAt).sort()[0] };
+    if (set.kind === "starter") said.unshift(box);
+    else said.push(box);
+  }
+  if (!said.length) return null;
+  const day = fixedShortDate(said.map((x) => x.day).sort()[0]);
+  return `As of ${day}, its ${said.map((x) => x.text).join(". Its ")}.`;
+}
+
+/** setPageAnswer for a set in the catalogue; `card` is the page's own most valuable card. */
+export async function setPageLine(set: SetLite, card: CardLite | undefined, country: Country): Promise<string | null> {
+  const [sealed, stats] = await Promise.all([getSealedCatalog(), getSiteStats()]);
+  // Romance Dawn has a box of each of its two printings: the line names neither.
+  const boxes = sealed.filter((s) => s.setId === set.id && s.kind === MAIN_PRODUCT[set.kind]);
+  const offers = boxes.length === 1 ? ((await getSealedDetail(boxes[0].slug))?.offers ?? []) : [];
+  return setPageAnswer(set, card, offers, country, stats.lastImportAt, new Date().toISOString().slice(0, 10));
 }
 
 /**

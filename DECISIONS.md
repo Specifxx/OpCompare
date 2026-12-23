@@ -6601,3 +6601,20 @@ convert to any money as none will be buying at this time", "We want to leverage 
 - Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
 - Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
   26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
+
+## 2026-12-23: A set's page opens with its most valuable card and its box
+
+The set pages were the last kind of page ChatGPT opens here without a price in its first 200 characters (4 of 4 on the live check of
+23 December). They began with the release day, the number of printings and how prices are counted.
+
+- **Under the heading now** (`setPageLine` in `lib/answer-lines.ts`): "As of 22 Dec 2026, its most valuable card is Sabo (Red Super
+  Alternate Art) OP13-120, US$4,800 at TCGplayer's market price. Its booster box is US$389.75 at Common Lands, the lowest of 10 US
+  stores." A starter set says its deck first, because its cards are worth cents; a set that is not out says its box "to pre-order" and
+  no card. The day comes first: the longest headings are 90 characters.
+- The card is the one the "Most valuable" tile already names. The box follows the rules of `setAnswer`: a store's price only when a
+  second store asks at most a fifth more, eBay never. Where TCGplayer asks less its price now comes first ("US$12.97 on TCGplayer and
+  US$17.99 at Wulf Gaming"). Romance Dawn has two boxes, so its line names neither.
+- The two paragraphs below are one, and shorter. Titles, headings and descriptions are unchanged.
+- Read on all 92 sets in the six markets (snapshot of 22 December): 89 have a line in each, with the price and the day in the first 200
+  characters on every one. The other three have no cards and no box to price.
+- Undo: take `answer` off `app/sets/[slug]/page.tsx`.
