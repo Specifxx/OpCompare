@@ -6564,3 +6564,19 @@ titles that say neither. So were 23 of 53 in Europe, and 17 of 23 boxes and deck
   Japanese that their own seller files as English, none of them in Europe (48 rows, all English). Nothing in the listing tells those 13 apart, so they stay.
 - Undo: the `aspects` line in `ask` (`lib/ebay-import.ts`), `SEALED_FLOOR`, the `EBAY_READ_ON` and `EBAY_NOT_AS_SOLD` lines (`lib/ebay-match.ts`).
   `tests/ebay-match.test.ts`, `tests/ebay-client.test.ts`, `tests/match.test.ts`.
+
+## 2026-12-23: Boxing Day sales take over from Christmas Eve
+
+The owner, 23 Dec: "We need to start re theming the site for boxing day", "I don't think any of the Christmas theme is going to
+convert to any money as none will be buying at this time", "We want to leverage as much boxing day promotions as possible".
+
+- **The sale calendar (`lib/offer-calendar.ts`, the same file on every site):** `boxingDay` now runs 24 to 26 December in the
+  visitor's own time (Amazon AU and many AU and UK shops open their Boxing Day sale on Christmas Eve), labelled "Boxing Day
+  sales"; 27 to 31 December is "Boxing Week" (`afterChristmas`). The bar under the header (`OFFER_BAR_PHASES`) now shows on
+  Boxing Day, through Boxing Week and in the January sales' first week (`newYear`, 1 to 7 January), still without the paid button.
+  On a site with a Boxing Day page the bar links it on Boxing Day too (`hrefs.boxingDay`).
+- **The Christmas look ends on 23 December** (`lib/season.ts`): the hat, the red and green line and the gift card go on Christmas
+  Eve, three days early. No palette, snow or new decoration replaces them: the winter look test (wt1, 21 Dec) lost buy clicks.
+- Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
+- Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
+  26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
