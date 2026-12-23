@@ -5,12 +5,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
+import sharp from "sharp";
 import type { CardLite, SetLite } from "../src/lib/data";
 import { MARKETS, type Country } from "../src/lib/country";
 import { hotCards, hotName } from "../src/lib/hot100";
 import { OG_FONT_DIR, OG_FONT_FILES, isSfnt, loadOgFonts } from "../src/lib/og/fonts";
 import { DEFAULT_OG_IMAGE, pageOg, pageOgOwnImage } from "../src/lib/og/meta";
-import { OG_AFTER_ERROR, OG_CACHED, OG_FALLBACK_TTL } from "../src/lib/og/respond";
+import { pngPixels } from "../src/lib/og/jpeg";
+import { OG_AFTER_ERROR, OG_CACHED, OG_FALLBACK_TTL, ogResponse } from "../src/lib/og/respond";
 import { ogPriceLines, pickDropRows, pickGuideRows, pickHotRows, pickMoverRows, setTopRows, showMoveColumn, storesTracked } from "../src/lib/og/select";
 import { OG_REVALIDATE, SET_STATS, badgeText, clip, clipWords, fitStats, ogDate, ogDelta, ogMoney, setTitleSize, splitEdition, statWidth } from "../src/lib/og/theme";
 import { dynamicApiUses, routeTree, stripComments } from "./helpers/route-tree";
@@ -54,11 +56,11 @@ test("there is a share image for /, /price-guide, sets, sealed, cards and blog p
 
 for (const file of ogRoutes) {
   const rel = path.relative(ROOT, file);
-  test(`${rel}: nodejs, 1200×630 PNG, alt, ISR for a day, only Next's export names`, () => {
+  test(`${rel}: nodejs, 1200×630 JPEG, alt, ISR for a day, only Next's export names`, () => {
     const src = fs.readFileSync(file, "utf8");
     assert.match(src, /export const runtime = "nodejs";/);
     assert.match(src, /export const size = \{ width: 1200, height: 630 \};/);
-    assert.match(src, /export const contentType = "image\/png";/);
+    assert.match(src, /export const contentType = "image\/jpeg";/);
     // A literal (Next reads segment config statically), equal to OG_REVALIDATE.
     assert.match(src, new RegExp(`export const revalidate = ${OG_REVALIDATE};`));
     // A [slug] route is ISR only with a generateStaticParams; an EMPTY one draws
@@ -178,13 +180,15 @@ test("share images send a day's CDN header, fallbacks one minute (header AND ISR
   assert.equal(OG_FALLBACK_TTL, 60);
   const src = fs.readFileSync(path.join(ROOT, "src", "lib", "og", "images.tsx"), "utf8");
   // The fallback cuts its own render's ISR life to a minute before it draws.
-  assert.match(src, /export async function fallbackOg\(\): Promise<ImageResponse> \{\s*await expireRenderAfter\(OG_FALLBACK_TTL\);\s*return ogResponse\(<FallbackImage \/>, OG_AFTER_ERROR\);\s*\}/);
+  assert.match(src, /export async function fallbackOg\(\): Promise<Response> \{\s*await expireRenderAfter\(OG_FALLBACK_TTL\);\s*return ogResponse\(<FallbackImage \/>, OG_AFTER_ERROR\);\s*\}/);
   // Every non-fallback ogResponse( … ) passes OG_CACHED.
   const calls = src.split("ogResponse(").slice(1);
   for (const c of calls) {
     const body = c.slice(0, c.indexOf(");") + 1);
     assert.match(body, /OG_(CACHED|AFTER_ERROR)/, `ogResponse(${body.slice(0, 60)}…) has no cache header`);
   }
+  // Inside a try the drawing is awaited, so one that fails draws the fallback too instead of a 500.
+  assert.doesNotMatch(src, /^    return ogResponse\(/m);
   const respond = fs.readFileSync(path.join(ROOT, "src", "lib", "og", "respond.ts"), "utf8");
   assert.match(respond, /"cache-control": cacheControl/, "the key must be lowercase to replace ImageResponse's default");
 });
@@ -442,13 +446,10 @@ test("the site's default picture is a finished file: 1200x630, real cards on it,
   }
 });
 
-test("GuideImage, HomeImage and FallbackImage render to PNGs under 1 MB with the bundled fonts", async () => {
+test("the pictures are drawn as JPEGs under WhatsApp's 600 KB, with the bundled fonts", async () => {
   // tsx compiles JSX in the classic runtime (React.createElement); Next uses the automatic one.
   (globalThis as unknown as { React: typeof React }).React = React;
   const { GuideImage, HomeImage, FallbackImage, HotImage, SetImage, CardImage } = await import("../src/lib/og/compose");
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { ImageResponse } = require("next/dist/compiled/@vercel/og/index.node.js");
-  const fonts = await loadOgFonts();
   const rows = pickGuideRows(catOf([1, 2, 3, 4, 5].map((k) => card({ name: `Monkey.D.Luffy ${k}`, marketUsd: k * 100000, variant: "Parallel · Manga · Alternate Art" }))));
   const hot = pickHotRows(catOf([1, 2, 3, 4, 5].map((k) => card({ name: `Portgas.D.Ace & Monkey.D.Luffy ${k}`, change7d: 1000 / k, marketUsd: 133667 }))), 5);
   const els = [
@@ -464,9 +465,41 @@ test("GuideImage, HomeImage and FallbackImage render to PNGs under 1 MB with the
     }),
   ];
   for (const el of els) {
-    const res = new ImageResponse(el, { width: 1200, height: 630, fonts });
+    const res = await ogResponse(el, OG_CACHED);
+    assert.equal(res.headers.get("content-type"), "image/jpeg");
+    assert.equal(res.headers.get("cache-control"), OG_CACHED);
     const buf = Buffer.from(await res.arrayBuffer());
-    assert.deepEqual([...buf.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
-    assert.ok(buf.length > 10_000 && buf.length < 1_000_000, `PNG size ${buf.length}`);
+    assert.deepEqual([...buf.subarray(0, 2)], [0xff, 0xd8]);
+    assert.ok(buf.length > 10_000 && buf.length < 600_000, `JPEG size ${buf.length}`);
   }
+});
+
+test("a pre-order page's picture says so only until the set is out (OP18's still did a month after its release)", async () => {
+  (globalThis as unknown as { React: typeof React }).React = React;
+  const { PreorderImage } = await import("../src/lib/og/compose");
+  const words = (released: boolean) => JSON.stringify(PreorderImage({ code: "OP18", name: "The Dominance of God", out: "20 NOVEMBER 2026", released, arts: [null, null] }));
+  assert.ok(words(false).includes("pre-order prices"));
+  assert.ok(words(true).includes("store prices") && !words(true).includes("pre-order"));
+  assert.match(fs.readFileSync(path.join(ROOT, "src", "lib", "og", "images.tsx"), "utf8"), /const isOut = \(day: string\) => day <= new Date\(\)/);
+});
+
+test("the JPEG holds the drawn PNG's own pixels, whatever filter its rows use; see-through lies on white", async () => {
+  const rgba = Buffer.from(Array.from({ length: 24 * 16 * 4 }, (_, i) => (i % 4 === 3 ? 255 : (i * 37 + (i >> 5) * 11) % 256)));
+  for (const adaptiveFiltering of [true, false]) {
+    const got = pngPixels(await sharp(rgba, { raw: { width: 24, height: 16, channels: 4 } }).png({ adaptiveFiltering }).toBuffer());
+    assert.deepEqual([got.width, got.height], [24, 16]);
+    assert.ok(got.data.equals(rgba));
+  }
+  const clear = pngPixels(await sharp(Buffer.from([10, 20, 30, 0, 200, 100, 0, 51]), { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer());
+  assert.deepEqual([...clear.data], [255, 255, 255, 255, 244, 224, 204, 255]);
+  assert.throws(() => pngPixels(fs.readFileSync(path.join(APP, "opengraph-image.png"))), /not a PNG as next\/og writes it/);
+});
+
+test("the watchdog would notice link pictures that stopped drawing", async () => {
+  const probe = /\{ path: "(\/[^"]*opengraph-image)", critical: true, marker: \/(.+)\/s \}/.exec(fs.readFileSync(path.join(ROOT, "src", "lib", "health-collect.ts"), "utf8"));
+  assert.ok(probe && fs.existsSync(path.join(APP, `${probe[1]}.tsx`)));
+  const marker = new RegExp(probe[2], "s");
+  const jpeg = Buffer.from(await (await ogResponse(React.createElement("div"), OG_CACHED)).arrayBuffer());
+  assert.ok(marker.test(jpeg.toString("utf8")), "a drawn picture");
+  assert.ok(!marker.test("Internal Server Error") && !marker.test("<!doctype html>"));
 });

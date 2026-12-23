@@ -135,7 +135,7 @@ export async function preorderMetadata(cfg: PreorderConfig): Promise<Metadata> {
       description: `One Piece ${hy(cfg.label)} ${name} is out.${await answerSentence(cfg.code, sealed, cat?.sets.find((x) => x.code === cfg.code)?.id)} Booster box, pack and case prices from every tracked store, TCGplayer and eBay, refreshed daily.${when}`,
       keywords: cfg.keywords,
       alternates: { canonical: cfg.path },
-      openGraph: pageOgOwnImage(cfg.path, { title: cfg.ogTitle.replace(/ Pre-Order Prices/, " Prices"), description: cfg.ogDescription }),
+      openGraph: pageOgOwnImage(cfg.path, { title: cfg.ogTitle.replace(/ Pre-Order Prices/, " Prices"), description: cfg.ogDescription.replace("pre-order price", "price") }),
     };
   }
   return {

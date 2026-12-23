@@ -760,6 +760,8 @@ export interface PreorderImageProps {
   name: string;
   /** "30 OCTOBER 2026". */
   out: string;
+  /** On sale already: nobody can pre-order it. */
+  released: boolean;
   /** [pack, box] data URIs. */
   arts: [string | null, string | null];
 }
@@ -767,7 +769,7 @@ export interface PreorderImageProps {
 /** Markets with live stores (Singapore has none yet). */
 const PREORDER_MARKETS = ["US", "AU", "UK", "CA", "EU"];
 
-export function PreorderImage({ code, name, out, arts }: PreorderImageProps) {
+export function PreorderImage({ code, name, out, released, arts }: PreorderImageProps) {
   const plate = (src: string | null, w: number, h: number, extra: CSSProperties) => (
     <div
       style={{
@@ -810,7 +812,7 @@ export function PreorderImage({ code, name, out, arts }: PreorderImageProps) {
           <div style={{ display: "flex", flexDirection: "column", marginTop: 20 }}>
             <div style={{ display: "flex", ...F.brand, fontSize: 96, color: OG.white, lineHeight: 1 }}>{code}</div>
             <div style={{ display: "flex", ...F.semi, fontSize: 26, color: OG.slate300, marginTop: 6 }}>{clip(name, 44)}</div>
-            <div style={{ display: "flex", ...F.display, fontSize: 52, color: OG.redWord, letterSpacing: -1, lineHeight: 1.1, marginTop: 10 }}>pre-order prices</div>
+            <div style={{ display: "flex", ...F.display, fontSize: 52, color: OG.redWord, letterSpacing: -1, lineHeight: 1.1, marginTop: 10 }}>{released ? "store prices" : "pre-order prices"}</div>
           </div>
           <div style={{ display: "flex", marginTop: 18, ...F.semi, fontSize: 26, color: OG.slate300, lineHeight: 1.3 }}>
             Booster boxes, packs and cases at every store we track, side by side.

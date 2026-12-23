@@ -6618,3 +6618,21 @@ The set pages were the last kind of page ChatGPT opens here without a price in i
 - Read on all 92 sets in the six markets (snapshot of 22 December): 89 have a line in each, with the price and the day in the first 200
   characters on every one. The other three have no cards and no box to price.
 - Undo: take `answer` off `app/sets/[slug]/page.tsx`.
+
+## 2026-12-23: Link pictures are JPEGs, light enough for WhatsApp
+
+WhatsApp asks for link pictures "under 600KB in size" and says a link may otherwise be "not previewed"
+(https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/). The Hot 100's, the one we share most, was 792 KB.
+
+- **Why it was heavy:** `next/og` writes PNG and nothing else, and card art makes a heavy PNG.
+- **Now** `ogResponse` turns every drawing into a JPEG of quality 88 (`lib/og/jpeg.ts`, the same file as RiftCompare's; `jpeg-js` is all
+  JavaScript, so there is no binary for the build to pack). Built on GitHub's runner from today's snapshot with the real card photos, asked
+  one by one and looked at, 25 pictures weigh 87 to 245 KB (the Hot 100's is the 245). The home page's picture is a finished file and stays
+  a PNG of 232 KB.
+- **A drawing that fails** gives the plain fallback picture for a minute, as a failed read already did: the routes now wait for the drawing
+  inside their `try`. The two fixed pre-order pictures throw instead, and Next keeps its last good copy.
+- **The watchdog asks for `/hot-100/opengraph-image`** and is red when no picture comes back. RiftCompare's links went out without one for 15
+  hours on 22 December and nothing said so, because the pages themselves looked right.
+- **A pre-order page's picture says "store prices" once the set is out**, and so does the description beside it. OP18's still said
+  "pre-order prices" a month after its release and EB05's two months after, under a page title that had changed on the day.
+- `tests/og.test.ts`. No address, title or heading changed.

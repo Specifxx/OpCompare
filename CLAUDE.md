@@ -298,6 +298,8 @@ request, whatever `revalidate` says), and calls a loader-and-draw function in
   `opengraph-image.tsx`, `pageOgOwnImage(path)`, which has no `images` key:
   the key alone blocks the sibling file (`src/lib/og/meta.ts`). The root layout
   sets no `og:url`. Images send a one-day CDN header, the fallback one minute.
+- **A JPEG, never the PNG `next/og` writes (2026-12-23):** `ogResponse` turns it into one (`src/lib/og/jpeg.ts`). WhatsApp asks for
+  pictures under 600 KB and the Hot 100's was 792 KB. A route's `contentType` says `image/jpeg`.
 - **Safe area:** content inside x 48–1152, y 30–612; nothing essential below
   ~575 (Reddit and X overlay the domain there); the centre square
   (x 285–915) always holds real content.
@@ -305,7 +307,7 @@ request, whatever `revalidate` says), and calls a loader-and-draw function in
   900, Inter 600/700, JetBrains Mono 700; licences beside them), traced in by
   `next.config.js`. TTF/OTF only, never WOFF2; no emoji or flag glyphs. Follow
   the satori rules at the top of `compose.tsx`.
-- Render changes locally and look at every PNG before shipping; check the live
+- Render changes locally and look at every picture before shipping; check the live
   image in a link-preview tester before any Reddit post (Reddit freezes a
   post's thumbnail).
 
