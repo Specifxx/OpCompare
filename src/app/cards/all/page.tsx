@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import CardQuickLink from "@/components/CardQuickLink";
 import { Breadcrumbs } from "@/components/ui";
+import { cardLine } from "@/lib/answer-lines";
+import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { int } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 // One line per card NAME (not per printing) — the index a crawler and a
 // shopper can both read top to bottom. Each name links to its standard print.
 export default async function AllCardsPage() {
-  const cat = await getCatalog();
+  const [cat, answer] = await Promise.all([getCatalog(), cardLine(DEFAULT_COUNTRY).catch(() => null)]);
   const byName = new Map<string, (typeof cat.cards)[number][]>();
   for (const c of cat.cards) {
     if (c.printing === "don") continue;
@@ -39,6 +41,7 @@ export default async function AllCardsPage() {
         Every One Piece card, A–Z
       </h1>
       <p className="mt-3 max-w-3xl text-[15px] text-slate-300">
+        {answer ? `${answer} ` : null}
         {int(names.length)} card names across {int(cat.cards.length)} printings.
         Each name opens its standard print, where every other printing is
         listed.

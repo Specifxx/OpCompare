@@ -17,7 +17,7 @@ test("the line says the box, the country, the day, the price and the store", () 
   assert.equal(spokenName("The Dominance of God Booster Box", "OP18"), "OP18 The Dominance of God Booster Box");
   assert.equal(
     wantedAnswer(box, row("store:some-shop", 17499), "US"),
-    "Cheapest EB04 One Piece Heroines Edition Vol.2 Booster Box in US stores on 22 December 2026: US$174.99 at some-shop.",
+    "Cheapest EB04 One Piece Heroines Edition Vol.2 Booster Box in US stores on 22 Dec 2026: US$174.99 at some-shop.",
   );
 });
 

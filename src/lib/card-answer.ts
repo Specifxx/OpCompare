@@ -16,11 +16,14 @@ import type { OfferRow } from "./data";
 
 export const isAdSource = (source: string) => source.startsWith("ebay") || source.startsWith("amazon");
 
-export function cardAnswer(offers: readonly OfferRow[], market: Country, name: string): string | null {
-  const cur = COUNTRIES[market].currency;
-  const open = offers
-    .filter((o) => o.market === market && o.currency === cur && o.inStock && !o.stale && !isAdSource(o.source))
+/** The rows that may answer for a market: its own currency, in stock, not stale, a store's or TCGplayer's. Cheapest first. */
+export const openStoreRows = (offers: readonly OfferRow[], market: Country): OfferRow[] =>
+  offers
+    .filter((o) => o.market === market && o.currency === COUNTRIES[market].currency && o.inStock && !o.stale && !isAdSource(o.source))
     .sort((a, b) => a.priceCents - b.priceCents);
+
+export function cardAnswer(offers: readonly OfferRow[], market: Country, name: string): string | null {
+  const open = openStoreRows(offers, market);
   if (!open.length) return null;
   const best = open[0];
   const n = new Set(open.map((o) => o.source)).size;

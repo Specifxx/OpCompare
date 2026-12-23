@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
+import { setLine } from "@/lib/answer-lines";
+import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { pageOg } from "@/lib/og/meta";
 import { daysUntil, longDateOf, upcomingPreorderPages } from "@/lib/preorders";
@@ -21,14 +23,15 @@ export const metadata: Metadata = {
 
 export default async function PreordersHub() {
   const today = new Date().toISOString().slice(0, 10);
-  const cat = await getCatalog();
+  const [cat, line] = await Promise.all([getCatalog(), setLine("next", DEFAULT_COUNTRY).catch(() => null)]);
   const links = upcomingPreorderPages(cat.sets, today);
   return (
     <div className="mx-auto max-w-4xl">
       <Breadcrumbs trail={[{ href: "/sealed", name: "Sealed" }, { name: "Pre-orders" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece pre-order prices</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
-        Every upcoming One Piece Card Game set has its own page comparing every tracked store&apos;s pre-order price for its booster boxes, cases and packs, next to TCGplayer and eBay, in your currency. A set appears here as soon as TCGplayer lists it and leaves on its release day.
+        {line ? <><span className="text-slate-200">{line}</span> </> : null}
+        Every set still to come has its own page with each store&apos;s pre-order price for its boxes, cases and packs, in your currency. A set appears here as soon as TCGplayer lists it and leaves on its release day.
       </p>
       {links.length ? (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">

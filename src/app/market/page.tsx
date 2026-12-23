@@ -71,7 +71,16 @@ export default async function MarketPage() {
   const gainers = movers(cat.cards, "up", 5);
   const fallers = movers(cat.cards, "down", 5);
   const d7 = change(series, 7);
-  const sentence = last ? indexSentence({ day: longDate(last.day), value: last.value, d7, advancing: stats.advancing, counted: stats.advancing + stats.declining }) : null;
+  const sentence = last
+    ? indexSentence({
+        day: longDate(last.day),
+        value: last.value,
+        d7,
+        advancing: stats.advancing,
+        counted: stats.advancing + stats.declining,
+        basket: { cards: last.cardCount, cents: last.totalUsd },
+      })
+    : null;
   const guides = guidesForCatalogue("market");
   const sections = [
     { id: "index", label: "Index" },
@@ -86,9 +95,10 @@ export default async function MarketPage() {
     <div>
       <Breadcrumbs trail={[{ name: "Market index" }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">The OP Compare Index</h1>
-      <HubIntro path="/market" />
-      {sentence ? <p className="mt-4 max-w-3xl text-[15px] font-semibold text-white">{sentence}</p> : null}
+      {/* Where the market is today, then what the index is (AI answers, 2026-12-23). */}
+      {sentence ? <p className="mt-3 max-w-3xl text-[15px] font-semibold text-white">{sentence}</p> : null}
       <p className="mt-1 text-xs text-slate-500">US$ · TCGplayer market</p>
+      <HubIntro path="/market" />
       <div className="mt-4">
         <MarketSectionNav sections={sections} />
       </div>

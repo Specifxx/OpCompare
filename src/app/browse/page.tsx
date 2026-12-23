@@ -12,6 +12,7 @@ import { FormCleaner } from "@/components/FormCleaner";
 import { EbayBuyCta } from "@/components/EbayBuyCta";
 import { EbaySearchPanel } from "@/components/EbaySearchPanel";
 import { cardEbayQuery } from "@/lib/affiliate";
+import { cardLine } from "@/lib/answer-lines";
 import { mostValuable, newestBoosterSet } from "@/lib/selectors";
 import { Pagination } from "@/components/Pagination";
 import { InlineSignupPrompt } from "@/components/InlineSignupPrompt";
@@ -113,6 +114,8 @@ export default async function BrowsePage({
     q.priced ||
     q.min != null ||
     q.max != null;
+  // The plain list opens with one card people look for, its price, store and day (AI answers, 2026-12-23).
+  const answer = filtered || page > 1 ? null : await cardLine(country).catch(() => null);
 
   return (
     <div>
@@ -123,10 +126,10 @@ export default async function BrowsePage({
         </h1>
         <div className="mt-2 max-w-[65ch] space-y-3 text-[15px] leading-relaxed text-slate-300">
           <p>
-            Browse the full list of One Piece Card Game cards and buy for less
-            — every printing, with live prices compared across stores in the
-            US, Australia, the UK, Singapore, Canada and the EU to find the
-            cheapest place to buy.
+            {answer ? `${answer} ` : null}
+            The full list of One Piece Card Game cards: every printing, with
+            live prices compared across stores in the US, Australia, the UK,
+            Singapore, Canada and the EU.
           </p>
           <ReadMore label="How these prices work">
             <p>

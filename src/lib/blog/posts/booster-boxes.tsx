@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
-import { money, shortDate } from "../../format";
+import { fixedShortDate, money, shortDate } from "../../format";
 import { headline } from "../../price";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear } from "../util";
@@ -69,16 +69,11 @@ export const boosterBoxes: Post = {
     return {
       heroCards,
       summary: [
-        cheapest ? (
+        cheapest && dearest ? (
           <>
-            <strong>Cheapest booster box right now:</strong> <Link href={`/sealed/${cheapest.s.slug}`}>{cheapest.set.name}</Link> at {money(cheapest.s.marketUsd, "US")} on
-            TCGplayer.
-          </>
-        ) : null,
-        dearest ? (
-          <>
-            <strong>Most expensive:</strong> <Link href={`/sealed/${dearest.s.slug}`}>{dearest.set.name}</Link> at {money(dearest.s.marketUsd, "US")} — older sets climb once
-            they are out of print.
+            On {fixedShortDate(cat.pricesAt)} the cheapest One Piece booster box is{" "}
+            <Link href={`/sealed/${cheapest.s.slug}`}>{cheapest.set.name}</Link> at {money(cheapest.s.marketUsd, "US")} and the dearest is{" "}
+            <Link href={`/sealed/${dearest.s.slug}`}>{dearest.set.name}</Link> at {money(dearest.s.marketUsd, "US")}, by TCGplayer&apos;s market price.
           </>
         ) : null,
         recentAvg && olderAvg ? (

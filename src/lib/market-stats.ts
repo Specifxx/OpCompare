@@ -2,6 +2,8 @@
 // ported pure over OP's chained index and the catalogue): one-of-each basket
 // value, average and median card, the index's range, breadth (advancing against
 // declining over 7 days) and recent realised volatility. Pure and client-safe.
+import { int, usd } from "./format";
+
 export interface IndexPointLite {
   day: string;
   value: number;
@@ -138,10 +140,14 @@ export function indexConstituents(cards: readonly CardForIndex[], setCodeOf: (se
   return { rows, basketCount: basket.length, basketCents: total };
 }
 
-/** "As of <day> the index sits at X, up Y% over 7 days, with A of N cards higher": the sentence an answer engine can quote. */
-export function indexSentence(opts: { day: string; value: number; d7: number | null; advancing: number; counted: number }): string {
+/**
+ * "As of <day> the index sits at X, up Y% over 7 days, with A of N cards higher. One copy of each of its N cards is worth US$Z.": the
+ * sentences an answer engine can quote. `basket` is the index's own cards and what one of each costs at TCGplayer's market price.
+ */
+export function indexSentence(opts: { day: string; value: number; d7: number | null; advancing: number; counted: number; basket?: { cards: number; cents: number } }): string {
   const { value, d7, advancing, counted } = opts;
   const move = d7 == null ? "" : d7 === 0 ? ", unchanged over 7 days" : `, ${d7 > 0 ? "up" : "down"} ${Math.abs(d7).toFixed(1)}% over 7 days`;
-  const breadth = counted > 0 ? `, with ${advancing} of ${counted} cards higher` : "";
-  return `As of ${opts.day} the OP Compare Index sits at ${value.toFixed(1)}${move}${breadth}.`;
+  const breadth = counted > 0 ? `, with ${int(advancing)} of ${int(counted)} cards higher` : "";
+  const worth = opts.basket && opts.basket.cards > 0 ? ` One copy of each of its ${int(opts.basket.cards)} cards is worth ${usd(opts.basket.cents)}.` : "";
+  return `As of ${opts.day} the OP Compare Index sits at ${value.toFixed(1)}${move}${breadth}.${worth}`;
 }

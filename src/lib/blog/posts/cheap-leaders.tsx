@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Callout, CardTable } from "@/components/blog/BlogBits";
 import { COLORS, COLOR_KEYS } from "../../constants";
 import { COUNTRIES } from "../../country";
-import { money } from "../../format";
+import { fixedShortDate, money } from "../../format";
 import { headline, sortPrice } from "../../price";
 import type { Post } from "../types";
 
@@ -37,12 +37,11 @@ export const cheapLeaders: Post = {
     return {
       heroCards: by.map((g) => g.rows[0]).filter(Boolean).slice(0, 3),
       summary: [
-        <>
-          <strong>{under1} Leaders</strong> have a standard print for under {c.symbol}1 in {c.place} today.
-        </>,
         cheapest ? (
           <>
-            The cheapest is <Link href={`/card/${cheapest.slug}`}>{cheapest.name}</Link> ({cheapest.number}) at {money(headline(cheapest, country).cents, country)}.
+            On {fixedShortDate(cat.pricesAt)} the cheapest One Piece Leader in {c.place} is <Link href={`/card/${cheapest.slug}`}>{cheapest.name}</Link> (
+            {cheapest.number}) at {money(headline(cheapest, country).cents, country)}
+            {under1 > 1 ? `, and ${under1} Leaders have a standard print for under ${c.symbol}1` : ""}.
           </>
         ) : null,
         <>A Leader is only the start: the deck&apos;s 50 cards cost far more than its Leader. Starter decks are the cheapest complete decks.</>,

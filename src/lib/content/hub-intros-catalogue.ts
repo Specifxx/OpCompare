@@ -20,13 +20,13 @@ export const CATALOGUE_HUB_INTROS: Record<string, HubIntro> = {
   },
   "/price-guide": {
     paragraphs: [
-      "Every One Piece Card Game printing in one table, one row per printing, each with the cheapest in-stock price we track in your market, how many stores have it and its recent move. Search it, filter by set, colour, rarity, type, printing or price, and sort any column; a market button re-prices every row for another country.",
-      "A price is an item price from a store, TCGplayer or eBay with postage added at checkout, an asking price on a live listing rather than a record of a sale. Where the rows show a TCGplayer figure it is TCGplayer's own US market price. To see why printings of one card cost so differently, read [rarities explained](/guides/one-piece-card-rarities-explained).",
+      "Every One Piece Card Game printing is in this table with its cheapest in-stock price in your market, how many stores have it and its recent move. Search, filter or sort it; a market button re-prices every row for another country.",
+      "Prices are what live listings at stores, TCGplayer and eBay ask, with postage added at checkout, not records of sales. A figure marked TCGplayer is its own US market price. To see why printings of one card cost so differently, read [rarities explained](/guides/one-piece-card-rarities-explained).",
     ],
   },
   "/sets": {
     paragraphs: [
-      "One Piece is released in booster sets, extra boosters and premium boosters, with starter decks, promotions and event cards around them. Every set here has its own page with the full card list, a price guide of every printing dearest first, the set's sealed product and a gallery of every card as art.",
+      "Cards come in booster sets, extra boosters and premium boosters, with starter decks and promos around them. Every set here has its own page: the full card list, every printing's price, the set's sealed product and a gallery of the art.",
       "Sets are listed newest first, with the next release at the top while it is still ahead of us. A set's page prices each card in your market from the stores we track, so the same set can read very differently in another country; [booster box prices](/blog/one-piece-booster-box-prices) compares what a box costs market by market.",
     ],
   },
@@ -38,7 +38,7 @@ export const CATALOGUE_HUB_INTROS: Record<string, HubIntro> = {
   },
   "/leaders": {
     paragraphs: [
-      "A Leader is the one card a One Piece deck is built around: it sets the deck's colours and starting Life, and its effect shapes every other card choice. This page lists every Leader with the cheapest price we track for it in your market, so a deck's most important card can be costed first.",
+      "A Leader is the one card a deck is built around: it sets the deck's colours and starting Life, and its effect shapes every other card choice. This page lists every one with the cheapest price we track for it in your market.",
       "Open a Leader for every printing of it and the cards that share its colours. The [cheapest Leaders to start with](/blog/cheapest-one-piece-leaders) ranks the ones that cost least in your market, and the [deck pricer](/deck) totals a whole list once you have chosen.",
     ],
   },

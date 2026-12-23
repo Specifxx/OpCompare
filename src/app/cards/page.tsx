@@ -11,7 +11,7 @@ import {
 import { getCardText, getCatalog } from "@/lib/data";
 import { traitHubs } from "@/lib/traits";
 import { printingFacetHref, rarityFacetHref, typeFacetHref } from "@/lib/facets";
-import { int, money } from "@/lib/format";
+import { fixedShortDate, int, money } from "@/lib/format";
 import { median } from "@/lib/selectors";
 import { pageOg } from "@/lib/og/meta";
 
@@ -50,6 +50,7 @@ export default async function CardsHub() {
       ),
     };
   };
+  const mid = (k: (typeof PRINTING_KEYS)[number]) => money(stat((c) => c.printing === k).med, "US");
   return (
     <div>
       <Breadcrumbs trail={[{ name: "By type & rarity" }]} />
@@ -57,10 +58,11 @@ export default async function CardsHub() {
         One Piece cards by type, rarity &amp; printing
       </h1>
       <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
-        Three ways to cut the card list. Rarity is printed on the card; printing
-        is which version of a card it is — and printing, far more than rarity,
-        decides price: a Manga or SP version of a card can cost a hundred times
-        its standard print.
+        {cat.pricesAt
+          ? `The median One Piece card costs ${mid("standard")} as a standard print, ${mid("alt")} as a parallel, ${mid("sp")} as an SP and ${mid("manga")} as a Manga rare (TCGplayer market prices, ${fixedShortDate(cat.pricesAt)}). `
+          : null}
+        Rarity is printed on the card; printing is which version of it you have,
+        and it decides the price far more.
       </p>
       <div className="mt-6">
         <InShort>

@@ -14,6 +14,7 @@ import { GuideBusy } from "@/components/price-guide/GuideBusy";
 import { PriceGuideToolbar } from "@/components/price-guide/PriceGuideToolbar";
 import { InlineSignupPrompt } from "@/components/InlineSignupPrompt";
 import { Breadcrumbs, Delta, JsonLd, StatTile } from "@/components/ui";
+import { cardLine } from "@/lib/answer-lines";
 import { rarityLabel } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
@@ -57,7 +58,8 @@ export default async function PriceGuidePage({ searchParams }: { searchParams: S
   const gq = parseGuide(searchParams);
   const country = gq.market ?? own;
   const c = COUNTRIES[country];
-  const cat = await getCatalog();
+  // One card people look for, its price, store and day, before what the table is (AI answers, 2026-12-23). The tiles give the median.
+  const [cat, lead] = await Promise.all([getCatalog(), cardLine(country, false).catch(() => null)]);
   const result = runGuide(cat.cards, cat.sets, cat.setById, gq, country);
   const { items: slice, pages, page, show30d } = result;
   const set = gq.browse.sets.length === 1 ? cat.setBySlug.get(gq.browse.sets[0]) : undefined;
@@ -85,7 +87,7 @@ export default async function PriceGuidePage({ searchParams }: { searchParams: S
       <JsonLd data={faqLd(faqs)} />
       <Breadcrumbs trail={[{ name: "Price guide" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white">One Piece Price Guide</h1>
-      <HubIntro path="/price-guide" />
+      <HubIntro path="/price-guide" lead={lead} />
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile

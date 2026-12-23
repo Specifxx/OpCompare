@@ -140,6 +140,11 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
         <h1 className="mt-4 text-[28px] font-extrabold leading-[1.12] text-white sm:text-[40px]">
           {title}
         </h1>
+        {/* The post's answer straight under its title (AI answers, 2026-12-23): it was the first line of "The short version", below the
+            byline, the share row and the photos. The box keeps the rest, so nothing is said twice. */}
+        {body.summary.length ? (
+          <p className="mt-4 text-[17px] leading-relaxed text-slate-200 [&_a]:underline [&_a]:decoration-slate-600 [&_a]:underline-offset-2">{body.summary[0]}</p>
+        ) : null}
         <p className="mt-3 text-sm leading-relaxed text-slate-400">
           <Link href={AUTHOR.url} className="underline decoration-slate-600 underline-offset-2 hover:text-white">
             {AUTHOR.name}
@@ -172,11 +177,11 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
           </div>
         ) : null}
 
-        {body.summary.length ? (
+        {body.summary.length > 1 ? (
           <div className="mt-8 rounded-xl border border-ink-800 bg-ink-850 p-5">
             <p className="rb-eyebrow text-slate-500 mb-2">The short version</p>
             <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-slate-200 marker:text-slate-500">
-              {body.summary.map((s, i) => (
+              {body.summary.slice(1).map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
             </ul>

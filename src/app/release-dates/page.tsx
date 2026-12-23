@@ -45,12 +45,7 @@ export default async function ReleaseDates() {
       <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
         One Piece TCG release dates
       </h1>
-      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
-        The English release date of every One Piece Card Game booster set, extra
-        booster, premium booster and starter deck, newest first, with the
-        announced sets still to come. Dates are TCGplayer&apos;s listing dates
-        for the English product.
-      </p>
+      {/* The next set and its day come first: it is what the page is opened for, by people and by AI answers (2026-12-23). */}
       {next ? (
         <div className="mt-6">
           <InShort>
@@ -114,7 +109,10 @@ export default async function ReleaseDates() {
         </section>
       ) : null}
       <section className="mt-10">
-        <SectionHeader title="Released" />
+        <SectionHeader
+          title="Released"
+          sub="Every English booster set, extra booster, premium booster and starter deck, newest first. Dates are TCGplayer's listing dates."
+        />
         <div className="card-surface overflow-x-auto">
           <table className={`${DATA_TABLE} min-w-[560px]`}>
             <thead>

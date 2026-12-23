@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Callout, CardGrid, CardTable, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
-import { longDate, money } from "../../format";
+import { fixedShortDate, longDate, money } from "../../format";
 import { PREORDER_PAGES } from "../../preorders";
 import type { Post } from "../types";
 import { byMarketDesc, plural } from "../util";
@@ -18,6 +18,7 @@ import {
   chasePrintings,
   empty,
   isReleased,
+  listedSoFar,
   priceBit,
   rarityCounts,
   rarityLabel,
@@ -596,15 +597,12 @@ export const eb06CardList: Post = {
     const set = setByCode(cat, "EB06");
     if (!set) return empty("EB06");
     const cards = setCards(cat, set);
-    const standard = cards.filter((c) => c.printing === "standard");
     const leaders = cards.filter((c) => c.cardType === "Leader").sort((a, b) => (a.number ?? "").localeCompare(b.number ?? ""));
     const out = isReleased(set);
     return {
       heroCards: withArt(chaseOrder(cards)),
       summary: [
-        <>
-          <strong>{plural(cards.length, "EB06 printing")}</strong> listed{out ? "" : " so far"} on TCGplayer ({plural(standard.length, "standard card")}).
-        </>,
+        listedSoFar("EB06", set, cards),
         cards.length ? (
           <>
             By rarity:{" "}
@@ -612,11 +610,6 @@ export const eb06CardList: Post = {
               .map(([r, n]) => `${n} ${r}`)
               .join(", ")}
             .
-          </>
-        ) : null,
-        set.releasedOn ? (
-          <>
-            {out ? "Released" : "Release"} {longDate(set.releasedOn)} (TCGplayer&apos;s listing).
           </>
         ) : null,
       ].filter(Boolean),
@@ -698,15 +691,12 @@ function preReleaseCardList(o: {
       const set = setByCode(cat, code);
       if (!set) return empty(code);
       const cards = setCards(cat, set);
-      const standard = cards.filter((c) => c.printing === "standard");
       const leaders = cards.filter((c) => c.cardType === "Leader").sort((a, b) => (a.number ?? "").localeCompare(b.number ?? ""));
       const out = isReleased(set);
       return {
         heroCards: withArt(chaseOrder(cards)),
         summary: [
-          <>
-            <strong>{plural(cards.length, `${code} printing`)}</strong> listed{out ? "" : " so far"} on TCGplayer ({plural(standard.length, "standard card")}).
-          </>,
+          listedSoFar(code, set, cards),
           cards.length ? (
             <>
               By rarity:{" "}
@@ -714,11 +704,6 @@ function preReleaseCardList(o: {
                 .map(([r, n]) => `${n} ${r}`)
                 .join(", ")}
               .
-            </>
-          ) : null,
-          set.releasedOn ? (
-            <>
-              {out ? "Released" : "Release"} {longDate(set.releasedOn)} (TCGplayer&apos;s listing).
             </>
           ) : null,
         ].filter(Boolean),
@@ -821,7 +806,7 @@ export const op17MostValuable: Post = {
       summary: [
         top[0] ? (
           <>
-            <strong>Most valuable:</strong> <CardLink c={top[0]} /> ({top[0].number}) at {money(top[0].marketUsd, "US")} on TCGplayer.
+            On {fixedShortDate(cat.pricesAt)} the most valuable OP17 card is <CardLink c={top[0]} /> ({top[0].number}), at {money(top[0].marketUsd, "US")} on TCGplayer.
           </>
         ) : null,
         total ? (
@@ -839,7 +824,7 @@ export const op17MostValuable: Post = {
       ].filter(Boolean),
       lede: (
         <p>
-          <strong>OP17, The World&apos;s Strongest Warriors</strong>, is the newest One Piece booster set on shelves. These are its 20 most valuable cards today,
+          <strong>OP17, The World&apos;s Strongest Warriors</strong>, is One Piece&apos;s August 2026 booster set. These are its 20 most valuable cards today,
           by TCGplayer&apos;s market price, with the cheapest copy we track in {m.place} beside each — read on every visit, never typed.
         </p>
       ),

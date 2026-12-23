@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CardTable, Callout } from "@/components/blog/BlogBits";
 import { PRINTINGS } from "../../constants";
-import { money } from "../../format";
+import { fixedShortDate, money } from "../../format";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear, packPullable } from "../util";
 
@@ -37,8 +37,9 @@ export const mostExpensive: Post = {
       summary: [
         first ? (
           <>
-            <strong>The most expensive card you can pull from a pack</strong> is <Link href={`/card/${first.slug}`}>{first.name}{first.variant ? ` (${first.variant})` : ""}</Link> from{" "}
-            {set(first.setId)?.name}, at {money(first.marketUsd, "US")} on TCGplayer.
+            On {fixedShortDate(cat.pricesAt)} the most expensive card you can pull from a pack is{" "}
+            <Link href={`/card/${first.slug}`}>{first.name}{first.variant ? ` (${first.variant})` : ""}</Link> from {set(first.setId)?.name}, at{" "}
+            {money(first.marketUsd, "US")} on TCGplayer.
           </>
         ) : null,
         mix[0] ? (

@@ -1,14 +1,16 @@
-// The first sentence of the home pages and the seasonal sale pages (AI answers, 2026-12-22): a real price, the store, the
+// The first sentence of the home pages, the sale pages and the lists of cards (AI answers, 2026-12-22): a real price, the store, the
 // country and the day we read it. ChatGPT opens the home page more than any other page here, and free ChatGPT answers from a
 // page's title and about its first 200 characters. Store rows only: eBay, TCGplayer and Amazon are never the store. The box is
 // the most wanted one, never the lowest number on the site.
 import { COUNTRIES, type Country } from "./country";
-import { getCatalog, getSealedCatalog, getSealedDetail, type CardLite, type OfferRow, type SealedLite } from "./data";
-import { endStop, longDate, money } from "./format";
+import { getCatalog, getPopular, getSealedCatalog, getSealedDetail, getWantedCard, type CardLite, type OfferRow, type SealedLite, type SetLite } from "./data";
+import { endStop, fixedShortDate, longDate, money } from "./format";
 import { rankSealed } from "./home-demand";
+import { AUTO_PREORDER_KINDS } from "./preorders";
 import { cheapestStoreOffer, isRealStore, sealedHeading } from "./set-wording";
 import { SITE_NAME } from "./site";
 import { sourceLabel } from "./stores";
+import { wantedCardLine } from "./wanted-card";
 
 /** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
 const BACKED_UP = 1.2;
@@ -29,9 +31,20 @@ export const spokenName = (name: string, code: string | null | undefined): strin
 
 const inStores = (country: Country) => `${COUNTRIES[country].adjective} stores`;
 
-/** "Cheapest OP18 The Dominance of God Booster Box in US stores on 22 December 2026: US$149.99 at Onboard Gaming." */
+/** Stores with the product to sell in a market now: eBay, TCGplayer and Amazon are none. */
+const storesOpen = (offers: readonly OfferRow[], country: Country): number =>
+  new Set(offers.filter((o) => o.market === country && o.inStock && !o.stale && isRealStore(o.source)).map((o) => o.source)).size;
+
+/** TCGplayer's own row in a market (it charges US dollars, so only the US has one), or undefined when it has none in stock. */
+const tcgplayerRow = (offers: readonly OfferRow[], country: Country): OfferRow | undefined =>
+  offers.filter((o) => o.source === "tcgplayer" && o.market === country && o.inStock && !o.stale).sort((a, b) => a.priceCents - b.priceCents)[0];
+
+/**
+ * "Cheapest OP18 The Dominance of God Booster Box in US stores on 22 Dec 2026: US$149.99 at Onboard Gaming." The day is short: said in
+ * full it pushed the price past the 200 characters under the region homes' longer headings (2026-12-23).
+ */
 export const wantedAnswer = (name: string, offer: OfferRow, country: Country): string =>
-  endStop(`Cheapest ${name} in ${inStores(country)} on ${longDate(offer.updatedAt)}: ${money(offer.priceCents, country)} at ${sourceLabel(offer.source, country)}`);
+  endStop(`Cheapest ${name} in ${inStores(country)} on ${fixedShortDate(offer.updatedAt)}: ${money(offer.priceCents, country)} at ${sourceLabel(offer.source, country)}`);
 
 /** The sealed page's line around its price, which the page sets in bold. */
 export interface SealedLine {
@@ -49,13 +62,13 @@ export interface SealedLine {
  */
 export function sealedLine(name: string, offers: OfferRow[], country: Country, presale: boolean): SealedLine | null {
   const store = cheapestStoreOffer(offers, country);
-  const tcg = offers.filter((o) => o.source === "tcgplayer" && o.market === country && o.inStock && !o.stale).sort((a, b) => a.priceCents - b.priceCents)[0];
+  const tcg = tcgplayerRow(offers, country);
   const from = store ?? tcg;
   if (!from) return null;
   const said = { before: `As of ${longDate(from.updatedAt)}: `, price: money(from.priceCents, country) };
   const { adjective } = COUNTRIES[country];
   if (!store) return { ...said, after: ` on TCGplayer for ${name}. No ${adjective} store ${SITE_NAME} tracks ${presale ? "is taking pre-orders" : "has it in stock"}.` };
-  const open = new Set(offers.filter((o) => o.market === country && o.inStock && !o.stale && isRealStore(o.source)).map((o) => o.source)).size;
+  const open = storesOpen(offers, country);
   const under = tcg && tcg.priceCents < store.priceCents ? ` (${money(tcg.priceCents, country)} on TCGplayer)` : "";
   return {
     ...said,
@@ -91,16 +104,23 @@ export function dealsAnswer(deals: readonly SaleDeal[], country: Country): strin
   return `Top deal${deals.length > 1 ? "s" : ""} in ${inStores(country)} on ${day}: ${said.join("; ")}.`;
 }
 
-/** The home page's line: the most wanted booster box that is out, whose cheapest store price a second store backs up. */
+/** The home page's line: the most wanted booster box that is out, whose cheapest store price a second store backs up and TCGplayer does not beat. */
 export async function homeLine(country: Country): Promise<string | null> {
   const [cat, sealed] = await Promise.all([getCatalog(), getSealedCatalog()]);
   const today = new Date().toISOString().slice(0, 10);
   const boxes = sealed.filter((s) => s.kind === "Booster Box" && !s.presale && (s.releasedOn == null || s.releasedOn <= today) && s.stores[country] > 1);
   for (const s of rankSealed(boxes, { explore: false }).slice(0, LOOKS)) {
-    const offer = backedOffer((await getSealedDetail(s.slug))?.offers ?? [], country);
+    const offer = worthNaming((await getSealedDetail(s.slug))?.offers ?? [], country);
     if (offer) return wantedAnswer(spokenName(s.name, codeOf(cat, s)), offer, country);
   }
   return null;
+}
+
+/** The store price a first line may name: a second store backs it up, and TCGplayer's own row does not beat it (2026-12-23). */
+export function worthNaming(offers: OfferRow[], country: Country): OfferRow | null {
+  const offer = backedOffer(offers, country);
+  const tcg = tcgplayerRow(offers, country);
+  return offer && !(tcg && tcg.priceCents < offer.priceCents) ? offer : null;
 }
 
 /** The sale pages' line: the two most wanted of the page's own US deals that a store (not eBay or TCGplayer) sells under market. */
@@ -108,12 +128,53 @@ export async function saleLine(under: readonly SealedLite[]): Promise<string | n
   const cat = await getCatalog();
   const deals: SaleDeal[] = [];
   for (const s of rankSealed(under, { explore: false }).slice(0, LOOKS)) {
-    const offer = backedOffer((await getSealedDetail(s.slug))?.offers ?? [], "US");
+    const offer = worthNaming((await getSealedDetail(s.slug))?.offers ?? [], "US");
     const pct = offer && s.marketUsd ? Math.round((1 - offer.priceCents / s.marketUsd) * 100) : 0;
     if (offer && pct >= 5) deals.push({ name: spokenName(s.name, codeOf(cat, s)), offer, under: pct });
     if (deals.length === 2) break;
   }
   return dealsAnswer(deals, "US");
+}
+
+/**
+ * /sets and /preorders: "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026. Its booster box is US$149.99 at
+ * Onboard Gaming, the lowest of 16 US stores on 22 Dec 2026." The next set's box is a pre-order and is called one; TCGplayer's price
+ * stands beside a store's it beats; a price no second store backs up is left out and the line ends at the release day.
+ */
+export function setAnswer(which: "newest" | "next", set: Pick<SetLite, "name" | "code" | "releasedOn">, box: OfferRow[], country: Country): string {
+  const out = `The ${which} One Piece set is ${set.name} (${set.code}), out ${longDate(set.releasedOn)}.`;
+  const best = backedOffer(box, country);
+  if (!best) return out;
+  const tcg = tcgplayerRow(box, country);
+  const under = tcg && tcg.priceCents < best.priceCents ? ` (${money(tcg.priceCents, country)} on TCGplayer)` : "";
+  return (
+    `${out} Its booster box is ${money(best.priceCents, country)}${which === "next" ? " to pre-order" : ""} at ${sourceLabel(best.source, country)}, ` +
+    `the lowest of ${storesOpen(box, country)} ${inStores(country)} on ${fixedShortDate(best.updatedAt)}${under}.`
+  );
+}
+
+/** setAnswer for the booster, extra or premium set that came out last, or the one that comes out next. */
+export async function setLine(which: "newest" | "next", country: Country): Promise<string | null> {
+  const [cat, sealed] = await Promise.all([getCatalog(), getSealedCatalog()]);
+  const today = new Date().toISOString().slice(0, 10);
+  const dated = cat.sets.filter((s) => AUTO_PREORDER_KINDS.has(s.kind) && s.releasedOn).sort((a, b) => a.releasedOn!.localeCompare(b.releasedOn!));
+  const set = which === "next" ? dated.find((s) => s.releasedOn! > today) : dated.filter((s) => s.releasedOn! <= today).at(-1);
+  if (!set) return null;
+  const box = sealed.find((s) => s.setId === set.id && s.kind === "Booster Box");
+  return setAnswer(which, set, (box ? await getSealedDetail(box.slug) : null)?.offers ?? [], country);
+}
+
+/**
+ * The first line of a list of cards (/price-guide, /browse, /cards/all, /singles, the compare pages): one of the cards visitors search
+ * most, its lowest store price, the store and the day (lib/wanted-card.ts), then what half of the cards in stock cost. `half` is false
+ * where the page's own tiles give the middle price. Null while the search counter is empty: getPopular's stand-in is the newest set's
+ * dearest cards, which nobody searched for.
+ */
+export async function cardLine(country: Country, half = true): Promise<string | null> {
+  const [popular, cat] = await Promise.all([getPopular(24), getCatalog()]);
+  if (popular.kind !== "popular") return null;
+  const wanted = await getWantedCard(country, popular.cards.map((c) => c.id));
+  return wantedCardLine(wanted, country, half ? cat.cards.flatMap((c) => (c.printing !== "don" && c.low[country] != null ? [c.low[country]!] : [])) : []);
 }
 
 const codeOf = (cat: Awaited<ReturnType<typeof getCatalog>>, s: SealedLite) => (s.setId != null ? cat.setById.get(s.setId)?.code : null);

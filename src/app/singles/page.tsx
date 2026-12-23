@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
 import { Breadcrumbs, Faq, InShort, JsonLd, SectionHeader } from "@/components/ui";
+import { cardLine } from "@/lib/answer-lines";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
-import { COUNTRY_LIST } from "@/lib/country";
+import { COUNTRY_LIST, DEFAULT_COUNTRY } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { PRINTING_FACETS, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
 import { int, money } from "@/lib/format";
@@ -42,7 +43,7 @@ const FAQS = [
 ];
 
 export default async function SinglesPage() {
-  const cat = await getCatalog();
+  const [cat, answer] = await Promise.all([getCatalog(), cardLine(DEFAULT_COUNTRY).catch(() => null)]);
   const singles = cat.cards.filter((c) => c.printing !== "don");
   const topNow = [...singles].filter((c) => c.marketUsd != null).sort((a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0)).slice(0, 8);
   const sets = [...cat.sets].filter((s) => s.kind === "booster" || s.kind === "extra").sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "")).slice(0, 8);
@@ -52,8 +53,9 @@ export default async function SinglesPage() {
       <Breadcrumbs trail={[{ name: "Singles" }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-4xl">One Piece singles, compared</h1>
       <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
-        {int(singles.length)} One Piece Card Game printings, each priced at the cheapest in-stock listing among {int(STORES.length)} stores in six
-        markets, plus TCGplayer in the US. Find a card by name in the{" "}
+        {answer ? `${answer} ` : null}
+        {int(singles.length)} One Piece Card Game printings from {int(STORES.length)} stores in six markets, plus TCGplayer in the US. Find a card by
+        name in the{" "}
         <Link href="/browse" className="text-brand-400 hover:underline">
           card database
         </Link>

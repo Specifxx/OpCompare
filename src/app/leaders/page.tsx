@@ -6,11 +6,12 @@ import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { leaderSlug } from "@/lib/facets";
-import { money } from "@/lib/format";
+import { fixedShortDate, int, money } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { cardImage } from "@/lib/images";
 import { headline } from "@/lib/price";
 import { pageOg } from "@/lib/og/meta";
+import { halfAtMost } from "@/lib/wanted-card";
 
 export const metadata: Metadata = {
   title: "One Piece Leader Cards — Every Leader, Priced",
@@ -35,6 +36,16 @@ export default async function LeadersPage() {
     const base = ps.find((p) => p.printing === "standard") ?? ps[0];
     return { base, prints: ps };
   });
+  // What a Leader costs, before what one is (AI answers, 2026-12-23): each at its cheapest printing in stock here.
+  const lows = leaders.flatMap((l) => {
+    const low = Math.min(...l.prints.map((p) => p.low[country] ?? Infinity));
+    return Number.isFinite(low) ? [low] : [];
+  });
+  const half = halfAtMost(lows);
+  const line =
+    half != null && cat.pricesAt
+      ? `Half of the ${int(lows.length)} One Piece Leaders in stock in ${COUNTRIES[country].place} cost ${money(half, country)} or less on ${fixedShortDate(cat.pricesAt)}.`
+      : null;
   const groups = [
     ...COLOR_KEYS.map((k) => ({
       title: k,
@@ -55,7 +66,7 @@ export default async function LeadersPage() {
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
         One Piece Leader cards
       </h1>
-      <HubIntro path="/leaders" />
+      <HubIntro path="/leaders" lead={line} />
       <div className="mt-6">
         <InShort>
           {leaders.length} Leaders across six colours and the multicolour
