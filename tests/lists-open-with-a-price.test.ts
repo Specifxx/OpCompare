@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { setAnswer, worthNaming } from "../src/lib/answer-lines";
+import { setAnswer, setPageAnswer, worthNaming } from "../src/lib/answer-lines";
 import { setByCode } from "../src/lib/blog/posts/set-reveal-shared";
 import type { Country } from "../src/lib/country";
 import type { Catalog, OfferRow } from "../src/lib/data";
@@ -100,6 +100,38 @@ test("/sets and /preorders open with a set, its day and its box", () => {
   const day = "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026.";
   assert.equal(setAnswer("newest", OP18, [row("store:a", 9000), row("store:b", 15499)], "US"), day, "a price no second store backs up is left out");
   assert.equal(setAnswer("newest", OP18, [], "SG" as Country), day);
+});
+
+const SABO = { name: "Sabo", variant: "Red Super Alternate Art", number: "OP13-120", marketUsd: 480_000 };
+const READ = "2026-12-22T15:17:39.937Z";
+const TODAY = "2026-12-23";
+
+test("a set's own page opens with its most valuable card and its box", () => {
+  const OP13 = { name: "Carrying On His Will", kind: "booster", releasedOn: "2025-11-07" };
+  const box = [row("store:a", 38975), row("store:b", 38999), row("ebay", 37500)];
+  const card = "As of 22 Dec 2026, its most valuable card is Sabo (Red Super Alternate Art) OP13-120, US$4,800 at TCGplayer's market price.";
+  assert.equal(setPageAnswer(OP13, SABO, box, "US", READ, TODAY), `${card} Its booster box is US$389.75 at a, the lowest of 2 US stores.`);
+  assert.equal(setPageAnswer(OP13, SABO, [...box, row("tcgplayer", 38000)], "US", READ, TODAY), `${card} Its booster box is US$380.00 on TCGplayer and US$389.75 at a, the lowest of 2 US stores.`);
+  assert.equal(setPageAnswer(OP13, SABO, [row("store:a", 20000), row("store:b", 38999), row("tcgplayer", 38000)], "US", READ, TODAY), card, "a price nobody backs up is left out, and so is a dearer one beside it");
+  assert.match(setPageAnswer(OP13, SABO, [ukRow("store:a", 29900), ukRow("store:b", 31000)], "UK", READ, TODAY) ?? "", /Its booster box is £299\.00 at a, the lowest of 2 UK stores\.$/);
+  // The longest headings of the catalogue are about 90 characters: the day and the price still stand in the first 200.
+  const long = `Carrying On His Will Release Event Cards (3rd Anniversary Tournament) card list & prices ${setPageAnswer({ ...OP13, kind: "event" }, { name: "Tony Tony.Chopper", variant: "3rd Anniversary Tournament", number: "OP13-030", marketUsd: 3274 }, [], "US", READ, TODAY)}`;
+  assert.match(long.slice(0, 200), /22 Dec 2026.*US\$32\.74/);
+});
+
+test("a starter set says its deck first, an unreleased set its pre-order, and a day is the older of the two", () => {
+  const deck = { name: "Starter Deck 22: Ace & Newgate", kind: "starter", releasedOn: "2025-09-05" };
+  const ace = { name: "Ace & Newgate", variant: "Parallel", number: "ST22-001", marketUsd: 1275 };
+  assert.equal(
+    setPageAnswer(deck, ace, [row("tcgplayer", 1297), row("store:a", 1799), row("store:b", 1899)], "US", READ, TODAY),
+    "As of 22 Dec 2026, its deck is US$12.97 on TCGplayer and US$17.99 at a, the lowest of 2 US stores. Its most valuable card is Ace & Newgate (Parallel) ST22-001, US$12.75 at TCGplayer's market price.",
+  );
+  assert.match(setPageAnswer({ ...deck, name: "Set Sail Deck Set" }, undefined, [row("tcgplayer", 1200)], "US", READ, TODAY) ?? "", /, its deck set is US\$12\.00 on TCGplayer\.$/);
+  const next = { name: "Come In, World", kind: "booster", releasedOn: "2027-03-05" };
+  assert.equal(setPageAnswer(next, SABO, [row("store:a", 20895), row("store:b", 21000)], "US", READ, TODAY), "As of 22 Dec 2026, its booster box is US$208.95 to pre-order at a, the lowest of 2 US stores.", "its cards have no sales yet");
+  assert.equal(setPageAnswer(next, SABO, [], "US", READ, TODAY), null);
+  assert.equal(setPageAnswer(deck, ace, [], "US", null, TODAY), null, "no day, no price");
+  assert.match(setPageAnswer(deck, ace, [row("store:a", 1799, { updatedAt: "2026-12-20T01:00:00.000Z" }), row("store:b", 1799)], "US", READ, TODAY) ?? "", /^As of 20 Dec 2026, /);
 });
 
 test("the home and sale lines never name a price TCGplayer beats", () => {

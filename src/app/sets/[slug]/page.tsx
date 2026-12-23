@@ -14,6 +14,7 @@ import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { PreorderCallout } from "@/components/PreorderCallout";
 import { Breadcrumbs, SectionHeader, StatTile } from "@/components/ui";
 import { RARITIES, SET_KINDS } from "@/lib/constants";
+import { setPageLine } from "@/lib/answer-lines";
 import { COUNTRIES } from "@/lib/country";
 import { getCatalog, getSealedCatalog } from "@/lib/data";
 import { int, longDate, money } from "@/lib/format";
@@ -105,6 +106,7 @@ export default async function SetPage({ params, searchParams }: Props) {
   const top = [...cards].sort(
     (a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0),
   )[0];
+  const answer = await setPageLine(set, top, country).catch(() => null);
   const setSealed = sealed
     .filter((s) => s.setId === set.id)
     .sort((a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0));
@@ -139,6 +141,8 @@ export default async function SetPage({ params, searchParams }: Props) {
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
         {future && cards.length > 0 ? <>{set.name} spoilers: every card revealed so far</> : <>{set.name} card list &amp; prices</>}
       </h1>
+      {/* The two prices people ask a set for, first in the page: free AI answers read about 200 characters from the heading on. */}
+      {answer ? <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-200">{answer}</p> : null}
       <ShareButton className="mt-3" name={`${set.name} card list & prices`} medium="set" path={`/sets/${set.slug}`} />
       <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         <p>
@@ -146,14 +150,9 @@ export default async function SetPage({ params, searchParams }: Props) {
           {future ? "is listed for release on" : "was released on"}{" "}
           {longDate(set.releasedOn) || "a date not yet announced"}.{" "}
           {future
-            ? `${int(cards.length)} of its cards have been revealed and listed on TCGplayer so far; this list grows as each spoiler is listed, and prices fill in as stores take pre-orders.`
-            : `It has ${int(cards.length)} printings on TCGplayer — every rarity and every Parallel, Manga, SP and promo version counted separately, because each is priced separately.`}
-        </p>
-        <p>
-          Each card below shows the cheapest in-stock listing we track in{" "}
-          {c.place}, in {c.currency}; “≈” marks TCGplayer&apos;s market price
-          where no {c.adjective} store has the card. Open a card for every
-          store&apos;s price.
+            ? `${cards.length ? int(cards.length) : "None"} of its cards have been revealed and listed on TCGplayer so far; this list grows as each spoiler is listed, and prices fill in as stores take pre-orders.`
+            : `It has ${int(cards.length)} printings on TCGplayer, with every Parallel, Manga, SP and promo version counted and priced on its own.`}{" "}
+          Each card shows its cheapest in-stock price in {c.place}; “≈” is TCGplayer&apos;s market price where no {c.adjective} store has it.
         </p>
         {cards.length > 0 ? (
           <p className="text-sm">
