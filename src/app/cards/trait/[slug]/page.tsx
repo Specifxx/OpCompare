@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PRUNED_ROBOTS } from "@/lib/pruned";
+import { prunedRobots } from "@/lib/pruned";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardLinkGrid } from "@/components/CardLinkGrid";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return {
     title: `${hub.name} One Piece Cards — Prices & Every Card`,
     description: `All ${hub.numbers.size} One Piece Card Game cards with the ${hub.name} type, most valuable first, with live prices compared across stores in six markets.`,
-    robots: PRUNED_ROBOTS,
+    ...prunedRobots(`/cards/trait/${hub.slug}`),
     alternates: { canonical: `/cards/trait/${hub.slug}${pageSuffix(searchParams.page)}` },
     openGraph: pageOg(`/cards/trait/${hub.slug}${pageSuffix(searchParams.page)}`),
   };

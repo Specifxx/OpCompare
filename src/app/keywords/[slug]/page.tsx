@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PRUNED_ROBOTS } from "@/lib/pruned";
+import { prunedRobots } from "@/lib/pruned";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardLinkGrid } from "@/components/CardLinkGrid";
@@ -27,7 +27,7 @@ export function generateMetadata({ params, searchParams }: Props): Metadata {
   return {
     title: `[${k.name}] in the One Piece Card Game — What It Does & Every Card`,
     description: `${k.summary} Every One Piece card whose text has [${k.name}], with live prices.`,
-    robots: PRUNED_ROBOTS,
+    ...prunedRobots(`/keywords/${k.slug}`),
     alternates: { canonical: `/keywords/${k.slug}${pageSuffix(searchParams.page)}` },
     openGraph: pageOg(`/keywords/${k.slug}${pageSuffix(searchParams.page)}`),
   };

@@ -6653,3 +6653,15 @@ leader, market, rarity, graded, release and sale pages.
 - Measured on every guide and one page of each kind at 320, 360 and 390 px: no table is wider than its box, and each priced row shows a price.
 - `tests/phone-tables.test.ts` refuses a table whose width is not kept for `sm:` and up. No address, title or heading changed.
 - Undo: `sm:min-w-[…]` back to `min-w-[…]` and the `phone` lines off a table.
+
+## 2026-12-23: Four pruned pages are back in Google
+
+Bill: "I'm sure there's stuff we can revert back to when we were doing things correctly." Every drop was laid beside what we changed that day.
+OP Compare's came on 20 November, in the last days of Google's November update, 13 days after our nearest index change, and most of the old
+top pages are "crawled, not indexed": no change of ours explains it, so there is no single one to undo.
+
+The prune of 3 December did go too far on four pages. `/cards/printing/treasure-rare`, `/cards/trait/elbaph`, `/cards/trait/supernovas` and
+`/keywords/when-attacking` were among the 40 pages Google showed most from 20 October to 24 November, and two were still indexed today.
+
+- `PRUNE_KEPT` in `lib/pruned.ts`: they ask to be indexed again and are in the sitemap. The other hubs stay noindex.
+- No address, title or heading changed. Undo: empty the list.
