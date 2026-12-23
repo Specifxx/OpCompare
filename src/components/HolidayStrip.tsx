@@ -37,7 +37,7 @@ export function HolidayStrip({ today = new Date().toISOString().slice(0, 10) }: 
         title: "One Piece sealed deals",
         line: "booster boxes under TCGplayer and every store today",
         href: "/sealed",
-        hrefs: { afterChristmas: "/boxing-day", newYear: "/january-sales" },
+        hrefs: { boxingDay: "/boxing-day", afterChristmas: "/boxing-day", newYear: "/january-sales" },
         ad: (
         <a
           href={affiliateUrl("https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&ProductTypeName=Sealed+Products", "tcgplayer", "/offer-bar")}
