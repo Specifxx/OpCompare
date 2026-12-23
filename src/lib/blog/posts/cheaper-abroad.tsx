@@ -89,6 +89,7 @@ export const cheaperAbroad: Post = {
                     <SimpleTable
                       head={["Card", ...MARKETS]}
                       align={["l", "r", "r", "r", "r", "r", "r"]}
+                      phone="each"
                       rows={examples.map((c) => [
                         <Link key="c" href={`/card/${c.slug}`}>
                           {c.name}

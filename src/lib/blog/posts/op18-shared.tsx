@@ -322,6 +322,7 @@ export function LeaderTable({ cat, highlight }: { cat: Catalog; highlight?: stri
     <SimpleTable
       head={["Leader", "No.", "Colours", "Life", "What it does (reported)"]}
       align={["l", "l", "l", "r", "l"]}
+      phone={2}
       rows={leaders.map((l) => [
         <Link key="n" href={leaderPath(l)}>
           {l.number === highlight ? <strong>{l.name}</strong> : l.name}

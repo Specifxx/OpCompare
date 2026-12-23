@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { SetPriceGuideRows } from "@/components/sets/SetPriceGuideRows";
 import type { Country } from "@/lib/country";
+import { phoneTable } from "@/lib/phone-table";
 import type { SetPriceGuideRow } from "@/lib/set-price-guide";
+
+const PHONE = phoneTable(["Card", null, "Cheapest", "Stores"], 3);
 
 // Server-rendered price list for every card in a set, dearest first, under the
 // H2 "{Set} price guide" (#price-guide). RiftCompare's SetPriceGuide: a sticky
@@ -20,7 +23,7 @@ export function SetPriceGuide({ setName, rows, country, adjective, currency }: {
         </p>
       </div>
       <div className="max-h-[70vh] overflow-auto">
-        <table className="w-full min-w-[30rem] text-left text-sm">
+        <table className={`${PHONE.className} w-full text-left text-sm sm:min-w-[30rem]`} style={PHONE.style}>
           <thead className="sticky top-0 border-y border-ink-800 bg-ink-900 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" className="px-4 py-2 font-semibold">Card</th>

@@ -157,7 +157,7 @@ export function PortfolioReplacementCost({ geoRegion = null }: { geoRegion?: str
 
           {plan && plan.stores.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-sm">
+              <table className="w-full text-sm sm:min-w-[420px]">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
                     <th className="pb-1 font-semibold">Store</th>

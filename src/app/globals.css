@@ -2029,6 +2029,48 @@ html[data-dfn="arb"] .dfn::before {
 }
 
 
+/* ---------------------------------------------------------------------------
+   Tables on a phone (2026-12-23). A table wider than the screen kept its price at the right end, where nobody saw it. Below 640 px a
+   row is two lines instead: its name and the number people came for on the first, the rest small on the second, each under its
+   column's name. From 640 px up these are plain tables. `phoneTable()` in lib/phone-table.ts writes the classes and the names.
+     .pt-m2 … .pt-m8  which cell stands beside the name
+     .pt-each         none does: the cells stand two or three to a line (one price for each market)
+     .pt-n            the first cell is a place in a list (1, 2, 3 …), the name is the second
+     .pt-m1           the first cell is the number (a date), the name is the second
+   --------------------------------------------------------------------------- */
+@media (max-width: 639.98px) {
+  .pt, .pt > thead, .pt > tbody { display: block; }
+  .pt.pt > * > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; padding: 0.5rem 0.75rem; }
+  .pt.pt > * > tr::after { content: ""; order: 2; width: 100%; }
+  .pt.pt > * > tr > * { order: 3; min-width: 0; padding: 0; font-size: 0.75rem; line-height: 1.125rem; text-align: left; white-space: normal; }
+  .pt > thead > tr > :not(:first-child) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .pt.pt > * > tr > :first-child, .pt-n.pt > * > tr > :nth-child(2), .pt-m1.pt > * > tr > :nth-child(2) {
+    position: static; order: 0; flex: 1 1 0%; width: auto; height: auto; overflow: visible; clip: auto; font-size: 0.875rem; line-height: 1.25rem;
+  }
+  .pt-n.pt > * > tr { align-items: center; }
+  .pt-n.pt > * > tr > :first-child { flex: none; width: 1.25rem; }
+  .pt-n.pt > * > tr > :last-child { margin-left: auto; }
+  .pt-m1.pt > * > tr > :first-child { order: 1; flex: none; }
+  .pt-m2.pt > * > tr > :nth-child(2), .pt-m3.pt > * > tr > :nth-child(3), .pt-m4.pt > * > tr > :nth-child(4), .pt-m5.pt > * > tr > :nth-child(5),
+  .pt-m6.pt > * > tr > :nth-child(6), .pt-m7.pt > * > tr > :nth-child(7), .pt-m8.pt > * > tr > :nth-child(8) {
+    position: static; order: 1; width: auto; max-width: 60%; height: auto; overflow: visible; clip: auto;
+    font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; text-align: right;
+  }
+  .pt-each.pt > * > tr > :first-child { flex-basis: 100%; }
+  .pt-each.pt > tbody > tr > :not(:first-child) { flex: 0 0 calc((100% - (var(--n) - 1) * 0.75rem) / var(--n)); }
+  .pt.pt > thead > tr { border-bottom: 1px solid rgb(var(--c-ink-700)); }
+  .pt.pt > thead > tr > * { border: 0; font-size: 0.6875rem; }
+  .pt > tbody > tr > ::before { color: rgb(var(--c-slate-500)); font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-weight: 400; }
+  .pt > tbody > tr > :nth-child(2)::before { content: var(--l2); }
+  .pt > tbody > tr > :nth-child(3)::before { content: var(--l3); }
+  .pt > tbody > tr > :nth-child(4)::before { content: var(--l4); }
+  .pt > tbody > tr > :nth-child(5)::before { content: var(--l5); }
+  .pt > tbody > tr > :nth-child(6)::before { content: var(--l6); }
+  .pt > tbody > tr > :nth-child(7)::before { content: var(--l7); }
+  .pt > tbody > tr > :nth-child(8)::before { content: var(--l8); }
+}
+
+
 /* Keep this block last: anything animated above must be stilled here (tests/design-system.test.ts). */
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }

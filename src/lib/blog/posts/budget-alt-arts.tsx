@@ -139,6 +139,7 @@ export const budgetAltArts: Post = {
                     <SimpleTable
                       head={["Card", "Standard", "Parallel", "Extra"]}
                       align={["l", "r", "r", "r"]}
+                      phone="each"
                       rows={smallest.map((r) => [
                         <Link key="c" href={`/card/${r.x.slug}`}>
                           {r.x.name} ({r.x.number})

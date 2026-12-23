@@ -568,7 +568,7 @@ export function DeckBuilder({ initialList, emailOn = false }: { initialList: str
             <h2 id="markets-h" className="text-lg font-bold text-white">
               This list in every market
             </h2>
-            <table className={`${DATA_TABLE} mt-3 min-w-[420px]`}>
+            <table className={`${DATA_TABLE} mt-3 sm:min-w-[420px]`}>
               <thead>
                 <tr>
                   <th>Market</th>

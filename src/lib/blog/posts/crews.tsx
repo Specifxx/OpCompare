@@ -48,6 +48,7 @@ export const crews: Post = {
       <SimpleTable
         head={["Type", "Cards", "Printings", "Median (standard)", "$10+ printings", "Most valuable"]}
         align={["l", "r", "r", "r", "r", "l"]}
+        phone={4}
         rows={list.map((r) => [
           <Link key={r.h.slug} href={`/cards/trait/${r.h.slug}`}>{r.h.name}</Link>,
           int(r.h.numbers.size),

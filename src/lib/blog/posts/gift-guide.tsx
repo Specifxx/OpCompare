@@ -183,6 +183,7 @@ export const giftGuide: Post = {
                 <SimpleTable
                   head={["Product", `Cheapest in ${m.place}`, "TCGplayer"]}
                   align={["l", "r", "r"]}
+                  phone={2}
                   rows={items.map((s) => [
                     <Link key="n" href={`/sealed/${s.slug}`}>
                       {s.name}

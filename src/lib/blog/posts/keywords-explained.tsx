@@ -97,6 +97,7 @@ export const keywordsExplained: Post = {
           body: (
             <SimpleTable
               head={["Keyword", "One-line meaning", "Rule"]}
+              phone={3}
               rows={[
                 [kw("rush", "Rush"), "Can attack the turn it is played", "10-1-1"],
                 [kw("rush-character", "Rush: Character"), "Can attack the turn it is played, but only Characters", "10-1-6"],

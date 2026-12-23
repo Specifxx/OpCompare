@@ -19,6 +19,9 @@ import { headline } from "@/lib/price";
 import { COMPARE_PATH } from "@/lib/seo";
 import { boosterBoxes, median, mostValuable, releasedSets } from "@/lib/selectors";
 import { getTopDeals } from "@/lib/top-deals";
+import { phoneTable } from "@/lib/phone-table";
+
+const PHONE = phoneTable(["Set", "Priced", "Median", "Dearest"], 3);
 
 export const revalidate = 21600; // six hours, like the homepage
 
@@ -226,7 +229,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
       <section className="mt-8">
         <SectionHeader title="Compare by set" />
         <div className="card-surface overflow-hidden">
-          <table className="w-full text-sm">
+          <table className={`${PHONE.className} w-full text-sm`} style={PHONE.style}>
             <thead>
               <tr className="border-b border-ink-800 text-left text-slate-400">
                 <th className="px-4 py-3 font-semibold">Set</th>

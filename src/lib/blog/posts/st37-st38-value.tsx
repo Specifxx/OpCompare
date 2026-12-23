@@ -117,6 +117,7 @@ export const st37St38Value: Post = {
               <SimpleTable
                 head={["", ...decks.map((d) => `${d.short} (${d.leader})`)]}
                 align={["l", "r", "r"]}
+                phone="each"
                 rows={[
                   ["Deck, TCGplayer market", ...decks.map((d) => money(d.deck?.marketUsd ?? null, "US"))],
                   [`Deck, cheapest in ${m.place}`, ...decks.map((d) => (d.deck?.low[country] != null ? money(d.deck.low[country], country) : "—"))],

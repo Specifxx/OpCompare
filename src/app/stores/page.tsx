@@ -62,7 +62,7 @@ export default async function StoresPage() {
               </span>
             </h2>
             <div className="card-surface overflow-x-auto">
-              <table className={`${DATA_TABLE} sm:min-w-[520px]`}>
+              <table className={`${DATA_TABLE} max-sm:[overflow-wrap:anywhere] sm:min-w-[520px]`}>
                 <thead>
                   <tr>
                     <th>Store</th>

@@ -9,10 +9,14 @@ import { int, moneyCode, usd } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { GUIDE_GRADES, gradedAnswer } from "@/lib/graded-guide";
 import { pageOg } from "@/lib/og/meta";
+import { phoneTable } from "@/lib/phone-table";
 
 // /graded — the graded price guide (lib/graded-guide.ts; DECISIONS.md, "Graded
 // price guide", 2026-10-27). Per market, like the price guide: the rows come
 // from getGradedGuide, a six-hour snapshot loader, so a visit costs no query.
+
+// On a phone: the card beside its eBay link, and under them only the grades that have a price.
+const PHONE = phoneTable(["Card", ...GUIDE_GRADES, "Raw", "eBay"], GUIDE_GRADES.length + 3);
 
 const TITLE = "One Piece PSA 10 & Graded Card Prices";
 const DESCRIPTION =
@@ -48,7 +52,7 @@ export default async function GradedGuidePage() {
         </p>
       ) : (
         <div className="card mt-5 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className={`${PHONE.className} w-full text-sm sm:min-w-[760px]`} style={PHONE.style}>
             <thead>
               <tr className="text-left text-xs text-slate-500">
                 <th className="px-3 py-2.5 font-semibold">Card</th>
@@ -67,11 +71,11 @@ export default async function GradedGuidePage() {
                     <span className="block text-xs text-slate-500">{[r.number, r.variant].filter(Boolean).join(" · ")}</span>
                   </td>
                   {GUIDE_GRADES.map((g) => (
-                    <td key={g} className="num px-2 py-2 text-right text-slate-200">
+                    <td key={g} className={`num px-2 py-2 text-right text-slate-200 ${r.prices[g] != null ? "" : "max-sm:hidden"}`}>
                       {r.prices[g] != null ? moneyCode(r.prices[g], r.currency) : <span className="text-slate-600">–</span>}
                     </td>
                   ))}
-                  <td className="num px-2 py-2 text-right text-slate-400">{r.marketUsd != null ? usd(r.marketUsd) : <span className="text-slate-600">–</span>}</td>
+                  <td className={`num px-2 py-2 text-right text-slate-400 ${r.marketUsd != null ? "" : "max-sm:hidden"}`}>{r.marketUsd != null ? usd(r.marketUsd) : <span className="text-slate-600">–</span>}</td>
                   <td className="px-3 py-2 text-xs">
                     <a
                       href={ebaySearchUrl(country, `${cardEbayQuery(r)} ${r.top.grade}`, "graded-guide")}
