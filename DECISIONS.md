@@ -6636,3 +6636,20 @@ WhatsApp asks for link pictures "under 600KB in size" and says a link may otherw
 - **A pre-order page's picture says "store prices" once the set is out**, and so does the description beside it. OP18's still said
   "pre-order prices" a month after its release and EB05's two months after, under a page title that had changed on the day.
 - `tests/og.test.ts`. No address, title or heading changed.
+
+## 2026-12-23: Tables show their price on a phone
+
+A table was as wide on a phone as on a computer: 480 to 760 pixels in a page of 360. The reader saw the name and had to push the table
+sideways to find the price, and nothing said there was one. It was so in nearly every guide, in the price guide of every set page, on the
+leader, market, rarity, graded, release and sale pages.
+
+- **Below 640 px a row is two lines** (`.pt` in `globals.css`): its name and the number people came for on the first, the rest small on the
+  second, each after its column's name. The table's own HTML is the same at every width, so nothing is sent twice and a computer sees what it saw.
+- **`phoneTable()` in `lib/phone-table.ts`** says which column stands beside the name. The column names travel once, on the `<table>`, not on
+  every cell: the promo set's page is close to the 2 MB Google reads.
+- **`SimpleTable`** (the guides) does it by itself from four columns up: the cheapest price, or else the last column, stands beside the name.
+  `phone` names another one, or "each" where every column is a price of its own (one market each). Up to three columns fit as they are.
+- **The graded guide** shows a phone only the grades that have a price, and the eBay link beside the card.
+- Measured on every guide and one page of each kind at 320, 360 and 390 px: no table is wider than its box, and each priced row shows a price.
+- `tests/phone-tables.test.ts` refuses a table whose width is not kept for `sm:` and up. No address, title or heading changed.
+- Undo: `sm:min-w-[…]` back to `min-w-[…]` and the `phone` lines off a table.

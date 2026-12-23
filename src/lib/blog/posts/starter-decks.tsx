@@ -71,14 +71,14 @@ export const starterDecks: Post = {
         {
           id: "table",
           title: "Every One Piece starter deck, cheapest first",
-          body: <SimpleTable head={["Deck", "Market (US$)", `Cheapest in ${c.code} (stores)`]} rows={play.map(row)} align={["l", "r", "r"]} />,
+          body: <SimpleTable head={["Deck", "Market (US$)", `Cheapest in ${c.code} (stores)`]} rows={play.map(row)} align={["l", "r", "r"]} phone={3} />,
         },
         ...(collector.length
           ? [
               {
                 id: "collector",
                 title: "Super Pre-Release starter decks",
-                body: <SimpleTable head={["Deck", "Market (US$)", `Cheapest in ${c.code} (stores)`]} rows={collector.map(row)} align={["l", "r", "r"]} />,
+                body: <SimpleTable head={["Deck", "Market (US$)", `Cheapest in ${c.code} (stores)`]} rows={collector.map(row)} align={["l", "r", "r"]} phone={3} />,
               },
             ]
           : []),

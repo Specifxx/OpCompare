@@ -158,6 +158,7 @@ export const fakeCards: Post = {
             <>
               <SimpleTable
                 head={["Where you buy", "Risk", "Why"]}
+                phone={2}
                 rows={[
                   ["A card store opening its own product", "Very low", "The store pulled the card from a sealed pack. The only risk is a store that also buys collections without checking."],
                   ["TCGplayer and the stores we compare", "Low", "Sellers are accountable, refunds are easy, and the price data below makes a too-cheap listing stand out."],

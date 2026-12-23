@@ -26,6 +26,9 @@ import { computeStats, indexConstituents, indexSentence } from "@/lib/market-sta
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { pageOg } from "@/lib/og/meta";
 import { DATA_TABLE } from "@/components/prose";
+import { phoneTable } from "@/lib/phone-table";
+
+const PHONE = phoneTable(["Set", "Printings", "Total value", "7 days"], 3);
 
 export const metadata: Metadata = {
   title: "One Piece Card Market Index — Is the Market Up or Down?",
@@ -187,7 +190,7 @@ export default async function MarketPage() {
           sub="Every printing in each released booster set at TCGplayer's market price, and its value-weighted 7-day move."
         />
         <div className="card-surface overflow-x-auto">
-          <table className={`${DATA_TABLE} min-w-[560px]`}>
+          <table className={`${DATA_TABLE} ${PHONE.className} sm:min-w-[560px]`} style={PHONE.style}>
             <thead>
               <tr>
                 <th>Set</th>

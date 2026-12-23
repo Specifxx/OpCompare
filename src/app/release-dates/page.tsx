@@ -9,6 +9,9 @@ import { DATA_TABLE } from "@/components/prose";
 import { ReleaseCountdownTimer } from "@/components/ReleaseCountdownTimer";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { preorderPageFor } from "@/lib/preorders";
+import { phoneTable } from "@/lib/phone-table";
+
+const PHONE = phoneTable(["Released", "Set", null, "Printings"], 1);
 
 export const metadata: Metadata = {
   title: "One Piece TCG Release Dates — Next Set & Every Past Set",
@@ -114,7 +117,7 @@ export default async function ReleaseDates() {
           sub="Every English booster set, extra booster, premium booster and starter deck, newest first. Dates are TCGplayer's listing dates."
         />
         <div className="card-surface overflow-x-auto">
-          <table className={`${DATA_TABLE} min-w-[560px]`}>
+          <table className={`${DATA_TABLE} ${PHONE.className} sm:min-w-[560px]`} style={PHONE.style}>
             <thead>
               <tr>
                 <th>Released</th>

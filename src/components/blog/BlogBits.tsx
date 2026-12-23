@@ -7,15 +7,17 @@ import type { Country } from "@/lib/country";
 import type { CardLite, SetLite } from "@/lib/data";
 import { money } from "@/lib/format";
 import { cardImage } from "@/lib/images";
+import { phoneTable } from "@/lib/phone-table";
 import { headline } from "@/lib/price";
 import { DATA_TABLE } from "@/components/prose";
 
 // Building blocks the posts share.
 
 export function CardTable({ cards, setById, country, showMarket = true, caption }: { cards: CardLite[]; setById: Map<number, SetLite>; country: Country; showMarket?: boolean; caption?: string }) {
+  const phone = phoneTable(["#", "Card", null, ...(showMarket ? ["TCGplayer market"] : []), "Cheapest here"], 4, true);
   return (
     <div className="not-prose my-5 overflow-x-auto rounded-lg border border-ink-800">
-      <table className={`${DATA_TABLE} min-w-[560px]`}>
+      <table className={`${DATA_TABLE} ${phone.className} sm:min-w-[560px]`} style={phone.style}>
         {caption ? <caption className="px-3 pt-3 text-left text-xs text-slate-400">{caption}</caption> : null}
         <thead>
           <tr>
@@ -129,10 +131,17 @@ function TilePrice({ c, country }: { c: CardLite; country: Country }) {
   return <span className="block text-sm text-slate-500">No price yet</span>;
 }
 
-export function SimpleTable({ head, rows, align }: { head: string[]; rows: React.ReactNode[][]; align?: ("l" | "r")[] }) {
+/**
+ * Up to three columns fit a phone as they are. More are two lines a row there (lib/phone-table.ts): the cheapest price, or else the last
+ * column, stands beside the name. `phone` names another column (1 = the first), or "each" where every column is a price of its own.
+ */
+export function SimpleTable({ head, rows, align, phone }: { head: string[]; rows: React.ReactNode[][]; align?: ("l" | "r")[]; phone?: number | "each" }) {
+  const cheapest = head.findIndex((h, i) => i > 0 && h.startsWith("Cheapest")) + 1;
+  const main = phone ?? (head.length > 3 ? cheapest || head.length : null);
+  const lines = main ? phoneTable(head, main) : null;
   return (
     <div className="not-prose my-5 overflow-x-auto rounded-lg border border-ink-800">
-      <table className={`${DATA_TABLE} min-w-[520px]`}>
+      <table className={`${DATA_TABLE} ${lines?.className ?? ""} sm:min-w-[520px]`} style={lines?.style}>
         <thead>
           <tr>
             {head.map((h, i) => (
@@ -146,7 +155,7 @@ export function SimpleTable({ head, rows, align }: { head: string[]; rows: React
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, j) => (
-                <td key={j} className={align?.[j] === "r" ? "num whitespace-nowrap text-right" : ""}>
+                <td key={j} className={align?.[j] === "r" ? "num text-right sm:whitespace-nowrap" : ""}>
                   {c}
                 </td>
               ))}

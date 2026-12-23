@@ -10,11 +10,15 @@ import { pageOg } from "@/lib/og/meta";
 import { underMarket } from "@/lib/black-friday";
 import { listRegions, saleAbout, saleHeading, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Country } from "@/lib/country";
+import { phoneTable } from "@/lib/phone-table";
 
 // The seasonal sale pages, /boxing-day, /january-sales and /lunar-new-year (DECISIONS.md, "Seasonal sale pages",
 // 2026-11-02): one URL each kept every year, like /black-friday, and the same real rows: sealed under TCGplayer's
 // market price in the US, and the cheapest booster boxes in every market, each in its own currency. Reads only the
 // cached sealed catalogue and nothing about the visitor. The wording names every market, never one country.
+
+// On a phone: the product beside its cheapest listing, what TCGplayer asks and the saving under them.
+const PHONE = phoneTable(["Product", "TCGplayer market", "Cheapest listing", "Under market"], 3);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -65,7 +69,7 @@ export async function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
           <p className="text-sm text-slate-400">Nothing sealed worth $10 or more is under TCGplayer&apos;s market price in the US today.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-sm">
+            <table className={`${PHONE.className} w-full text-left text-sm sm:min-w-[480px]`} style={PHONE.style}>
               <thead className="text-xs uppercase text-slate-400">
                 <tr><th className="py-1 pr-3">Product</th><th className="py-1 pr-3 text-right">TCGplayer market</th><th className="py-1 pr-3 text-right">Cheapest listing</th><th className="py-1 text-right">Under market</th></tr>
               </thead>

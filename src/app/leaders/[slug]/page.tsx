@@ -19,6 +19,9 @@ import { KEYWORD_BY_SLUG } from "@/lib/keywords";
 import { pageOg } from "@/lib/og/meta";
 import { headline } from "@/lib/price";
 import { DATA_TABLE } from "@/components/prose";
+import { phoneTable } from "@/lib/phone-table";
+
+const PRINTINGS_ON_PHONE = phoneTable(["Printing", "Set", "Cheapest", "TCGplayer market"], 3);
 
 // /leaders/[slug] — one One Piece Leader (RiftCompare's /champions/[slug]):
 // every printing priced, the base print in all six markets, and the cards that
@@ -161,7 +164,7 @@ export default async function LeaderPage({ params }: Props) {
       <section className="mt-10">
         <SectionHeader title="Every printing" sub={`cheapest in-stock listing in ${c.place}, and TCGplayer's market price`} />
         <div className="card-surface overflow-x-auto">
-          <table className={`${DATA_TABLE} min-w-[560px]`}>
+          <table className={`${DATA_TABLE} ${PRINTINGS_ON_PHONE.className} sm:min-w-[560px]`} style={PRINTINGS_ON_PHONE.style}>
             <thead>
               <tr>
                 <th>Printing</th>

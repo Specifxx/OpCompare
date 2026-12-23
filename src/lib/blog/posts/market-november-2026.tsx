@@ -119,6 +119,7 @@ export const marketNovember2026: Post = {
               <SimpleTable
                 head={["Set", "Released", "Master set (TCGplayer market)", "30-day change", "Cards US$100+", "Top card"]}
                 align={["l", "l", "r", "r", "r", "l"]}
+                phone={3}
                 rows={rows.map((r) => [
                   <Link key="s" href={`/sets/${r.s.slug}`}>
                     {r.s.code}

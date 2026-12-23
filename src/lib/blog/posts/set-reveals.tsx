@@ -316,6 +316,7 @@ export const op18CardList: Post = {
             <SimpleTable
               head={["Leader", "No.", "Colours", "Life", "Power"]}
               align={["l", "l", "l", "r", "r"]}
+              phone={2}
               rows={leaders.map((l) => [<CardLink key="n" c={l} />, l.number, l.colors.join("/"), l.life ?? "—", l.power ?? "—"])}
             />
           ) : (

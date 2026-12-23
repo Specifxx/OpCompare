@@ -246,6 +246,7 @@ export const whereToBuyEb05: Post = {
               <SimpleTable
                 head={["Product", ...COUNTRY_LIST.map((m) => m.code)]}
                 align={["l", ...COUNTRY_LIST.map(() => "r" as const)]}
+                phone="each"
                 rows={products.map((s) => [
                   <Link key="n" href={`/sealed/${s.slug}`}>
                     {labelOf(s)}

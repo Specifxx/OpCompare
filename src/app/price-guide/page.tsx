@@ -34,6 +34,10 @@ import { SITE_URL } from "@/lib/site";
 import { pageOgOwnImage } from "@/lib/og/meta";
 import { GuideBuyLinks } from "./GuideBuyLinks";
 import { DATA_TABLE } from "@/components/prose";
+import { phoneTable } from "@/lib/phone-table";
+
+// On a phone: the set beside its median price, its dearest card and how many cards are priced under them.
+const SETS_ON_PHONE = phoneTable(["Set", "Priced", "Median", "Dearest"], 3);
 
 const TITLE = "One Piece Price Guide — Every Card's Price in One Table";
 const DESCRIPTION =
@@ -132,7 +136,7 @@ export default async function PriceGuidePage({ searchParams }: { searchParams: S
           </p>
         </div>
         <div className="overflow-x-auto">
-          <table className={`${DATA_TABLE} min-w-[640px]`}>
+          <table className={`${DATA_TABLE} ${SETS_ON_PHONE.className} sm:min-w-[640px]`} style={SETS_ON_PHONE.style}>
             <thead>
               <tr>
                 <th>Set</th>

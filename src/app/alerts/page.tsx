@@ -135,7 +135,7 @@ export default async function AlertsPage() {
 
       <h2 className="mt-10 text-xl font-extrabold text-white">Watchlist, binder or alert?</h2>
       <div className="mt-3 overflow-x-auto rounded-xl border border-ink-700">
-        <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
+        <table className="w-full border-collapse text-left text-sm sm:min-w-[30rem]">
           <thead>
             <tr className="bg-ink-850">
               <th scope="col" className="border-b border-ink-700 px-3 py-2 font-semibold text-white">Feature</th>

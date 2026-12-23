@@ -40,6 +40,6 @@ export const PAGE_PROSE =
  * table markup keeps its shape.
  */
 export const DATA_TABLE =
-  "w-full text-sm [&_thead_th]:border-b [&_thead_th]:border-ink-700 [&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left " +
+  "w-full text-sm [&_thead_th]:border-b [&_thead_th]:border-ink-700 [&_thead_th]:px-2 sm:[&_thead_th]:px-3 [&_thead_th]:py-2 [&_thead_th]:text-left " +
   "[&_thead_th]:text-xs [&_thead_th]:font-semibold [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500 " +
-  "[&_tbody_tr]:border-b [&_tbody_tr]:border-ink-800 [&_tbody_tr]:transition-colors hover:[&_tbody_tr]:bg-ink-800/40 [&_tbody_td]:px-3 [&_tbody_td]:py-2";
+  "[&_tbody_tr]:border-b [&_tbody_tr]:border-ink-800 [&_tbody_tr]:transition-colors hover:[&_tbody_tr]:bg-ink-800/40 [&_tbody_td]:px-2 sm:[&_tbody_td]:px-3 [&_tbody_td]:py-2";

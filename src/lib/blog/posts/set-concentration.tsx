@@ -115,6 +115,7 @@ export const setConcentration: Post = {
               <SimpleTable
                 head={["Set", "Master set", "Top card", "Top card share", "Top 5 share", "Cards US$100+", "Under US$1"]}
                 align={["l", "r", "l", "r", "r", "r", "r"]}
+                phone={2}
                 rows={sets.map((r) => [
                   <Link key="s" href={`/sets/${r.s.slug}`}>
                     {r.s.code}
