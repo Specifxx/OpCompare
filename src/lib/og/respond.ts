@@ -1,4 +1,4 @@
-// The one way a route turns a composition into a PNG: brand fonts, 1200×630.
+// The one way a route turns a composition into a picture: brand fonts, 1200×630, a JPEG (jpeg.ts says why).
 //
 // Caching (owner, 2026-10-14: "cache them for a long time, a day or more,
 // instead of drawing them on every request"). Every opengraph-image route is
@@ -26,6 +26,7 @@
 import type { ReactElement } from "react";
 import { ImageResponse } from "next/og";
 import { loadOgFonts } from "./fonts";
+import { asJpeg } from "./jpeg";
 import { OG_SIZE } from "./theme";
 
 export const OG_CACHED = "public, max-age=0, s-maxage=86400, stale-while-revalidate=86400";
@@ -33,10 +34,13 @@ export const OG_AFTER_ERROR = "public, max-age=0, s-maxage=60";
 /** Seconds a fallback image stays in the ISR cache (and at the CDN: OG_AFTER_ERROR). */
 export const OG_FALLBACK_TTL = 60;
 
-export async function ogResponse(el: ReactElement, cacheControl?: string): Promise<ImageResponse> {
-  return new ImageResponse(el, {
-    ...OG_SIZE,
-    fonts: await loadOgFonts(),
-    ...(cacheControl ? { headers: { "cache-control": cacheControl } } : {}),
-  });
+/** The drawing is finished when this resolves, so a caller that awaits it can still answer with the fallback when it fails. */
+export async function ogResponse(el: ReactElement, cacheControl?: string): Promise<Response> {
+  return asJpeg(
+    new ImageResponse(el, {
+      ...OG_SIZE,
+      fonts: await loadOgFonts(),
+      ...(cacheControl ? { headers: { "cache-control": cacheControl } } : {}),
+    }),
+  );
 }

@@ -22,6 +22,7 @@
     "@prisma/client": "^5.22.0",
     "@vercel/analytics": "^2.0.1",
     "jose": "^6.2.12",
+    "jpeg-js": "^0.4.4",
     "next": "^14.2.35",
     "nextjs-toploader": "^3.9.17",
     "prettier": "^3.9.9",

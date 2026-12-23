@@ -11,7 +11,7 @@ export function generateStaticParams() {
 }
 export const alt = "OP Compare Hot 40 — One Piece cards ranked by demand and price-timing signals";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image({ params }: { params: { token: string } }) {
   return risingOg(params.token);

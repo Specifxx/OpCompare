@@ -12,7 +12,7 @@ export function generateStaticParams() {
 }
 export const alt = "OP Compare guide: the guide title and its featured One Piece cards";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image({ params }: { params: { slug: string } }) {
   return blogOg(params.slug);

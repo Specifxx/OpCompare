@@ -11,7 +11,7 @@ export function generateStaticParams() {
 }
 export const alt = "OP Compare deck: the deck title, what it costs to build and its Leader";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image({ params }: { params: { slug: string } }) {
   return deckOg(params.slug);

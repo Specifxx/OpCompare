@@ -7,7 +7,7 @@ export const revalidate = 86400;
 export const alt =
   "One Piece price guide on OP Compare: every printing in one table with TCGplayer market price, cheapest in-stock price and store counts";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 export default function Image() {
   return guideOg("guide");

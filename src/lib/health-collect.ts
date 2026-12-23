@@ -207,6 +207,9 @@ const PROBES: { path: string; critical: boolean; marker: RegExp }[] = [
   { path: "/price-guide", critical: true, marker: /OP Compare/i },
   { path: "/sealed", critical: false, marker: /OP Compare/i },
   { path: "/sitemap.xml", critical: false, marker: /<urlset/i },
+  // The picture a shared link draws. Red like a page: nothing else shows it, because the page itself looks right while its links go out
+  // bare (RiftCompare, 22 December 2026: 15 hours). The words are a JPEG's and a PNG's own, in their first bytes.
+  { path: "/hot-100/opengraph-image", critical: true, marker: /^.{1,6}(JFIF|PNG)/s },
 ];
 
 export async function collectSite(): Promise<Check[]> {

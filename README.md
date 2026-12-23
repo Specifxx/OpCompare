@@ -44,7 +44,7 @@ straw gold), its own straw-hat logo, its own database and its own store list.
 ### Share images (link thumbnails)
 
 Links to OP Compare unfurl as the price guide, drawn from real data
-(`src/lib/og/`, 1200×630 PNGs with the site's own fonts). `/` and every page
+(`src/lib/og/`, 1200×630 JPEGs with the site's own fonts). `/` and every page
 without its own image show "ONE PIECE PRICE GUIDE" with five real top cards:
 art, printing, the cheapest US price, TCGplayer market, number, and store count
 (7-day change once a week of moves exists). `/price-guide`, sets, sealed
