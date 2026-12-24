@@ -18,6 +18,7 @@
 "cardgames24": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
 "cardgamestore": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
 "cardhorizon": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
+"cardlandmarket": {"market":"US","currency":"USD","measuredAt":"2026-12-24","status":"unmeasured","note":"Not measured yet: this store was added after the last postage snapshot","carts":[],"names":[],"zones":[]},
 "cardsplace": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
 "cardverse": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
 "cardzone": {"market":"EU","currency":"EUR","measuredAt":"2026-11-26","status":"unmeasured","note":"Not measured yet: this store was added in the 26 Nov 2026 EU sweep","carts":[],"names":[],"zones":[]},
