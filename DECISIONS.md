@@ -6653,3 +6653,17 @@ leader, market, rarity, graded, release and sale pages.
 - Measured on every guide and one page of each kind at 320, 360 and 390 px: no table is wider than its box, and each priced row shows a price.
 - `tests/phone-tables.test.ts` refuses a table whose width is not kept for `sm:` and up. No address, title or heading changed.
 - Undo: `sm:min-w-[…]` back to `min-w-[…]` and the `phone` lines off a table.
+
+## 2026-12-24: On eBay, "Full Art" alone does not say Alternate Art
+
+The first eBay pass that asks for English cards only (23 December) was read by eye. The language is right now; one kind of wrong row was left. Shops write
+"Full Art" for the Alternate Art, and the matcher reads it so. On eBay sellers put the words on any foil whose picture fills the card, so the ordinary Super Rare
+"Nico Robin EB03-055 SR Foil Full Art" at US$9.99 stood first on her Alternate Art's page (market price US$31.93). Yamato EB05-046 and Nami EB03-053 were the same.
+
+- **On eBay only**, a title that says the printing with nothing but "Full Art" is refused (`identityReject`, "full-art-only"), for the ordinary card as before and
+  now for the Alternate Art too. "Alt Art", "Alternate Full Art", "Parallel" and the like count as before, and so does "Full Art" where it is the printing's own
+  name (the Premium Booster's 102 cards).
+- 15 first rows said "Full Art"; 13 name no other word in the 70 characters we keep of a title. Six of them asked under 70% of the card's price; the
+  others could be either card.
+- Stored rows go at the card's next search, within three days. Shops are read as before (`lib/match.ts` is unchanged).
+- `tests/ebay-match.test.ts`.
