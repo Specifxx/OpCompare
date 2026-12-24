@@ -6667,3 +6667,10 @@ The first eBay pass that asks for English cards only (23 December) was read by e
   others could be either card.
 - Stored rows go at the card's next search, within three days. Shops are read as before (`lib/match.ts` is unchanged).
 - `tests/ebay-match.test.ts`.
+
+## 2026-12-24: Cardland Market (US) added, sealed only
+
+Its owner asked to be listed. A Shopify store in California, US dollars, whose `robots.txt` allows the product feed; its web shop has run since
+August 2026. The One Piece collection held 32 products that day, about half in stock: English boxes, cases and special sets, some Japanese
+boxes and five graded cards. No raw singles, so `sealedOnly`: a graded card there is never priced as a single, and the matcher refuses the
+Japanese boxes. Postage stays `unmeasured` in `shipping-rates.json` until the next measurement.
