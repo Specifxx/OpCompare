@@ -6662,7 +6662,7 @@ The first eBay pass that asks for English cards only (23 December) was read by e
 
 - **On eBay only**, a title that says the printing with nothing but "Full Art" is refused (`identityReject`, "full-art-only"), for the ordinary card as before and
   now for the Alternate Art too. "Alt Art", "Alternate Full Art", "Parallel" and the like count as before, and so does "Full Art" where it is the printing's own
-  name (the Premium Booster's 102 cards).
+  name (102 cards: 50 in the first Premium Booster, 50 in Starter Decks 29, 30, 37 and 38, EB01-037 and OP16-108).
 - 15 first rows said "Full Art"; 13 name no other word in the 70 characters we keep of a title. Six of them asked under 70% of the card's price; the
   others could be either card.
 - Stored rows go at the card's next search, within three days. Shops are read as before (`lib/match.ts` is unchanged).
