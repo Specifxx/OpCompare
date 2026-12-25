@@ -6732,3 +6732,7 @@ with a Premium drop-down in the navigation, on phones too, on every site.
   `tests/sitemap-rules.test.ts`.
 - **A date is the day something changed.** Every address said "changed today", which teaches Google to ignore the date. Only the lists rebuilt from the day's
   prices keep it (`DAILY_LISTS`). Cards, sets, sealed, shops and guides carry none: no change date is recorded here.
+
+## The sign-in page: a pale, drawn panel (2026-12-25)
+
+Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
