@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "site": "op",
+ "generatedAt": "2026-12-25T23:47:55.410Z",
+ "links": {
+  "US": {
+   "deals": "https://opcompare.app/black-friday",
+   "preorders": "https://opcompare.app/preorders"
+  }
+ },
+ "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Double Pack Set Volume 4",
+   "url": "https://opcompare.app/sealed/double-pack-set-volume-4",
+   "cents": 4000,
+   "currency": "USD",
+   "store": "Spokane Valley Sports and Trading Cards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/549493_in_1000x1000.jpg",
+   "refCents": 6214,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 36
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Premium Booster - Sleeved Booster Pack",
+   "url": "https://opcompare.app/sealed/premium-booster-sleeved-booster-pack",
+   "cents": 4299,
+   "currency": "USD",
+   "store": "Collector Store",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/622980_in_1000x1000.jpg",
+   "refCents": 6343,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 32
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Starter Deck 38: Baroque Works",
+   "url": "https://opcompare.app/sealed/starter-deck-38-baroque-works",
+   "cents": 1495,
+   "currency": "USD",
+   "store": "Josh's Cards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735364_in_1000x1000.jpg",
+   "refCents": 2087,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 28
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Starter Deck 37: The Desert Princess and the Pirates",
+   "url": "https://opcompare.app/sealed/starter-deck-37-the-desert-princess-and-the-pirates",
+   "cents": 1495,
+   "currency": "USD",
+   "store": "Josh's Cards",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/735362_in_1000x1000.jpg",
+   "refCents": 1980,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 24
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Starter Deck 32: GREEN Roronoa Zoro",
+   "url": "https://opcompare.app/sealed/starter-deck-32-green-roronoa-zoro",
+   "cents": 1499,
+   "currency": "USD",
+   "store": "On-Board Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/704889_in_1000x1000.jpg",
+   "refCents": 1949,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 23
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Romance Dawn - Booster Box (Wave 2 - White)",
+   "url": "https://opcompare.app/sealed/romance-dawn-booster-box-wave-2-white",
+   "cents": 100875,
+   "currency": "USD",
+   "store": "Common Lands",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/557280_in_1000x1000.jpg",
+   "refCents": 131142,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 23
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Extra Booster: East Blue Pack",
+   "url": "https://opcompare.app/sealed/extra-booster-east-blue-pack",
+   "cents": 1000,
+   "currency": "USD",
+   "store": "The Castle Games",
+   "releaseDate": "2027-01-29"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Extra Booster: East Blue Box",
+   "url": "https://opcompare.app/sealed/extra-booster-east-blue-box",
+   "cents": 22999,
+   "currency": "USD",
+   "store": "The Castle Games",
+   "releaseDate": "2027-01-29"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Extra Booster: East Blue Box Case",
+   "url": "https://opcompare.app/sealed/extra-booster-east-blue-box-case",
+   "cents": 279999,
+   "currency": "USD",
+   "store": "The Castle Games",
+   "releaseDate": "2027-01-29"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Come In, World Booster Pack",
+   "url": "https://opcompare.app/sealed/come-in-world-booster-pack",
+   "cents": 950,
+   "currency": "USD",
+   "store": "The Castle Games",
+   "releaseDate": "2027-03-05"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Come In, World Booster Box",
+   "url": "https://opcompare.app/sealed/come-in-world-booster-box",
+   "cents": 20999,
+   "currency": "USD",
+   "store": "The Castle Games",
+   "releaseDate": "2027-03-05"
+  }
+ ]
+}
