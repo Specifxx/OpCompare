@@ -68,7 +68,7 @@ export function PhoneTopAd() {
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-slate-500">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight text-white">
-          Popular sealed on TCGplayer{country !== "US" ? <span className="font-normal text-slate-400"> · ≈ from US$</span> : null}
+          Popular sealed on TCGplayer{country !== "US" ? <span className="font-normal text-slate-400"> · in US$</span> : null}
         </span>
         <a href={affiliateUrl(TCG_SEARCH, "tcg_phone_top", `/${pg}`)} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_phone_top" data-page={pg} data-surface="phone_tcg_top" className="shrink-0 text-xs font-semibold text-white hover:underline">
           Browse →

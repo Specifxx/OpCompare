@@ -6698,3 +6698,13 @@ scroll animations ... whilst keeping our ads there as well"; on RiftCompare, "wh
   (`PageStage` on card and sealed pages takes it from the product's picture); rows, tiles and headings settle into place as they come into
   view. CSS scroll timelines only, transforms only, never opacity, so nothing is hidden. Reduced motion turns it off. Delete it to undo.
 - Unchanged: URLs, titles, h1, JSON-LD, ads, the Boxing Day band, the giveaway banner (it shows while a round is open).
+
+## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
+
+Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
+USD there. Like we should indicate it like in the native currency." TCGplayer's ad tiles (rails, inline block, phone strips, dock,
+takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
+the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
+chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
+Here the same goes for TCGplayer's reference row on the price board and in the quick view, and for the cart line it adds (the cart totals each
+currency on its own). Figures that rank or compare across stores (deals, last known prices, collection values) stay in the visitor's currency.

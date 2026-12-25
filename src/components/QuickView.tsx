@@ -8,7 +8,6 @@ import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { StoreCodeChip } from "./StoreCodeChip";
 import { ago, money, usd } from "@/lib/format";
-import { usdCentsToCountry } from "@/lib/fx";
 import { cardImage } from "@/lib/images";
 import { cardDisplayName, type QuickViewPayload } from "@/lib/quick-view";
 import { EbayAdCarouselLive } from "./EbayAdCarouselLive";
@@ -222,7 +221,7 @@ export function QuickView({
           ) : (
             <>
               {/* The visitor's market: the cheapest open listing and its store,
-                  or TCGplayer's market price marked ≈ when no store has it. */}
+                  or TCGplayer's market price in US$ when no store has it. */}
               <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-3 sm:p-4">
                 {lastKnown ? (
                   <div className="min-w-0">
@@ -233,7 +232,7 @@ export function QuickView({
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cheapest · {co.place}</p>
                     <p className="num text-3xl font-extrabold text-accent">
-                      {best ? money(best.shippingCents != null ? best.priceCents + best.shippingCents : best.priceCents, country) : data.marketUsd != null ? `≈ ${money(usdCentsToCountry(data.marketUsd, country), country)}` : "—"}
+                      {best ? money(best.shippingCents != null ? best.priceCents + best.shippingCents : best.priceCents, country) : data.marketUsd != null ? `${money(data.marketUsd, "US")}` : "—"}
                     </p>
                     <p className="truncate text-xs text-slate-400">
                       {best
@@ -346,9 +345,9 @@ export function QuickView({
                           <p className="truncate text-sm font-semibold text-white">TCGplayer</p>
                           <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
                         </div>
-                        <span className="num shrink-0 text-sm font-bold text-white">{money(usdCentsToCountry(data.marketUsd, country), country)}</span>
+                        <span className="num shrink-0 text-sm font-bold text-white">{money(data.marketUsd, "US")}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
-                          <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={usdCentsToCountry(data.marketUsd, country)} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
+                          <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={data.marketUsd} currency="USD" image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
                           <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
                             Buy on TCGplayer →
                           </a>
@@ -486,7 +485,7 @@ export function QuickView({
 
 
               <div className="mt-4">
-                <TcgMarketPrice marketUsd={data.marketUsd} country={country} href={data.tcgHref} page={PAGE} card={data.slug} compact disclosure={false} />
+                <TcgMarketPrice marketUsd={data.marketUsd} href={data.tcgHref} page={PAGE} card={data.slug} compact disclosure={false} />
               </div>
 
               {/* Price history, right in the preview (RiftCompare): the card

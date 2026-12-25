@@ -1,20 +1,16 @@
-import type { Country } from "@/lib/country";
-import { COUNTRIES } from "@/lib/country";
 import { money } from "@/lib/format";
-import { usdCentsToCountry } from "@/lib/fx";
 import { outboundRel } from "@/lib/affiliate";
 
 // TCGPLAYER MARKET PRICE · REFERENCE (RiftCompare's TcgMarketPrice): TCGplayer's
-// US market price (what the printing has recently sold for there), in the
-// visitor's currency with the US dollar figure beside it, and an affiliate
-// "Buy on TCGplayer →" button. A reference, never a row in the comparison: a
-// converted USD figure must never sit among real local stores where it could
+// US market price (what the printing has recently sold for there), in US$, the
+// currency TCGplayer charges, in every market (owner, 2026-12-25), and an
+// affiliate "Buy on TCGplayer →" button. A reference, never a row in the
+// comparison: a US price must never sit among real local stores where it could
 // undercut them. Rendered under the board on the card and sealed pages, and
 // compact in the QuickView. No hooks, so it renders on the server (the card page
 // already knows the market) and inside the client popup alike.
 export function TcgMarketPrice({
   marketUsd,
-  country,
   href,
   page,
   card,
@@ -22,7 +18,6 @@ export function TcgMarketPrice({
   disclosure = true,
 }: {
   marketUsd: number | null;
-  country: Country;
   /** Affiliate-tagged TCGplayer product URL (affiliateUrl). */
   href: string | null;
   /** data-page for the click beacon ("card", "sealed", "quickview"). */
@@ -34,8 +29,6 @@ export function TcgMarketPrice({
   disclosure?: boolean;
 }) {
   if (marketUsd == null) return null;
-  const us = country === "US";
-  const cur = COUNTRIES[country].currency;
   return (
     <div className={`card-surface flex flex-wrap items-center justify-between gap-x-4 gap-y-3 ${compact ? "p-3" : "p-4"}`}>
       <div className="min-w-0 flex-1 basis-56">
@@ -43,8 +36,7 @@ export function TcgMarketPrice({
           <span className="text-sm font-bold text-white">TCGplayer</span>
         </div>
         <p className={`num mt-1 font-extrabold text-accent ${compact ? "text-xl" : "text-2xl"}`}>
-          {us ? money(marketUsd, "US") : money(usdCentsToCountry(marketUsd, country), country)}
-          {us ? null : <span className="ml-1.5 align-middle text-xs font-medium text-slate-500">{money(marketUsd, "US")}</span>}
+          {money(marketUsd, "US")}
         </p>
         {href && disclosure ? (
           <p className="mt-1 text-[11px] text-slate-500">Affiliate link: as a TCGplayer affiliate, OP Compare earns from qualifying purchases.</p>
