@@ -91,7 +91,7 @@ export function DeckWatchList({ lapsed = false, emailOn = false }: { lapsed?: bo
     <div>
       {lapsed && (
         <p className="mb-2 text-xs leading-relaxed text-amber-300" data-lapsed-note>
-          Your plan has ended, so these lists are not being priced or alerted. They resume if you rejoin Premium; stop any you no longer want.
+          Your plan has ended, so these lists are not being priced or alerted. They resume if you subscribe again; stop any you no longer want.
         </p>
       )}
       {error && (

@@ -21,6 +21,7 @@ import {
   evalFetchRow,
   evalSite,
   evalSnapshotAge, evalFamilyFeedAge,
+  evalGoldAge,
   evalStoreCodes,
   evalStores,
   unknown,
@@ -130,10 +131,23 @@ export async function collectPrices(now: Date): Promise<Check[]> {
     },
     () => undefined as Date | null | undefined,
   );
+  const goldAt = await guarded(
+    "gold tools",
+    async () => {
+      const base = (process.env.SNAPSHOT_RAW_BASE || "https://raw.githubusercontent.com/Specifxx/OpCompare").replace(/\/+$/, "");
+      const res = await withTimeout(`${base}/snapshot/gold-US.json.gz`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`gold data answered ${res.status}`);
+      const m = JSON.parse(gunzipSync(Buffer.from(await res.arrayBuffer())).toString("utf8")) as { through?: string };
+      return m.through ? new Date(m.through) : null;
+    },
+    () => undefined as Date | null | undefined,
+  );
   return [
     importAt ? evalImportAge(importAt, now) : unknown("import-age", "prices", "Price import", "The last import could not be read."),
     snapshotAt ? evalSnapshotAge(snapshotAt, now) : unknown("snapshot-age", "prices", "GitHub price snapshot", "The snapshot's date could not be read."),
     familyAt === undefined ? unknown("family-feed", "prices", "Family feed (sister sites)", "The family feed could not be read.") : evalFamilyFeedAge(familyAt, now),
+    goldAt === undefined ? unknown("gold-tools", "prices", "Gold and Diamond tools", "The Gold data could not be read.") : evalGoldAge(goldAt, now),
   ];
 }
 

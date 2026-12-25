@@ -162,8 +162,8 @@ export function PriceDropAlertCta({
                   ? "We'll flag it on your watchlist when a store we compare has it up for pre-order."
                   : "We'll flag it on your watchlist when it's in stock."
                 : watching
-                  ? "We'll flag it on your watchlist when it drops (Plus: at your own price)."
-                  : "Watch this price — we'll flag it on your watchlist when it drops (Plus: at your own price)."}
+                  ? "We'll flag it on your watchlist when it drops (Silver: at your own price)."
+                  : "Watch this price — we'll flag it on your watchlist when it drops (Silver: at your own price)."}
           </span>
         </div>
         {limitPanel}
@@ -185,7 +185,7 @@ export function PriceDropAlertCta({
             ? preorder
               ? "One click creates your free account and watches this card — we flag it on your watchlist when a store has it up for pre-order."
               : "One click creates your free account and watches this card — we flag it on your watchlist when it's in stock."
-            : "One click creates your free account and watches this card — we flag it on your watchlist when it drops (Plus: at your own price)."}
+            : "One click creates your free account and watches this card — we flag it on your watchlist when it drops (Silver: at your own price)."}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         {providers.includes("google") && (

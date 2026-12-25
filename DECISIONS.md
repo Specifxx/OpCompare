@@ -6693,3 +6693,18 @@ the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the sh
 chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
 Here the same goes for TCGplayer's reference row on the price board and in the quick view, and for the cart line it adds (the cart totals each
 currency on its own). Figures that rank or compare across stores (deals, last known prices, collection values) stay in the visitor's currency.
+
+## 2026-12-25: Bronze, Silver, Gold, Diamond
+
+Owner: "Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it should be quite a lot
+more expensive ... silver should start at our lowest price currently, and then gold should include some more features and cost a bit more",
+with a Premium drop-down in the navigation, on phones too, on every site.
+
+- Silver is what Premium was, at its price (US$4.99, 5.99 for new buyers from 1 Jan). Gold US$9.99 / 79.99 a year. Diamond US$79.99 / 799.99.
+  The `premium` key stays in code, database and Stripe, so no member changes. Two plans under Gold would make five columns, so Plus
+  (US$2.99) is not sold to new buyers; a Plus member keeps it at its price until they change it.
+- An upgrade bills the difference now and is refused whole when the card fails (`pending_if_incomplete`). A downgrade is Gold to Silver only.
+- Gold: nine lists over the stores' own daily prices. Diamond: a pricing report and stock gaps for one shop. Built here because the
+  shared account on the other sites is not OP's. TCGplayer's and eBay's figures stay out: their terms do not allow a paid tool on them.
+- `data/gold/seed.json.gz` starts the history from the snapshot branch's past; the lists that need weeks fill as days pass.
+- No money-back line (the sisters' terms have it, OP's do not), no "ad-free" (page ads stay), no invented reviews.

@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const summary = summarizeSubscription(await ourSubscription(user.stripeCustomerId));
     if (!summary) return out({ subscription: null });
-    const annualAvailable = summary.interval === "month" ? Boolean(await priceIdFor(summary.tier, "year")) : false;
+    const annualAvailable = summary.interval === "month" ? Boolean(await priceIdFor(summary.plan, "year")) : false;
     return out({ subscription: { ...summary, annualAvailable } });
   } catch (e) {
     console.error("[premium/subscription]", (e as Error).message);

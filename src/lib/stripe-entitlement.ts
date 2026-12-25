@@ -7,7 +7,7 @@
 //
 // Pure on purpose — no Prisma, no Stripe client — so tests/premium.test.ts can
 // drive every shape.
-import { STRIPE_SITE, isTier, type Tier } from "./plans";
+import { STRIPE_SITE, isPlanKey, type PlanKey, type Tier } from "./plans";
 
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec | null => (v && typeof v === "object" ? (v as Rec) : null);
@@ -100,12 +100,16 @@ export function isOurSubscription(sub: unknown): boolean {
   return rec(price?.metadata)?.site === STRIPE_SITE || rec(rec(sub)?.metadata)?.site === STRIPE_SITE;
 }
 
-/** The tier a subscription pays for: the live Price first (it follows plan switches), then checkout metadata. */
-export function tierOfSubscription(sub: unknown): Tier {
+/** The plan a subscription pays for: the live Price first (it follows plan switches), then checkout metadata. */
+export function planOfSubscription(sub: unknown): PlanKey {
   const fromPrice = rec(firstPrice(sub)?.metadata)?.tier;
-  if (isTier(fromPrice)) return fromPrice;
+  if (isPlanKey(fromPrice)) return fromPrice;
   const fromSub = rec(rec(sub)?.metadata)?.tier;
-  return isTier(fromSub) ? fromSub : "premium";
+  return isPlanKey(fromSub) ? fromSub : "premium";
+}
+/** What that plan opens: Gold and Diamond open everything Premium does. */
+export function tierOfSubscription(sub: unknown): Tier {
+  return planOfSubscription(sub) === "plus" ? "plus" : "premium";
 }
 
 /**

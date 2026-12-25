@@ -10,8 +10,8 @@ export const CONTEXT_LINES: Record<string, string> = {
   "/dashboard": "Sign in to open your dashboard.",
   "/tools/deal-finder": "Create a free account to see today's top 3 Deal Finder deals.",
   "/tools/rising": "Create a free account to see the top 3 rising cards and why each one ranks.",
-  "/tools/best-basket": "Best Basket is a Premium tool: the cheapest delivered order for your list, store by store. Sign in to continue.",
-  "/tools/demand": "Sign in to open Demand Finder. The top 10 most searched this week are free; the full most-searched and most-viewed lists are part of Premium.",
+  "/tools/best-basket": "Best Basket is a Silver tool: the cheapest delivered order for your list, store by store. Sign in to continue.",
+  "/tools/demand": "Sign in to open Demand Finder. The top 10 most searched this week are free; the full most-searched and most-viewed lists are part of Silver.",
 };
 
 export const SET_TRACKER_LINE = `Create a free account to tick the cards you own and see what a set is missing, with the cheapest listing for each. Free for your first ${FREE_PORTFOLIO_LIMIT} cards.`;

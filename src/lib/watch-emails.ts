@@ -46,7 +46,7 @@ function watchFooter(kind: "deck" | "sealed", links: WatchActionLinks, manage: s
   const what = kind === "deck" ? "this list's delivered price" : "this sealed product";
   const cadence = kind === "deck" ? "it is checked after every price update" : `sealed products are checked ${SEALED_CHECK_CADENCE}`;
   return `<tr><td style="padding:16px 32px 26px;border-top:1px solid ${C.border};font-size:12px;line-height:1.6;color:${C.muted}">
-    You're getting this because you asked OP Compare to watch ${what}${kind === "deck" ? " (Premium)" : " (Plus or Premium)"}; ${cadence}.<br/>
+    You're getting this because you asked OP Compare to watch ${what}${kind === "deck" ? " (Silver)" : " (Silver)"}; ${cadence}.<br/>
     <a href="${escapeHtml(links.stop)}" style="color:${C.link};text-decoration:underline">Stop watching</a>
     &nbsp;·&nbsp; <a href="${escapeHtml(links.snooze)}" style="color:${C.link};text-decoration:underline">Snooze 30 days</a>
     &nbsp;·&nbsp; <a href="${escapeHtml(manage)}" style="color:${C.link};text-decoration:underline">Manage your watches</a><br/>

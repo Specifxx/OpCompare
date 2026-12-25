@@ -6,7 +6,7 @@ import { stripeEnabled } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-// POST → Premium → Plus, same interval, the unused part credited to the next invoice (create_prorations).
+// POST → Gold → Silver, same interval, the unused part credited to the next invoice (create_prorations).
 // RiftCompare's /api/premium/downgrade. The logic, the site=opcompare check and the
 // idempotency are lib/plan-change.ts. Entitlement is NOT written here: the
 // webhook restamps the tier from customer.subscription.updated.

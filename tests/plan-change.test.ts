@@ -10,7 +10,7 @@ import { changePlan, PRORATION, type PlanChangeDeps } from "../src/lib/plan-chan
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
-function sub(tier: "plus" | "premium", over: Record<string, unknown> = {}) {
+function sub(tier: "plus" | "premium" | "gold" | "diamond", over: Record<string, unknown> = {}) {
   return {
     id: "sub_1",
     status: "active",
@@ -39,20 +39,39 @@ test("proration is pinned: an upgrade bills the difference now, a downgrade cred
   assert.deepEqual(PRORATION, { upgrade: "always_invoice", downgrade: "create_prorations" });
 });
 
-test("upgrade: Plus → Premium at the subscriber's own interval", async () => {
+test("upgrade: Plus → Silver at the subscriber's own interval", async () => {
   const { d, updates } = deps(sub("plus"));
   const r = await changePlan("upgrade", "cus_1", d);
   assert.equal(r.status, 200);
   assert.deepEqual(updates[0].params.items, [{ id: "si_1", price: "price_premium_year" }]);
   assert.equal(updates[0].params.proration_behavior, "always_invoice");
-  assert.equal((updates[0].params.metadata as Record<string, string>).tier, "premium");
+  // A refused card leaves the plan as it was; the Price itself names the plan.
+  assert.equal(updates[0].params.payment_behavior, "pending_if_incomplete");
+  assert.equal(updates[0].params.metadata, undefined);
 });
 
-test("downgrade: Premium → Plus, create_prorations", async () => {
-  const { d, updates } = deps(sub("premium"));
+test("downgrade: Gold → Silver, create_prorations; Silver is the smallest plan sold", async () => {
+  const { d, updates } = deps(sub("gold"));
   assert.equal((await changePlan("downgrade", "cus_1", d)).status, 200);
   assert.equal(updates[0].params.proration_behavior, "create_prorations");
-  assert.deepEqual(updates[0].params.items, [{ id: "si_1", price: "price_plus_year" }]);
+  assert.deepEqual(updates[0].params.items, [{ id: "si_1", price: "price_premium_year" }]);
+  for (const t of ["plus", "premium"] as const) {
+    const low = deps(sub(t));
+    assert.deepEqual((await changePlan("downgrade", "cus_1", low.d)).body, { ok: true, already: true });
+    assert.equal(low.updates.length, 0);
+  }
+});
+
+test("Gold is reached from Plus and Silver; Diamond is never changed here", async () => {
+  for (const t of ["plus", "premium"] as const) {
+    const { d, updates } = deps(sub(t));
+    assert.equal((await changePlan("upgrade", "cus_1", d, "gold")).status, 200);
+    assert.deepEqual(updates[0].params.items, [{ id: "si_1", price: "price_gold_year" }]);
+  }
+  const top = deps(sub("diamond"));
+  await changePlan("upgrade", "cus_1", top.d, "gold");
+  assert.equal((await changePlan("downgrade", "cus_1", top.d)).status, 400);
+  assert.equal(top.updates.length, 0);
 });
 
 test("idempotent on the tier read from the live price: nothing is charged twice", async () => {

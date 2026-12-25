@@ -138,7 +138,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
       ) : null}
 
       <DiscoveryTip id="sealed-watch" surface="tip:sealed" tier="plus" className="mt-4">
-        Plus can watch a booster box and tell you when it restocks or drops to the price you set.
+        Silver can watch a booster box and tell you when it restocks or drops to the price you set.
       </DiscoveryTip>
 
       <div className="mt-6 flex flex-col gap-6 xl:flex-row">

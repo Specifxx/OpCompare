@@ -344,7 +344,7 @@ export function DeckBuilder({ initialList, emailOn = false }: { initialList: str
 
         {/* Watch this deck's delivered price (Premium): the alert run re-prices
             the list after every import, lib/deck-watch.ts. The form for a
-            Premium member; the PlanButton gate for anyone else. */}
+            Silver member; the PlanButton gate for anyone else. */}
         {result && result.lines.length > 0 && <DeckWatchForm listText={listText} defaultName={firstName ? `${firstName} deck` : "My deck"} emailOn={emailOn} />}
 
         {/* Publish to the public deck library. */}
@@ -598,7 +598,7 @@ export function DeckBuilder({ initialList, emailOn = false }: { initialList: str
           <InlineSignupPrompt
             surface="inline-deck"
             title="Watch this list's cards for a price drop"
-            body={`A free account watches up to ${FREE_WATCHLIST_LIMIT} of its cards and tells you when one hits a new low. Premium's Best Basket finds the cheapest delivered way to buy the whole list, store by store.`}
+            body={`A free account watches up to ${FREE_WATCHLIST_LIMIT} of its cards and tells you when one hits a new low. Silver's Best Basket finds the cheapest delivered way to buy the whole list, store by store.`}
             next={`/deck?list=${listParam}`}
           />
         )}

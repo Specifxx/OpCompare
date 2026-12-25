@@ -552,7 +552,7 @@ export default async function CardPage({ params }: Props) {
           <CardConversionCta cardId={card.id} slug={card.slug} name={title} />
           {/* Under the comparison, never in it: TCGplayer's market price as a
               reference with its affiliate button, then the card's eBay banner
-              and TCGplayer's (ads: hidden for Plus and Premium members). */}
+              and TCGplayer's (ads: kept for every plan). */}
           <MarketReference marketUsd={card.marketUsd} tcgHref={tcgHref} page="card" card={card.slug} />
           {/* The smart ad test (lib/smart-ads.ts, owner 2026-12-11): an empty, height-reserved slot; the visitor's arm draws in the browser. */}
           <SmartAds
@@ -572,7 +572,7 @@ export default async function CardPage({ params }: Props) {
             <MarketHistory history={historyTuples} live={liveIn} />
           </div>
 
-          <InlineSignupPrompt surface="card" title="Get the top deals in your market, free" body="A free account shows Deal Finder's three biggest savings in your market right now, and is how you get Plus or Premium when you want them." />
+          <InlineSignupPrompt surface="card" title="Get the top deals in your market, free" body="A free account shows Deal Finder's three biggest savings in your market right now, and is how you get a paid plan if you ever want one." />
 
           {/* ── Our own analysis: leads over the FAQ and the affiliate blocks ── */}
           <section className="card-surface p-5" aria-label={`About ${card.name}`}>

@@ -82,7 +82,7 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
   // PREMIUM ONLY (owner, 2026-10-07): no free or Plus totals any more.
   if (!isPremium(user, "premium")) {
-    return NextResponse.json({ error: "Best Basket is part of OP Compare Premium.", premium: "required" }, { status: 403 });
+    return NextResponse.json({ error: "Best Basket is part of OP Compare Silver.", premium: "required" }, { status: 403 });
   }
   const full = true;
   const rl = rateLimit(`basket-premium:${user.id}`, 30, HOUR);

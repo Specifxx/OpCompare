@@ -25,8 +25,8 @@ export function MoversToolsCta() {
               Best Basket →
             </Link>
           ) : (
-            <PlanButton surface="nudge:movers" tier="premium" className="btn-ghost text-sm">
-              Best Basket&apos;s store plan is on Premium →
+            <PlanButton surface="nudge:movers" className="btn-ghost text-sm">
+              Best Basket&apos;s store plan is on Silver →
             </PlanButton>
           )}
         </div>
@@ -35,13 +35,13 @@ export function MoversToolsCta() {
   }
   return (
     <section className="card-surface relative overflow-hidden p-5">
-      <span className="chip absolute right-4 top-4 bg-gold/15 text-gold">Plus</span>
+      <span className="chip absolute right-4 top-4 bg-gold/15 text-gold">Silver</span>
       <h2 className="pr-14 text-lg font-bold text-white">Know what a card should cost</h2>
       <p className="mt-1 max-w-xl text-sm text-slate-400">
-        Movers tell you a price changed. Plus tells you whether today&apos;s price is a good one: the <strong className="text-slate-200"><DealFinderName /></strong> lists every One Piece card selling under TCGplayer&apos;s market price at a real store in your market, at every price level, on any page.
+        Movers tell you a price changed. Silver tells you whether today&apos;s price is a good one: the <strong className="text-slate-200"><DealFinderName /></strong> lists every One Piece card selling under TCGplayer&apos;s market price at a real store in your market, at every price level, on any page.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <PlanButton surface="nudge:movers" tier="plus" />
+        <PlanButton surface="nudge:movers" />
         <Link href="/tools/deal-finder" className="btn-ghost text-sm">
           Preview <DealFinderName /> →
         </Link>

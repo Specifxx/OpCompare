@@ -115,7 +115,7 @@ export function PriceWatchButton({
       ? `Watching — ${me.emailOn ? "you'll get an email when the price drops" : "a new low is flagged on your watchlist"}. Click to stop`
       : "Saved in this browser — click to stop"
     : me.user
-      ? `Watch this card: ${me.emailOn ? "a free email when its price hits a new low" : "a new low is flagged on your watchlist"} (free accounts: up to 10 cards). Plus adds your own target price and sealed-product watches; Premium watches a whole deck's delivered price.`
+      ? `Watch this card: ${me.emailOn ? "a free email when its price hits a new low" : "a new low is flagged on your watchlist"} (free accounts: up to 10 cards). Silver adds your own target price, sealed-product watches and a whole deck's delivered price.`
       : "Save this card to your watchlist (in this browser). Sign in to sync it and get alerts.";
 
   if (variant === "full" || variant === "responsive") {

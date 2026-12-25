@@ -52,7 +52,7 @@ export function FreeLimitPanel({
       <p className="text-sm font-semibold text-white">{freeLimitHeadline(kind, count)}</p>
       <p className="mt-1 text-xs leading-relaxed text-slate-300">{freeLimitPitch(kind, me.emailOn, context)}</p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        <PlanButton tier="plus" surface={`limit:${kind}`} />
+        <PlanButton surface={`limit:${kind}`} />
         {onClose && (
           <button type="button" onClick={onClose} className="tap-link text-xs text-slate-400 hover:text-white">
             Not now

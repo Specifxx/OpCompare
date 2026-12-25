@@ -122,7 +122,7 @@ export default async function DashboardPage() {
         <h2 className="text-lg font-extrabold text-white">{isFree ? "Your tools" : <>Your {tierName} tools</>}</h2>
         {canUpgrade && (
           <PricingLink surface="nav:dashboard" className="text-sm font-semibold text-gold hover:underline">
-            {isFree ? "See plans" : `Upgrade to Premium — ${planSwitchPriceLabel("premium", billing.interval)}`} →
+            {isFree ? "See plans" : `Upgrade to Silver — ${planSwitchPriceLabel("premium", billing.interval)}`} →
           </PricingLink>
         )}
       </div>

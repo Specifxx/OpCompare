@@ -4,20 +4,17 @@ import PlanButton from "./PlanButton";
 
 // What a visitor without the plan sees in place of a paid tool's rows
 // (RiftCompare's LockedPreview and MorePremium). The plan button opens the
-// Plus/Premium dialog in place (PlanButton), attributed to `surface`; `tier`
-// is the lowest tier that unlocks the wall.
+// Silver dialog in place (PlanButton), attributed to `surface`.
 export function LockedPreview({
   title,
   children,
   next,
   surface = "gate:deal-finder",
-  tier = "plus",
 }: {
   title: string;
   children: React.ReactNode;
   next: string;
   surface?: string;
-  tier?: "plus" | "premium";
 }) {
   return (
     <div className="relative mt-6 overflow-hidden rounded-xl border border-ink-700 bg-ink-900">
@@ -34,8 +31,8 @@ export function LockedPreview({
           <Link href={`/login?next=${encodeURIComponent(next)}`} rel="nofollow" className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600">
             Create a free account
           </Link>
-          <PlanButton surface={surface} tier={tier} className="rounded-lg border border-ink-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-800">
-            See {tier === "plus" ? "Plus" : "Premium"}
+          <PlanButton surface={surface} className="rounded-lg border border-ink-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-800">
+            See Silver
           </PlanButton>
         </div>
       </div>
@@ -50,16 +47,14 @@ export function LockedPreview({
  */
 export function MoreWithPlan({
   children,
-  cta = "See Plus",
+  cta = "See Silver",
   more,
   surface = "gate:deal-finder",
-  tier = "plus",
 }: {
   children: React.ReactNode;
   cta?: string;
   more?: number;
   surface?: string;
-  tier?: "plus" | "premium";
 }) {
   return (
     <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-gold/30 bg-gold/[0.05] p-5 text-center sm:flex-row sm:text-left">
@@ -72,7 +67,7 @@ export function MoreWithPlan({
         ) : null}
         <p className="text-sm text-slate-200">{children}</p>
       </div>
-      <PlanButton surface={surface} tier={tier} className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600">
+      <PlanButton surface={surface} className="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600">
         {cta}
       </PlanButton>
     </div>

@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const CDN_CACHE = "public, s-maxage=21600, stale-while-revalidate=86400";
-const CDN_PAGES = ["/card/:slug", "/tools/pack-sim/:set", "/tools/pull-tracker/:set"];
+const CDN_PAGES = ["/card/:slug", "/tools/pack-sim/:set", "/tools/pull-tracker/:set", "/premium/:tool(movers|momentum|steady-climbers|budget-risers|vanishing-stock|price-gaps|floor-finder|set-heat|store-match-up|store-report|stock-gaps)"];
 
 const nextConfig = {
   poweredByHeader: false,

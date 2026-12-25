@@ -1,39 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { TIER_NAMES, planPrice, type Tier } from "@/lib/plans";
+import { TIER_NAMES, planPrice } from "@/lib/plans";
 import { firePlanClick } from "@/lib/nudge-surface";
 import { useMe } from "@/lib/use-me";
 import { usePlanDialog } from "./PlanProvider";
 
-// Opens the Plus/Premium dialog from a wall (RiftCompare's PremiumButton).
+// Opens the Silver dialog from a wall (RiftCompare's PremiumButton): Silver is the lowest plan sold and unlocks every wall outside
+// the Gold tools (owner, 2026-12-25).
 //   surface  WHERE the button sits ("gate:deck-watch", "nudge:movers" …,
 //            lib/nudge-surface.ts), recorded by the premium-interest beacon.
-//   tier     the LOWEST tier that unlocks what the wall guards: the dialog
-//            opens on it and the default label quotes its price. Default
-//            "plus", the cheaper honest answer to "what does this cost me".
 // Without a PlanProvider mounted it is a plain link to /premium (with the
 // same beacon), so it can never be a dead button.
-export default function PlanButton({ surface, tier = "plus", className, children }: { surface: string; tier?: "plus" | "premium"; className?: string; children?: React.ReactNode }) {
+export default function PlanButton({ surface, className, children }: { surface: string; className?: string; children?: React.ReactNode }) {
   const dialog = usePlanDialog();
   const { me } = useMe();
   const cls = className ?? "btn-primary";
-  const label =
-    children ??
-    (me.tier === "plus" && tier === "premium"
-      ? "Upgrade to Premium"
-      : dialog && !dialog.checkoutOpen
-        ? `See ${TIER_NAMES[tier]}`
-        : `Get ${TIER_NAMES[tier]} · ${planPrice(tier, "month")}/mo`);
+  const name = TIER_NAMES.premium;
+  const label = children ?? (me.tier === "plus" ? `Upgrade to ${name}` : dialog && !dialog.checkoutOpen ? `See ${name}` : `Get ${name} · ${planPrice("premium", "month")}/mo`);
   if (!dialog) {
     return (
-      <Link href="/premium" className={cls} onClick={() => firePlanClick(surface, tier)}>
+      <Link href="/premium" className={cls} onClick={() => firePlanClick(surface, "premium")}>
         {label}
       </Link>
     );
   }
   return (
-    <button type="button" className={cls} onClick={() => dialog.open(surface, { tier })}>
+    <button type="button" className={cls} onClick={() => dialog.open(surface)}>
       {label}
     </button>
   );

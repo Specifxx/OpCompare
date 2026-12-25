@@ -54,19 +54,19 @@ export function SealedWatchButton({
   if (loaded && me.user && !member) {
     if (compact) {
       return (
-        <PlanButton tier="plus" surface="gate:sealed-watch" className={`tap-icon rounded-full bg-ink-950/80 text-slate-300 hover:text-white ${className}`}>
+        <PlanButton surface="gate:sealed-watch" className={`tap-icon rounded-full bg-ink-950/80 text-slate-300 hover:text-white ${className}`}>
           <span aria-hidden="true">♡</span>
-          <span className="sr-only">Watch this product with Plus</span>
+          <span className="sr-only">Watch this product with Silver</span>
         </PlanButton>
       );
     }
     return (
       <div className={className}>
         <p className="text-xs text-slate-400">
-          Plus {tell} when this is back in stock or at your price, checked {SEALED_CHECK_CADENCE}.
+          Silver {tell} when this is back in stock or at your price, checked {SEALED_CHECK_CADENCE}.
         </p>
         <div className="mt-1.5">
-          <PlanButton tier="plus" surface="gate:sealed-watch" className="btn-ghost min-h-10 text-sm" />
+          <PlanButton surface="gate:sealed-watch" className="btn-ghost min-h-10 text-sm" />
         </div>
       </div>
     );
@@ -80,10 +80,10 @@ export function SealedWatchButton({
         {loaded ? (
           <>
             <p className="mt-1.5 text-xs text-slate-400">
-              Saved in this browser. Plus {tell} when this is back in stock or at your price, checked {SEALED_CHECK_CADENCE}.
+              Saved in this browser. Silver {tell} when this is back in stock or at your price, checked {SEALED_CHECK_CADENCE}.
             </p>
             <div className="mt-1.5">
-              <PlanButton tier="plus" surface="gate:sealed-watch" className="btn-ghost min-h-10 text-sm" />
+              <PlanButton surface="gate:sealed-watch" className="btn-ghost min-h-10 text-sm" />
             </div>
           </>
         ) : null}
@@ -107,7 +107,7 @@ export function SealedWatchButton({
         if (!out.ok) {
           setNote(
             out.status === 409
-              ? `Plus watches up to ${SEALED_WATCH_LIMIT_PLUS} sealed products. Stop one on your watchlist, or move to Premium for unlimited.`
+              ? `Plus watches up to ${SEALED_WATCH_LIMIT_PLUS} sealed products. Stop one on your watchlist, or move to Silver for unlimited.`
               : ((out.body?.error as string | undefined) ?? "Couldn't save that — try again."),
           );
         }

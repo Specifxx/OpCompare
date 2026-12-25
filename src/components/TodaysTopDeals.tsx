@@ -82,8 +82,8 @@ function LockedTeaser({ count }: { count: number }) {
   return (
     <li className="flex flex-1 flex-col items-center justify-center gap-1.5 px-3 py-6 text-center">
       <Icon name="lock" className="h-5 w-5 text-gold" />
-      <PlanButton surface="gate:home-deals" tier="plus" className="inline-flex min-h-11 items-center text-sm font-bold text-gold hover:underline">
-        Unlock {count.toLocaleString("en-US")} more with Plus →
+      <PlanButton surface="gate:home-deals" className="inline-flex min-h-11 items-center text-sm font-bold text-gold hover:underline">
+        Unlock {count.toLocaleString("en-US")} more with Silver →
       </PlanButton>
     </li>
   );

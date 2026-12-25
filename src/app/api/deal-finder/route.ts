@@ -18,7 +18,7 @@ const MAX_SLUGS = 500;
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  if (!isPremium(user)) return NextResponse.json({ error: "Only my cards is part of Plus.", code: "tier_required" }, { status: 402 });
+  if (!isPremium(user)) return NextResponse.json({ error: "Only my cards is part of Silver.", code: "tier_required" }, { status: 402 });
   const body = (await req.json().catch(() => ({}))) as { view?: unknown; buy?: unknown; sort?: unknown; page?: unknown; slugs?: unknown };
   const slugs = (Array.isArray(body.slugs) ? body.slugs : []).filter((s): s is string => typeof s === "string" && s.length > 0 && s.length < 200).slice(0, MAX_SLUGS);
   const sort: DealSort = body.sort === "pct" ? "pct" : "saving";

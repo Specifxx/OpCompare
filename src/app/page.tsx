@@ -1,3 +1,4 @@
+import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
 import { SmartAds } from "@/components/SmartAds";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -65,6 +66,8 @@ export default async function HomePage() {
       {/* hb1, the box-first home A/B (owner, 2026-12-17; lib/home-box-test.ts): shown only in the "box" arm by globals.css. */}
       <HomeBoxFirst items={data.boxShelf} />
       <HomeSealedShelf items={data.sealedShelf} />
+      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
+      <HomePremiumPeek />
       {/* Boxing Day and Boxing Week, 24-31 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
       {push && <BoxingDayBand part="rest" push={push} dealsByCountry={data.dealsByCountry} />}
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
@@ -100,8 +103,8 @@ export default async function HomePage() {
           <Link href="/stores" className="text-brand-300 underline-offset-2 hover:underline">
             which stores we track
           </Link>{" "}
-          each have a page of their own. OP Compare is paid for by affiliate commission (the eBay Partner Network, TCGplayer and Amazon Associates) and Plus and
-          Premium subscriptions, and none of them can buy a store a better place in a comparison. More on{" "}
+          each have a page of their own. OP Compare is paid for by affiliate commission (the eBay Partner Network, TCGplayer and Amazon Associates) and Premium
+          subscriptions, and none of them can buy a store a better place in a comparison. More on{" "}
           <Link href="/about" className="text-brand-300 underline-offset-2 hover:underline">
             who runs OP Compare
           </Link>{" "}

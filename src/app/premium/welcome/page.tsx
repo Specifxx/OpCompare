@@ -18,7 +18,7 @@ import { SITE_NAME } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `You're in — ${SITE_NAME} Plus & Premium`,
+  title: `You're in — ${SITE_NAME} Premium`,
   robots: { index: false, follow: false },
 };
 

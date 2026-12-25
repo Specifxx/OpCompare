@@ -256,7 +256,7 @@ export default async function RisingSnapshotPage({ params }: { params: { token: 
         <p className="mt-1 text-sm leading-relaxed text-slate-300">
           Rising Cards re-ranks with every price import as search demand and stock change; its price signals read one
           price a week. Every price on OP Compare is free to browse, a free account shows the top three picks, and the
-          full list is part of Plus, which also removes ads from every page.
+          full list is part of Silver.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/tools/rising" className="btn-primary text-sm">See today&apos;s rising cards →</Link>

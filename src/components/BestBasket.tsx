@@ -551,7 +551,7 @@ export function BestBasket({
         </div>
 
         {/* Minimum condition (Premium, 2026-09-29): the cheapest copy in the
-            condition you'll play. Below Premium it is one plain line, no
+            condition you'll play. Below Silver it is one plain line, no
             button: the total says how many played copies it includes. */}
         {full ? (
           <div className="mt-4 rounded-lg border border-ink-800 p-2.5" data-min-condition>
@@ -586,7 +586,7 @@ export function BestBasket({
           </div>
         ) : (
           <p className="mt-4 text-[11px] leading-snug text-slate-500" data-min-condition-free>
-            Your total counts each store&apos;s cheapest copy in any condition, and says how many played copies that includes. Premium can
+            Your total counts each store&apos;s cheapest copy in any condition, and says how many played copies that includes. Silver can
             limit it to NM only or LP or better.
           </p>
         )}
@@ -597,7 +597,7 @@ export function BestBasket({
           </button>
           {!full && (
             <span className="text-xs text-slate-500">
-              Best Basket is a Premium tool.
+              Best Basket is a Silver tool.
             </span>
           )}
         </div>
@@ -611,8 +611,8 @@ export function BestBasket({
       {result && result.setGap && <SetGapNotes gap={result.setGap} place={COUNTRIES[country].place} fmt={fmt} full={full} onNext={nextChunk} busy={loading} />}
       {result && !isFull(result) && <PreviewCard r={result} fmt={fmt} adjective={adjective} overCap={overCap} postage={postageView} />}
       {result && !isFull(result) && tab === "deck" && (
-        <DiscoveryTip id="basket-watch" surface="tip:basket" tier="premium" cta="See Premium">
-          Premium can watch this deck&apos;s price for you: it re-prices the list after every price update and{" "}
+        <DiscoveryTip id="basket-watch" surface="tip:basket" tier="premium" cta="See Silver">
+          Silver can watch this deck&apos;s price for you: it re-prices the list after every price update and{" "}
           {emailOn ? "emails you" : "tells you in your notifications"} when the delivered total reaches your price.
         </DiscoveryTip>
       )}
@@ -826,7 +826,7 @@ function SetGapNotes({
       {gap.notStockedCount > 0 && (
         <p className="mt-1.5 text-xs text-slate-400" data-set-not-stocked>
           {gap.notStockedCount} {plural(gap.notStockedCount, "card isn't", "cards aren't")} stocked at a tracked store in {place}, so{" "}
-          {plural(gap.notStockedCount, "it isn't", "they aren't")} in the total.{full ? "" : " Premium lists them."}
+          {plural(gap.notStockedCount, "it isn't", "they aren't")} in the total.{full ? "" : " Silver lists them."}
         </p>
       )}
     </div>
@@ -966,11 +966,11 @@ function PreviewCard({
           <>Your list: {fmt(r.totalCents)} delivered from {stores}.</>
         ) : r.savedCents > 0 ? (
           <>
-            Your list: {fmt(r.totalCents)} delivered from {stores}. Premium shows which store to buy each card from.
+            Your list: {fmt(r.totalCents)} delivered from {stores}. Silver shows which store to buy each card from.
           </>
         ) : r.naiveTotalCents < r.totalCents ? (
           <>
-            Your list: {fmt(r.totalCents)} delivered from {stores}. <RiskyNaive naiveCents={r.naiveTotalCents} fmt={fmt} /> Premium
+            Your list: {fmt(r.totalCents)} delivered from {stores}. <RiskyNaive naiveCents={r.naiveTotalCents} fmt={fmt} /> Silver
             shows which store to buy each card from.
           </>
         ) : (
@@ -991,14 +991,14 @@ function PreviewCard({
           upgrade prompt beside it. */}
       {r.playedCopies > 0 && (
         <p data-played-copies className="mt-0.5 text-xs text-amber-300/80">
-          {playedCopiesNote(r.playedCopies)}. Premium can leave them out and price only NM or LP copies.
+          {playedCopiesNote(r.playedCopies)}. Silver can leave them out and price only NM or LP copies.
         </p>
       )}
       <Coverage r={r} />
       {overCap && <ResultCapNote />}
       <UnmatchedList unmatched={r.unmatched} />
       <div className="mt-4">
-        <PlanButton surface="gate:basket-limit" tier="premium" />
+        <PlanButton surface="gate:basket-limit" />
       </div>
       <PostageFooter postage={postage} className="mt-4 text-left" />
     </div>

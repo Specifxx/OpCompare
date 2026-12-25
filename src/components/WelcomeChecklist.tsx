@@ -114,8 +114,8 @@ export function WelcomeChecklist() {
     <div className="min-w-0 flex-1">
       <p className="text-sm font-semibold text-white">See what Premium adds</p>
       <p className="text-xs text-slate-500">
-        Plus and Premium watch prices for you: your own target price on cards, sealed products back in stock, and (Premium) a whole deck&apos;s
-        delivered price. Plus also removes the card limits, so a whole set fits; Premium plans the order, store by store, at the condition you&apos;ll play.
+        Silver watches prices for you: your own target price on cards, sealed products back in stock, and a whole deck&apos;s
+        delivered price. It also removes the card limits, so a whole set fits, and plans the order, store by store, at the condition you&apos;ll play.
       </p>
       <div className="mt-2">
         <PlanButton surface="checklist" />
@@ -192,8 +192,8 @@ export function WelcomeChecklist() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white">Watch a card</p>
             <p className="text-xs text-slate-500">
-              Free: up to {FREE_WATCHLIST_LIMIT} cards, {me.emailOn ? "an email" : "flagged on your watchlist"} when one hits a new low. Plus also watches
-              sealed products (back in stock); Premium watches a whole deck&apos;s delivered price.
+              Free: up to {FREE_WATCHLIST_LIMIT} cards, {me.emailOn ? "an email" : "flagged on your watchlist"} when one hits a new low. Silver also watches
+              sealed products (back in stock) and a whole deck&apos;s delivered price.
             </p>
             {!watchDone && (
               <div className="mt-2 max-w-sm">

@@ -51,7 +51,7 @@ export const SEALED_WATCH_SELECT = {
 const asInt = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v) : typeof v === "string" && /^\d{1,12}$/.test(v) ? Number(v) : null);
 
 function notPlus(): WatchRouteResult {
-  return { status: 402, body: { error: "Sealed watches are part of Plus.", code: "tier_required", tier: "plus" } };
+  return { status: 402, body: { error: "Sealed watches are part of Silver.", code: "tier_required", tier: "plus" } };
 }
 
 /**
@@ -87,7 +87,7 @@ export async function createSealedWatch(db: SealedWatchRouteDb, user: RouteUser,
     }
     return {
       status: 409,
-      body: { error: `Plus watches up to ${SEALED_WATCH_LIMIT_PLUS} sealed products. Stop one, or move to Premium for unlimited.`, code: "limit", limit: SEALED_WATCH_LIMIT_PLUS, count },
+      body: { error: `Plus watches up to ${SEALED_WATCH_LIMIT_PLUS} sealed products. Stop one, or move to Silver for unlimited.`, code: "limit", limit: SEALED_WATCH_LIMIT_PLUS, count },
     };
   }
   const watch = await db.sealedWatch.create({ data: { userId: user.id, email: user.email, market, sealedId, targetCents }, select: SEALED_WATCH_SELECT });

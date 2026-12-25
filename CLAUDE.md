@@ -237,6 +237,15 @@ never entitles. Prices live in `src/lib/plans.ts` and reach Stripe through
 `scripts/stripe-setup.ts` (lookup keys), never through hand-typed price ids.
 Changing a price, a tier's features or the trial policy is the owner's call.
 
+**Four plans since 2026-12-25 (owner; DECISIONS.md):** Bronze (free), Silver (`premium` in code, database and Stripe), Gold
+(`gold`) and Diamond (`diamond`, for stores, never entered or left by the in-place change). Plus (`plus`) is not sold to new
+buyers; its members keep it and move up in "Your subscription". Everything a visitor reads says Silver, never Plus or Premium for
+the plan ("Premium" is the menu and the page). The plan page, menu and tools are `src/components/plans/` + `src/lib/plan-tiers.ts`
+(the same files as the sister sites; only `plan-adapter.ts` and `plan-config.ts` are ours). OP's terms promise no money back, so no page does.
+The Gold and Diamond tools (`/premium/<tool>`, noindex) read `gold-*.json.gz` on the `snapshot` branch, written by
+`scripts/gold.ts` in both price jobs from independent stores' own prices ONLY: never a TCGplayer, eBay or Amazon figure
+(`tests/gold.test.ts`). Free visitors see the first five rows. Watchdog check `gold-tools`.
+
 ## Admin access: one helper, every page and route, fail closed
 
 An admin is `SessionUser.isAdmin` (`User.isAdmin` or `isAdminEmail`, from

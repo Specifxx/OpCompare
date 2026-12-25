@@ -134,14 +134,14 @@ export default async function AlertActionPage({ searchParams }: { searchParams: 
         <Shell title="All your Plus targets are in use">
           <p className="mt-2 text-sm leading-relaxed text-slate-300">
             Plus covers target prices on {PLUS_TARGET_ALERT_LIMIT} cards. Clear one on your watchlist to set this one, or move to
-            Premium for unlimited targets.
+            Silver for unlimited targets.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/watching" className="btn-primary">
               My watchlist
             </Link>
             <Link href="/premium?src=alert-action" className="btn-ghost">
-              See Premium
+              See Silver
             </Link>
           </div>
         </Shell>
@@ -149,13 +149,13 @@ export default async function AlertActionPage({ searchParams }: { searchParams: 
     }
     if (outcome === "not-plus" || outcome === "no-account") {
       return (
-        <Shell title="Target prices are part of Plus">
+        <Shell title="Target prices are part of Silver">
           <p className="mt-2 text-sm leading-relaxed text-slate-300">
-            Plus lets you set your own price on up to {PLUS_TARGET_ALERT_LIMIT} watched cards and emails you as soon as
+            Silver lets you set your own price on any card you watch and emails you as soon as
             it&apos;s met, after every price update. Your free alerts keep working either way.
           </p>
           <Link href="/premium?src=alert-action" className="btn-primary mt-4">
-            See Plus
+            See Silver
           </Link>
         </Shell>
       );
@@ -176,13 +176,13 @@ export default async function AlertActionPage({ searchParams }: { searchParams: 
 
   if (isTarget(v.action) && !entitled) {
     return (
-      <Shell title="Set your own price with Plus">
+      <Shell title="Set your own price with Silver">
         <p className="mt-2 text-sm leading-relaxed text-slate-300">
-          Target prices are part of Plus: set your own price on up to {PLUS_TARGET_ALERT_LIMIT} watched cards and hear
+          Target prices are part of Silver: set your own price on any card you watch and hear
           as soon as it&apos;s met, after every price update. Your free alerts for {cardName} keep working either way.
         </p>
         <Link href="/premium?src=alert-action" className="btn-primary mt-4">
-          See Plus
+          See Silver
         </Link>
       </Shell>
     );

@@ -10,7 +10,7 @@
 // The webhook endpoint is made in the Dashboard (its signing secret must go to
 // Vercel), and this script reports whether it exists.
 import Stripe from "stripe";
-import { INTERVALS, PLAN_CENTS, PLAN_CENTS_RISE, PLAN_CURRENCY, STRIPE_SITE, TIERS, TIER_NAMES, baseLookupKey, riseLookupKey } from "../src/lib/plans";
+import { INTERVALS, PLAN_CENTS, PLAN_CENTS_RISE, PLAN_CURRENCY, PLAN_KEYS, PLAN_NAMES, STRIPE_SITE, UPPER_CENTS, baseLookupKey, riseLookupKey, type PlanKey } from "../src/lib/plans";
 
 const SITE = (process.env.SITE_URL || "https://opcompare.app").replace(/\/+$/, "");
 const EVENTS = [
@@ -21,6 +21,13 @@ const EVENTS = [
   "customer.subscription.created",
   "customer.subscription.updated",
 ] as const;
+
+const BLURB: Record<PlanKey, string> = {
+  plus: "Every Deal Finder deal on opcompare.app.",
+  premium: "Price alerts, every deal and Best Basket on opcompare.app.",
+  gold: "Everything in Silver, plus the daily market tools on opcompare.app.",
+  diamond: "For game stores: everything in Gold, plus pricing reports against every rival on opcompare.app.",
+};
 
 async function main() {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -36,12 +43,12 @@ async function main() {
   for await (const p of stripe.products.list({ limit: 100, active: true })) if (p.metadata?.site === STRIPE_SITE) existing.push(p);
 
   const portalProducts: { product: string; prices: string[] }[] = [];
-  for (const tier of TIERS) {
+  for (const tier of PLAN_KEYS) {
     let product = existing.find((p) => p.metadata.tier === tier);
     if (!product) {
       product = await stripe.products.create({
-        name: `OP Compare ${TIER_NAMES[tier]}`,
-        description: tier === "plus" ? "Every Deal Finder deal on opcompare.app." : "Everything in Plus, plus Best Basket on opcompare.app.",
+        name: `OP Compare ${PLAN_NAMES[tier]}`,
+        description: BLURB[tier],
         metadata: { site: STRIPE_SITE, tier },
       });
       console.log(`Created product ${product.id} (${product.name})`);
@@ -50,7 +57,7 @@ async function main() {
     // The 1 Jan 2027 Premium rise: its Prices sit beside the current ones under their own lookup keys, and the site
     // switches to them at PREMIUM_RISE_CUTOVER_MS. Only the current Prices go in the portal (no subscriber is offered
     // the higher Price there).
-    const wanted = INTERVALS.map((interval) => ({ interval, lk: baseLookupKey(tier, interval), amount: PLAN_CENTS[tier][interval], portal: true }));
+    const wanted = INTERVALS.map((interval) => ({ interval, lk: baseLookupKey(tier, interval), amount: (tier === "gold" || tier === "diamond" ? UPPER_CENTS[tier] : PLAN_CENTS[tier])[interval], portal: true }));
     if (tier === "premium") for (const interval of INTERVALS) wanted.push({ interval, lk: riseLookupKey(interval), amount: PLAN_CENTS_RISE.premium[interval], portal: false });
     for (const { interval, lk, amount, portal } of wanted) {
       const found = (await stripe.prices.list({ lookup_keys: [lk], limit: 1 })).data[0];
@@ -66,7 +73,7 @@ async function main() {
         recurring: { interval },
         lookup_key: lk,
         transfer_lookup_key: true,
-        nickname: `${TIER_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}${portal ? "" : " (from 1 Jan 2027)"}`,
+        nickname: `${PLAN_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}${portal ? "" : " (from 1 Jan 2027)"}`,
         metadata: { site: STRIPE_SITE, tier, interval },
       });
       console.log(`  ${lk}: created ${price.id} ($${(amount / 100).toFixed(2)}/${interval})${found ? ` — replaces ${found.id}` : ""}`);
