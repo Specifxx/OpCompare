@@ -13,13 +13,14 @@ import { cardImage } from "@/lib/images";
 // link to /boxing-day, then the eBay and TCGplayer tiles, labelled Ad, read under the page "boxing-home". In the page, never over
 // it: no pop-up, nothing fixed, no "was" price.
 
-export function BoxingDayBand({ push, dealsByCountry, part = "all", className = "" }: { push: BoxingPush; dealsByCountry: Record<Country, TopDeals>; part?: "all" | "band" | "rest"; className?: string }) {
+export function BoxingDayBand({ push, dealsByCountry, boxes = [], part = "all", className = "" }: { push: BoxingPush; dealsByCountry: Record<Country, TopDeals>; /** Sealed boxes with a photo: the band shows boxes first (card scans carry a SAMPLE mark). */ boxes?: { src: string; alt: string }[]; part?: "all" | "band" | "rest"; className?: string }) {
   const { country } = useCountry();
   const total = dealsByCountry[country]?.savingsTotal ?? 0;
   const where = COUNTRIES[country]?.adjective ?? "US";
   const d = dealsByCountry[country];
   // Today's deals' own card photos (hotlinked), fanned beside the words: real cards, never drawn art.
-  const photos = d ? [...d.savings, ...d.drops, ...d.rising].filter((x) => x.hasImage).slice(0, 3).map((x) => ({ src: cardImage.thumb(x.id), alt: x.title })) : [];
+  const cardPhotos = d ? [...d.savings, ...d.drops, ...d.rising].filter((x) => x.hasImage).slice(0, 3).map((x) => ({ src: cardImage.thumb(x.id), alt: x.title })) : [];
+  const photos = boxes.length >= 3 ? boxes.slice(0, 3) : cardPhotos;
   // The ad tiles alone, lower on the page, under the band at the top (owner, 2026-12-25: "it should go at the top").
   if (part === "rest")
     return (
