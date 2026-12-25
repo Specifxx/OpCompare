@@ -23,7 +23,8 @@ import { withArticle } from "@/lib/filter-chips";
 import { median } from "@/lib/selectors";
 import { preorderPageFor } from "@/lib/preorders";
 import { pageOgOwnImage } from "@/lib/og/meta";
-import { BrowseFilters } from "@/components/BrowseFilters";
+import { FilterDeck } from "@/components/list/FilterDeck";
+import { tileCard } from "@/lib/tile-card";
 import { InlineAds } from "@/components/InlineAds";
 import { FilterChips } from "@/components/FilterChips";
 import { Pagination } from "@/components/Pagination";
@@ -212,26 +213,19 @@ export default async function SetPage({ params, searchParams }: Props) {
             </Link>
           }
         />
-        <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside className="min-w-0">
-            <input type="checkbox" id="set-filters-toggle" className="peer sr-only lg:hidden" />
-            <label htmlFor="set-filters-toggle" className="btn-ghost w-full cursor-pointer lg:hidden">
-              Filters
-            </label>
-            <div className="mt-3 hidden peer-checked:block lg:mt-0 lg:block">
-              <BrowseFilters q={bq} sets={cat.sets} country={country} action={`/sets/${set.slug}`} hide={["set"]} />
-            </div>
-          </aside>
-          <div className="min-w-0">
+        <div>
+          {/* The card database's own filter bar (2026-12-25), without the set pills. */}
+          <FilterDeck q={bq} sets={cat.sets} country={country} basePath={`/sets/${set.slug}`} hideSet />
+          <div id="results" className="min-w-0 scroll-mt-24">
             <FilterChips basePath={`/sets/${set.slug}`} sets={setsByCode} symbol={c.symbol} adjective={c.adjective} />
             <SetGridControls basePath={`/sets/${set.slug}`} sort={bq.sort} per={bq.per} />
             {/* The owned overlay (collection-alerts, wave 2): a client island that
                 learns the visitor from /api/me; the page reads no session. */}
             <SetOwnedProvider setSlug={set.slug} enabled={!future}>
               <SetOwnedStatus setName={set.name} trackerHref={`/portfolio/sets/${set.slug}`} freeLimit={FREE_PORTFOLIO_LIMIT} />
-              <div data-tick-grid className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <div data-tick-grid className="card-wall wall-lists mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {grid.items.map((card) => (
-                  <CardTile key={card.id} card={card} setCode={set.code} country={country} />
+                  <CardTile key={card.id} card={tileCard(card, country)} setCode={set.code} country={country} />
                 ))}
               </div>
               <SetTickLayer tileIds={grid.items.map((c) => c.id)} rowIds={[]} scanKey={`${bq.sort}:${page}:${grid.items[0]?.id ?? 0}:${grid.items.length}`} />
@@ -309,7 +303,7 @@ export default async function SetPage({ params, searchParams }: Props) {
       {setSealed.length ? (
         <section className="mt-10">
           <SectionHeader title={`${set.code} sealed products`} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="wall grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             {setSealed.slice(0, 6).map((s) => (
               <SealedTile
                 key={s.id}

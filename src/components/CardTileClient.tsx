@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { COLORS, type ColorKey } from "@/lib/constants";
 import type { Country } from "@/lib/country";
 import type { CardLite } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -17,7 +18,8 @@ import { PriceWatchButton } from "./PriceWatchButton";
 export type CardTileCard = Pick<
   CardLite,
   "id" | "slug" | "name" | "number" | "rarity" | "variant" | "printing" | "hasImage" | "marketUsd" | "low" | "stores" | "lastKnown"
->;
+> &
+  Partial<Pick<CardLite, "colors">>;
 
 // RiftCompare's CardTile, markup and classes verbatim: a cv-auto card-surface
 // that lifts on hover, the art in an aspect-[5/7] box tinted with the rarity
@@ -31,7 +33,7 @@ export type CardTileCard = Pick<
 // The price is for `country` when the page passes it (a server page that read
 // getCountry()), else the visitor's market from CountryProvider — the static
 // homepage renders for the default market and localises after mount.
-export function CardTile({ card, setCode, country: fixed, priority = false }: { card: CardTileCard; setCode: string; country?: Country; priority?: boolean }) {
+export function CardTile({ card, setCode, country: fixed, priority = false, note }: { card: CardTileCard; setCode: string; country?: Country; priority?: boolean; /** One extra line under the set and number. */ note?: React.ReactNode }) {
   const qv = useQuickView();
   const { country: ctx } = useCountry();
   const country = fixed ?? ctx;
@@ -39,6 +41,8 @@ export function CardTile({ card, setCode, country: fixed, priority = false }: { 
   // Where it would say "No price yet": the last known price, muted and dated (display only).
   const lk = lastKnownFor(card, country);
   const tint = rarityColor(card.rarity);
+  // The card's own colour lights it on a card wall (globals.css, the `wall` block).
+  const colour = COLORS[card.colors?.[0] as ColorKey]?.hex ?? tint;
   const downRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const label = `${card.name}${card.variant ? ` (${card.variant})` : ""}`;
 
@@ -56,7 +60,7 @@ export function CardTile({ card, setCode, country: fixed, priority = false }: { 
   const warm = qv ? () => qv.prefetch(card.slug) : undefined;
 
   return (
-    <div className="cv-auto group card-surface relative flex h-full flex-col overflow-hidden transition-[transform,box-shadow,border-color] duration-base ease-out motion-safe:hover:-translate-y-0.5 hover:border-ink-600 hover:shadow-glow focus-within:border-brand-500/60 active:translate-y-0">
+    <div style={{ "--dc": colour } as React.CSSProperties} className="ct-tile cv-auto group card-surface relative flex h-full flex-col overflow-hidden transition-[transform,box-shadow,border-color] duration-base ease-out motion-safe:hover:-translate-y-0.5 hover:border-ink-600 hover:shadow-glow focus-within:border-brand-500/60 active:translate-y-0">
       <div className="absolute right-2 top-2 z-30">
         <PriceWatchButton cardId={card.id} slug={card.slug} name={card.name} />
       </div>
@@ -75,7 +79,7 @@ export function CardTile({ card, setCode, country: fixed, priority = false }: { 
             hasImage={card.hasImage}
             priority={priority}
             alt={`${label} ${card.number ?? ""} One Piece card`.trim()}
-            className="h-full w-full transition-transform duration-slow ease-out motion-safe:group-hover:scale-[1.03]"
+            className="ct-art h-full w-full transition-transform duration-slow ease-out motion-safe:group-hover:scale-[1.03]"
           />
           <div className="absolute left-2 right-12 top-2 z-20 flex flex-col items-start gap-1 [&>*]:max-w-full [&>*]:truncate">
             <PrintingBadge printing={card.printing} variant={card.variant} />
@@ -89,7 +93,8 @@ export function CardTile({ card, setCode, country: fixed, priority = false }: { 
             {setCode}
             {card.number ? ` · ${card.number}` : ""}
           </p>
-          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5 pt-1">
+          {note ? <div className="text-xs text-slate-400">{note}</div> : null}
+          <div className="ct-price mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5 pt-1">
             <div className="min-w-[min(6.5rem,100%)] flex-1">
               {h.kind === "listing" ? (
                 <>

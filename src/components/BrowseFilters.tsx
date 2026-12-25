@@ -42,7 +42,7 @@ function Check({ name, value, checked, onToggle, children }: { name: string; val
 // it applies as you type, after a pause, and at once on Enter or blur.
 // `hide={["q"]}` drops it where the page has its own box for q (the price
 // guide's toolbar); the words then ride along as a hidden field.
-export function BrowseFilters({ q, sets, country, action = "/browse", hide = [] }: { q: BrowseQuery; sets: SetLite[]; country: Country; action?: string; hide?: string[] }) {
+export function BrowseFilters({ q, sets, country, action = "/browse", hide = [], onDone }: { q: BrowseQuery; sets: SetLite[]; country: Country; action?: string; hide?: string[]; /** Drawn in the card database's sheet (list/FilterDeck.tsx): "Show results" closes it. */ onDone?: () => void }) {
   const c = COUNTRIES[country];
   const router = useRouter();
   const params = useSearchParams();
@@ -170,14 +170,14 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [] 
       id="filters"
       action={action}
       method="get"
-      className="card-surface p-4"
+      className={onDone ? "p-4" : "card-surface p-4"}
       onSubmit={(e) => {
         e.preventDefault();
         applyPrice(e.currentTarget);
       }}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="rb-eyebrow text-slate-500">Filters</p>
+        <p className={onDone ? "text-lg font-bold text-white" : "rb-eyebrow text-slate-500"}>{onDone ? "All filters" : "Filters"}</p>
         {activeCount > 0 ? (
           <button type="button" onClick={clearAll} className="text-xs font-medium text-brand-400 hover:underline">
             Clear ({activeCount})
@@ -322,13 +322,14 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [] 
       {/* Without JavaScript this submits the form. With it, filters apply as
           they change, so the bar is only the phone's way back to the results
           (the panel is an inline disclosure there, RiftCompare's "Show results"). */}
-      <div className={`sticky bottom-0 -mx-4 -mb-4 mt-2 rounded-b-lg border-t border-ink-800 bg-ink-900/95 p-4 backdrop-blur ${instant ? "lg:hidden" : ""}`}>
+      <div className={`sticky bottom-0 -mx-4 -mb-4 mt-2 rounded-b-lg border-t border-ink-800 bg-ink-900/95 p-4 backdrop-blur ${instant && !onDone ? "lg:hidden" : ""}`}>
         <button
           type={instant ? "button" : "submit"}
           className="btn-primary w-full"
           onClick={
             instant
               ? () => {
+                  if (onDone) return onDone();
                   const t = document.getElementById("filters-toggle") as HTMLInputElement | null;
                   if (t) t.checked = false;
                   requestAnimationFrame(() => document.getElementById("results")?.scrollIntoView({ block: "start", behavior: "smooth" }));

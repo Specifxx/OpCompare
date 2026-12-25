@@ -6,7 +6,10 @@ import { Breadcrumbs, InShort, SectionHeader } from "@/components/ui";
 import { SET_KINDS } from "@/lib/constants";
 import { COUNTRIES } from "@/lib/country";
 import { setLine } from "@/lib/answer-lines";
-import { getCatalog, type CardLite, type SetLite } from "@/lib/data";
+import { CardImage } from "@/components/CardImage";
+import { BoxFan } from "@/components/list/BoxFan";
+import { TypeArt, shapeOf } from "@/components/list/TypeArt";
+import { getCatalog, getSealedCatalog, type CardLite, type SealedLite, type SetLite } from "@/lib/data";
 import { int, longDate, money, shortDate } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { upcomingSets } from "@/lib/selectors";
@@ -21,13 +24,35 @@ export const metadata: Metadata = {
   openGraph: pageOg("/sets"),
 };
 
+/** The set as people know it: its box (or deck) on a lit plate with its dearest card leaning out; the card alone where no box is sold. */
+function SetArt({ s, box, top }: { s: SetLite; box: SealedLite | undefined; top: CardLite | undefined }) {
+  return (
+    <span className="set-art" data-k={shapeOf(box?.kind ?? "Booster Box")}>
+      {top?.hasImage ? (
+        <span className={box ? "set-lean" : "set-only"}>
+          <CardImage id={top.id} hasImage size="thumb" alt={`${top.name}, the most valuable ${s.code} card`} />
+        </span>
+      ) : null}
+      {box?.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="set-box" src={box.imageUrl.replace("_in_1000x1000", "_400w")} alt={`${s.code} ${s.name} ${box.kind.toLowerCase()}`} loading="lazy" decoding="async" width={112} height={112} />
+      ) : top?.hasImage ? null : (
+        <span className="pc-soon"><TypeArt type={box?.kind ?? "Booster Box"} /></span>
+      )}
+    </span>
+  );
+}
+
 function SetCard({
   s,
   cards,
+  box,
   country,
 }: {
   s: SetLite;
   cards: CardLite[];
+  /** The set's own booster box or deck, when a store sells one. */
+  box: SealedLite | undefined;
   country: ReturnType<typeof getCountry>;
 }) {
   const top = [...cards].sort(
@@ -37,37 +62,28 @@ function SetCard({
   return (
     <Link
       href={`/sets/${s.slug}`}
-      className="card-surface group flex flex-col p-4 hover:border-ink-600"
+      className="set-card group"
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="rb-eyebrow text-slate-500">
-          {s.code}
+      <SetArt s={s} box={box} top={top} />
+      <span className="set-words">
+        <span className="set-code">
+          {s.code} · {int(s.cardCount)} cards
         </span>
-        <span className="rounded bg-ink-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">
-          {int(s.cardCount)} cards
-        </span>
-      </div>
-      <h3 className="mt-2 text-lg leading-snug text-white group-hover:text-brand-400">
-        {s.name}
-      </h3>
-      <p className="text-xs text-slate-400">
-        {s.releasedOn
-          ? `Released ${shortDate(s.releasedOn)}`
-          : "Release date TBA"}
-      </p>
-      <div className="mt-auto pt-3 text-xs text-slate-400">
-        {top?.marketUsd ? (
-          <p className="truncate">
-            Top card: <span className="text-slate-200">{top.name}</span>{" "}
-            <span className="num text-accent">
-              {money(top.marketUsd, "US")}
-            </span>
-          </p>
-        ) : null}
-        <p>
+        <h3>{s.name}</h3>
+        <span className="set-facts">
+          {s.releasedOn
+            ? `Released ${shortDate(s.releasedOn)}`
+            : "Release date TBA"}
+          {" · "}
           {int(priced)} with {withArticle(COUNTRIES[country].adjective)} listing
-        </p>
-      </div>
+        </span>
+        {top?.marketUsd ? (
+          <span className="set-top">
+            <span className="truncate">Top card: {top.name}</span>
+            <b className="num">{money(top.marketUsd, "US")}</b>
+          </span>
+        ) : null}
+      </span>
     </Link>
   );
 }
@@ -75,12 +91,21 @@ function SetCard({
 export default async function SetsPage() {
   const country = getCountry();
   const c = COUNTRIES[country];
-  const [cat, line] = await Promise.all([getCatalog(), setLine("newest", country).catch(() => null)]);
+  const [cat, sealed, line] = await Promise.all([getCatalog(), getSealedCatalog(), setLine("newest", country).catch(() => null)]);
   const bySet = new Map<number, CardLite[]>();
   for (const card of cat.cards)
     (bySet.get(card.setId) ?? bySet.set(card.setId, []).get(card.setId)!).push(
       card,
     );
+  // The product a set is known by: its booster box, else its deck, else its box of extra boosters; the plainest name of that kind.
+  const LEAD = ["Booster Box", "Starter Deck", "Display"];
+  const boxOf = new Map<number, SealedLite>();
+  for (const x of sealed) {
+    if (x.setId == null || !x.imageUrl || !LEAD.includes(x.kind)) continue;
+    const now = boxOf.get(x.setId);
+    const d = now ? LEAD.indexOf(x.kind) - LEAD.indexOf(now.kind) || x.name.length - now.name.length : -1;
+    if (d < 0) boxOf.set(x.setId, x);
+  }
   const today = new Date().toISOString().slice(0, 10);
   const released = cat.sets.filter(
     (s) => !s.releasedOn || s.releasedOn <= today,
@@ -100,12 +125,15 @@ export default async function SetsPage() {
 
   return (
     <div>
+      <Breadcrumbs trail={[{ name: "Sets" }]} />
       <header>
-        <Breadcrumbs trail={[{ name: "Sets" }]} />
-        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-          One Piece sets — card lists &amp; prices
-        </h1>
-        <HubIntro path="/sets" lead={line} />
+        <div className="db-head">
+          <div className="db-words">
+            <h1>One Piece sets — card lists &amp; prices</h1>
+            <HubIntro path="/sets" lead={line} />
+          </div>
+          <BoxFan srcs={(groups[0]?.sets ?? []).map((s) => boxOf.get(s.id)?.imageUrl)} />
+        </div>
         <div className="mt-6">
           <InShort>
             The One Piece Card Game has {boosters} released booster sets plus
@@ -125,23 +153,18 @@ export default async function SetsPage() {
             title="Coming soon"
             sub="Announced sets, with pre-order prices where TCGplayer and stores list them."
           />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
             {upcoming.map((s) => (
               <Link
                 key={s.id}
                 href={`/sets/${s.slug}`}
-                className="card-surface flex items-center justify-between gap-3 p-4 hover:border-ink-600"
+                className="set-card group"
               >
-                <span>
-                  <span className="rb-eyebrow text-slate-500">
-                    {s.code}
-                  </span>
-                  <span className="block text-base font-bold text-white">
-                    {s.name}
-                  </span>
-                </span>
-                <span className="text-right text-xs text-slate-400">
-                  {longDate(s.releasedOn)}
+                <SetArt s={s} box={boxOf.get(s.id)} top={undefined} />
+                <span className="set-words">
+                  <span className="set-code">{s.code}</span>
+                  <b>{s.name}</b>
+                  <span className="set-facts">Out {longDate(s.releasedOn)}</span>
                 </span>
               </Link>
             ))}
@@ -152,12 +175,13 @@ export default async function SetsPage() {
       {groups.map((g) => (
         <section key={g.kind} className="mt-10">
           <SectionHeader title={g.label} />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
             {g.sets.map((s) => (
               <SetCard
                 key={s.id}
                 s={s}
                 cards={bySet.get(s.id) ?? []}
+                box={boxOf.get(s.id)}
                 country={country}
               />
             ))}

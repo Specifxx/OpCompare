@@ -9,7 +9,7 @@ export interface EbayLink {
 
 // A titled block of eBay searches (RiftCompare's EbaySearchPanel). Each button
 // is an EPN-tagged search on the visitor's own eBay — no API call, no quota.
-export function EbaySearchPanel({ heading, sub, links, country, page }: { heading: string; sub?: string; links: EbayLink[]; country: Country; page: string }) {
+export function EbaySearchPanel({ heading, sub, links, country, page, slim = false }: { heading: string; sub?: string; /** Above a list of cards: one line of links that scrolls sideways, so the cards stay on the first screen. */ slim?: boolean; links: EbayLink[]; country: Country; page: string }) {
   if (!links.length) return null;
   return (
     <aside aria-label={heading} className="rounded-lg border border-[#0064d2]/40 bg-[#0064d2]/[0.06] p-4">
@@ -19,7 +19,7 @@ export function EbaySearchPanel({ heading, sub, links, country, page }: { headin
         <h2 className="text-[15px] font-extrabold text-white">{heading}</h2>
       </div>
       {sub ? <p className="mt-1 text-xs text-slate-400">{sub}</p> : null}
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className={slim ? "scroller mt-3 flex gap-2 overflow-x-auto" : "mt-3 flex flex-wrap gap-2"}>
         {links.map((l) => (
           <a
             key={l.query}
@@ -28,7 +28,7 @@ export function EbaySearchPanel({ heading, sub, links, country, page }: { headin
             rel={outboundRel()}
             data-retailer="ebay_search"
             data-page={page}
-            className="btn-ghost min-h-9 px-3 py-1.5 text-xs"
+            className={`btn-ghost min-h-9 px-3 py-1.5 text-xs ${slim ? "shrink-0 whitespace-nowrap" : ""}`}
           >
             {l.label}
           </a>

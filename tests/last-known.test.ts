@@ -230,6 +230,7 @@ const ALLOWED = new Set([
   "src/lib/quick-view.ts", // the popup's payload
   "src/components/LastKnownPrice.tsx", // the muted, labelled drawing
   "src/components/CardTileClient.tsx", // the card tile
+  "src/lib/tile-card.ts", // passes the tile its one market's row, untouched
   "src/components/CardTile.tsx", // PriceLine (the card link grids)
   "src/components/blog/BlogBits.tsx", // CardGrid, the in-post card tiles
   "src/components/QuickView.tsx", // the popup's price line
