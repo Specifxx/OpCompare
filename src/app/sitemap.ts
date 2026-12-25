@@ -11,6 +11,7 @@ import { leaderSlug, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
 import { STORES } from "@/lib/stores";
 import { thinCardIds, upcomingSetIds } from "@/lib/card-index";
 import { withoutOffSeasonSales } from "@/lib/sale-seasons";
+import { offeredToGoogle } from "@/lib/sitemap-rules";
 import { META_PAGE_DAYS, META_PAGE_MIN, META_SOURCE } from "@/lib/meta-decks";
 
 function metaPageEntry(decks: { source: string; createdAt: string }[]): MetadataRoute.Sitemap {
@@ -23,15 +24,24 @@ function metaPageEntry(decks: { source: string; createdAt: string }[]): Metadata
 
 // Revalidated daily; reads the same cached loaders as the pages (egress rule 1).
 // Private paths (the admin area, account pages) are never listed here.
+// Lists rebuilt from each day's prices. Only these carry the day's date: a card, set, shop or guide page has no recorded change
+// date here, so it carries none rather than an invented "today" (lib/sitemap-rules.ts, 2026-12-25).
+const DAILY_LISTS = new Set(["", "/browse", "/price-guide", "/sealed", "/movers", "/market", "/daily", "/boxing-day", "/january-sales", "/black-friday", "/cyber-monday", "/preorders", "/au", "/uk", "/ca", "/sg", "/eu"]);
+
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const today = new Date().toISOString().slice(0, 10);
+  return (await everyPage()).filter((e) => offeredToGoogle(new URL(e.url).pathname, today));
+}
+
+async function everyPage(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const fixed = [
     "", "/browse", "/price-guide", "/graded", "/sealed", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], new Date().toISOString().slice(0, 10)), "/embed", "/market", "/market/records", "/movers", "/stores", "/sets", "/leaders", "/colors", "/cards", "/cards/all",
     "/tools/deal-finder", "/tools/box-ev", "/tools/pack-sim", "/daily", "/tools/pull-tracker", "/tools/best-basket", "/tools/rising", "/tools/demand", "/trade", "/premium", "/release-dates", "/preorders", "/eb05-preorders", "/op18-preorders", "/stores/suggest", "/advertise", "/how-we-pick-stores", "/stores/partners", "/feedback", "/blog", "/authors", "/creators", "/editorial-policy", "/about", "/methodology", "/contact", "/privacy", "/terms",
     "/tools", "/deck", "/tools/selling-fees", "/tools/should-i-grade", "/tools/is-this-a-good-price", "/singles", "/keywords", "/cards/rarity", "/alerts",
-  ].filter((p) => !UNLISTED_UTILITY.has(p)).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.7 }));
+  ].filter((p) => !UNLISTED_UTILITY.has(p)).map((p) => ({ url: `${SITE_URL}${p}`, ...(DAILY_LISTS.has(p) ? { lastModified: now } : {}), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.7 }));
   // The five region homes (design track), each a market-locked copy of "/".
   const regions = ["/au", "/uk", "/ca", "/sg", "/eu"].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.9 }));
   fixed.push(...regions);
@@ -54,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     data = await Promise.all([getCatalog(), getSealedCatalog()]);
   } catch {
-    return [...fixed, ...posts, ...catalogueEntries(null, now)];
+    return [...fixed, ...posts, ...catalogueEntries(null)];
   }
   const [cat, sealed] = data;
   // The lean core (lib/sitemap-core.ts): the most searched, viewed and valuable cards
@@ -66,25 +76,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...fixed,
     ...posts,
-    ...COLOR_KEYS.map((k) => ({ url: `${SITE_URL}/colors/${COLORS[k].slug}`, lastModified: now })),
-    ...cat.sets.map((s) => ({ url: `${SITE_URL}/sets/${s.slug}`, lastModified: now })),
+    ...COLOR_KEYS.map((k) => ({ url: `${SITE_URL}/colors/${COLORS[k].slug}` })),
+    ...cat.sets.map((s) => ({ url: `${SITE_URL}/sets/${s.slug}` })),
     // Every automatic pre-order page (/preorders/<code>) while its set is unreleased; the dedicated ones are in `fixed`.
-    ...upcomingPreorderPages(cat.sets, now.toISOString().slice(0, 10)).filter((l) => !PREORDER_PAGES[l.code]).map((l) => ({ url: `${SITE_URL}${l.href}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...upcomingPreorderPages(cat.sets, now.toISOString().slice(0, 10)).filter((l) => !PREORDER_PAGES[l.code]).map((l) => ({ url: `${SITE_URL}${l.href}`, changeFrequency: "daily" as const, priority: 0.8 })),
     // Per-set pack-sim and pull-tracker pages stay live and linked from their tools, but out of the core.
-    ...sitemapSealed(sealed, today).map((s) => ({ url: `${SITE_URL}/sealed/${s.slug}`, lastModified: now })),
+    ...sitemapSealed(sealed, today).map((s) => ({ url: `${SITE_URL}/sealed/${s.slug}` })),
     // Thin printings are noindex (lib/card-index.ts), so never listed.
-    ...sitemapCards(cat.cards, { thin: thinCardIds(cat.cards, upcoming), upcoming, demandIds }).map((c) => ({ url: `${SITE_URL}/card/${c.slug}`, lastModified: now })),
-    ...toolsTrackEntries(cat, await getStoreStats().catch(() => []), now),
+    ...sitemapCards(cat.cards, { thin: thinCardIds(cat.cards, upcoming), upcoming, demandIds }).map((c) => ({ url: `${SITE_URL}/card/${c.slug}` })),
+    ...toolsTrackEntries(cat, await getStoreStats().catch(() => [])),
     // Trait hubs (lib/traits.ts) are pruned from Google (lib/pruned.ts, 2026-12-03): live and linked, never listed.
-    ...catalogueEntries(cat, now),
-    ...(await deckEntries(now)),
+    ...catalogueEntries(cat),
+    ...(await deckEntries()),
   ];
 }
 
 // The public deck library (RiftCompare's sitemap-sections): /decks itself only
 // once a deck is live (an empty library is noindexed too), then every live deck
 // and each Leader's page. A failed read lists none rather than failing the map.
-async function deckEntries(now: Date): Promise<MetadataRoute.Sitemap> {
+async function deckEntries(): Promise<MetadataRoute.Sitemap> {
   const decks = await getLibraryDecks().catch(() => []);
   if (!decks.length) return [];
   const leaders = new Map<string, string>();
@@ -105,7 +115,7 @@ async function deckEntries(now: Date): Promise<MetadataRoute.Sitemap> {
 
 // The tools track's landing pages: card facets, keywords, one page per Leader
 // number and per store with stock only while SITEMAP_STORE_PAGES is on (on again since 2026-11-20).
-function toolsTrackEntries(cat: Awaited<ReturnType<typeof getCatalog>>, stats: Awaited<ReturnType<typeof getStoreStats>>, now: Date): MetadataRoute.Sitemap {
+function toolsTrackEntries(cat: Awaited<ReturnType<typeof getCatalog>>, stats: Awaited<ReturnType<typeof getStoreStats>>): MetadataRoute.Sitemap {
   const leaders = new Set(cat.cards.filter((c) => c.cardType === "Leader" && c.number).map((c) => leaderSlug(c.name, c.number)));
   const stocked = new Set(stats.filter((s) => s.inStock >= 10).map((s) => s.source));
   return [
@@ -113,19 +123,19 @@ function toolsTrackEntries(cat: Awaited<ReturnType<typeof getCatalog>>, stats: A
     ...TYPE_FACETS.map((f) => `/cards/type/${f.slug}`),
     ...[...leaders].map((s) => `/leaders/${s}`),
     ...(SITEMAP_STORE_PAGES ? STORES.filter((s) => stocked.has(`store:${s.key}`)).map((s) => `/stores/${s.key}`) : []),
-  ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now }));
+  ].map((p) => ({ url: `${SITE_URL}${p}` }));
 }
 
 // The catalogue track's pages: the guides hub, the gallery hub, support,
 // authors. The guides themselves are in `posts` through postHref. A set's
 // gallery canonicalises to its set page (RiftCompare #186: the two split the
 // set's searches), so it is not listed.
-function catalogueEntries(_cat: Awaited<ReturnType<typeof getCatalog>> | null, now: Date): MetadataRoute.Sitemap {
+function catalogueEntries(_cat: Awaited<ReturnType<typeof getCatalog>> | null): MetadataRoute.Sitemap {
   return [
     "/guides",
     "/gallery",
     "/support",
     "/learn",
     ...AUTHORS.map((a) => `/authors/${a.slug}`),
-  ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now }));
+  ].map((p) => ({ url: `${SITE_URL}${p}` }));
 }

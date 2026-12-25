@@ -6724,3 +6724,11 @@ with a Premium drop-down in the navigation, on phones too, on every site.
   shared account on the other sites is not OP's. TCGplayer's and eBay's figures stay out: their terms do not allow a paid tool on them.
 - `data/gold/seed.json.gz` starts the history from the snapshot branch's past; the lists that need weeks fill as days pass.
 - No money-back line (the sisters' terms have it, OP's do not), no "ad-free" (page ads stay), no invented reviews.
+
+## 2026-12-25: The sitemap offers fewer, better pages with true dates (owner: "completely redesign the way we get SEO"; "make sure we redesign the other sites too")
+
+- **Pages for shops, partners and lawyers are not offered** (contact, creators, widgets, embed, advertise, list your store, legal), nor the Black
+  Friday and Cyber Monday pages outside 1 October to 7 December. They stay live, linked and allowed. One list: `lib/sitemap-rules.ts`,
+  `tests/sitemap-rules.test.ts`.
+- **A date is the day something changed.** Every address said "changed today", which teaches Google to ignore the date. Only the lists rebuilt from the day's
+  prices keep it (`DAILY_LISTS`). Cards, sets, sealed, shops and guides carry none: no change date is recorded here.
