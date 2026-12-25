@@ -6733,6 +6733,13 @@ with a Premium drop-down in the navigation, on phones too, on every site.
 - **A date is the day something changed.** Every address said "changed today", which teaches Google to ignore the date. Only the lists rebuilt from the day's
   prices keep it (`DAILY_LISTS`). Cards, sets, sealed, shops and guides carry none: no change date is recorded here.
 
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
+
 ## 2026-12-25: The first visitor after a release no longer waits
 
 A release and an import both empty the page cache, and the next visitor to each page waited while it was built. Timed on 25 Dec
