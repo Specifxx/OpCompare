@@ -6683,3 +6683,18 @@ sealed shelf: the visitor's market's real count of cards under TCGplayer's marke
 then the eBay and TCGplayer tiles, labelled Ad, under the page `boxing-home` (`InlineAds` `boxing` prop, still behind the traffic gate
 `ADS_ON`). Browser-only tiles, nothing fixed, no pop-up, no "was" price, the h2 outline unchanged. Off on 1 Jan; read `boxing-home`
 clicks on 27 Dec and 2 Jan, then delete `BoxingDayBand`.
+
+## 2026-12-25: The full-screen hero, scroll motion, and one guides section
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want more
+scroll animations ... whilst keeping our ads there as well"; on RiftCompare, "why do we have 2 guide sections?". Ported from RiftCompare
+(its DECISIONS.md, same day). It reverses the masthead hero of the 27 Nov design system and the short-laptop hero of 16 Dec.
+
+- The hero fills the window under the header: the same h1, sentence, search and market switch, then a hand of five of today's most wanted
+  cards with the visitor's price (`lib/hero-cards.ts`, `HeroCards.tsx`), fanned open by the scroll, and the six ways in as one bar.
+- `EditorialHub`, the second guides band at the foot of the home pages, is gone; `HomeGuides` after the first products is the one guides
+  section. The creators pill left the hero (the footer still links /creators) and so did the second logo.
+- One block near the end of `globals.css`, `show:start ... show:end`: gold and sea-blue light behind the hero and the top of every page
+  (`PageStage` on card and sealed pages takes it from the product's picture); rows, tiles and headings settle into place as they come into
+  view. CSS scroll timelines only, transforms only, never opacity, so nothing is hidden. Reduced motion turns it off. Delete it to undo.
+- Unchanged: URLs, titles, h1, JSON-LD, ads, the Boxing Day band, the giveaway banner (it shows while a round is open).

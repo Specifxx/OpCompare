@@ -1,3 +1,4 @@
+import { PageStage } from "@/components/PageStage";
 import { AdSlot } from "@/components/AdSlot";
 import { ebayJsonLdOffers } from "@/lib/board";
 import type { Metadata } from "next";
@@ -376,6 +377,7 @@ export default async function CardPage({ params }: Props) {
   const rawIn = Object.fromEntries(MARKETS.map((m) => [m, lite?.low[m] ?? null])) as Record<Country, number | null>;
   return (
     <div>
+      <PageStage src={card.hasImage ? cardImage.tile(card.id) : null} />
       <JsonLd
         data={{
           "@context": "https://schema.org",

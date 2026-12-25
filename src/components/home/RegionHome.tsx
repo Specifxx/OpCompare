@@ -7,7 +7,6 @@ import { breadcrumb, faqPage, ldJson, webPage } from "@/lib/jsonld";
 import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PATH } from "@/lib/seo";
 import { CinematicHero } from "./CinematicHero";
 import { FlagshipSisters } from "./FlagshipSisters";
-import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
 import { HomeSealedShelf } from "./HomeSealedShelf";
@@ -45,11 +44,11 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
     },
   ];
   return (
-    <div className="flex flex-col gap-10">
+    <div className="rb-display-sans flex flex-col gap-10 home-flow">
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        trendingCards={data.trending}
+        hand={data.popular.map((t) => t.card)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}
@@ -116,7 +115,6 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
           ))}
         </div>
       </section>
-      <EditorialHub cat={data.cat} updatedAt={data.stats.updatedAt} renderedAt={data.renderedAt} market={region} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

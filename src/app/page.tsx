@@ -8,7 +8,6 @@ import { boxingPush } from "@/lib/boxing-push";
 import { CinematicHero } from "@/components/home/CinematicHero";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
-import { EditorialHub } from "@/components/home/EditorialHub";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
@@ -28,7 +27,7 @@ import { DealFinderName } from "@/components/DealFinderName";
 // The homepage, sealed first since 2026-12-18 (owner: the Dex/MTG engine, "focus on sealed products"): the hero and its
 // search, the box shelf, the sealed shelf and links, Today's Top Deals, then the most popular cards,
 // the eBay chase banner, the price-guide callout, HomeSections and the About +
-// FAQ card. The guides and blog band (EditorialHub) sits at the very bottom.
+// FAQ card. One guides section, HomeGuides, after the first products.
 // WebPage / WebApplication / FAQPage JSON-LD.
 //
 // STATIC: no cookie or header read. One cached HTML (ISR, hourly) carries every
@@ -54,7 +53,7 @@ export default async function HomePage() {
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        trendingCards={data.trending}
+        hand={data.popular.map((t) => t.card)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         answer={answer}
@@ -143,7 +142,6 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-      <EditorialHub cat={data.cat} updatedAt={data.stats.updatedAt} renderedAt={data.renderedAt} />
       <CompareOtherTcgs />
       <script
         type="application/ld+json"
