@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { useCountry } from "@/components/CountryProvider";
+import { MemberHome } from "@/components/plans/MemberHome";
 import { PlanPage } from "@/components/plans/PlanPage";
+import type { MemberInfo } from "@/components/plans/plan-adapter";
 import { PriceRiseNote } from "@/components/PriceRiseNote";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
+import { RecentAlerts, type AlertRow } from "@/components/RecentAlerts";
 import { SubscriptionActions } from "@/components/SubscriptionActions";
 import { PLAN_NAMES, planCents, planPrice, type Interval, type PlanKey, type Tier } from "@/lib/plans";
 import { goParamToStart } from "@/lib/premium-start";
@@ -13,9 +17,10 @@ import { useMe } from "@/lib/use-me";
 import { PassReturn, PassTimeLeft } from "@/components/PremiumPasses";
 import { DealFinderName } from "@/components/DealFinderName";
 
-// The whole of /premium after the page's data: a member's own subscription first (the "Your subscription" card with
-// SubscriptionActions, then their quick links), then the four plans for everyone. The page stays static; who the visitor is is
-// learned here, in the browser, like the header.
+// The whole of /premium after the page's data. A Silver, Gold or Diamond member gets their dashboard, with the plans inside it
+// (owner, 2026-12-25: "when they click premium, they immediately enter the dashboard"). Everyone else gets the four plans; a Plus
+// member (a plan no longer sold) keeps the "Your subscription" card above them. The page stays static; who the visitor
+// is is learned here, in the browser, like the header.
 interface Sub {
   tier: PlanKey;
   interval: Interval | null;
@@ -30,8 +35,18 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "n
 /** The hero's fan: booster boxes and chase cards, TCGplayer's own photos. */
 const PHOTOS = [712901, 711385, 704752, 694893, 704885].map((id) => ({ src: `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`, name: "" }));
 
+/** Set while this browser's account has a plan, so the next visit opens on the dashboard without a flash of the plans. */
+const MEMBER_KEY = "op:member";
+const HOME_LINKS = [
+  { href: "/watching", label: "Watchlist" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/portfolio/sets", label: "Set checklist" },
+  { href: "/profile", label: "Profile" },
+];
+
 export function PremiumPlans({ checkoutOpen, after }: { checkoutOpen: boolean; after?: ReactNode }) {
   const { me, loaded } = useMe();
+  const { country } = useCountry();
   const silverNow = () => ({ month: planCents("premium", "month") / 100, year: planCents("premium", "year") / 100 });
   // Read again in the browser: the page may have been built before the price rise (lib/plans.ts PREMIUM_RISE_CUTOVER_MS).
   const [silver, setSilver] = useState(silverNow);
@@ -43,13 +58,50 @@ export function PremiumPlans({ checkoutOpen, after }: { checkoutOpen: boolean; a
     if (start) window.location.replace(start);
     else if (q.get("tab") === "passes") document.getElementById("passes")?.scrollIntoView();
   }, []);
-  return (
-    <>
-      <PassReturn />
-      {loaded && me.tier ? <MemberView tier={me.tier} level={me.level} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} /> : null}
-      <PlanPage silver={silver} photos={PHOTOS} note={<PriceRiseNote />} checkoutLive={checkoutOpen} after={after} />
-    </>
+  const level = loaded ? me.level : null;
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      if (level) localStorage.setItem(MEMBER_KEY, "1");
+      else localStorage.removeItem(MEMBER_KEY);
+    } catch {
+      /* storage blocked: the plans show for a moment first */
+    }
+  }, [loaded, level]);
+  const plans = (member?: MemberInfo) => (
+    <PlanPage embedded={!!member} member={member} silver={silver} photos={PHOTOS} note={!member || member.canCheckout ? <PriceRiseNote /> : null} checkoutLive={checkoutOpen} after={member ? null : after} />
   );
+  return (
+    <div data-member-plans data-wait={loaded ? undefined : ""}>
+      {/* A known member's browser never draws the sales page first: the mark is set before paint, and member.css reads it. */}
+      <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("${MEMBER_KEY}")&&document.cookie.indexOf("oc_auth=")>=0)document.documentElement.setAttribute("data-plm","")}catch(e){}` }} />
+      <PassReturn />
+      {level ? (
+        <MemberHome photos={PHOTOS} region={country} views={HOME_LINKS} extra={<MyRecentAlerts />} plans={plans} />
+      ) : (
+        <>
+          {loaded && me.tier ? <MemberView tier={me.tier} level={me.level} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} /> : null}
+          {plans()}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The alerts OP Compare delivers inside the account (lib/notifications.ts), as on /dashboard. Nothing until there is one. */
+function MyRecentAlerts() {
+  const [feed, setFeed] = useState<{ notifications: AlertRow[]; unreadCount: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/notifications?take=5", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => live && Array.isArray(d?.notifications) && setFeed(d))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return feed?.notifications.length ? <RecentAlerts initial={feed.notifications} unread={feed.unreadCount} /> : null;
 }
 
 function MemberView({ tier, level, until, admin, onPass, checkoutOpen }: { tier: Tier; level: PlanLevel | null; until: string | null; admin: boolean; onPass: boolean; checkoutOpen: boolean }) {

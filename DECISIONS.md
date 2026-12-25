@@ -6750,6 +6750,13 @@ block in `globals.css`, `wall:start … wall:end`.
 
 Unchanged: every URL, title, h1 and JSON-LD, the filters and what they do. The eBay search panel on /browse is one line and stays above the cards.
 
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
+
 ## 2026-12-25: The first visitor after a release no longer waits
 
 A release and an import both empty the page cache, and the next visitor to each page waited while it was built. Timed on 25 Dec
@@ -6758,3 +6765,18 @@ under 0.1 s. `scripts/warm-pages.mjs` now opens the main pages once, three at a 
 link on the home page, 90 at most. `warm-pages.yml` runs it after each production release and `import-prices.yml` after it refreshes the
 site. It is not a build-time prewarm: nothing is prerendered, no route gained `generateStaticParams`, and these are pages visitors
 open within the hour anyway, so the cost is the same renders a little earlier. Never fatal, and nothing depends on it.
+
+## 2026-12-25: /premium is a member's dashboard (owner)
+
+Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they
+immediately enter the dashboard, and then within the dashboard, they have the option to like change the plan as well."
+
+- **A member's /premium is their home** (`components/plans/MemberHome.tsx`, the same file on every site): their plan and its next date, four
+  counts and a board from today's Gold file, their own watches, the alerts in their account, and every tool their plan opens. `/dashboard` sends
+  them there. A visitor, a free account and a Plus member still see the plans; a Plus member's card stays above them.
+- **Premium goes straight there.** In the header the word is a link for a member (hovering still opens the list of tools); the phone menu
+  opens with "Premium dashboard".
+- **"Change plan" opens the plans in place.** Up to Gold, over to yearly, down from Gold to Silver, and keeping a plan that is set to end all
+  happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
+  The steps are the routes OP already had (`/api/premium/upgrade`, `downgrade`, `switch-to-annual`, `resume`).
+- A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.

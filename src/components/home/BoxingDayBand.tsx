@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCountry } from "@/components/CountryProvider";
 import { InlineAds } from "@/components/InlineAds";
 import { COUNTRIES, type Country } from "@/lib/country";
-import type { BoxingPush } from "@/lib/boxing-push";
+import { pushForMarket, type BoxingPush } from "@/lib/boxing-push";
 import type { TopDeals } from "@/lib/top-deals";
 import { cardImage } from "@/lib/images";
 
@@ -13,8 +13,9 @@ import { cardImage } from "@/lib/images";
 // link to /boxing-day, then the eBay and TCGplayer tiles, labelled Ad, read under the page "boxing-home". In the page, never over
 // it: no pop-up, nothing fixed, no "was" price.
 
-export function BoxingDayBand({ push, dealsByCountry, boxes = [], part = "all", className = "" }: { push: BoxingPush; dealsByCountry: Record<Country, TopDeals>; /** Sealed boxes with a photo: the band shows boxes first (card scans carry a SAMPLE mark). */ boxes?: { src: string; alt: string }[]; part?: "all" | "band" | "rest"; className?: string }) {
+export function BoxingDayBand({ push: season, dealsByCountry, boxes = [], part = "all", className = "" }: { push: BoxingPush; dealsByCountry: Record<Country, TopDeals>; /** Sealed boxes with a photo: the band shows boxes first (card scans carry a SAMPLE mark). */ boxes?: { src: string; alt: string }[]; part?: "all" | "band" | "rest"; className?: string }) {
   const { country } = useCountry();
+  const push = pushForMarket(season, country);
   const total = dealsByCountry[country]?.savingsTotal ?? 0;
   const where = COUNTRIES[country]?.adjective ?? "US";
   const d = dealsByCountry[country];
