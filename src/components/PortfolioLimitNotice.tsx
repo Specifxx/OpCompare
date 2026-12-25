@@ -38,7 +38,7 @@ export function PortfolioLimitNotice({
       <div className="mt-2.5 flex flex-wrap items-center gap-2">
         {/* FreeLimitPanel's surface is limit:portfolio, which the member track adds to
             lib/nudge-surface.ts; until then the beacon accepts this one. */}
-        <PlanButton tier="plus" surface="nudge:portfolio-limit" />
+        <PlanButton surface="nudge:portfolio-limit" />
         {onClose && (
           <button type="button" onClick={onClose} className="tap-link text-xs text-slate-400 hover:text-white">
             Not now

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  if (!isPremium(user)) return NextResponse.json({ error: "Biggest savings is part of Plus.", code: "tier_required" }, { status: 402 });
+  if (!isPremium(user)) return NextResponse.json({ error: "Biggest savings is part of Silver.", code: "tier_required" }, { status: 402 });
   const country = getCountry();
   return NextResponse.json({ country, savings: await getMemberSavings(country) }, { headers: { "Cache-Control": "no-store" } });
 }

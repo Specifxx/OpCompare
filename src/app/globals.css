@@ -1832,7 +1832,7 @@ html[data-oa="fit"] .oa-slot[data-k="home"] { display: none; }
 
 
 /* ---------------------------------------------------------------------------
-   .premium-cta: the header's "Pricing" link (HeaderPricingLink.tsx), copied from
+   .premium-cta: the header's Premium drop-down (plans/PremiumMenu.tsx), copied from
    RiftCompare's globals.css on 2026-12-15 (owner: "make the premium button more
    visible … like Rift Compare"). Rift's history of the look follows.
    RESTORED 2026-10-15 at the owner's request ("shiny … a gradient and shining"),

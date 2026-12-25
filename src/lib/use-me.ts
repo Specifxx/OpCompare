@@ -5,11 +5,14 @@
 // signed in on this device, so signed-out visitors (most of them) cost no
 // request. One fetch per page load, shared by every caller.
 import { useEffect, useState } from "react";
+import type { PlanLevel } from "./plan-tiers";
 import type { Tier } from "./plans";
 
 export interface Me {
   user: { name: string; email: string; avatar: string | null } | null;
   tier: Tier | null;
+  /** Silver, Gold or Diamond; null for everyone else, a Plus member included. */
+  level: PlanLevel | null;
   adFree: boolean;
   until: string | null;
   /** Where the Premium comes from: a one-off pass ("pass", it just ends), a plan or grant ("subscription"), or none. */
@@ -29,6 +32,7 @@ export interface Me {
 export const SIGNED_OUT: Me = {
   user: null,
   tier: null,
+  level: null,
   adFree: false,
   until: null,
   source: null,

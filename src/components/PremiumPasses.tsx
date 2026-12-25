@@ -60,7 +60,7 @@ export function PassRows({ signedIn, back = "/premium?tab=passes" }: { signedIn:
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-slate-400">Every Premium feature for that time. Charged once, never renews, nothing to cancel.{signedIn ? "" : " You sign in first, then pay with Stripe."}</p>
+      <p className="mt-2 text-xs text-slate-400">Everything in Silver for that time. Charged once, never renews, nothing to cancel.{signedIn ? "" : " You sign in first, then pay with Stripe."}</p>
       {note && (
         <p className="mt-2 text-sm text-rose-400" role="alert">
           {note}
@@ -110,7 +110,7 @@ export function PassReturn() {
   if (!show) return null;
   return (
     <p className="mx-auto mt-4 max-w-md rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-center text-sm font-semibold text-emerald-300" role="status">
-      Payment received ✓ Adding your Premium time…
+      Payment received ✓ Adding your Silver time…
     </p>
   );
 }

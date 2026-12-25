@@ -11,7 +11,7 @@
 //
 // NO SERVER IMPORTS: the dialog and the pricing cards are client components.
 import { sanitizeNextPath } from "./next-param";
-import type { Interval, Tier } from "./plans";
+import type { Interval, PlanKey } from "./plans";
 
 export const PREMIUM_START_PATH = "/premium/start";
 export const PREMIUM_WELCOME_PATH = "/premium/welcome";
@@ -26,9 +26,10 @@ export function parseStartSrc(v: unknown): StartSrc {
 export type StartPlan = "monthly" | "annual";
 
 /** The SAME rules the checkout route applies, so the page that shows a price and the route that charges it can never disagree. */
-export function parseCheckoutSelection(tierRaw: unknown, planRaw: unknown): { tier: Tier; plan: StartPlan } {
+export function parseCheckoutSelection(tierRaw: unknown, planRaw: unknown): { tier: Exclude<PlanKey, "plus" | "diamond">; plan: StartPlan } {
   return {
-    tier: tierRaw === "plus" ? "plus" : "premium",
+    // Plus is no longer sold: an old link for it opens Silver. Diamond asks for the store first, on /premium.
+    tier: tierRaw === "gold" ? "gold" : "premium",
     plan: planRaw === "annual" || planRaw === "year" ? "annual" : "monthly",
   };
 }
@@ -53,7 +54,7 @@ export function sanitizeBackPath(v: string | null | undefined): string | null {
 }
 
 /** The start-step URL for a chosen tier/plan. `back` is sanitized here too. */
-export function premiumStartHref(o: { tier: Tier; plan: StartPlan; back?: string | null; src: StartSrc }): string {
+export function premiumStartHref(o: { tier: PlanKey; plan: StartPlan; back?: string | null; src: StartSrc }): string {
   const q = new URLSearchParams({ tier: o.tier, plan: o.plan, src: o.src });
   const back = sanitizeBackPath(o.back);
   if (back) q.set("back", back);
@@ -63,5 +64,5 @@ export function premiumStartHref(o: { tier: Tier; plan: StartPlan; back?: string
 /** The old `/premium?go=plus-year` links (wave 1): their start-step URL, or null. */
 export function goParamToStart(go: string | null | undefined): string | null {
   const m = go ? /^(plus|premium)-(month|year)$/.exec(go) : null;
-  return m ? premiumStartHref({ tier: m[1] as Tier, plan: intervalPlan(m[2] as Interval), src: "premium-page" }) : null;
+  return m ? premiumStartHref({ tier: m[1] as PlanKey, plan: intervalPlan(m[2] as Interval), src: "premium-page" }) : null;
 }

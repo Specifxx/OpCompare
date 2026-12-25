@@ -133,22 +133,13 @@ test("Pricing keeps the phone slot Premium had — gold again, like RiftCompare 
   // (.premium-cta), with the same slot and widths.
   const code = readCode(NAVBAR);
   const row = code.slice(code.indexOf("h-16 w-full items-center"), code.indexOf("<HeaderSearchSlot>"));
-  assert.match(row, /<HeaderPricingLink/);
-  assert.match(row, /lg:hidden/);
-  // shrink-0 + nowrap, and BOTH are load-bearing — see the next test.
-  const premClass = /<HeaderPricingLink[\s\S]*?className="([^"]*)"/.exec(row)?.[1] ?? "";
-  for (const t of ["shrink-0", "whitespace-nowrap", "min-h-11", "min-w-11", "lg:hidden"]) {
-    assert.ok(premClass.split(/\s+/).includes(t), `Pricing must keep "${t}" (has: ${premClass})`);
-  }
-  // Measured 2026-09-24: logo, Database, "✦ Premium", Log in, Sign up and the
-  // menu need ~374px, so the WORD waited for 400px and only a 44px glyph fit
-  // from 360px. "Pricing" is a word with no glyph form, so it shows from 400px
-  // (narrower there than "✦ Premium" was) and below that the menu's Premium
-  // entry (nav-groups.ts) reaches the same page.
-  assert.match(premClass, /\bhidden\b/);
-  assert.match(premClass, /min-\[400px\]:inline-flex/);
-  assert.match(readCode("src/components/HeaderPricingLink.tsx"), /premium-cta-label/, "gold and shining, like RiftCompare's");
-  assert.match(row, />\s*Pricing\s*<\/HeaderPricingLink>/);
+  // 2026-12-25 (owner: a Premium drop-down in the navigation, on phones too): the slot is the drop-down now.
+  assert.match(row, /<PremiumMenu/);
+  const premClass = /<PremiumMenu[\s\S]*?className="([^"]*)"/.exec(row)?.[1] ?? "";
+  // shrink-0 + nowrap, and BOTH are load-bearing: see the next test. The word shows from 400px; below that the menu's
+  // Premium list (CinematicNavMenu) has the same entries.
+  for (const t of ["shrink-0", "whitespace-nowrap", "lg:hidden", "hidden", "min-[400px]:block"]) assert.ok(premClass.split(/\s+/).includes(t), `Premium must keep "${t}" (has: ${premClass})`);
+  assert.match(readCode("src/components/CinematicNavMenu.tsx"), /<PremiumMenuList /);
 });
 
 test("Pricing (was Premium) cannot wrap AND cannot shrink — two screenshots' worth of bugs", () => {

@@ -6,8 +6,7 @@ import PlanButton from "./PlanButton";
 
 // One dismissible, in-flow line on a page where a paid feature lives
 // (RiftCompare's DiscoveryTip): signed-in non-members only, never a popup or an
-// overlay. The button opens the Plan dialog on the lowest tier that has the
-// feature; the line hides for members at or above that tier. A dismissal is
+// overlay. The button opens the Silver dialog; the line hides for members at or above that tier. A dismissal is
 // remembered in this browser (localStorage "oc_tip:<id>").
 export function DiscoveryTip({
   id,
@@ -41,7 +40,7 @@ export function DiscoveryTip({
   return (
     <p data-discovery-tip={surface} role="note" className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-ink-700 bg-ink-900/60 px-3 py-2 text-xs leading-relaxed text-slate-300 ${className}`}>
       <span className="min-w-0 flex-1">{children}</span>
-      <PlanButton surface={surface} tier={tier} className="text-xs font-semibold text-brand-400 hover:underline">
+      <PlanButton surface={surface} className="text-xs font-semibold text-brand-400 hover:underline">
         {cta}
       </PlanButton>
       <button

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "Get help with an OP Compare Plus or Premium payment, a subscription or your account: send a message and get a ticket number.",
+  description: "Get help with an OP Compare Premium payment, a subscription or your account: send a message and get a ticket number.",
   alternates: { canonical: "/support" },
   openGraph: pageOg("/support"),
 };
@@ -24,7 +24,7 @@ export default async function SupportPage({ searchParams }: { searchParams: { ca
       <h1 className="mb-2 font-display text-2xl font-extrabold text-white">Support</h1>
       <div className="mb-4 space-y-2 text-sm leading-relaxed text-slate-400">
         <p>
-          Use this page for a problem with a Plus or Premium payment or with your account: a charge you don&apos;t recognise, a plan that didn&apos;t switch on after you paid, or trouble signing in. Each message becomes a numbered ticket, shown on screen when you send it; the reply comes by email from the owner, with no response time promised.
+          Use this page for a problem with a Premium payment or with your account: a charge you don&apos;t recognise, a plan that didn&apos;t switch on after you paid, or trouble signing in. Each message becomes a numbered ticket, shown on screen when you send it; the reply comes by email from the owner, with no response time promised.
         </p>
         <p>
           To update your card, see your invoices or cancel, use the Manage subscription button on your account page, which opens Stripe&apos;s billing page; how billing, trials and cancellation work is in the{" "}

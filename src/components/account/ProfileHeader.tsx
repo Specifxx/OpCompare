@@ -80,7 +80,7 @@ export function ProfileHeader({
     { key: "founder", label: "Founding member", how: "Joined before 2027", got: joined < Date.UTC(2027, 0, 1) },
     { key: "watcher", label: "Watcher", how: "Watch a card's price", got: (watching ?? 0) >= 1 },
     { key: "regular", label: "Regular", how: "Visit on 7 different days", got: activeDays >= 7 },
-    { key: "premium", label: "Member", how: "Join Plus or Premium", got: premium },
+    { key: "premium", label: "Member", how: "Join Silver, Gold or Diamond", got: premium },
   ];
   const shown = editing ? pick : saved;
   const ring = (on: boolean) => `rounded-[30%] p-0.5 ring-2 ring-offset-2 ring-offset-ink-900 transition ${on ? "ring-brand-500" : "ring-transparent hover:ring-ink-600"}`;

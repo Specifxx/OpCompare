@@ -252,7 +252,7 @@ export function parseTargetBody(raw: unknown): { market: Country; targetCents: n
 }
 
 export async function applyTargetPrice(db: TargetDb, user: EntitlementFields & { id: string }, cardId: number, rawBody: unknown): Promise<RouteResult> {
-  if (!isPremium(user)) return { status: 403, body: { error: "Target prices are part of Plus." } };
+  if (!isPremium(user)) return { status: 403, body: { error: "Target prices are part of Silver." } };
   const parsed = parseTargetBody(rawBody);
   if (!parsed) return { status: 400, body: { error: "Send { market, targetCents }: whole cents from 1 to 10,000,000, or null to clear." } };
   const { market, targetCents } = parsed;
@@ -263,7 +263,7 @@ export async function applyTargetPrice(db: TargetDb, user: EntitlementFields & {
     return {
       status: 409,
       body: {
-        error: `Plus covers target prices on ${limit} cards, and all ${limit} are in use. Clear one to set this, or move to Premium for unlimited targets.`,
+        error: `Plus covers target prices on ${limit} cards, and all ${limit} are in use. Clear one to set this, or move to Silver for unlimited targets.`,
         used: others,
         limit,
       },

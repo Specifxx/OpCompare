@@ -2,7 +2,7 @@ import { premiumSourceFor } from "@/lib/premium-pass-server";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { rateLimit, tooManyRequests } from "@/lib/rate-limit";
-import { tierOf } from "@/lib/premium";
+import { levelOf, tierOf } from "@/lib/premium";
 import { billingStateFor } from "@/lib/billing-state";
 import { unreadCount } from "@/lib/notifications";
 import { touchActivity } from "@/lib/activity";
@@ -47,6 +47,8 @@ export async function GET() {
     {
       user: user ? { name: user.displayName, email: user.email, avatar: user.avatarUrl } : null,
       tier,
+      // Silver, Gold or Diamond (lib/plan-tiers.ts); null for a Plus member, whose plan is older than they are.
+      level: levelOf(user),
       adFree: false, // Premium and Plus keep the ads (owner, 2026-12-01)
       until: user?.premiumUntil?.toISOString() ?? null,
       source,

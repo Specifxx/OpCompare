@@ -7,12 +7,12 @@
 // (src/lib/admin-clicks.ts, uncached). Rows older than CLICK_RETENTION_DAYS are
 // deleted by pruneBeacons, which the twice-daily import runs.
 import { prisma } from "./db";
-import type { Tier } from "./plans";
+import type { PlanKey } from "./plans";
 
 /** How long beacon rows are kept; also the admin reports' widest window. */
 export const CLICK_RETENTION_DAYS = 90;
 
-export async function recordPlanClick(surface: string, tier: Tier | null, userId: string | null): Promise<void> {
+export async function recordPlanClick(surface: string, tier: PlanKey | null, userId: string | null): Promise<void> {
   await prisma.premiumClick.create({ data: { surface, tier, userId } });
 }
 
@@ -22,7 +22,7 @@ export async function recordPlanClick(surface: string, tier: Tier | null, userId
  * when none is known). source "checkout" tells it apart from a click, for
  * /admin/premium's "Started checkout by surface".
  */
-export async function recordCheckoutStart(surface: string | null, tier: Tier, userId: string): Promise<void> {
+export async function recordCheckoutStart(surface: string | null, tier: PlanKey, userId: string): Promise<void> {
   await prisma.premiumClick.create({ data: { surface: surface ?? "checkout", tier, userId, source: "checkout" } });
 }
 

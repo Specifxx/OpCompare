@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { INTERVALS, PLAN_PITCH, TIERS, TIER_NAMES, annualSavingPct, perMonth, planPrice, type Interval, type Tier } from "@/lib/plans";
+import { INTERVALS, PLAN_PITCH, TIER_NAMES, annualSavingPct, perMonth, planPrice, type Interval, type Tier } from "@/lib/plans";
 import type { OAuthProvider } from "@/lib/oauth";
 import { AuthForm } from "./AuthForm";
+import { TIER_NAME } from "@/lib/plan-tiers";
 import { invalidateMe, useMe } from "@/lib/use-me";
 import { planSwitchPriceLabel } from "@/lib/plan-switch-price";
 import { intervalPlan, premiumStartHref } from "@/lib/premium-start";
@@ -17,13 +18,12 @@ import { TierComparisonTable } from "./TierComparisonTable";
 import { useEscapeLayer, useModalFlag, useScrollLock } from "./ui/Dialog";
 import { DealFinderName } from "@/components/DealFinderName";
 
-// The Plus/Premium dialog (RiftCompare's PremiumDialog), opened from any wall
-// through PlanProvider. Tier toggle (opens on the LOWEST tier that unlocks the
-// wall), Monthly/Yearly toggle, the price from lib/plans.ts, the shared
-// comparison table, and one button whose state follows the visitor:
-//   Plus member       → "Upgrade to Premium — $X" in place (/api/premium/upgrade,
+// The Silver dialog (RiftCompare's PremiumDialog), opened from any wall
+// through PlanProvider. Monthly/Yearly toggle, the price from lib/plans.ts,
+// the shared comparison table, and one button whose state follows the visitor:
+//   Plus member       → "Upgrade to Silver — $X" in place (/api/premium/upgrade,
 //                       prorated, at the member's own interval; wave 2)
-//   Premium member    → "You're Premium", their tools
+//   Silver and up     → "You're on Silver", their tools
 //   Stripe not set up → "Opening soon", exactly as /premium shows it
 //   signed out        → /premium/start with the selection and the page they
 //                       were on (lib/premium-start.ts; wave 2), the sign-in
@@ -31,9 +31,10 @@ import { DealFinderName } from "@/components/DealFinderName";
 //   signed in         → straight to Stripe Checkout (PricingCards' startCheckout)
 const toggle = (on: boolean) => `flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-colors ${on ? "bg-ink-700 text-white" : "text-slate-400 hover:text-white"}`;
 
-export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [], onClose }: { initialTier: Tier; surface: string; checkoutOpen: boolean; providers?: OAuthProvider[]; onClose: () => void }) {
+export function PlanDialog({ surface, checkoutOpen, providers = [], onClose }: { surface: string; checkoutOpen: boolean; providers?: OAuthProvider[]; onClose: () => void }) {
   const { me, loaded } = useMe();
-  const [tier, setTier] = useState<Tier>(initialTier);
+  // Silver is the plan sold from a wall; Gold and Diamond are on /premium. Plus is no longer sold.
+  const tier: Tier = "premium";
   const [interval, setInterval] = useState<Interval>("month");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +134,7 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
               Never overpay for a One Piece card
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Plus shows every <DealFinderName /> deal in all six markets; Premium also plans which stores to buy your list from. Comparing prices stays free.
+              Silver shows every <DealFinderName /> deal in all six markets, watches prices for you and plans which stores to buy your list from. Comparing prices stays free.
             </p>
 
             <div className="mt-4 max-h-[32vh] overflow-y-auto rounded-lg border border-ink-800">
@@ -145,11 +146,11 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
                 <div className="h-28 animate-pulse rounded-lg bg-ink-800" />
               ) : me.tier ? (
                 <div className="text-center">
-                  <p className="text-sm font-semibold text-gold">You&apos;re on {TIER_NAMES[me.tier]}</p>
+                  <p className="text-sm font-semibold text-gold">You&apos;re on {me.level ? TIER_NAME[me.level] : TIER_NAMES[me.tier]}</p>
                   {me.tier === "plus" ? (
                     <>
                       <p className="mt-1 text-xs text-slate-400">
-                        Premium plans the order: Best Basket&apos;s store-by-store plan for a deck, a list or the rest of a set, at the minimum condition you
+                        Silver plans the order: Best Basket&apos;s store-by-store plan for a deck, a list or the rest of a set, at the minimum condition you
                         set, a deck price watch that re-prices a saved list after every price update, unlimited target alerts and sealed watches, and
                         Demand Finder.
                       </p>
@@ -165,7 +166,7 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
                         </p>
                       ) : (
                         <button data-autofocus type="button" onClick={upgradeTier} disabled={busy} className="btn-primary mt-3 w-full">
-                          {busy ? "Upgrading…" : `Upgrade to Premium — ${planSwitchPriceLabel("premium", me.interval)} →`}
+                          {busy ? "Upgrading…" : `Upgrade to Silver — ${planSwitchPriceLabel("premium", me.interval)} →`}
                         </button>
                       )}
                       {error ? (
@@ -184,13 +185,6 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
                 </div>
               ) : (
                 <>
-                  <div className="mb-2 flex gap-1 rounded-lg border border-ink-700 bg-ink-950/50 p-1" role="radiogroup" aria-label="Plan">
-                    {TIERS.map((t) => (
-                      <button key={t} type="button" role="radio" aria-checked={tier === t} onClick={() => setTier(t)} className={toggle(tier === t)}>
-                        {TIER_NAMES[t]}
-                      </button>
-                    ))}
-                  </div>
                   <div className="mb-3 flex gap-1 rounded-lg border border-ink-700 bg-ink-950/50 p-1" role="radiogroup" aria-label="Billing period">
                     {INTERVALS.map((iv) => (
                       <button key={iv} type="button" role="radio" aria-checked={interval === iv} onClick={() => setInterval(iv)} className={toggle(interval === iv)}>
@@ -253,7 +247,7 @@ export function PlanDialog({ initialTier, surface, checkoutOpen, providers = [],
             </div>
             <p className="mt-4 text-center text-xs">
               <Link href="/premium" onClick={onClose} className="text-slate-500 hover:text-slate-300 hover:underline">
-                See all plans &amp; details →
+                See Gold and Diamond →
               </Link>
             </p>
           </div>

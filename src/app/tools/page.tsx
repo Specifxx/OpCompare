@@ -21,7 +21,7 @@ import { withDealFinderName } from "@/components/DealFinderName";
 //
 // Email is OFF until it is configured (wave-2 plan §1): alerts land in the
 // account's notifications, so nothing here promises an email.
-const LIST_BADGE = "Plus";
+const LIST_BADGE = "Silver";
 
 export const revalidate = 86400;
 
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Are the OP Compare tools free?",
-    a: `Most of them. The box EV calculator, deck builder and list pricer, trade calculator, selling fee calculator and sealed prices need no account at all. Deal Finder and Rising Cards show nothing when you're signed out, the top ${FREE_DEAL_ROWS} deals and top ${FREE_RISING_ROWS} rising cards with a free account; every Deal Finder row comes with ${LIST_BADGE}, and every Rising Cards pick with Premium. Best Basket is a Premium tool. Demand Finder shows everyone the top ${FREE_DEMAND_ROWS} most searched cards of the week; its full most-searched and most-viewed lists are part of Premium.`,
+    a: `Most of them. The box EV calculator, deck builder and list pricer, trade calculator, selling fee calculator and sealed prices need no account at all. Deal Finder and Rising Cards show nothing when you're signed out, the top ${FREE_DEAL_ROWS} deals and top ${FREE_RISING_ROWS} rising cards with a free account; every Deal Finder row comes with ${LIST_BADGE}, and every Rising Cards pick with Silver. Best Basket is a Silver tool. Demand Finder shows everyone the top ${FREE_DEMAND_ROWS} most searched cards of the week; its full most-searched and most-viewed lists are part of Silver.`,
   },
   {
     q: "What does the Deal Finder do?",
@@ -55,11 +55,11 @@ const FAQS = [
   },
   {
     q: "Do I need an account to use OP Compare tools?",
-    a: `Not for most of them. Browsing, comparing prices and running the calculators need no account. A free account adds a watchlist of up to ${FREE_WATCHLIST_LIMIT} cards with new-low alerts, a portfolio of up to ${FREE_PORTFOLIO_LIMIT} cards with a set checklist of what each set is missing, and the top rows of Deal Finder and Rising Cards. Plus adds an unlimited watchlist and portfolio (a whole set fits), every Deal Finder row, target-price alerts, sealed watches on up to ${SEALED_WATCH_LIMIT_PLUS} products (an alert when a box is back in stock or at RRP); Premium adds Best Basket (the store-by-store plan, at the minimum condition you set), every Rising Cards pick, the full Demand Finder and a deck price watch (a saved list re-priced delivered after every update, up to ${DECK_WATCH_LIMIT} lists).`,
+    a: `Not for most of them. Browsing, comparing prices and running the calculators need no account. A free account adds a watchlist of up to ${FREE_WATCHLIST_LIMIT} cards with new-low alerts, a portfolio of up to ${FREE_PORTFOLIO_LIMIT} cards with a set checklist of what each set is missing, and the top rows of Deal Finder and Rising Cards. Silver adds an unlimited watchlist and portfolio (a whole set fits), every Deal Finder row, target-price alerts, sealed watches (an alert when a box is back in stock or at RRP), Best Basket (the store-by-store plan, at the minimum condition you set), every Rising Cards pick, the full Demand Finder and a deck price watch (a saved list re-priced delivered after every update, up to ${DECK_WATCH_LIMIT} lists).`,
   },
   {
     q: "Which One Piece tool should I use to buy a whole decklist?",
-    a: "Best Basket. It searches store combinations for the lowest total including postage, and shows the best one-store and two-store orders beside it, with which store to buy each card from. It is a Premium tool.",
+    a: "Best Basket. It searches store combinations for the lowest total including postage, and shows the best one-store and two-store orders beside it, with which store to buy each card from. It is a Silver tool.",
   },
   {
     q: "Is a One Piece booster box worth opening?",
@@ -97,19 +97,19 @@ const GROUPS: ToolGroup[] = [
         href: "/tools/rising",
         title: "Rising Cards",
         desc: `Cards with high or rising demand whose price hasn't moved up yet, each with the reason it ranks. The top ${FREE_RISING_ROWS} are free with an account.`,
-        badge: "Premium",
+        badge: "Silver",
       },
       {
         href: "/tools/best-basket",
         title: "Best Basket",
         desc: "Buying a whole list? The cheapest delivered order across your country's stores, postage included, at the condition you'll play.",
-        badge: "Premium",
+        badge: "Silver",
       },
       {
         href: "/tools/demand",
         title: "Demand Finder",
         desc: `The cards players are searching for and opening most, over 7 or 30 days. The top ${FREE_DEMAND_ROWS} most searched this week are free.`,
-        badge: "Premium",
+        badge: "Silver",
       },
     ],
   },
@@ -119,7 +119,7 @@ const GROUPS: ToolGroup[] = [
       {
         href: "/portfolio/sets",
         title: "Set checklist",
-        desc: `Tick what's in your binder and see what a set is missing and the cheapest listing for each card, before postage. Free for your first ${FREE_PORTFOLIO_LIMIT} cards; Plus removes the limit.`,
+        desc: `Tick what's in your binder and see what a set is missing and the cheapest listing for each card, before postage. Free for your first ${FREE_PORTFOLIO_LIMIT} cards; Silver removes the limit.`,
       },
     ],
   },
@@ -149,7 +149,7 @@ const GROUPS: ToolGroup[] = [
       {
         href: "/sealed",
         title: "Sealed prices",
-        desc: `Booster boxes, packs, starter decks and premium products priced across stores — and, with Plus, a watch that alerts you on a restock or at RRP, checked ${SEALED_CHECK_CADENCE}.`,
+        desc: `Booster boxes, packs, starter decks and premium products priced across stores — and, with Silver, a watch that alerts you on a restock or at RRP, checked ${SEALED_CHECK_CADENCE}.`,
       },
     ],
   },
@@ -207,8 +207,7 @@ export default function ToolsHubPage() {
         Every OP Compare tool in one place. Price-check a card, work out whether a box is worth ripping, and build or
         price decks for less — most need no sign-up at all. A free account adds a watchlist of up to{" "}
         {FREE_WATCHLIST_LIMIT} cards, a portfolio of up to {FREE_PORTFOLIO_LIMIT} and the top rows of each deal list;{" "}
-        Plus lifts those limits and shows every deal, and{" "}
-        <span className="text-gold">Premium</span> works out the cheapest way to buy a whole want-list.
+        <span className="text-gold">Silver</span> lifts those limits, shows every deal and works out the cheapest way to buy a whole want-list.
       </p>
       <HubIntro path="/tools" />
 
@@ -228,11 +227,9 @@ export default function ToolsHubPage() {
                     {t.badge && (
                       <span
                         className={`chip text-[10px] font-semibold ${
-                          t.badge === "Premium"
+                          t.badge === "Silver"
                             ? "bg-gold/20 text-gold"
-                            : t.badge === "Plus"
-                              ? "bg-slate-500/20 text-slate-300"
-                              : "bg-brand-500/15 text-brand-300"
+                            : "bg-brand-500/15 text-brand-300"
                         }`}
                       >
                         {t.badge}

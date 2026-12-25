@@ -25,9 +25,9 @@ export interface PassInfo {
 }
 
 export const PASSES: Record<PassKind, PassInfo> = {
-  day: { cents: 99, label: "US$0.99", name: "OP Compare Premium Day Pass", title: "Day Pass", line: "Every Premium feature for 24 hours. Charged once, never renews.", cta: "Get a Day Pass", days: 1 },
-  week: { cents: 299, label: "US$2.99", name: "OP Compare Premium Week Pass", title: "Week Pass", line: "Every Premium feature for 7 days. Charged once, never renews.", cta: "Get a Week Pass", days: 7 },
-  month: { cents: 699, label: "US$6.99", name: "OP Compare Premium Month Pass", title: "Month Pass", line: "Every Premium feature for 30 days. Charged once, never renews.", cta: "Get a Month Pass", days: 30 },
+  day: { cents: 99, label: "US$0.99", name: "OP Compare Premium Day Pass", title: "Day Pass", line: "Everything in Silver for 24 hours. Charged once, never renews.", cta: "Get a Day Pass", days: 1 },
+  week: { cents: 299, label: "US$2.99", name: "OP Compare Premium Week Pass", title: "Week Pass", line: "Everything in Silver for 7 days. Charged once, never renews.", cta: "Get a Week Pass", days: 7 },
+  month: { cents: 699, label: "US$6.99", name: "OP Compare Premium Month Pass", title: "Month Pass", line: "Everything in Silver for 30 days. Charged once, never renews.", cta: "Get a Month Pass", days: 30 },
 };
 
 export function parsePassKind(v: unknown): PassKind | null {

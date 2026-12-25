@@ -209,7 +209,7 @@ test("access: signed out sees no pick, a free or Plus account the top FREE_RISIN
   assert.match(src, /const access: "full" \| "top3" \| "none" = premium \? "full" : user \? "top3" : "none";/);
   assert.match(src, /const FREE_PREVIEW_ROWS = FREE_RISING_ROWS;/);
   assert.match(src, /analysis\.picks\.slice\(0, FREE_PREVIEW_ROWS\)/);
-  assert.match(src, /<PlanButton tier="premium" surface="gate:rising" \/>/);
+  assert.match(src, /<PlanButton surface="gate:rising" \/>/);
   assert.doesNotMatch(src, /backtested|validated|invest/i);
   assert.doesNotMatch(src, /email/i, "email is off: nothing promises one");
 });

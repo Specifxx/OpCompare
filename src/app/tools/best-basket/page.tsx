@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 
 const TITLE = "Best Basket — Cheapest Way to Buy a One Piece Deck | OP Compare";
 const DESCRIPTION =
-  "Paste a One Piece Card Game decklist, or send your watchlist, and get the cheapest delivered way to buy it across stores — each store's measured postage included. A Premium tool: the store-by-store plan beside the best one-store and two-store orders, at the minimum condition you set.";
+  "Paste a One Piece Card Game decklist, or send your watchlist, and get the cheapest delivered way to buy it across stores — each store's measured postage included. A Silver tool: the store-by-store plan beside the best one-store and two-store orders, at the minimum condition you set.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -42,11 +42,11 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "Is Best Basket free?",
-    a: "No. Best Basket is an OP Compare Premium tool: the delivered total, the store-by-store plan with a link for every card, and the best one-store and two-store orders beside it. The deck and list pricer at /deck stays free and shows every card's cheapest price.",
+    a: "No. Best Basket is an OP Compare Silver tool: the delivered total, the store-by-store plan with a link for every card, and the best one-store and two-store orders beside it. The deck and list pricer at /deck stays free and shows every card's cheapest price.",
   },
   {
     q: "Does it account for shipping?",
-    a: "Yes — that's the whole point. Buying each card from its individual cheapest store usually spreads an order over a dozen stores and buries the saving in postage. Best Basket searches store combinations for the lowest total including each store's postage, and with Premium it also shows the best one-store and two-store orders beside it. The postage is each store's own checkout rate, measured for orders of different sizes and values to addresses across your market (in the US: New York, Chicago, Dallas and San Francisco): the store's rate name, whether its name says it's tracked, where a cheap untracked letter stops being offered, and the order value where postage goes free, if it ever does. It starts from your region and prices it at the address we measured there, or at the dearer of the two either side of it; leave it unset and it uses each store's highest. An order bigger than any we measured is marked 'from', a store we haven't measured yet (and TCGplayer, where every seller charges their own postage) is marked as an estimate, and the store's own checkout is always final.",
+    a: "Yes — that's the whole point. Buying each card from its individual cheapest store usually spreads an order over a dozen stores and buries the saving in postage. Best Basket searches store combinations for the lowest total including each store's postage, and with Silver it also shows the best one-store and two-store orders beside it. The postage is each store's own checkout rate, measured for orders of different sizes and values to addresses across your market (in the US: New York, Chicago, Dallas and San Francisco): the store's rate name, whether its name says it's tracked, where a cheap untracked letter stops being offered, and the order value where postage goes free, if it ever does. It starts from your region and prices it at the address we measured there, or at the dearer of the two either side of it; leave it unset and it uses each store's highest. An order bigger than any we measured is marked 'from', a store we haven't measured yet (and TCGplayer, where every seller charges their own postage) is marked as an estimate, and the store's own checkout is always final.",
   },
   {
     q: "What can I paste in?",
@@ -58,11 +58,11 @@ const FAQS = [
   },
   {
     q: "What does minimum condition do?",
-    a: "Premium lets you set the lowest condition you'll accept: Near Mint only, Lightly Played or better, or anything. Best Basket and the deck price watch then only use listings at or above it, so the cheapest plan can't quietly include a heavily played copy. Each line still shows its condition. Each store's price is the best-condition copy it lists, so if nothing at that grade is in stock the card is shown as not covered rather than filled with a played copy. A new session starts on Lightly Played or better, and your last choice is remembered.",
+    a: "Silver lets you set the lowest condition you'll accept: Near Mint only, Lightly Played or better, or anything. Best Basket and the deck price watch then only use listings at or above it, so the cheapest plan can't quietly include a heavily played copy. Each line still shows its condition. Each store's price is the best-condition copy it lists, so if nothing at that grade is in stock the card is shown as not covered rather than filled with a played copy. A new session starts on Lightly Played or better, and your last choice is remembered.",
   },
   {
-    q: "Do I need Premium just to price a list, not buy it?",
-    a: "No — the free deck and list pricer at /deck needs no account at all if you only want per-card prices. Premium is only needed for Best Basket.",
+    q: "Do I need Silver just to price a list, not buy it?",
+    a: "No — the free deck and list pricer at /deck needs no account at all if you only want per-card prices. Silver is only needed for Best Basket.",
   },
 ];
 
@@ -190,7 +190,7 @@ export default async function BestBasketPage({ searchParams }: { searchParams: P
           card, but the lowest <strong className="text-slate-200">delivered total</strong> across {info.adjective} stores once each store&apos;s
           real postage is counted — measured from its own checkout, not guessed. Buying each card from its cheapest store usually spreads your
           order over a dozen stores and buries you in postage; this searches for a better split and shows it store by store,
-          beside the best one-store and two-store orders. A Premium tool.
+          beside the best one-store and two-store orders. A Silver tool.
         </p>
       </div>
 
@@ -215,13 +215,13 @@ export default async function BestBasketPage({ searchParams }: { searchParams: P
         />
       ) : user ? (
         <div className="card-surface p-6 text-center">
-          <h2 className="text-lg font-extrabold text-white">Best Basket is a Premium tool</h2>
+          <h2 className="text-lg font-extrabold text-white">Best Basket is a Silver tool</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-400">
-            Premium finds the cheapest delivered way to buy your whole list across {info.adjective} stores, postage included, and shows which store to
+            Silver finds the cheapest delivered way to buy your whole list across {info.adjective} stores, postage included, and shows which store to
             buy each card from, beside the best one-store and two-store orders.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <PlanButton surface="gate:basket" tier="premium" />
+            <PlanButton surface="gate:basket" />
             <Link href="/deck" className="btn-ghost text-sm">
               Free deck and list pricer
             </Link>
@@ -231,7 +231,7 @@ export default async function BestBasketPage({ searchParams }: { searchParams: P
         <div className="card-surface p-6 text-center">
           <h2 className="text-lg font-extrabold text-white">Sign in to use Best Basket</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-400">
-            Best Basket is part of OP Compare Premium: the cheapest delivered order for your whole list, store by store, postage included.
+            Best Basket is part of OP Compare Silver: the cheapest delivered order for your whole list, store by store, postage included.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <Link href={`/login?next=${encodeURIComponent(selfHref(searchParams))}&src=tool_gate`} rel="nofollow" className="btn-primary text-sm">

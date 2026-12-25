@@ -1,3 +1,4 @@
+import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
 import Link from "next/link";
 import { homeLine } from "@/lib/answer-lines";
 import { postHrefFor } from "@/lib/blog";
@@ -60,6 +61,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       {/* Cases and booster boxes under the hero on every region home too (owner, 2026-12-18: the region homes never had the shelf). */}
       <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
+      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
+      <HomePremiumPeek />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />

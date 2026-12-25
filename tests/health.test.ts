@@ -450,3 +450,11 @@ test("evalFetchRow: ok with Fetch's link in the page, warn without it, unknown w
   assert.equal(evalFetchRow("<p>nothing</p>", "roronoa-zoro-op01-001").status, "warn");
   assert.equal(evalFetchRow('{"url":"https://www.fetchtcg.com/cards/ope_x"}', "roronoa-zoro-op01-001").status, "ok");
 });
+
+test("Gold tools: a day old is fine, two and a half days or never written is a fail (people pay for them)", async () => {
+  const { evalGoldAge } = await import("../src/lib/health");
+  const now = new Date("2026-12-27T12:00:00Z");
+  assert.equal(evalGoldAge("2026-12-26", now).status, "ok");
+  assert.equal(evalGoldAge("2026-12-24", now).status, "fail");
+  assert.equal(evalGoldAge(null, now).status, "fail");
+});

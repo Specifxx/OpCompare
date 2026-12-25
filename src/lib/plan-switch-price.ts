@@ -1,4 +1,4 @@
-import { planPrice, type Tier } from "./plans";
+import { planPrice, type PlanKey } from "./plans";
 
 /**
  * What a plan SWITCH to `target` will bill, in the subscriber's own interval
@@ -10,6 +10,6 @@ import { planPrice, type Tier } from "./plans";
  * `targetAnnualLive` mirrors the route's fallback: with no yearly Price for
  * the target tier the route bills the monthly one, so the label says monthly.
  */
-export function planSwitchPriceLabel(target: Tier, interval: "month" | "year" | null | undefined, targetAnnualLive = true): string {
+export function planSwitchPriceLabel(target: PlanKey, interval: "month" | "year" | null | undefined, targetAnnualLive = true): string {
   return interval === "year" && targetAnnualLive ? `${planPrice(target, "year")}/yr` : `${planPrice(target, "month")}/mo`;
 }

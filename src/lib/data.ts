@@ -6,6 +6,8 @@ import { dearFirst, FEATURE_CARD_MIN_CENTS } from "./featured-floor";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
+import { readGoldPreview } from "./gold-file";
+import type { ToolId, ToolView } from "./gold-tools";
 import { prisma } from "./db";
 import { bucketOf, chartSeries, dayNum, type BucketFile, type IndexFile } from "./history";
 import { MARKETS, type Country } from "./country";
@@ -1424,6 +1426,25 @@ export const getFamilyFeeds = unstable_cache(
     return validCluster(c, "op");
   },
   ["family-feeds-v1"],
+  { tags: [PRICES_TAG], revalidate: TTL },
+);
+
+// ── The home page's look inside Premium (components/home/HomePremiumPeek.tsx) ──
+// A few Gold tools' first rows per market (a tool with under three rows today is not shown). A missing file throws, so "nothing yet" is never cached.
+const PEEK = ["movers", "price-gaps", "vanishing-stock", "floor-finder"] as const;
+export const getHomePeek = unstable_cache(
+  async () => {
+    const file = await readGoldPreview();
+    if (!file) throw new Error("price snapshot: no Gold preview");
+    const out: Partial<Record<Country, { id: ToolId; view: ToolView }[]>> = {};
+    for (const m of MARKETS) {
+      const tools = file.markets[m]?.tools;
+      // The little price lines are left out: weight a home page does not need.
+      if (tools) out[m] = PEEK.flatMap((id) => (tools[id] ? [{ id, view: { ...tools[id]!, rows: tools[id]!.rows.map(({ spark: _spark, ...r }) => r) } }] : []));
+    }
+    return out;
+  },
+  ["home-gold-peek-v1"],
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 

@@ -4,9 +4,8 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { invalidateMe } from "@/lib/use-me";
 import { ManageSubscriptionButton } from "./ManageSubscriptionButton";
-import { TIER_NAMES, annualSavingPct, planPrice, type Tier } from "@/lib/plans";
+import { PLAN_NAMES, annualSavingPct, planPrice, type PlanKey } from "@/lib/plans";
 import { planSwitchPriceLabel } from "@/lib/plan-switch-price";
-import { PLUS_TARGET_ALERT_LIMIT } from "@/lib/alert-limits";
 
 // Everything a subscriber can DO to their own plan, in one place on /premium:
 // keep a plan set to end, move up a tier, move down a tier, move to annual
@@ -34,7 +33,8 @@ export function SubscriptionActions({
   highlightKeep = false,
   onChanged,
 }: {
-  tier: Tier;
+  /** The plan the subscription pays for (Plus, Silver, Gold or Diamond). */
+  tier: PlanKey;
   interval: "month" | "year" | null;
   annualAvailable: boolean;
   /** The other tier has its own annual price (the switch routes keep the interval). */
@@ -51,6 +51,8 @@ export function SubscriptionActions({
   const [busy, setBusy] = useState<null | "upgrade" | "downgrade" | "annual" | "resume">(null);
   const [error, setError] = useState<string | null>(null);
 
+  const next = tier === "plus" ? ("premium" as const) : tier === "premium" ? ("gold" as const) : null;
+
   async function act(kind: "upgrade" | "downgrade" | "annual" | "resume", path: string) {
     setBusy(kind);
     setError(null);
@@ -59,7 +61,7 @@ export function SubscriptionActions({
       const res = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "resume" ? { from: highlightKeep ? "email" : "card" } : {}),
+        body: JSON.stringify(kind === "resume" ? { from: highlightKeep ? "email" : "card" } : kind === "upgrade" ? { to: next } : {}),
       });
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
@@ -77,8 +79,9 @@ export function SubscriptionActions({
     }
   }
 
-  const canUpgrade = tier === "plus" && !trialing && !keep;
-  const canDowngrade = tier === "premium" && !trialing && !keep;
+  // Plus members step up to Silver, Silver members to Gold; both can go on from there. Diamond is changed in Stripe's portal.
+  const canUpgrade = next !== null && !trialing && !keep;
+  const canDowngrade = tier === "gold" && !trialing && !keep;
   const canGoAnnual = annualAvailable && interval === "month" && !trialing && !keep;
   const savePct = annualSavingPct(tier);
 
@@ -88,18 +91,21 @@ export function SubscriptionActions({
         {keep && (
           <div id="keep" className={`rounded-lg p-2 ${highlightKeep ? "ring-2 ring-brand-500/60" : ""}`} data-keep-offer>
             <button onClick={() => act("resume", "/api/premium/resume")} disabled={busy !== null} className="btn-primary w-full py-2 text-xs">
-              {busy === "resume" ? "Keeping…" : `Keep ${TIER_NAMES[tier]} — ${keep.line} from ${keep.from}`}
+              {busy === "resume" ? "Keeping…" : `Keep ${PLAN_NAMES[tier]} — ${keep.line} from ${keep.from}`}
             </button>
             <p className="mt-1 text-[11px] text-slate-500">Nothing more is charged before {keep.from}. Or do nothing and it simply ends then.</p>
           </div>
         )}
-        {canUpgrade && (
+        {canUpgrade && next && (
           <div>
             <button onClick={() => act("upgrade", "/api/premium/upgrade")} disabled={busy !== null} className="btn-primary w-full py-2 text-xs">
-              {busy === "upgrade" ? "Upgrading…" : `Upgrade to Premium — ${planSwitchPriceLabel("premium", interval, targetAnnualAvailable)}`}
+              {busy === "upgrade" ? "Upgrading…" : `Upgrade to ${PLAN_NAMES[next]} — ${planSwitchPriceLabel(next, interval, targetAnnualAvailable)}`}
             </button>
             <p className="mt-1 text-[11px] text-slate-500">
-              Billed the difference for the rest of this period; Best Basket&apos;s store-by-store plan, Buy this list and Demand Finder unlock straight away.
+              Billed the difference for the rest of this period.{" "}
+              {next === "gold"
+                ? "Every market tool unlocks straight away."
+                : "Best Basket's store-by-store plan, Buy this list, Demand Finder and unlimited alerts unlock straight away."}
             </p>
           </div>
         )}
@@ -116,11 +122,10 @@ export function SubscriptionActions({
         {canDowngrade && (
           <div>
             <button onClick={() => act("downgrade", "/api/premium/downgrade")} disabled={busy !== null} className="btn-ghost w-full py-2 text-xs">
-              {busy === "downgrade" ? "Switching…" : `Switch down to Plus — ${planSwitchPriceLabel("plus", interval, targetAnnualAvailable)}`}
+              {busy === "downgrade" ? "Switching…" : `Switch down to Silver — ${planSwitchPriceLabel("premium", interval, targetAnnualAvailable)}`}
             </button>
             <p className="mt-1 text-[11px] text-slate-500">
-              Takes effect now. The unused part of this period is credited against your next invoice; Best Basket&apos;s store-by-store plan, Buy this list and
-              Demand Finder lock, and target alerts go back to {PLUS_TARGET_ALERT_LIMIT} cards. 
+              Takes effect now. The unused part of this period is credited against your next invoice; the Gold tools go back to their top rows.
             </p>
           </div>
         )}
@@ -138,7 +143,7 @@ export function SubscriptionActions({
         </p>
       )}
       <p className="mt-2 text-[11px] text-slate-600">
-        You&apos;re on {TIER_NAMES[tier]}
+        You&apos;re on {PLAN_NAMES[tier]}
         {interval ? `, billed ${interval === "year" ? "yearly" : "monthly"}` : ""}.
       </p>
     </div>

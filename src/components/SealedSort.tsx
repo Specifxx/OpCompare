@@ -23,7 +23,7 @@ export function SealedSort() {
         if (e.target.value === "under-market") {
           if (!loaded) return;
           if (!me.tier) {
-            if (dialog) dialog.open("gate:sealed-under-market", { tier: "plus" });
+            if (dialog) dialog.open("gate:sealed-under-market");
             else window.location.assign("/premium");
             return;
           }
@@ -40,7 +40,7 @@ export function SealedSort() {
     >
       {(Object.entries(SEALED_SORTS) as [string, string][]).map(([v, l]) => (
         <option key={v} value={v}>
-          Sort: {l}{v === "under-market" && lockedUi ? " · Premium" : ""}
+          Sort: {l}{v === "under-market" && lockedUi ? " · Silver" : ""}
         </option>
       ))}
     </select>

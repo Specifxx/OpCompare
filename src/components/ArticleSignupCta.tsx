@@ -11,7 +11,7 @@ export function ArticleSignupCta({ placement }: { placement: "article_intro" | "
       <InlineSignupPrompt
         surface={placement}
         title="Watch the cards in this post, free"
-        body="A free account lets you heart cards to follow their price, shows Deal Finder's three biggest savings in your market, and is how you get Plus or Premium when you want them."
+        body="A free account lets you heart cards to follow their price, shows Deal Finder's three biggest savings in your market, and is how you get a paid plan if you ever want one."
       />
     </div>
   );

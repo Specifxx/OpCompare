@@ -10,9 +10,9 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 test("parseCheckoutSelection applies the checkout route's own rules; anything unknown is the safe default", () => {
-  assert.deepEqual(parseCheckoutSelection("plus", "annual"), { tier: "plus", plan: "annual" });
+  assert.deepEqual(parseCheckoutSelection("plus", "annual"), { tier: "premium", plan: "annual" }, "Plus is no longer sold: an old link gets Silver");
   assert.deepEqual(parseCheckoutSelection("premium", "year"), { tier: "premium", plan: "annual" });
-  assert.deepEqual(parseCheckoutSelection("gold", "weekly"), { tier: "premium", plan: "monthly" });
+  assert.deepEqual(parseCheckoutSelection("gold", "weekly"), { tier: "gold", plan: "monthly" });
   assert.deepEqual(parseCheckoutSelection(undefined, undefined), { tier: "premium", plan: "monthly" });
   assert.equal(parseStartSrc("dialog"), "dialog");
   assert.equal(parseStartSrc("<script>"), "premium-page");
@@ -61,10 +61,9 @@ test("checkout opens from the API route only — the launcher is one session per
 });
 
 test("every signed-out buy button goes through the start step", () => {
-  assert.match(code("src/components/PricingCards.tsx"), /premiumStartHref\(/);
+  assert.match(code("src/components/plans/plan-adapter.ts"), /premiumStartHref\(/);
   assert.match(code("src/components/PlanDialog.tsx"), /premiumStartHref\(/);
   assert.doesNotMatch(code("src/components/PlanDialog.tsx"), /\/login\?next=/);
-  assert.doesNotMatch(code("src/components/PricingCards.tsx"), /\/login\?next=/);
 });
 
 test("the welcome page proves the session is this viewer's before confirming anything", () => {

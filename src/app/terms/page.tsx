@@ -33,10 +33,11 @@ export default function Terms() {
         an account used to scrape the site, abuse the service or get around the
         plan limits.
       </p>
-      <h2>Plus and Premium subscriptions</h2>
+      <h2>Silver, Gold and Diamond subscriptions</h2>
       <ul>
         <li>
-          Plus and Premium are billed monthly or yearly, in US dollars, through
+          The paid plans (Silver, Gold and Diamond, and Plus for members who already
+          have it) are billed monthly or yearly, in US dollars, through
           Stripe, at the price shown on the pricing page when you subscribe.
         </li>
         <li>
@@ -49,7 +50,7 @@ export default function Terms() {
           paid for, and you are not charged again.
         </li>
         <li>
-          Switching between Plus and Premium, or between monthly and yearly, is
+          Switching between plans, or between monthly and yearly, is
           prorated by Stripe: the unused part of your current period is
           credited.
         </li>

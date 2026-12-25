@@ -31,7 +31,7 @@ export default function Privacy() {
       </p>
       <h2>Payments</h2>
       <p>
-        Plus and Premium are paid through Stripe. Stripe handles your card
+        The paid plans are paid through Stripe. Stripe handles your card
         details; we never see or store them. We keep your Stripe customer id and
         the date your plan runs to.
       </p>

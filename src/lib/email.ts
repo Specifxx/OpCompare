@@ -528,7 +528,7 @@ function actionItems(item: PriceDropItem): { label: string; url: string }[] {
     const x = formatMoney(a.targetDown.cents, cur);
     out.push({ label: a.hasTarget ? `Lower target to ${x}` : `Target 10% under this price (${x})`, url: a.targetDown.url });
   }
-  if (a.upsell) out.push({ label: "Set a target price with Plus", url: a.upsell });
+  if (a.upsell) out.push({ label: "Set a target price with Silver", url: a.upsell });
   return out;
 }
 
@@ -641,7 +641,7 @@ export function priceDropCopy(items: PriceDropItem[]): { heading: string; intro:
 function alertFooter(links: Pick<AlertAddressLinks, "pause" | "deleteAll">): string {
   return `<tr><td style="padding:16px 32px 26px;border-top:1px solid ${C.border};font-size:12px;line-height:1.6;color:${C.muted}">
     You're getting this because you asked OP Compare to watch these cards for price changes. Free alerts come at most once a week;
-    Plus and Premium target, below-market and restock alerts can arrive after each price update.<br/>
+    Silver target, below-market and restock alerts can arrive after each price update.<br/>
     <a href="${escapeHtml(links.pause)}" style="color:${C.link};text-decoration:underline">Pause alert emails (your watchlist is kept)</a>
     &nbsp;·&nbsp; <a href="${escapeHtml(links.deleteAll)}" style="color:${C.link};text-decoration:underline">Delete all my watches</a><br/>
     ${SITE_LINE}
@@ -649,7 +649,7 @@ function alertFooter(links: Pick<AlertAddressLinks, "pause" | "deleteAll">): str
 }
 function alertFooterText(links: Pick<AlertAddressLinks, "pause" | "deleteAll">): string {
   return [
-    "You're getting this because you asked OP Compare to watch these cards for price changes. Free alerts come at most once a week; Plus and Premium target, below-market and restock alerts can arrive after each price update.",
+    "You're getting this because you asked OP Compare to watch these cards for price changes. Free alerts come at most once a week; Silver target, below-market and restock alerts can arrive after each price update.",
     `Pause alert emails (your watchlist is kept): ${links.pause}`,
     `Delete all my watches: ${links.deleteAll}`,
     MAILING_ADDRESS,
@@ -771,7 +771,7 @@ export function buildAlertConfirmationEmail(cards: AlertConfirmationCard[], tota
     )
     .join("");
   const cadence =
-    `At most one email a week for free alerts: when a card falls at least ${DROP_MIN_PCT}% (and at least ${minDrop}) to a new low, when it's first listed or opens for pre-order, and when it's back in stock. Each email names the stores and their postage. Plus and Premium target, below-market and restock alerts can arrive after each price update.`;
+    `At most one email a week for free alerts: when a card falls at least ${DROP_MIN_PCT}% (and at least ${minDrop}) to a new low, when it's first listed or opens for pre-order, and when it's back in stock. Each email names the stores and their postage. Silver target, below-market and restock alerts can arrive after each price update.`;
   const count = total === 1 ? "this card" : `these ${total} cards`;
   const inner = `
     <tr><td style="padding:8px 32px 8px;font-size:14px;line-height:1.6;color:${C.text}">You're all set. We're watching ${count}:</td></tr>
@@ -931,16 +931,16 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
     <tr><td style="padding:14px 32px 22px">
       <div style="border:1px solid #6b5a1f;border-radius:12px;padding:14px 16px;background:#1a1810">
         <div style="font-size:13px;line-height:1.55;color:#d8cfa8">
-          <strong style="color:#f3c969">Want every deal, not just the top three?</strong> Plus and Premium both come with:
+          <strong style="color:#f3c969">Want every deal, not just the top three?</strong> Silver comes with:
           <ul style="margin:6px 0;padding-left:18px">
             <li>No limit on your watchlist or portfolio, so a whole set fits in the set checklist</li>
             <li>Every deal: the full Deal Finder list</li>
             <li>An email naming the store when a card you watch hits your target price</li>
             <li>Sealed watches: an email when a box is back in stock or at your price, checked ${SEALED_CHECK_CADENCE}</li>
           </ul>
-          Premium plans the order: the store-by-store plan for your deck, watchlist or the rest of a set. ${plus}
+          It also plans the order: the store-by-store plan for your deck, watchlist or the rest of a set. ${plus}
         </div>
-        <a href="${SITE_URL}/premium?src=welcome" style="display:inline-block;margin-top:10px;background:#f3c969;color:#1a1405;font-size:13px;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:8px">See Premium</a>
+        <a href="${SITE_URL}/premium?src=welcome" style="display:inline-block;margin-top:10px;background:#f3c969;color:#1a1405;font-size:13px;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:8px">See Silver</a>
       </div>
     </td></tr>`;
   const heading = `Welcome to ${SITE_NAME}`;
@@ -953,7 +953,7 @@ export function buildWelcomeEmail(opts: WelcomeEmailOpts): { subject: string; he
     `3. Track up to ${FREE_PORTFOLIO_LIMIT} cards you own. ${SITE_URL}/portfolio`,
     `4. See what a set is missing. ${SITE_URL}/portfolio/sets`,
     "",
-    `Plus and Premium: no watchlist or portfolio limit, every deal, target-price and sealed alerts; Premium adds the store-by-store plan. ${plus} ${SITE_URL}/premium`,
+    `Silver: no watchlist or portfolio limit, every deal, target-price and sealed alerts, and the store-by-store plan. ${plus} ${SITE_URL}/premium`,
     "",
     `You're getting this once because you created an ${SITE_NAME} account.`,
   ].join("\n");

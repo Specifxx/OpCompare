@@ -7,7 +7,7 @@ import { stripeEnabled } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
-// POST → Plus → Premium, same interval, billed the prorated difference now (always_invoice).
+// POST {to?: "gold"} → Plus → Silver (the default) or Plus/Silver → Gold, same interval, billed the prorated difference now.
 // RiftCompare's /api/premium/upgrade. The logic, the site=opcompare check and the
 // idempotency are lib/plan-change.ts. Entitlement is NOT written here: the
 // webhook restamps the tier from customer.subscription.updated.
@@ -22,7 +22,8 @@ export async function POST(req: Request) {
   if (!stripeEnabled()) return json(503, { error: "Subscriptions aren't open yet." });
   if (!user.stripeCustomerId) return json(404, { error: "No subscription on this account." });
   try {
-    const res = await changePlan("upgrade", user.stripeCustomerId);
+    const body = (await req.json().catch(() => null)) as { to?: unknown } | null;
+    const res = await changePlan("upgrade", user.stripeCustomerId, undefined, body?.to === "gold" ? "gold" : "premium");
     return json(res.status, res.body);
   } catch (e) {
     console.error("[premium/upgrade]", (e as Error).message);

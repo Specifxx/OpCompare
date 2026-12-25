@@ -225,6 +225,10 @@ export const evalSnapshotAge = (at: Date | string | null, now: Date): Check =>
 export const evalFamilyFeedAge = (at: Date | string | null, now: Date): Check =>
   evalAge({ id: "family-feed", area: "prices", label: "Family feed (sister sites)", at, warnH: 50, failH: Number.POSITIVE_INFINITY, now, what: "family feed", hint: "The sister sites read OP Compare's best deals from snapshot/family-feed.json. Read the Family feed step of the Import prices workflow." });
 
+/** The Gold and Diamond tools' data (scripts/gold.ts, written into every snapshot). People pay for it, so a stop is a fail. */
+export const evalGoldAge = (at: Date | string | null, now: Date): Check =>
+  evalAge({ id: "gold-tools", area: "prices", label: "Gold and Diamond tools", at, warnH: 40, failH: 60, now, what: "Gold data update", missing: "fail", hint: "The paid tools show old prices. Read the Gold tools step of the Import prices workflow (scripts/gold.ts)." });
+
 // ── Stores ───────────────────────────────────────────────────────────────────
 
 export function evalStores(o: { failed: number | null; total: number | null }): Check {

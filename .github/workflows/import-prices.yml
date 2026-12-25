@@ -150,6 +150,13 @@ jobs:
         env:
           SNAPSHOT_DIR: .snapshot-out
         run: npx tsx scripts/family-sync.ts
+      # The Gold and Diamond tools' data (lib/gold-file.ts): store prices only, written into the snapshot just built. The script
+      # keeps yesterday's files when it fails and always exits 0, so it can never hold back the prices.
+      - name: Gold tools
+        if: steps.gate.outputs.run == 'true' && steps.snapshot.outcome == 'success'
+        env:
+          SNAPSHOT_DIR: .snapshot-out
+        run: npx tsx scripts/gold.ts || true
       # Scrapers that broke quietly (lib/store-health.ts): a summary table and
       # up to 20 warnings in this run's log. Never fails the import.
       - name: Store health report

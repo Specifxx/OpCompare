@@ -68,7 +68,7 @@ const MINE_CHIPS: { key: MineFilter | null; label: string }[] = [
   { key: null, label: "All cards" },
   { key: "watch", label: "My watchlist" },
 ];
-const PLUS_GATE_LINE = "Plus shows every one, with the store filter, sorting and your watchlist.";
+const PLUS_GATE_LINE = "Silver shows every one, with the store filter, sorting and your watchlist.";
 
 const EBAY_SEARCHES = [
   { label: "One Piece singles", query: "One Piece Card Game singles" },
@@ -101,7 +101,7 @@ const DEAL_FAQS = [
   },
   {
     q: "Do I need to pay to use it?",
-    a: "Not to start. Cheapest on eBay is free for everyone, no account needed. For the other two lists a free account shows the top three cards; Plus shows every one, with the store filter, sorting and a filter for just the cards on your watchlist, and takes the ads off every page. Price comparison, the card database and price movers are free for everyone.",
+    a: "Not to start. Cheapest on eBay is free for everyone, no account needed. For the other two lists a free account shows the top three cards; Silver shows every one, with the store filter, sorting and a filter for just the cards on your watchlist, and has no pop-up ads. Price comparison, the card database and price movers are free for everyone.",
   },
 ];
 
@@ -462,8 +462,8 @@ function Locked({ country }: { country: Country }) {
               <Link href={`/login?next=${encodeURIComponent("/tools/deal-finder")}`} rel="nofollow" className="btn-primary text-sm">
                 Create a free account
               </Link>
-              <PlanButton surface="gate:deal-finder" tier="plus" className="btn-ghost text-sm">
-                See Plus
+              <PlanButton surface="gate:deal-finder" className="btn-ghost text-sm">
+                See Silver
               </PlanButton>
             </div>
           </div>
@@ -482,7 +482,7 @@ function Locked({ country }: { country: Country }) {
 function MorePremium({ more }: { more: number }) {
   if (more <= 0) return null;
   return (
-    <MoreWithPlan more={more} surface="gate:deal-finder" tier="plus">
+    <MoreWithPlan more={more} surface="gate:deal-finder">
       {PLUS_GATE_LINE}
     </MoreWithPlan>
   );

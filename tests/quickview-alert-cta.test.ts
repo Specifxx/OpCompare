@@ -56,7 +56,7 @@ test("compact mode uses no btn-primary: the retailer buy buttons stay QuickView'
 });
 
 test("EMAIL OFF: the copy promises a flag on the watchlist, never an email, and offers no email-only door", () => {
-  assert.match(cta, /Watch this price — we'll flag it on your watchlist when it drops \(Plus: at your own price\)/);
+  assert.match(cta, /Watch this price — we'll flag it on your watchlist when it drops \(Silver: at your own price\)/);
   // Every email-only door is behind `mail` (the email status).
   const code = cta.replace(/^\s*\/\/.*$/gm, "");
   for (const m of code.matchAll(/or (just )?email me/g)) {
