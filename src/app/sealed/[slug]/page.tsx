@@ -1,3 +1,4 @@
+import { PageStage } from "@/components/PageStage";
 import { tierName } from "@/lib/sealed-rank";
 import { SmartAds } from "@/components/SmartAds";
 import { StoreSpotlight } from "@/components/advertise/StoreSpotlight";
@@ -178,6 +179,7 @@ export default async function SealedDetailPage({ params }: Props) {
   return (
     // data-tier: every buy click on this page counts its product's tier (case, box, bundle, other) for the boxes and cases programme.
     <div data-tier={tierName(`${s.kind} ${s.name}`)}>
+      <PageStage src={s.imageUrl?.replace("_in_1000x1000", "_400w")} />
       <SealedViewBeacon slug={s.slug} productId={s.id} />
       <JsonLd
         data={{

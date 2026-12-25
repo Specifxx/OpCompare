@@ -5,11 +5,10 @@ import { CountryHeroToggle } from "@/components/CountryHeroToggle";
 import { CardSearch } from "@/components/CardSearch";
 import { HeroStats } from "./HeroStats";
 import { NavIcon, type NavIconName } from "@/components/NavIcon";
-import type { TrendingCard } from "./TrendingChips";
-import { BrandLogo } from "@/components/BrandLogo";
+import { HeroCards } from "./HeroCards";
+import type { HeroBox } from "@/lib/hero-cards";
 import { HalloweenDecor } from "./HalloweenDecor";
 import { ChristmasGifts } from "./ChristmasGifts";
-import { CreatorsCornerBadge } from "./CreatorsCornerBadge";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
 import type { MarketStat } from "@/lib/home";
 
@@ -56,15 +55,16 @@ const WAYS: { href: string; label: string; icon: NavIconName }[] = [
 /** The entrance order of one part of the hero (globals.css `.rb-rise`): each part rises 80ms after the one before. */
 const riseAt = (i: number) => ({ "--rise": i }) as React.CSSProperties;
 
-// RiftCompare's hero, ported (2026-12-06, owner: "adopt the RiftCompare engine, especially the home page"). Top to bottom,
-// centred: the christmas eyebrow, the logo row (sm+), the h1 (word for word as before), the buy phrase, the card search
-// (sm+; the header carries one below that), Penny, the market switch, the six ways in, the creators pill and the stats.
-// The h1, the copy and every link keep their URLs and text; only the arrangement changed. The hero is a server component:
-// the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
+// THE HOME PAGE'S HERO: ONE FULL SCREEN (owner, 2026-12-25: "it's just one massive screen, and it filled up the entire screen. And I want
+// more scroll animations"; DECISIONS.md, same day; ported from RiftCompare). Top to bottom, centred on a lit stage: the season's one
+// small line, the h1 (word for word as before), the buy phrase, the search (sm+; a phone has the header's), the market switch, one line of
+// numbers, then the hand (HeroCards: five of the most opened boxes with the visitor's price) and the ways in on a glass bar over its foot.
+// Motion is CSS only (globals.css, `show:start`).
+// A server component: the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
 export function CinematicHero({
   totalCards,
   statsByCountry,
-  trendingCards,
+  hand,
   updatedAt,
   renderedAt,
   region,
@@ -72,7 +72,8 @@ export function CinematicHero({
 }: {
   totalCards: number;
   statsByCountry: Record<Country, MarketStat>;
-  trendingCards: TrendingCard[];
+  /** The boxes buyers here open most (home-data.ts `heroHand`). */
+  hand: HeroBox[];
   updatedAt: string | null;
   renderedAt: string;
   region?: HeroRegion;
@@ -83,22 +84,18 @@ export function CinematicHero({
   const otherMarkets = otherMarketsList(region?.code ?? "US");
   return (
     <ParallaxShell>
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-        <div className="op-hero-band absolute inset-0 border-b border-ink-800 bg-ink-950" />
+      {/* The stage: gold and sea-blue light, and a floor that catches it. All decorative. */}
+      <div className="show-stage pointer-events-none absolute inset-0 z-0" aria-hidden>
+        <div className="show-beam" />
+        <div className="show-floor" />
         <HalloweenDecor />
       </div>
-      <div className="op-hero-content container-app relative z-10 w-full py-8 text-center sm:py-14 lg:py-16">
-        <CreatorsCornerBadge />
-        <div className="rb-rise hero-gift" style={riseAt(0)}>
+
+      <div className="op-hero-content container-app relative z-20 w-full text-center">
+        <div className="rb-rise hero-gift max-md:hidden" style={riseAt(0)}>
           <ChristmasGifts />
         </div>
-        <div className="hidden items-center justify-center gap-2 sm:flex">
-          <BrandLogo className="h-8 w-8" />
-          <span className="text-lg font-extrabold tracking-tight text-white">
-            OP<span className="text-brand-400">Compare</span>
-          </span>
-        </div>
-        <h1 className="mx-auto max-w-4xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white sm:mt-4 sm:text-5xl lg:text-6xl">
+        <h1 className="mx-auto max-w-5xl text-[2.25rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
           Compare <span className="text-brand-400">One Piece</span> booster box &amp; card prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
         </h1>
         <p className="rb-rise hero-sub mx-auto mt-4 max-w-4xl text-slate-300 sm:mt-5" style={riseAt(1)}>
@@ -110,7 +107,7 @@ export function CinematicHero({
             currency. Single cards are priced too.
           </span>
         </p>
-        <div className="rb-rise relative z-20 mx-auto mt-7 hidden max-w-2xl sm:block" style={riseAt(2)}>
+        <div className="rb-rise relative z-20 mx-auto mt-6 hidden max-w-2xl sm:block" style={riseAt(2)}>
           <Suspense fallback={<div className="input mx-auto h-14 max-w-2xl" />}>
             <CardSearch size="lg" placeholder="Search a set, box or card…" />
           </Suspense>
@@ -118,26 +115,21 @@ export function CinematicHero({
         <div className="rb-rise hero-markets" style={riseAt(3)}>
           <CountryHeroToggle />
         </div>
-        <nav aria-label="Start here" className="rb-rise hero-ways mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:mt-8 sm:grid-cols-6 sm:gap-3" style={riseAt(4)}>
-          {WAYS.map((w) => (
-            <Link key={w.href} href={w.href} prefetch={false} className="rb-way">
-              <NavIcon name={w.icon} className="h-5 w-5" />
-              <span>{w.label}</span>
-            </Link>
-          ))}
-        </nav>
         <div className="rb-rise" style={riseAt(5)}>
           <HeroStats totalCards={totalCards} statsByCountry={statsByCountry} updatedAt={updatedAt} renderedAt={renderedAt} lockCountry={region?.code} />
         </div>
-        <div className="hero-meta mt-6 flex flex-col items-center gap-2">
-          <Link
-            href="/browse"
-            className="tap-link rounded text-sm font-semibold text-slate-300 underline-offset-4 outline-none transition-colors hover:text-brand-400 hover:underline focus-visible:ring-2 focus-visible:ring-brand-400"
-          >
-            All {totalCards.toLocaleString("en-US")} cards in the database →
-          </Link>
-        </div>
       </div>
+
+      <HeroCards boxes={hand} />
+
+      <nav aria-label="Start here" className="show-dock hero-ways">
+        {WAYS.map((w) => (
+          <Link key={w.href} href={w.href} prefetch={false} className="rb-way">
+            <NavIcon name={w.icon} className="h-5 w-5" />
+            <span>{w.label}</span>
+          </Link>
+        ))}
+      </nav>
     </ParallaxShell>
   );
 }
@@ -146,7 +138,7 @@ export function CinematicHero({
 // own width (Rift's shell).
 function ParallaxShell({ children }: { children: React.ReactNode }) {
   return (
-    <ParallaxRoot id="op-hero" className="relative z-10 left-1/2 -mt-6 flex min-h-[30vh] w-screen -translate-x-1/2 items-center">
+    <ParallaxRoot id="op-hero" className="relative left-1/2 z-10 -mt-6 flex w-screen -translate-x-1/2 flex-col items-center">
       {children}
     </ParallaxRoot>
   );
