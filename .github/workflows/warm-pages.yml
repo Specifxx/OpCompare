@@ -1,0 +1,30 @@
+name: Warm pages
+
+# After every PRODUCTION release, open the main pages once (DECISIONS.md, "The first visitor after a release no longer waits",
+# 2026-12-25). A release and an import both empty the page cache, and until a page is built again its first visitor waits for it:
+# deck pages took 3.6 and 8.1 s, the sale pages 2 s. import-prices.yml runs the same script after it refreshes the site.
+# Public pages only, a few at a time, never fatal; nothing depends on it.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-pages
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Give the domain a moment to point at the new release
+        if: github.event_name != 'workflow_dispatch'
+        run: sleep 30
+      - run: bash scripts/warm-pages.sh
