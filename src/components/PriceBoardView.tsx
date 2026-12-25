@@ -7,7 +7,6 @@ import { pinnedOrder } from "@/lib/pinned-order";
 import { bestTreatment } from "@/lib/best-price";
 import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { money } from "@/lib/format";
-import { usdCentsToCountry } from "@/lib/fx";
 import { StoreCodeChip } from "./StoreCodeChip";
 import { Ago } from "./Ago";
 import { StoreVote } from "./StoreVote";
@@ -203,10 +202,10 @@ export function PriceBoardView({
                 </p>
               </div>
               <span className="num shrink-0 text-right text-base font-bold text-white sm:text-lg">
-                {money(usdCentsToCountry(tcgRef.marketUsd, country), country)}
+                {money(tcgRef.marketUsd, "US")}
               </span>
               {tcgRef.url ? (
-                <CartAddButton href={tcgRef.href} productUrl={tcgRef.url} storeName="TCGplayer" title={name ?? slug ?? "Item"} priceCents={usdCentsToCountry(tcgRef.marketUsd, country)} currency={c.currency} image={image} className="pb-cart text-slate-300" />
+                <CartAddButton href={tcgRef.href} productUrl={tcgRef.url} storeName="TCGplayer" title={name ?? slug ?? "Item"} priceCents={tcgRef.marketUsd} currency="USD" image={image} className="pb-cart text-slate-300" />
               ) : null}
               <a href={tcgRef.href} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="board_pinned" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
                 <span className="hidden sm:inline">Buy on TCGplayer →</span>

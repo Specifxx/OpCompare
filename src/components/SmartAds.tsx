@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { affiliateSubId, affiliateUrl, ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import type { Country } from "@/lib/country";
-import { adPriceFromUsd } from "@/lib/fx";
+import { adPriceUsd } from "@/lib/fx";
 import { claimPromptSlot, promptSlotHolder } from "@/lib/prompt-slot";
 import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
 import { AD_SETS_KEY, barDue, barItem, fitTiles, parseAdSets, pickTiles, smartArm, withAdSet, type AdContext, type AdItem, type AdTile, type SmartAdIndex, type SmartArm } from "@/lib/smart-ads";
@@ -116,7 +116,7 @@ function Tile({ t, arm, page, country, eager }: { t: AdTile; arm: SmartArm; page
   const surface = `smart_${arm}`;
   const tcg = affiliateUrl(t.item.tcg, surface, `/${page}`);
   const ebay = ebaySearchUrl(country, t.item.q, affiliateSubId(surface, page));
-  const price = adPriceFromUsd(t.item.usd, country);
+  const price = adPriceUsd(t.item.usd);
   return (
     <li className="flex min-w-0 flex-col rounded-md border border-ink-700 p-2 hover:border-slate-500">
       {/* The "why" and the price each take the tile's whole width: beside a 64px picture on a phone both were cut off ("PULL IT YOU…",
@@ -203,7 +203,7 @@ function DealBar({ ctx, idx, seen }: { ctx: AdContext; idx: SmartAdIndex; seen: 
   const page = pageOf(ctx);
   const tcg = affiliateUrl(item.tcg, "smart_bar", `/${page}`);
   const ebay = ebaySearchUrl(country as Country, item.q, affiliateSubId("smart_bar", page));
-  const price = adPriceFromUsd(item.usd, country);
+  const price = adPriceUsd(item.usd);
   return (
     <aside data-ad-placement="smart-bar" aria-label="Ad: today's price on TCGplayer and eBay" className="oa-bar">
       <div className="oa-bar-in card-surface">

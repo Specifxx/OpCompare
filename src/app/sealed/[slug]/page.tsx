@@ -435,7 +435,6 @@ export default async function SealedDetailPage({ params }: Props) {
               its affiliate button — never a row in it. */}
           <TcgMarketPrice
             marketUsd={s.marketUsd}
-            country={country}
             href={affiliateUrl(s.tcgplayerUrl, "tcgplayer", `/sealed/${s.slug}`)}
             page="sealed"
             card={s.slug}

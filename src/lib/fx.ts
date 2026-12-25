@@ -31,13 +31,9 @@ export function toUsdCents(cents: number, currency: string): number {
   return Math.round(cents / (USD_TO[currency] ?? 1));
 }
 
-// A TCGplayer (US$) price on an ad tile, in the visitor's own currency (owner, 2026-12-10: "the TCG banner ad prices are in usd
-// but must change [with the] region switch"). TCGplayer sells in US$, so outside the US the figure is our conversion at the rates
-// above, marked "≈" and never a quote; the block's note says it is converted. Click data still carries the real US$ price.
-export function adPriceFromUsd(usdCents: number, country: string): string {
-  const cur = (COUNTRIES as Record<string, { currency: string } | undefined>)[country]?.currency ?? "USD";
-  if (cur === "USD") return formatMoney(usdCents, "USD");
-  return `≈${formatMoney(convertUsdCents(usdCents, cur), cur)}`;
-}
+// A TCGplayer price on an ad tile stays in US$, the currency TCGplayer charges, whatever market the visitor picked (owner, 2026-12-25:
+// "you can only buy it in USD and it ships to Australia. We should keep the USD there", reversing the conversion of 2026-12-10).
+export const adPriceUsd = (usdCents: number): string => formatMoney(usdCents, "USD");
 
-export const AD_FX_NOTE = "Prices ≈ converted from TCGplayer's US$ price.";
+// The line under an ad block that shows TCGplayer prices, outside the US.
+export const AD_USD_NOTE = "TCGplayer prices are in US$, the currency it charges.";
