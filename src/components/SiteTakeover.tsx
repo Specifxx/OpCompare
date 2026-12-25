@@ -3,7 +3,7 @@ import { POPUPS_ON } from "@/lib/traffic-gate";
 // OP Compare's takeover pop-up (owner, 2026-12-16: "apply the optimal recommendation to all our other sites too", "All sites should
 // have popups"; "opcompare has TCGPlayer and eBay"). The rules are lib/takeover-kit.ts, shared with the other sites. Each browser
 // gets TCGplayer or eBay, 50/50, kept.
-//   • TCGplayer arm: the side rails' sealed products (/api/rail-sealed, most popular first), US$ shown ≈ in the visitor's currency;
+//   • TCGplayer arm: the side rails' sealed products (/api/rail-sealed, most popular first), prices in US$, what TCGplayer charges;
 //     Impact sub id oc-<page>-tcgplayer_takeover.
 //   • eBay arm: a tagged eBay search on the visitor's own eBay for each of those products (no eBay call of ours, no price claimed);
 //     EPN customid takeover_<market>.
@@ -14,7 +14,7 @@ import { firePlanClick } from "@/lib/nudge-surface";
 import { POPUP_UPSELL_SURFACE } from "@/lib/popup-upsell";
 import { CORE_QUIET } from "@/lib/core-quiet";
 import { affiliateUrl, ebaySearchUrl, impactUrl } from "@/lib/affiliate";
-import { adPriceFromUsd } from "@/lib/fx";
+import { adPriceUsd } from "@/lib/fx";
 import type { Country } from "@/lib/country";
 import type { RailSealed } from "@/lib/rail-sealed";
 import { casesFirst } from "@/lib/sealed-tier";
@@ -38,7 +38,7 @@ export function opTakeoverTiles(items: readonly RailSealed[], store: KitStore, c
     .slice(0, 12)
     .map((s) =>
       store === "tcgplayer"
-        ? { key: String(s.id), href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_takeover", path), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country) }
+        ? { key: String(s.id), href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_takeover", path), image: s.imageUrl, name: s.name, price: adPriceUsd(s.marketUsd) }
         : { key: String(s.id), href: ebaySearchUrl(country, s.name, `takeover_${country.toLowerCase()}`), image: s.imageUrl, name: s.name, price: null },
     );
 }
@@ -55,7 +55,7 @@ function OpTakeover() {
     holdout: 0,
     siteName: "OP Compare",
     what: "sealed One Piece",
-    converted: country !== "US",
+    inUsd: country !== "US",
     allHref: (s) =>
       s === "ebay"
         ? ebaySearchUrl(country, "One Piece card game booster box", `takeover_${country.toLowerCase()}`)

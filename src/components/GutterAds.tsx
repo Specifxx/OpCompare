@@ -15,7 +15,7 @@ import { ADS_ON } from "@/lib/traffic-gate";
 //   • Static: nothing animates, opens or covers anything.
 import { useEffect, useState } from "react";
 import { affiliateUrl, outboundRel } from "@/lib/affiliate";
-import { adPriceFromUsd, AD_FX_NOTE } from "@/lib/fx";
+import { adPriceUsd, AD_USD_NOTE } from "@/lib/fx";
 import { useCountry } from "./CountryProvider";
 import type { RailSealed } from "@/lib/rail-sealed";
 import type { Tile } from "./PhoneDockAds";
@@ -43,7 +43,7 @@ export function splitSides<T>(tiles: T[]): { left: T[]; right: T[] } {
 export function sealedRailTiles(items: RailSealed[], country = "US"): Tile[] {
   return items
     .filter((s) => s.imageUrl && s.marketUsd > 0)
-    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country), retailer: "tcgplayer_gutter", card: s.slug }));
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: adPriceUsd(s.marketUsd), retailer: "tcgplayer_gutter", card: s.slug }));
 }
 
 let inflight: Promise<RailSealed[] | null> | null = null;
@@ -90,8 +90,8 @@ function GutterAdsOn() {
   if (left.length < 1 || right.length < 1) return null;
   return (
     <>
-      <Rail side="left" tiles={left} note={country !== "US" ? AD_FX_NOTE : undefined} />
-      <Rail side="right" tiles={right} note={country !== "US" ? AD_FX_NOTE : undefined} />
+      <Rail side="left" tiles={left} note={country !== "US" ? AD_USD_NOTE : undefined} />
+      <Rail side="right" tiles={right} note={country !== "US" ? AD_USD_NOTE : undefined} />
     </>
   );
 }
