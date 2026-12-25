@@ -6749,3 +6749,12 @@ market's price only (`lib/tile-card.ts`). The long text sits under the cards, an
 block in `globals.css`, `wall:start … wall:end`.
 
 Unchanged: every URL, title, h1 and JSON-LD, the filters and what they do. The eBay search panel on /browse is one line and stays above the cards.
+
+## 2026-12-25: The first visitor after a release no longer waits
+
+A release and an import both empty the page cache, and the next visitor to each page waited while it was built. Timed on 25 Dec
+minutes after a release: `/decks/<deck>` 3.6 and 8.1 s, the sale pages 2 s, `/cards/all` 1 s; half an hour later the same pages took
+under 0.1 s. `scripts/warm-pages.mjs` now opens the main pages once, three at a time: the list in `scripts/warm-pages.sh` plus every
+link on the home page, 90 at most. `warm-pages.yml` runs it after each production release and `import-prices.yml` after it refreshes the
+site. It is not a build-time prewarm: nothing is prerendered, no route gained `generateStaticParams`, and these are pages visitors
+open within the hour anyway, so the cost is the same renders a little earlier. Never fatal, and nothing depends on it.
