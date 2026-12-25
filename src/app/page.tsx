@@ -49,6 +49,8 @@ export default async function HomePage() {
   const push = boxingPush();
   return (
     <div className="rb-display-sans flex flex-col gap-10 home-flow">
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
+      {push && <BoxingDayBand part="band" push={push} dealsByCountry={data.dealsByCountry} />}
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
@@ -64,7 +66,7 @@ export default async function HomePage() {
       <HomeBoxFirst items={data.boxShelf} />
       <HomeSealedShelf items={data.sealedShelf} />
       {/* Boxing Day and Boxing Week, 24-31 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
-      {push && <BoxingDayBand push={push} dealsByCountry={data.dealsByCountry} />}
+      {push && <BoxingDayBand part="rest" push={push} dealsByCountry={data.dealsByCountry} />}
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
       <SmartAds ctx={{ kind: "home" }} />
       {/* Guides high on the home page (owner, 2026-12-20: "blogs and guides are our biggest lever"): right after the first
