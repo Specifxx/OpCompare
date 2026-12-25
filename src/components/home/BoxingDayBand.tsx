@@ -19,7 +19,7 @@ export function BoxingDayBand({ push, dealsByCountry, part = "all", className = 
   const where = COUNTRIES[country]?.adjective ?? "US";
   const d = dealsByCountry[country];
   // Today's deals' own card photos (hotlinked), fanned beside the words: real cards, never drawn art.
-  const photos = d ? [...d.savings, ...d.drops, ...d.rising].filter((x) => x.hasImage).slice(0, 3).map((x) => cardImage.thumb(x.id)) : [];
+  const photos = d ? [...d.savings, ...d.drops, ...d.rising].filter((x) => x.hasImage).slice(0, 3).map((x) => ({ src: cardImage.thumb(x.id), alt: x.title })) : [];
   // The ad tiles alone, lower on the page, under the band at the top (owner, 2026-12-25: "it should go at the top").
   if (part === "rest")
     return (
@@ -55,9 +55,9 @@ export function BoxingDayBand({ push, dealsByCountry, part = "all", className = 
         </div>
         {photos.length > 0 && (
           <div className="boxing-photos" aria-hidden="true">
-            {photos.map((src) => (
+            {photos.map((ph) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={src} src={src} alt="" width={200} height={280} decoding="async" />
+              <img key={ph.src} src={ph.src} alt={ph.alt} width={200} height={280} decoding="async" />
             ))}
           </div>
         )}
