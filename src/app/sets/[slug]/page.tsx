@@ -1,3 +1,4 @@
+import { SetFan } from "@/components/SetFan";
 import { ShareButton } from "@/components/ShareButton";
 import type { Metadata } from "next";
 import { cleanPageNumber } from "@/lib/facets";
@@ -107,6 +108,8 @@ export default async function SetPage({ params, searchParams }: Props) {
   const top = [...cards].sort(
     (a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0),
   )[0];
+  // The dearest three with a picture, fanned beside the title on wide screens.
+  const fan = [...cards].filter((x) => x.hasImage).sort((a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0)).slice(0, 3);
   const answer = await setPageLine(set, top, country).catch(() => null);
   const setSealed = sealed
     .filter((s) => s.setId === set.id)
@@ -136,10 +139,12 @@ export default async function SetPage({ params, searchParams }: Props) {
       <Breadcrumbs
         trail={[{ href: "/sets", name: "Sets" }, { name: set.name }]}
       />
+      <div className="pp-set">
+      <SetFan cards={fan} />
       <p className="rb-eyebrow text-slate-500">
         {set.code} · {kind}
       </p>
-      <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
+      <h1 className="pp-title text-white">
         {future && cards.length > 0 ? <>{set.name} spoilers: every card revealed so far</> : <>{set.name} card list &amp; prices</>}
       </h1>
       {/* The two prices people ask a set for, first in the page: free AI answers read about 200 characters from the heading on. */}
@@ -163,6 +168,8 @@ export default async function SetPage({ params, searchParams }: Props) {
             <span className="text-slate-500"> every card on one page, with images</span>
           </p>
         ) : null}
+      </div>
+
       </div>
 
       {preorderHref && set.releasedOn ? <PreorderCallout code={set.code} href={preorderHref} releasedOn={set.releasedOn} className="mt-6" /> : null}

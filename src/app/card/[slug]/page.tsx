@@ -425,7 +425,7 @@ export default async function CardPage({ params }: Props) {
         {/* ── Art + card text ── */}
         <div className="min-w-0 space-y-4">
           {/* Phones (design pass 2026-12-16): art at 3/5 width, centred; full width put the name at ~960px and the prices at ~1770px. */}
-          <div className="card-surface mx-auto w-3/5 p-3 sm:w-auto sm:p-4">
+          <div className="pp-art mx-auto w-[56%] sm:w-72 lg:w-auto" style={{ "--dc": COLORS[card.colors[0] as keyof typeof COLORS]?.hex } as React.CSSProperties}>
             <CardArt
               id={card.id}
               hasImage={card.hasImage}
@@ -438,7 +438,7 @@ export default async function CardPage({ params }: Props) {
 
         {/* ── Header, stats, board ── */}
         <div className="min-w-0 space-y-6">
-          <div className="card-surface p-5">
+          <div className="pp-info">
             <div className="flex flex-wrap items-center gap-2">
               {card.colors.map((c) => (
                 <ColorBadge key={c} color={c} />
@@ -453,10 +453,10 @@ export default async function CardPage({ params }: Props) {
             </div>
             <div className="mt-2 flex flex-wrap items-start justify-between gap-3 sm:mt-3">
               <div className="min-w-0 flex-[1_1_12rem]">
-                <h1 className="text-xl font-extrabold leading-tight text-white sm:text-2xl">
+                <h1 className="text-white">
                   {card.name}
                   {card.variant ? (
-                    <span className="block text-lg font-bold text-slate-300 sm:text-xl">
+                    <span className="mt-1 block text-lg font-bold tracking-normal text-slate-300 sm:text-xl">
                       {card.variant}
                     </span>
                   ) : null}
@@ -496,7 +496,7 @@ export default async function CardPage({ params }: Props) {
               preorder={preRelease}
               emailOn={emailOn}
             />
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="pp-facts mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MarketTiles tiles={tiles} now={now} />
               {stats.slice(0, 2).map((s) => (
                 <div key={s.label}>
@@ -577,7 +577,7 @@ export default async function CardPage({ params }: Props) {
           <InlineSignupPrompt surface="card" title="Get the top deals in your market, free" body="A free account shows Deal Finder's three biggest savings in your market right now, and is how you get a paid plan if you ever want one." />
 
           {/* ── Our own analysis: leads over the FAQ and the affiliate blocks ── */}
-          <section className="card-surface p-5" aria-label={`About ${card.name}`}>
+          <section className="pp-read" aria-label={`About ${card.name}`}>
             <h2 className="font-bold text-white">About {card.name}</h2>
             <div className="mt-3 max-w-3xl space-y-3 text-sm leading-relaxed text-slate-300">
               <MarketParagraphs paras={paragraphs} />
@@ -633,7 +633,7 @@ export default async function CardPage({ params }: Props) {
             </div>
           </section>
 
-          <section id="faq" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
+          <section id="faq" className="pp-read scroll-mt-40 xl:scroll-mt-36">
             <h2 className="font-bold text-white">Frequently asked questions</h2>
             <dl className="mt-3 space-y-4">
               <MarketFaq faqs={faqs} />
@@ -643,7 +643,7 @@ export default async function CardPage({ params }: Props) {
           <MarketTable tables={tables} name={card.name} />
           <AdSlot slot="card" thin={!state.hasListings && card.marketUsd == null} />
 
-          <section className="card-surface p-5" aria-label="Do more with this price">
+          <section className="pp-read" aria-label="Do more with this price">
             <h2 className="font-bold text-white">Do more with this price</h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {tools.map((t) => (
@@ -657,7 +657,7 @@ export default async function CardPage({ params }: Props) {
             </ul>
           </section>
 
-          <section className="card-surface p-5">
+          <section className="pp-read">
             <h2 className="mb-3 text-lg text-white">Card details</h2>
             <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
               {[

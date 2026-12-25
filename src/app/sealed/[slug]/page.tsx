@@ -220,7 +220,7 @@ export default async function SealedDetailPage({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* Phones show a small photo beside the title instead (below); this block sat alone on its own row and held the price
             table 136px lower on a 390px phone (design pass 2026-12-16). */}
-        <div className="card-surface hidden h-fit justify-self-center bg-white/95 p-2 sm:block sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-4">
+        <div className="pp-plate hidden h-fit justify-self-center p-4 sm:block sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-6">
           {s.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -235,7 +235,7 @@ export default async function SealedDetailPage({ params }: Props) {
           )}
         </div>
         <div className="min-w-0 space-y-6">
-          <div className="card-surface p-5">
+          <div className="pp-info">
             <div className="flex flex-wrap gap-2">
               <span className="chip border border-ink-700 bg-ink-850 font-semibold text-slate-200">
                 {s.kind}
@@ -258,10 +258,10 @@ export default async function SealedDetailPage({ params }: Props) {
                   <img
                     src={s.imageUrl}
                     alt={`${s.name} — One Piece Card Game sealed product`}
-                    className="float-right mb-1.5 ml-3 aspect-square w-20 rounded-lg bg-white/95 object-contain p-1 sm:hidden"
+                    className="float-right mb-1.5 ml-3 pp-plate aspect-square w-28 object-contain p-2 sm:hidden"
                   />
                 ) : null}
-                <h1 className="text-xl font-extrabold leading-tight text-white sm:text-2xl">
+                <h1 className="text-white">
                   {sealedHeading(s.name, set?.code)}
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
@@ -303,7 +303,7 @@ export default async function SealedDetailPage({ params }: Props) {
               </div>
             </div>
             {hero ? <SealedBuyHero best={hero.best} paid={hero.paid} country={country} slug={s.slug} presale={s.presale} /> : null}
-            <div className="mt-5 hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
+            <div className="pp-facts mt-6 hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Cheapest · {co.place}
