@@ -5,7 +5,9 @@
 // bought here is not the shared one of the other sites.
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { isCountry, type Country } from "@/lib/country";
 import { dfn1Checkout } from "@/lib/deal-finder-name";
+import { money } from "@/lib/format";
 import { firePlanClick } from "@/lib/nudge-surface";
 import type { PlanLevel } from "@/lib/plan-tiers";
 import { intervalPlan, premiumStartHref } from "@/lib/premium-start";
@@ -26,10 +28,25 @@ export interface MemberInfo {
   canUpgradeGold: boolean;
   canSwitchAnnual: boolean;
   canManage: boolean;
+  /** Gold to Silver on the same subscription. */
+  canGoSilver: boolean;
+  /** Renewal is off, and can be turned back on here. */
+  ending: boolean;
+  canKeep: boolean;
+  /** Paid up to (ISO). */
+  until: string | null;
+  source: "pass" | "lifetime" | "subscription" | null;
+  who: string | null;
+}
+/** The member's own watches, nearest to their price first. */
+export interface MyWatches {
+  total: number;
+  items: { key: string; name: string; href: string | null; price: string | null; note: string | null; hit: boolean }[];
 }
 interface Sub {
   interval: "month" | "year" | null;
   status: string;
+  periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
   annualAvailable?: boolean;
 }
@@ -67,7 +84,53 @@ export function useMemberInfo(given?: MemberInfo | null): MemberInfo | null {
     canUpgradeGold: level === "silver" && paying,
     canSwitchAnnual: paying && sub.interval === "month" && !!sub.annualAvailable,
     canManage: !!sub,
+    canGoSilver: level === "gold" && paying,
+    ending: !!sub?.cancelAtPeriodEnd,
+    canKeep: sub?.status === "active" && sub.cancelAtPeriodEnd,
+    until: sub?.periodEnd ?? me.until,
+    source: me.source,
+    who: me.user?.email ?? null,
   };
+}
+
+/** The account's watchlist, priced by the route in each watch's own market. Null until it has answered. */
+export function useMyWatches(): MyWatches | null {
+  const [mine, setMine] = useState<MyWatches | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/alerts/watchlist", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { items?: WatchedCard[] } | null) => {
+        if (!live || !Array.isArray(d?.items)) return;
+        const rows = d.items.map(watchRow).sort((a, b) => a.gap - b.gap);
+        setMine({ total: rows.length, items: rows.map((x) => x.row) });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return mine;
+}
+interface WatchedCard {
+  id: string;
+  market: string;
+  lastPriceCents: number | null;
+  targetCents: number | null;
+  card: { slug: string; name: string; variant: string | null };
+}
+function watchRow(w: WatchedCard) {
+  const market: Country = isCountry(w.market) ? w.market : "US";
+  const now = w.lastPriceCents;
+  const hit = now != null && w.targetCents != null && now <= w.targetCents;
+  const gap = hit ? -1 : now != null && w.targetCents ? now / w.targetCents - 1 : Infinity;
+  const note = now == null ? "No price yet" : hit ? "At your price" : w.targetCents ? `Your price ${money(w.targetCents, market)}` : null;
+  return { gap, row: { key: w.id, name: w.card.variant ? `${w.card.name} (${w.card.variant})` : w.card.name, href: `/card/${w.card.slug}`, price: now == null ? null : money(now, market), note, hit } };
+}
+export function signOut(): void {
+  void fetch("/api/auth/logout", { method: "POST" })
+    .catch(() => null)
+    .finally(() => location.reload());
 }
 
 export function useCanBuy(): boolean {
@@ -143,5 +206,9 @@ async function change(url: string, body: unknown): Promise<string | null> {
 }
 /** Silver to Gold on the same subscription. */
 export const upgradeToGold = () => change("/api/premium/upgrade", { to: "gold" });
+/** Gold to Silver on the same subscription: the unused part comes off the next bill (lib/plan-change.ts). */
+export const downgradeToSilver = () => change("/api/premium/downgrade", {});
+/** Turn renewal back on. Nothing is charged now. */
+export const keepPlan = () => change("/api/premium/resume", { from: new URLSearchParams(location.search).get("keep") === "1" ? "email" : "card" });
 export const switchToAnnual = () => change("/api/premium/switch-to-annual", {});
 export const openBilling = async () => follow(await post("/api/premium/portal", {}));
