@@ -1,37 +1,33 @@
 "use client";
 
-import CardQuickLink from "@/components/CardQuickLink";
+import SealedQuickLink from "@/components/SealedQuickLink";
 import { useCountry } from "@/components/CountryProvider";
 import { money } from "@/lib/format";
-import type { HeroCard } from "@/lib/hero-cards";
-import { cardImage } from "@/lib/images";
+import type { HeroBox } from "@/lib/hero-cards";
 import { headline } from "@/lib/price";
 
 /**
- * The hero's hand of cards (owner, 2026-12-25: "one massive screen … much better scroll animations"): today's most wanted cards, real scans,
- * fanned in 3D under the headline, each a link to its price page with the price in the visitor's market. The hand opens as the page
- * scrolls. All of the motion is CSS (globals.css, `show:start`); this is a client component only for the price's market.
+ * The hero's hand (owner, 2026-12-25: "one massive screen … much better scroll animations"): the boxes buyers here open most, on lit white
+ * cards fanned in 3D under the headline, each a link to its price page with the price in the visitor's market. Boxes, not single cards:
+ * TCGplayer's One Piece card photos are stamped SAMPLE. The hand opens as the page scrolls. All of the motion is CSS (globals.css,
+ * `show:start`); this is a client component only for the price's market.
  */
-export function HeroCards({ cards }: { cards: HeroCard[] }) {
+export function HeroCards({ boxes }: { boxes: HeroBox[] }) {
   const { country } = useCountry();
-  if (cards.length < 3) return null;
-  const mid = (cards.length - 1) / 2;
+  if (boxes.length < 3) return null;
+  const mid = (boxes.length - 1) / 2;
   return (
-    <ul className="show-hand" aria-label="Most wanted cards today">
-      {cards.map((c, n) => {
-        const h = headline(c, country);
+    <ul className="show-hand" aria-label="Most popular boxes today">
+      {boxes.map((s, n) => {
+        const h = headline(s, country);
         return (
-          <li key={c.id} style={{ "--i": n - mid, "--a": Math.abs(n - mid) } as React.CSSProperties}>
-            <CardQuickLink slug={c.slug} className="show-card">
+          <li key={s.id} style={{ "--i": n - mid, "--a": Math.abs(n - mid) } as React.CSSProperties}>
+            <SealedQuickLink slug={s.slug} className="show-card">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cardImage.tile(c.id)} alt={`${c.name}${c.number ? ` ${c.number}` : ""}`} width={300} height={419} decoding="async" />
-              {h.kind !== "none" && (
-                <span className="show-price num">
-                  {h.kind === "reference" ? "≈ " : ""}
-                  {money(h.cents, country)}
-                </span>
-              )}
-            </CardQuickLink>
+              <img src={s.imageUrl!.replace("_in_1000x1000", "_400w")} alt={`${s.name} One Piece sealed product`} width={240} height={240} decoding="async" />
+              <span className="show-name">{s.name}</span>
+              <span className="show-price num">{h.kind === "none" ? "Compare" : `${h.kind === "reference" ? "≈ " : ""}${money(h.cents, country)}`}</span>
+            </SealedQuickLink>
           </li>
         );
       })}

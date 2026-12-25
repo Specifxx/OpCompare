@@ -14,7 +14,7 @@ import { HomeGuides } from "./HomeGuides";
 import { HomeBoxFirst } from "./HomeBoxFirst";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
-import { loadHomeData } from "./home-data";
+import { heroHand, loadHomeData } from "./home-data";
 
 // RiftCompare's RegionHome: the homepage body for one market (/au, /uk, /ca,
 // /sg, /eu) — the hero and Today's Top Deals locked to that market, its own
@@ -48,7 +48,7 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        hand={data.popular.map((t) => t.card)}
+        hand={heroHand(data)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}

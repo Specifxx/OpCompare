@@ -6,8 +6,7 @@ import { CardSearch } from "@/components/CardSearch";
 import { HeroStats } from "./HeroStats";
 import { NavIcon, type NavIconName } from "@/components/NavIcon";
 import { HeroCards } from "./HeroCards";
-import { heroCards, type HeroCard } from "@/lib/hero-cards";
-import { cardImage } from "@/lib/images";
+import type { HeroBox } from "@/lib/hero-cards";
 import { HalloweenDecor } from "./HalloweenDecor";
 import { ChristmasGifts } from "./ChristmasGifts";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
@@ -59,13 +58,13 @@ const riseAt = (i: number) => ({ "--rise": i }) as React.CSSProperties;
 // THE HOME PAGE'S HERO: ONE FULL SCREEN (owner, 2026-12-25: "it's just one massive screen, and it filled up the entire screen. And I want
 // more scroll animations"; DECISIONS.md, same day; ported from RiftCompare). Top to bottom, centred on a lit stage: the season's one
 // small line, the h1 (word for word as before), the buy phrase, the search (sm+; a phone has the header's), the market switch, one line of
-// numbers, then the hand (HeroCards: five of today's most wanted cards with the visitor's price) and the ways in on a glass bar over its foot.
-// The stage's colour is the middle card's own art, blurred: the file the hand loads anyway. Motion is CSS only (globals.css, `show:start`).
+// numbers, then the hand (HeroCards: five of the most opened boxes with the visitor's price) and the ways in on a glass bar over its foot.
+// Motion is CSS only (globals.css, `show:start`).
 // A server component: the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
 export function CinematicHero({
   totalCards,
   statsByCountry,
-  hand: cards,
+  hand,
   updatedAt,
   renderedAt,
   region,
@@ -73,8 +72,8 @@ export function CinematicHero({
 }: {
   totalCards: number;
   statsByCountry: Record<Country, MarketStat>;
-  /** Today's most wanted cards, most wanted first (home-data.ts `popular`). */
-  hand: HeroCard[];
+  /** The boxes buyers here open most (home-data.ts `heroHand`). */
+  hand: HeroBox[];
   updatedAt: string | null;
   renderedAt: string;
   region?: HeroRegion;
@@ -83,16 +82,10 @@ export function CinematicHero({
 }) {
   const heroAdjective = region?.adjective ?? "US";
   const otherMarkets = otherMarketsList(region?.code ?? "US");
-  const hand = heroCards(cards);
-  const mid = hand[Math.floor(hand.length / 2)];
   return (
     <ParallaxShell>
-      {/* The stage: the middle card's art as light, and a floor that catches it. All decorative. */}
+      {/* The stage: gold and sea-blue light, and a floor that catches it. All decorative. */}
       <div className="show-stage pointer-events-none absolute inset-0 z-0" aria-hidden>
-        {mid && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cardImage.tile(mid.id)} alt="" aria-hidden="true" width={300} height={419} decoding="async" className="show-glow" />
-        )}
         <div className="show-beam" />
         <div className="show-floor" />
         <HalloweenDecor />
@@ -127,7 +120,7 @@ export function CinematicHero({
         </div>
       </div>
 
-      <HeroCards cards={hand} />
+      <HeroCards boxes={hand} />
 
       <nav aria-label="Start here" className="show-dock hero-ways">
         {WAYS.map((w) => (

@@ -15,7 +15,7 @@ import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
 import { HomeBoxFirst } from "@/components/home/HomeBoxFirst";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
-import { loadHomeData } from "@/components/home/home-data";
+import { heroHand, loadHomeData } from "@/components/home/home-data";
 import { homeLine } from "@/lib/answer-lines";
 import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getSiteStats } from "@/lib/data";
@@ -53,7 +53,7 @@ export default async function HomePage() {
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        hand={data.popular.map((t) => t.card)}
+        hand={heroHand(data)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         answer={answer}

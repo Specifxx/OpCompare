@@ -6690,8 +6690,9 @@ Owner, 25 Dec: "I like the old hero was better, where it's just one massive scre
 scroll animations ... whilst keeping our ads there as well"; on RiftCompare, "why do we have 2 guide sections?". Ported from RiftCompare
 (its DECISIONS.md, same day). It reverses the masthead hero of the 27 Nov design system and the short-laptop hero of 16 Dec.
 
-- The hero fills the window under the header: the same h1, sentence, search and market switch, then a hand of five of today's most wanted
-  cards with the visitor's price (`lib/hero-cards.ts`, `HeroCards.tsx`), fanned open by the scroll, and the six ways in as one bar.
+- The hero fills the window under the header: the same h1, sentence, search and market switch, then a hand of five of the boxes
+  buyers open most, with the visitor's price (`lib/hero-cards.ts`, `HeroCards.tsx`; boxes, not cards: TCGplayer's One Piece card photos
+  are stamped SAMPLE), fanned open by the scroll, and the six ways in as one bar.
 - `EditorialHub`, the second guides band at the foot of the home pages, is gone; `HomeGuides` after the first products is the one guides
   section. The creators pill left the hero (the footer still links /creators) and so did the second logo.
 - One block near the end of `globals.css`, `show:start ... show:end`: gold and sea-blue light behind the hero and the top of every page

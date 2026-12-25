@@ -1,6 +1,7 @@
 // Everything the homepage and the five region homes render, loaded once per
 // ISR render through the cached loaders in lib/data.ts (no cookie, no session:
 // the page is one HTML for every market and localises on the client).
+import { heroBoxes, type HeroBox } from "@/lib/hero-cards";
 import { MARKETS, type Country } from "@/lib/country";
 import { getCatalog, getHomeStats, getPopular, getRecentlyUpdated, getSealedCatalog, type CardLite, type Catalog, type SealedLite } from "@/lib/data";
 import { SEALED_KINDS } from "@/lib/constants";
@@ -57,6 +58,13 @@ export function boxShelf(cat: Catalog, sealed: readonly SealedLite[], limit = 8)
   const pre = pool.filter((s) => s.presale).sort((a, b) => (a.releasedOn ?? "9999").localeCompare(b.releasedOn ?? "9999") || kindRank(a.kind) - kindRank(b.kind));
   const out = pool.filter((s) => !s.presale).sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "") || kindRank(a.kind) - kindRank(b.kind));
   return [...pre, ...out].slice(0, limit).map((s) => ({ s, setCode: s.setId != null ? cat.setById.get(s.setId)?.code ?? null : null }));
+}
+
+/** The hero's hand: the sealed products buyers here open most, then the newest boxes; five at most, only the fields the hand draws. */
+export function heroHand(data: Pick<HomeData, "sealedShelf" | "boxShelf">): HeroBox[] {
+  return heroBoxes([...data.sealedShelf, ...data.boxShelf].map((x) => x.s)).map((s) => ({
+    id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl, marketUsd: s.marketUsd, low: s.low, stores: s.stores,
+  }));
 }
 
 /** A tile's payload: only the fields CardTile reads, so the client props stay small. */

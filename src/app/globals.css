@@ -2077,8 +2077,6 @@ html[data-dfn="arb"] .dfn::before {
 .show-stage { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 9rem); mask-image: linear-gradient(transparent, #000 9rem); background: linear-gradient(180deg, rgb(var(--c-ink-950)) 0%, rgb(var(--c-ink-900)) 62%, rgb(var(--c-ink-950)) 100%); }
 /* Fades into the page at its head and foot, so the hero has no hard edge. */
 .show-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 9rem; background: linear-gradient(transparent, rgb(var(--c-ink-950))); }
-.show-glow { position: absolute; left: 50%; top: 34%; width: 320px; max-width: none; height: 300px; object-fit: cover; opacity: 0.6; transform: translateX(-50%) scale(6, 3.4); filter: blur(26px) saturate(1.5); -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent); mask-image: radial-gradient(closest-side, #000 25%, transparent); }
-:root[data-theme="light"] .show-glow { opacity: 0.42; }
 .show-beam { position: absolute; inset: 0;
   background:
     radial-gradient(48% 60% at 50% 0%, rgb(var(--show-1) / 0.22), transparent 70%),
@@ -2096,19 +2094,20 @@ html[data-dfn="arb"] .dfn::before {
 #op-hero .hero-markets > div { margin-top: 1rem; }
 #op-hero .hero-markets > div > span:first-child { display: none; }
 
-/* 2. The hand: five real cards held in an arc. --i runs -2..2 from the left, --a is its distance from the middle. */
+/* 2. The hand: five real boxes held in an arc. --i runs -2..2 from the left, --a is its distance from the middle. */
 .show-hand { --w: clamp(150px, min(17.5vw, 31svh), 270px); position: relative; z-index: 10; display: block; flex: none; width: 100%; height: calc(var(--w) * 1.5); margin-block: auto;  padding: 0; list-style: none; perspective: 1500px; perspective-origin: 50% 20%; }
 .show-hand > li { position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); z-index: calc(5 - var(--a));
   transform-origin: 50% 130%;
   transform: translate3d(calc(var(--i) * var(--w) * 0.6), calc(var(--a) * var(--a) * var(--w) * 0.045), calc(var(--a) * -70px)) rotateY(calc(var(--i) * -13deg)) rotateZ(calc(var(--i) * 5deg)); }
-.show-card { position: relative; display: block; border-radius: 4.6% / 3.3%; 
+.show-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.125rem; color: #14161c; background: radial-gradient(90% 60% at 50% 24%, #fff 30%, #eef1f7 72%, #d9deea);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 2px 3px rgb(0 0 0 / 0.5), 0 22px 30px -12px rgb(0 0 0 / 0.62), 0 60px 70px -30px rgb(0 0 0 / 0.75);
   transition: translate 0.45s var(--show-ease), scale 0.45s var(--show-ease); }
 :root[data-theme="light"] .show-card { box-shadow: 0 0 0 1px rgb(16 40 56 / 0.12), 0 2px 3px rgb(16 40 56 / 0.2), 0 22px 30px -14px rgb(16 40 56 / 0.42), 0 60px 70px -34px rgb(16 40 56 / 0.5); }
-.show-card img { display: block; width: 100%; height: auto; aspect-ratio: 744 / 1039; object-fit: cover; border-radius: inherit; background: rgb(var(--c-ink-800)); }
+.show-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 0 9% 4%; mix-blend-mode: multiply; }
 /* The light on the card's face: a soft sheen that slides across it as the page scrolls. */
-.show-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.26) 47%, rgb(255 255 255 / 0.05) 55%, transparent 66%) 30% 0 / 260% 100% no-repeat; mix-blend-mode: soft-light; }
-.show-price { position: absolute; left: 50%; top: -0.8rem; transform: translateX(-50%); border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.875rem; font-weight: 700; white-space: nowrap; color: rgb(var(--c-white)); background: rgb(var(--c-ink-900) / 0.92); box-shadow: 0 0 0 1px rgb(var(--c-white) / 0.14), 0 8px 18px -8px rgb(0 0 0 / 0.7); }
+.show-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / 0.75) 47%, rgb(255 255 255 / 0.12) 55%, transparent 66%) 30% 0 / 260% 100% no-repeat; }
+.show-name { position: relative; z-index: 1; display: block; margin-bottom: 0.75rem; padding: 0 0.75rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; height: 2.5em; overflow: hidden; text-align: center; }
+.show-price { position: relative; z-index: 1; order: -1; display: block; padding: 0.75rem 0.75rem 0.25rem; text-align: center; font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
 .show-card:focus-visible { outline: 3px solid rgb(var(--c-brand-400)); outline-offset: 4px; }
 
 /* 3. The ways in: a glass bar over the foot of the hand. */
@@ -2139,9 +2138,7 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
   background: radial-gradient(58% 100% at 50% 0%, rgb(var(--show-1) / 0.2), transparent 72%), radial-gradient(44% 85% at 92% 0%, rgb(var(--show-2) / 0.36), transparent 70%), radial-gradient(38% 70% at 4% 10%, rgb(var(--show-2) / 0.24), transparent 72%); }
 /* A card, box or set page takes its light from its own picture (components/PageStage.tsx). */
 .page-stage { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 60rem; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
-.page-stage .show-glow { top: 12rem; opacity: 0.36; }
-:root[data-theme="light"] .page-stage .show-glow { opacity: 0.3; }
-.page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
+.page-stage :root[data-theme="light"] .page-stage .page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
 .page-fan { display: none; }
 @media (min-width: 900px) {
   .page-head > .page-fan + div { padding-right: 24rem; }
@@ -2180,8 +2177,7 @@ a.home-give .btn-primary { background-image: linear-gradient(180deg, #ffe6ac, #e
     .show-hand > li { animation: show-open linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
     .show-card::after { animation: show-sheen linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
     #op-hero .op-hero-content { animation: show-words linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
-    .show-glow { animation: show-swell linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
-
+    
     /* Below it: a section's heading slides in, its cards are dealt up from the page one after another, and photos drift in their frames. */
     .home-flow section, .home-give, .home-sets, .home-colours { view-timeline: --sec block; }
     .home-flow section:not(#op-hero, .boxing-deals) :is(h2, h2 + p, .shelf-note) { animation: show-slide linear both; animation-timeline: --sec; animation-range: cover 0 cover 20rem; }
