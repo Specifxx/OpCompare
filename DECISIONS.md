@@ -6780,3 +6780,11 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
   The steps are the routes OP already had (`/api/premium/upgrade`, `downgrade`, `switch-to-annual`, `resume`).
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
+
+## 2026-12-25: a Boxing Day guide that answers "is it cheaper than Black Friday?"
+
+Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". `/guides/one-piece-boxing-day-sales-2026`
+is one address for both names of the sale (Boxing Day in Australia, the UK and Canada; after Christmas in the US). `/boxing-day` lists the
+deals; the guide answers the buying question. Today's price is live (`SealedLite.low`, stores only); the Black Friday one is a fixed table in
+the post (`BLACK_FRIDAY_LOWS`), taken from TCG Prices' daily record of the same stores, because the price snapshot keeps no store low per day.
+A gap of 40% or more shows no row. The two pages link to each other.

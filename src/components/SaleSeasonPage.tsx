@@ -119,6 +119,7 @@ export async function SaleSeasonPage({ slug }: { slug: SaleSlug }) {
       </p>
 
       <p className="text-sm">
+        {slug === "boxing-day" && <><Link className="text-brand-400 hover:underline" href="/guides/one-piece-boxing-day-sales-2026">Is it cheaper than Black Friday? →</Link> · </>}
         <Link className="text-brand-400 hover:underline" href="/black-friday">Black Friday deals →</Link> · <Link className="text-brand-400 hover:underline" href="/sealed">Every sealed product →</Link> · <Link className="text-brand-400 hover:underline" href="/tools/deal-finder">Deal Finder →</Link> ·{" "}
         <Link className="text-brand-400 hover:underline" href="/market">Market index →</Link>
       </p>
