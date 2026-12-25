@@ -89,7 +89,9 @@ function Banner({ brand, tag, headline, cta, ctaHref, ctaRetailer, tiles, note, 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
-export function InlineAds(props: { page: string; className?: string }) {
+export function InlineAds(props: { page: string; className?: string; boxing?: boolean }) {
+  // The Boxing Day band (owner, 2026-12-25: "more ads … we dont want to miss it") draws its tiles while the other mounts stay off.
+  if (props.boxing && ADS_ON) return <InlineAdsOn {...props} />;
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} className={props.className} /> : null;
   return <InlineAdsOn {...props} />;
 }
