@@ -6674,3 +6674,12 @@ Its owner asked to be listed. A Shopify store in California, US dollars, whose `
 August 2026. The One Piece collection held 32 products that day, about half in stock: English boxes, cases and special sets, some Japanese
 boxes and five graded cards. No raw singles, so `sealedOnly`: a graded card there is never priced as a single, and the matcher refuses the
 Japanese boxes. Postage stays `unmeasured` in `shipping-rates.json` until the next measurement.
+
+## 2026-12-25: A bold Boxing Day band on the home page, with its own eBay and TCGplayer tiles
+
+Owner, 25 Dec 09:40Z: "boxing day deals need to be more fancy and more ads for the websites to maxiamise our earning potential - we
+dont want to miss it". From 24 to 31 Dec (`lib/boxing-push.ts`, the same as RiftCompare's) the home page shows a red band after the
+sealed shelf: the visitor's market's real count of cards under TCGplayer's market price today (`savingsTotal`), a link to /boxing-day,
+then the eBay and TCGplayer tiles, labelled Ad, under the page `boxing-home` (`InlineAds` `boxing` prop, still behind the traffic gate
+`ADS_ON`). Browser-only tiles, nothing fixed, no pop-up, no "was" price, the h2 outline unchanged. Off on 1 Jan; read `boxing-home`
+clicks on 27 Dec and 2 Jan, then delete `BoxingDayBand`.
