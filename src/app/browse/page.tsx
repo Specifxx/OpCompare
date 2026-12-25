@@ -5,10 +5,11 @@ import Link from "next/link";
 import { ReadMore } from "@/components/ReadMore";
 import { SortSelect } from "@/components/SortSelect";
 import { PageSizeSelect } from "@/components/PageSizeSelect";
-import { BrowseFilters } from "@/components/BrowseFilters";
+import { CardFan } from "@/components/list/CardFan";
+import { FilterDeck } from "@/components/list/FilterDeck";
+import { WallView } from "@/components/list/WallView";
 import { FilterChips } from "@/components/FilterChips";
 import { CardTile } from "@/components/CardTile";
-import { FormCleaner } from "@/components/FormCleaner";
 import { EbayBuyCta } from "@/components/EbayBuyCta";
 import { EbaySearchPanel } from "@/components/EbaySearchPanel";
 import { cardEbayQuery } from "@/lib/affiliate";
@@ -35,6 +36,8 @@ import { getCountry } from "@/lib/get-country";
 import { pageOg } from "@/lib/og/meta";
 import { cleanPageNumber } from "@/lib/facets";
 import { suggestNames } from "@/lib/search";
+import { tileCard } from "@/lib/tile-card";
+import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { SearchOutcome } from "@/components/SearchOutcome";
 
 const BROWSE_TITLE = "One Piece Card List — Every Card, Live Prices";
@@ -101,6 +104,7 @@ export default async function BrowsePage({
   const popular = asked.q && total === 0 && sealedFound.length === 0 ? mostValuable(cat.cards, 8) : [];
   const page = Math.min(q.page, pages);
   const newest = newestBoosterSet(cat.sets);
+  const listSets = cat.sets.filter((s) => s.cardCount > 0 && s.kind !== "promo" && s.kind !== "event").sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? ""));
   const chase = newest
     ? mostValuable(cat.cards, 6, (x) => x.setId === newest.id)
     : [];
@@ -120,52 +124,20 @@ export default async function BrowsePage({
   return (
     <div>
       <Breadcrumbs trail={[{ name: "Card database" }]} />
-      <header className="mb-6">
-        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-          {q.q ? `“${q.q}” — One Piece cards and sealed` : "One Piece Card List"}
-        </h1>
-        <div className="mt-2 max-w-[65ch] space-y-3 text-[15px] leading-relaxed text-slate-300">
-          <p>
+      <header className="db-head">
+        <div className="db-words">
+          <h1>{q.q ? `“${q.q}” — One Piece cards and sealed` : "One Piece Card List"}</h1>
+          <p className="db-lead">
             {answer ? `${answer} ` : null}
             The full list of One Piece Card Game cards: every printing, with
             live prices compared across stores in the US, Australia, the UK,
             Singapore, Canada and the EU.
           </p>
-          <ReadMore label="How these prices work">
-            <p>
-              A tile&apos;s “from” price is the cheapest in-stock listing we
-              have for that printing in {c.place}, in {c.currency} — the item
-              price, before postage; the card page ranks by the delivered total
-              (item + postage where known, mobile test report 2026-12-02 BUG-05). “≈” marks TCGplayer&apos;s market price
-              converted to {c.currency} where no {c.adjective} store has it.
-              Prices are read twice a day. Open a card for every store&apos;s
-              price, cheapest first. For every card in one table, see the{" "}
-              <Link href="/price-guide" className="text-brand-400 hover:underline">
-                One Piece price guide
-              </Link>
-              .
-            </p>
-          </ReadMore>
         </div>
+        {filtered || page > 1 ? null : <CardFan cards={items} />}
       </header>
-      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="min-w-0">
-          {/* One copy of the filters: a CSS-only toggle on phones, always open from lg. */}
-          <input type="checkbox" id="filters-toggle" className="peer sr-only lg:hidden" />
-          <label
-            htmlFor="filters-toggle"
-            className="btn-ghost w-full cursor-pointer lg:hidden"
-          >
-            Filters &amp; sort
-          </label>
-          <div className="mt-3 hidden peer-checked:block lg:mt-0 lg:block">
-            <BrowseFilters q={q} sets={cat.sets} country={country} />
-            <FormCleaner
-              formId="filters"
-              defaults={{ sort: "value", per: "48" }}
-            />
-          </div>
-        </aside>
+      <FilterDeck q={q} sets={cat.sets} country={country} />
+      <div>
         <div className="min-w-0">
           <FilterChips
             sets={Object.fromEntries(cat.sets.flatMap((s) => [[s.slug, `${s.name} (${s.code})`], [s.code.toLowerCase(), `${s.name} (${s.code})`]]))}
@@ -192,6 +164,7 @@ export default async function BrowsePage({
               ) : null}
             </p>
             <div className="flex items-center gap-2">
+              <WallView />
               <PageSizeSelect size={q.per} />
               <SortSelect defaultSort="value" options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
             </div>
@@ -222,7 +195,7 @@ export default async function BrowsePage({
             <div className="mt-4">
               <EbaySearchPanel
                 heading={`${newest.name} chase cards on eBay`}
-                sub="Live listings for the newest set's most valuable printings, on your own eBay."
+                slim
                 country={country}
                 page="browse"
                 links={chase.map((c) => ({
@@ -244,7 +217,7 @@ export default async function BrowsePage({
                 </Link>
               </div>
               {sealedLead ? (
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                <div className="wall mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
                   {sealedShown.map((s) => (
                     <SealedTile key={s.id} s={s} country={country} setCode={s.setId ? cat.setById.get(s.setId)?.code : null} />
                   ))}
@@ -283,11 +256,11 @@ export default async function BrowsePage({
           ) : null}
 
           {items.length ? (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            <div className="card-wall wall-lists mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {items.map((card, i) => (
                 <CardTile
                   key={card.id}
-                  card={card}
+                  card={tileCard(card, country)}
                   setCode={cat.setById.get(card.setId)?.code ?? ""}
                   country={country}
                   priority={i < 4}
@@ -310,9 +283,9 @@ export default async function BrowsePage({
               {popular.length ? (
                 <section className="mt-6" aria-label="Popular cards">
                   <h2 className="text-lg text-white">Popular cards right now</h2>
-                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                  <div className="card-wall mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
                     {popular.map((card) => (
-                      <CardTile key={card.id} card={card} setCode={cat.setById.get(card.setId)?.code ?? ""} country={country} />
+                      <CardTile key={card.id} card={tileCard(card, country)} setCode={cat.setById.get(card.setId)?.code ?? ""} country={country} />
                     ))}
                   </div>
                 </section>
@@ -328,6 +301,41 @@ export default async function BrowsePage({
             </div>
           )}
           <Pagination page={page} totalPages={pages} params={searchParams} basePath="/browse" />
+          {q.q ? null : (
+            <>
+              {/* The pills above are buttons; these are the links a crawler (and a visitor who wants a page to share) can follow. */}
+              {[
+                { label: "Card lists by set:", links: listSets.map((s) => ({ href: `/sets/${s.slug}`, name: `${s.code} ${s.name}` })) },
+                { label: "By colour:", links: COLOR_KEYS.map((k) => ({ href: `/colors/${COLORS[k].slug}`, name: k })) },
+              ].map((row) => (
+                <div key={row.label} className="mt-8 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="text-slate-500">{row.label}</span>
+                  {row.links.map((l) => (
+                    <Link key={l.href} href={l.href} prefetch={false} className="chip tap-link border border-ink-700 px-2.5 py-1 font-semibold text-slate-300 transition-colors hover:border-brand-500 hover:text-white">
+                      {l.name}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+          <div className="mt-8 max-w-[65ch] text-[15px] leading-relaxed text-slate-300">
+        <ReadMore label="How these prices work">
+          <p>
+            A tile&apos;s “from” price is the cheapest in-stock listing we
+            have for that printing in {c.place}, in {c.currency} — the item
+            price, before postage; the card page ranks by the delivered total
+            (item + postage where known, mobile test report 2026-12-02 BUG-05). “≈” marks TCGplayer&apos;s market price
+            converted to {c.currency} where no {c.adjective} store has it.
+            Prices are read twice a day. Open a card for every store&apos;s
+            price, cheapest first. For every card in one table, see the{" "}
+            <Link href="/price-guide" className="text-brand-400 hover:underline">
+              One Piece price guide
+            </Link>
+            .
+          </p>
+        </ReadMore>
+          </div>
           {/* The same search on the other card-game sites (2026-10-28): a
               Pokémon or Riftbound name typed here finds its own site. */}
           {q.q && <FamilySearch q={q.q} className="mt-6" />}

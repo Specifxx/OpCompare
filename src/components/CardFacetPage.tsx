@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { CardLinkGrid } from "./CardLinkGrid";
+import { CardFan } from "./list/CardFan";
+import { WallView } from "./list/WallView";
 import { Pagination } from "./Pagination";
 import { Breadcrumbs, InShort, SectionHeader } from "./ui";
 import { COUNTRIES, type Country } from "@/lib/country";
@@ -47,36 +49,41 @@ export function CardFacetPage({
   return (
     <div>
       <Breadcrumbs trail={crumbs.map((c) => ({ href: c.href, name: c.label }))} />
-      <h1 className="text-2xl font-extrabold text-white sm:text-3xl">One Piece {facet.title.charAt(0).toLowerCase() + facet.title.slice(1)}</h1>
-      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
-        {facet.intro} {int(cards.length)} printings across {int(sets)} sets, most valuable first; prices are the cheapest in-stock listing in{" "}
-        {COUNTRIES[country].place}. Narrow them by set or colour in the{" "}
-        <Link href={browseHref} className="text-brand-400 hover:underline">
-          card database
-        </Link>
-        .
-      </p>
-      <div className="mt-6">
-        <InShort>
-          {priced.length ? (
-            <>
-              The median TCGplayer market price is {money(median(priced), "US")} and {int(inStock)} of {int(cards.length)} are in stock at a store in{" "}
-              {COUNTRIES[country].place} today.
-              {top?.marketUsd != null ? (
+      <header className="db-head">
+        <div className="db-words">
+          <h1 className="text-2xl font-extrabold text-white sm:text-3xl">One Piece {facet.title.charAt(0).toLowerCase() + facet.title.slice(1)}</h1>
+          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
+            {facet.intro} {int(cards.length)} printings across {int(sets)} sets, most valuable first; prices are the cheapest in-stock listing in{" "}
+            {COUNTRIES[country].place}. Narrow them by set or colour in the{" "}
+            <Link href={browseHref} className="text-brand-400 hover:underline">
+              card database
+            </Link>
+            .
+          </p>
+          <div className="mt-6">
+            <InShort>
+              {priced.length ? (
                 <>
-                  {" "}
-                  The most valuable is {top.name}
-                  {top.variant ? ` (${top.variant})` : ""} at {money(top.marketUsd, "US")}.
+                  The median TCGplayer market price is {money(median(priced), "US")} and {int(inStock)} of {int(cards.length)} are in stock at a store in{" "}
+                  {COUNTRIES[country].place} today.
+                  {top?.marketUsd != null ? (
+                    <>
+                      {" "}
+                      The most valuable is {top.name}
+                      {top.variant ? ` (${top.variant})` : ""} at {money(top.marketUsd, "US")}.
+                    </>
+                  ) : null}
                 </>
-              ) : null}
-            </>
-          ) : (
-            <>No printing in this group has a TCGplayer market price yet.</>
-          )}
-        </InShort>
-      </div>
+              ) : (
+                <>No printing in this group has a TCGplayer market price yet.</>
+              )}
+            </InShort>
+          </div>
+        </div>
+        <CardFan cards={slice} />
+      </header>
       <section className="mt-8">
-        <SectionHeader title={`Every ${facet.label.toLowerCase()} printing`} sub={pages > 1 ? `page ${page} of ${pages}` : undefined} />
+        <SectionHeader title={`Every ${facet.label.toLowerCase()} printing`} sub={pages > 1 ? `page ${page} of ${pages}` : undefined} action={<WallView />} />
         {slice.length ? <CardLinkGrid cards={slice} cat={cat} country={country} /> : <p className="text-slate-400">No cards yet.</p>}
         <Pagination page={page} totalPages={pages} params={{}} basePath={path} />
       </section>

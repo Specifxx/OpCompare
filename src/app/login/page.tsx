@@ -24,11 +24,11 @@ export default async function LoginPage({ searchParams }: { searchParams: { next
   if (await getCurrentUser()) redirect(next ?? POST_SIGN_IN_FALLBACK);
   // The sign-in slides beside the buttons (owner, 2026-11-22): on phones they sit under the form, so the buttons stay first.
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-4 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-8">
+    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-8">
       <div className="order-1 lg:order-2">
         <AuthForm providers={enabledProviders()} cancelHref={next ?? "/"} next={next ?? undefined} source={searchParams.src} contextLine={next ? contextLineFor(next) : undefined} />
       </div>
-      <LoginSlides className="order-2 lg:order-1 lg:sticky lg:top-24 lg:mt-10 lg:min-h-[26rem]" />
+      <LoginSlides className="order-2 lg:order-1 lg:my-10" />
     </div>
   );
 }

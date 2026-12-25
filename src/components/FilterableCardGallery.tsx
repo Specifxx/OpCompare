@@ -89,7 +89,7 @@ export function FilterableCardGallery({ cards, country, setCode, initialCount }:
         <p className="mt-4 rounded-xl border border-ink-700 bg-ink-850 p-6 text-center text-sm text-slate-400">No cards match those filters.</p>
       ) : (
         <>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="card-wall mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
             {shown.map((c, i) => (
               <div key={c.id} className={collapsed && i >= (initialCount ?? Infinity) ? "hidden" : "contents"}>
                 <CardTile card={c} setCode={setCode} country={country} />

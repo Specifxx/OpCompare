@@ -103,10 +103,12 @@ test("the pages: /browse and every set page show the box; the price guide's tool
     assert.equal(m.length, 1, `${path} renders BrowseFilters once`);
     return m[0];
   };
+  // Both pages draw the filter bar; its "All filters" sheet holds the one panel.
   for (const path of ["src/app/browse/page.tsx", "src/app/sets/[slug]/page.tsx"]) {
-    const el = filtersOf(path);
-    assert.doesNotMatch(el, /hide=\{[^}]*"q"/, `${path} keeps the search box`);
+    assert.equal([...codeOnly(read(path)).matchAll(/<FilterDeck\b/g)].length, 1, `${path} renders the filter bar once`);
+    assert.doesNotMatch(codeOnly(read(path)), /hide=\{[^}]*"q"/, `${path} keeps the search box`);
   }
+  assert.doesNotMatch(filtersOf("src/components/list/FilterDeck.tsx"), /hide=\{[^}]*"q"/, "the sheet keeps the search box");
   const guide = filtersOf("src/app/price-guide/page.tsx");
   assert.match(guide, /hide=\{\["q"\]\}/, "two boxes for one q on one screen would be one too many");
   assert.match(read("src/components/price-guide/PriceGuideToolbar.tsx"), /<input type="search" name="q"/, "the guide's own box, which the panel defers to");

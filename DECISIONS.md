@@ -6733,6 +6733,23 @@ with a Premium drop-down in the navigation, on phones too, on every site.
 - **A date is the day something changed.** Every address said "changed today", which teaches Google to ignore the date. Only the lists rebuilt from the day's
   prices keep it (`DAILY_LISTS`). Cards, sets, sealed, shops and guides carry none: no change date is recorded here.
 
+## The sign-in page: a pale, drawn panel (2026-12-25)
+
+Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
+
+## The card database and the lists: the picture is the tile (2026-12-25)
+
+Owner: "the other pages can be designed so it's much nicer … probably a better one for SEO as well … we got to redesign all the other pages". On
+/browse, the set, colour, rarity and type pages a card is its picture on a soft light of its own colour, with no box around it; on /sealed a product is
+its photo on a lit plate. The filters people use most (set, colour, price; on sealed the type, in stock, price) are pills above the cards
+(`list/FilterDeck.tsx`, `list/SealedDeck.tsx`); everything else opens in a sheet ("All filters", `list/FilterSheet.tsx`), so the cards take the whole
+width. `WallView` switches between pictures and a price list (CSS from `html[data-wall]`, remembered in the browser). /sets shows each set as its box
+with its dearest card, and a product with no photo yet as a drawing of the shape it is sold in (`list/TypeArt.tsx`, ours, never a maker's box). A card tile gets one
+market's price only (`lib/tile-card.ts`). The long text sits under the cards, and /browse links to every set and colour page there. All of the styling is one
+block in `globals.css`, `wall:start … wall:end`.
+
+Unchanged: every URL, title, h1 and JSON-LD, the filters and what they do. The eBay search panel on /browse is one line and stays above the cards.
+
 ## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
 
 Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
