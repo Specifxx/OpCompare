@@ -2146,7 +2146,7 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
 .page-stage { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 60rem; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
 .page-stage .show-glow { top: 12rem; opacity: 0.36; }
 :root[data-theme="light"] .page-stage .show-glow { opacity: 0.3; }
-:root[data-theme="light"] .page-stage .page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
+.page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
 .page-fan { display: none; }
 @media (min-width: 900px) {
   .page-head > .page-fan + div { padding-right: 24rem; }
@@ -2185,7 +2185,6 @@ a.home-give .btn-primary { background-image: linear-gradient(180deg, #ffe6ac, #e
     .show-hand > li { animation: show-open linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
     .show-card::after { animation: show-sheen linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
     #op-hero .op-hero-content { animation: show-words linear both; animation-timeline: --hero; animation-range: exit-crossing 0% exit-crossing 90%; }
-    
     /* Below it: a section's heading slides in, its cards are dealt up from the page one after another, and photos drift in their frames. */
     .home-flow section, .home-give, .home-sets, .home-colours { view-timeline: --sec block; }
     .home-flow section:not(#op-hero, .boxing-deals) :is(h2, h2 + p, .shelf-note) { animation: show-slide linear both; animation-timeline: --sec; animation-range: cover 0 cover 20rem; }
