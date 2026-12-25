@@ -50,7 +50,7 @@ export default async function HomePage() {
   return (
     <div className="rb-display-sans flex flex-col gap-10 home-flow">
       {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
-      {push && <BoxingDayBand part="band" push={push} dealsByCountry={data.dealsByCountry} />}
+      {push && <BoxingDayBand part="band" push={push} dealsByCountry={data.dealsByCountry} boxes={[...data.boxShelf, ...data.sealedShelf].filter((x) => x.s.imageUrl).slice(0, 3).map((x) => ({ src: x.s.imageUrl!.replace("_in_1000x1000", "_400w"), alt: `${x.s.name} One Piece sealed product` }))} />}
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
