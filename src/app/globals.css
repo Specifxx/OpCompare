@@ -2077,11 +2077,17 @@ html[data-dfn="arb"] .dfn::before {
 .show-stage { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 9rem); mask-image: linear-gradient(transparent, #000 9rem); background: linear-gradient(180deg, rgb(var(--c-ink-950)) 0%, rgb(var(--c-ink-900)) 62%, rgb(var(--c-ink-950)) 100%); }
 /* Fades into the page at its head and foot, so the hero has no hard edge. */
 .show-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 9rem; background: linear-gradient(transparent, rgb(var(--c-ink-950))); }
+/* The page stage's light: the product's own picture, blurred (components/PageStage.tsx). */
+.show-glow { position: absolute; left: 50%; top: 34%; width: 320px; max-width: none; height: 300px; object-fit: cover; opacity: 0.6; transform: translateX(-50%) scale(6, 3.4); filter: blur(26px) saturate(1.5); -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent); mask-image: radial-gradient(closest-side, #000 25%, transparent); }
+:root[data-theme="light"] .show-glow { opacity: 0.42; }
 .show-beam { position: absolute; inset: 0;
   background:
     radial-gradient(48% 60% at 50% 0%, rgb(var(--show-1) / 0.22), transparent 70%),
     radial-gradient(40% 50% at 12% 30%, rgb(var(--show-2) / 0.26), transparent 70%),
-    radial-gradient(75% 46% at 50% 24%, rgb(var(--c-ink-950) / 0.72), transparent 78%); }
+    radial-gradient(75% 46% at 50% 24%, rgb(var(--c-ink-950) / 0.72), transparent 78%),
+    radial-gradient(34% 46% at 30% 74%, rgb(var(--show-2) / 0.75), transparent 72%),
+    radial-gradient(34% 46% at 72% 72%, rgb(var(--show-1) / 0.55), transparent 72%),
+    radial-gradient(60% 40% at 50% 92%, rgb(var(--show-2) / 0.5), transparent 75%); }
 /* The table under the cards: a surface in perspective that catches the light. */
 .show-floor { position: absolute; inset: auto -20% 0; height: 34%;
   background: radial-gradient(50% 100% at 50% 0%, rgb(var(--show-edge) / 0.13), transparent 72%);
@@ -2111,7 +2117,7 @@ html[data-dfn="arb"] .dfn::before {
 .show-card:focus-visible { outline: 3px solid rgb(var(--c-brand-400)); outline-offset: 4px; }
 
 /* 3. The ways in: a glass bar over the foot of the hand. */
-.show-dock { position: relative; z-index: 20; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; width: min(100% - 2rem, 50rem); margin: calc(var(--dock-lap, 4.5rem) * -1) auto 1.5rem; padding: 0.375rem; border-radius: 1.25rem;
+.show-dock { position: relative; z-index: 20; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.25rem; width: min(100% - 2rem, 50rem); margin: calc(var(--dock-lap, 2.75rem) * -1) auto 1.5rem; padding: 0.375rem; border-radius: 1.25rem;
   background: rgb(var(--c-ink-900) / 0.66); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: 0 0 0 1px rgb(var(--show-edge) / 0.12), 0 1px 0 rgb(var(--show-edge) / 0.14) inset, 0 24px 44px -22px rgb(0 0 0 / 0.75); }
 .show-dock > .rb-way { border: 0; background: transparent; border-radius: 0.95rem !important; min-height: 4rem; }
@@ -2122,7 +2128,7 @@ html[data-dfn="arb"] .dfn::before {
   #op-hero .hero-sub > span { display: none; }
   .show-hand { --w: 45vw; height: calc(var(--w) * 1.52); }
   .show-hand > li { transform: translate3d(calc(var(--i) * var(--w) * 0.52), calc(var(--a) * var(--a) * var(--w) * 0.05), calc(var(--a) * -60px)) rotateY(calc(var(--i) * -14deg)) rotateZ(calc(var(--i) * 6deg)); }
-  .show-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: auto; padding: 0.375rem; contain: none; --dock-lap: 3rem; }
+  .show-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: auto; padding: 0.375rem; contain: none; --dock-lap: 1.75rem; }
   .show-dock > .rb-way { flex-direction: column; min-height: 3.5rem; gap: 0.25rem; padding: 0.375rem; font-size: 0.75rem; }
 }
 /* A short laptop keeps the headline, the search and the cards on one screen. */
@@ -2138,7 +2144,9 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
   background: radial-gradient(58% 100% at 50% 0%, rgb(var(--show-1) / 0.2), transparent 72%), radial-gradient(44% 85% at 92% 0%, rgb(var(--show-2) / 0.36), transparent 70%), radial-gradient(38% 70% at 4% 10%, rgb(var(--show-2) / 0.24), transparent 72%); }
 /* A card, box or set page takes its light from its own picture (components/PageStage.tsx). */
 .page-stage { position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 60rem; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
-.page-stage :root[data-theme="light"] .page-stage .page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
+.page-stage .show-glow { top: 12rem; opacity: 0.36; }
+:root[data-theme="light"] .page-stage .show-glow { opacity: 0.3; }
+:root[data-theme="light"] .page-stage .page-head { background-color: rgb(var(--c-ink-900) / 0.55); }
 .page-fan { display: none; }
 @media (min-width: 900px) {
   .page-head > .page-fan + div { padding-right: 24rem; }
