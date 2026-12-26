@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { NavIcon } from "@/components/NavIcon";
+import { keptMain } from "@/lib/keep-page";
 
 // Route-segment error boundary. Without this, ANY client-side exception falls
 // through to Next's bare "Application error: a client-side exception has
@@ -30,6 +31,10 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       window.location.reload();
     }
   }, [isChunkError]);
+
+  // A script file did not arrive: the page the server sent is still good, so it stays (lib/keep-page.ts).
+  const kept = keptMain();
+  if (kept) return <div dangerouslySetInnerHTML={{ __html: kept }} />;
 
   return (
     <div className="mx-auto max-w-xl py-16 text-center">
