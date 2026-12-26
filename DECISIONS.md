@@ -6791,3 +6791,11 @@ that we got the homepage right."
 - **Posts.** The card photos stand on a soft gradient. The buy buttons of the sealed test (read 28 Dec) are untouched.
 - **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
 - Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
+## 2026-12-25: a Boxing Day guide that answers "is it cheaper than Black Friday?"
+
+Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". `/guides/one-piece-boxing-day-sales-2026`
+is one address for both names of the sale (Boxing Day in Australia, the UK and Canada; after Christmas in the US). `/boxing-day` lists the
+deals; the guide answers the buying question. Today's price is live (`SealedLite.low`, stores only); the Black Friday one is a fixed table in
+the post (`BLACK_FRIDAY_LOWS`), taken from TCG Prices' daily record of the same stores, because the price snapshot keeps no store low per day.
+A gap of 40% or more shows no row. The two pages link to each other.
