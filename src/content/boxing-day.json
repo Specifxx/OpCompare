@@ -1,0 +1,13 @@
+{
+  "game": "One Piece",
+  "poster": [711385,704752,712901,704890,704897],
+  "lights": ["20 120 220","255 196 80","20 170 180"],
+  "items": [
+    {"id":711385,"name":"Extra Booster: Heroines Edition Vol. 2 Box (EB05)","slug":"extra-booster-one-piece-heroines-edition-vol-2-booster-box","r":{"US":[174.99,"Gamelandia",139.99],"CA":[239.99,"Multivers",296.79],"UK":[120,"Side Quest Games",199],"EU":[149.9,"DEFCON 2.0",169.9],"AU":[395,"Games Portal",399.99]}},
+    {"id":704752,"name":"The World's Strongest Warriors Booster Box (OP17)","slug":"the-worlds-strongest-warriors-booster-box","r":{"US":[199.99,"On-Board Gaming",199.99],"CA":[320,"The 6ix TCGs Markham",374.99],"UK":[174.99,"Cards & Games",249.99],"EU":[199.99,"La Escotilla",199.99],"AU":[400,"Ace Collectibles",399.99]}},
+    {"id":712901,"name":"The Dominance of God Booster Box (OP18)","slug":"the-dominance-of-god-booster-box","r":{"US":[149.99,"On-Board Gaming",177.99],"CA":[219.99,"Kap Escaping",239.99],"UK":[119,"TCG Group",119],"EU":[129.9,"Fire & Dice",135],"AU":[320,"Troll Australia",150]}},
+    {"id":694893,"name":"Set Sail Deck Set","slug":"set-sail-deck-set","r":{"US":[16.42,"Shippin Texas",18],"CA":[19.95,"Rémi Card Trader",24.95],"UK":[18.99,"Spellbound Games",18.99],"EU":[18.95,"Three Stones Games",18.9],"AU":[31.46,"The Final Boss Collectables",31.16]}},
+    {"id":704890,"name":"Starter Deck 33: Blue Kuzan","slug":"starter-deck-33-blue-kuzan","r":{"US":[12,"Green Door Collectibles",14.99],"CA":[24.99,"HPW Cards",24.99],"UK":[11.99,"Gum Gum Games",11.99],"EU":[11,"Timetwister Games",12],"AU":[35,"Gate Keepers TCG & Collectables",35]}},
+    {"id":704897,"name":"Starter Deck 36: Yellow Eustass Captain Kid","slug":"starter-deck-36-yellow-eustass-captain-kid","r":{"US":[10.2,"Many Realms",13],"CA":[19.99,"HPW Cards",21.75],"UK":[8.99,"Spellbound Games",8.99],"EU":[10,"Eldar",10],"AU":[35,"Gate Keepers TCG & Collectables",35]}}
+  ]
+}
