@@ -1,0 +1,154 @@
+{
+ "v": 1,
+ "site": "opcompare.app",
+ "at": "2026-12-26T07:51:15.810Z",
+ "overall": "warn",
+ "checks": [
+  {
+   "name": "Neon network transfer",
+   "status": "unknown",
+   "detail": "Not connected: Neon's counters have not been read."
+  },
+  {
+   "name": "Neon compute hours",
+   "status": "unknown",
+   "detail": "Not connected: Neon's counters have not been read."
+  },
+  {
+   "name": "Database size",
+   "status": "ok",
+   "detail": "18 MB of 512 MB (4%)"
+  },
+  {
+   "name": "Price import",
+   "status": "ok",
+   "detail": "Last successful import 8 h ago."
+  },
+  {
+   "name": "GitHub price snapshot",
+   "status": "ok",
+   "detail": "Last snapshot 8 h ago."
+  },
+  {
+   "name": "Family feed (sister sites)",
+   "status": "ok",
+   "detail": "Last family feed 8 h ago."
+  },
+  {
+   "name": "Gold and Diamond tools",
+   "status": "ok",
+   "detail": "Last Gold data update 32 h ago."
+  },
+  {
+   "name": "eBay pass",
+   "status": "ok",
+   "detail": "Last run 13 h ago."
+  },
+  {
+   "name": "eBay run health",
+   "status": "ok",
+   "detail": "Last run spent 330 of a 1900-call budget; 182 of 297 searches found a listing."
+  },
+  {
+   "name": "eBay quota use",
+   "status": "warn",
+   "detail": "Spent 0 calls so far this quota day and 330 the day before (ceiling 2500; eBay showed 5000 of 5000 left at the start of the last run)."
+  },
+  {
+   "name": "Store scrapers",
+   "status": "warn",
+   "detail": "12 of 515 stores failed their last read."
+  },
+  {
+   "name": "Store partner codes",
+   "status": "warn",
+   "detail": "2 partner codes stop showing soon: Cardboard Hero (2026-12-24), Cardboard Hero Fredericton (2026-12-31)."
+  },
+  {
+   "name": "Live site",
+   "status": "ok",
+   "detail": "5 pages answered normally (slowest 0.6 s)."
+  },
+  {
+   "name": "Amazon prices (Creators API)",
+   "status": "ok",
+   "detail": "Amazon US priced /sealed/set-sail-deck-set."
+  },
+  {
+   "name": "Fetch TCG row (card pages)",
+   "status": "ok",
+   "detail": "The Fetch TCG row is on /card/roronoa-zoro-op01-001."
+  },
+  {
+   "name": "Price import",
+   "status": "ok",
+   "detail": "Last run 8 h ago: success."
+  },
+  {
+   "name": "Price freshness",
+   "status": "ok",
+   "detail": "Last run 5 h ago: success."
+  },
+  {
+   "name": "eBay pass",
+   "status": "ok",
+   "detail": "Last run 13 h ago: success."
+  },
+  {
+   "name": "Email outbox",
+   "status": "ok",
+   "detail": "Last run 6 h ago: success."
+  },
+  {
+   "name": "Weekly newsletter",
+   "status": "ok",
+   "detail": "Last run 7 h ago: success."
+  },
+  {
+   "name": "Weekly deploy",
+   "status": "ok",
+   "detail": "Last run 3 days ago: success."
+  },
+  {
+   "name": "Shipping rates",
+   "status": "unknown",
+   "detail": "No finished run in GitHub's recent history."
+  },
+  {
+   "name": "IndexNow",
+   "status": "ok",
+   "detail": "Last run 16 h ago: success."
+  },
+  {
+   "name": "Search Console report",
+   "status": "ok",
+   "detail": "Last run 17 h ago: success."
+  },
+  {
+   "name": "Inbox audit",
+   "status": "ok",
+   "detail": "Last run 7 h ago: success."
+  },
+  {
+   "name": "Tournament decks (weekly)",
+   "status": "unknown",
+   "detail": "No finished run in GitHub's recent history."
+  },
+  {
+   "name": "Tests (CI)",
+   "status": "ok",
+   "detail": "Last run 1 h ago: success."
+  },
+  {
+   "name": "Email delivery",
+   "status": "ok",
+   "detail": "Email is off, by your choice (1 Nov: no Resend account). Alerts land in members' in-app notifications; red health checks reach you on Empire HQ and as a GitHub issue."
+  },
+  {
+   "name": "Inbox",
+   "status": "ok",
+   "detail": "Nothing waiting."
+  }
+ ],
+ "inbox": 0
+}
