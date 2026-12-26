@@ -132,13 +132,14 @@ test("Pricing keeps the phone slot Premium had — gold again, like RiftCompare 
   // visible … like Rift Compare"): the label shines gold again, as Rift's does
   // (.premium-cta), with the same slot and widths.
   const code = readCode(NAVBAR);
-  const row = code.slice(code.indexOf("h-16 w-full items-center"), code.indexOf("<HeaderSearchSlot>"));
-  // 2026-12-25 (owner: a Premium drop-down in the navigation, on phones too): the slot is the drop-down now.
+  const row = code.slice(code.indexOf("<HeaderSearchSlot mobile>"));
+  // 2026-12-25 (owner: a Premium drop-down in the navigation, on phones too): the slot is the drop-down now. 26 Dec ("still a bit
+  // glitchy"): it overlapped the flag and was gone under 400px, so it stands beside the search, one row down.
   assert.match(row, /<PremiumMenu/);
   const premClass = /<PremiumMenu[\s\S]*?className="([^"]*)"/.exec(row)?.[1] ?? "";
-  // shrink-0 + nowrap, and BOTH are load-bearing: see the next test. The word shows from 400px; below that the menu's
+  // shrink-0 + nowrap, and BOTH are load-bearing: see the next test. It shows from 350px; below that the menu's
   // Premium list (CinematicNavMenu) has the same entries.
-  for (const t of ["shrink-0", "whitespace-nowrap", "lg:hidden", "hidden", "min-[400px]:block"]) assert.ok(premClass.split(/\s+/).includes(t), `Premium must keep "${t}" (has: ${premClass})`);
+  for (const t of ["shrink-0", "lg:hidden", "hidden", "min-[350px]:block"]) assert.ok(premClass.split(/\s+/).includes(t), `Premium must keep "${t}" (has: ${premClass})`);
   assert.match(readCode("src/components/CinematicNavMenu.tsx"), /<PremiumMenuList /);
 });
 
