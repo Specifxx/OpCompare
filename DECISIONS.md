@@ -6781,6 +6781,17 @@ immediately enter the dashboard, and then within the dashboard, they have the op
   The steps are the routes OP already had (`/api/premium/upgrade`, `downgrade`, `switch-to-annual`, `resume`).
 - A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
 
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Card and box pages.** The card stands on the page lit in its own colour and a box on a bright plate, the name and the price are the large things beside it, and only the price table keeps a panel. What is read (about, questions, details) has a hairline above it instead of a box.
+- **Set page.** The set's three dearest cards are fanned beside its title on wide screens (`SetFan`).
+- **Posts.** The card photos stand on a soft gradient. The buy buttons of the sealed test (read 28 Dec) are untouched.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
+
 ## 2026-12-25: a Boxing Day guide that answers "is it cheaper than Black Friday?"
 
 Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". `/guides/one-piece-boxing-day-sales-2026`

@@ -161,7 +161,7 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
 
         {photoCards.length ? (
           <div
-            className="mt-6 grid grid-cols-3 gap-3 rounded-lg border border-ink-800 bg-ink-850 p-4"
+            className="post-cards mt-6 grid grid-cols-3 gap-3 p-4 sm:gap-6 sm:px-10 sm:py-8"
           >
             {photoCards.map((c) => (
               <CardQuickLink key={c.id} slug={c.slug} className="block">
