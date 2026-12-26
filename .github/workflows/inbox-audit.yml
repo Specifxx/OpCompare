@@ -1,11 +1,15 @@
 name: Inbox audit
 
-# Read-only census of the OPEN admin inbox (wrong-price reports, store
-# suggestions, feedback, messages) printed to the run log, for triage from a
-# session that has no database access. Email addresses are masked to their
-# domain by scripts/audit-inbox.ts. Run it by hand; it never writes.
+# Census of the OPEN admin inbox (wrong-price reports, store suggestions, feedback, messages) printed to the run log, for
+# triage from a session that has no database access. No visitor's words or addresses are printed. Run it by hand.
+# With `close` ticked it first closes the store suggestions named in scripts/close-inbox-items.ts, and nothing else.
 on:
   workflow_dispatch:
+    inputs:
+      close:
+        description: "Close the store suggestions named in scripts/close-inbox-items.ts"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,4 +31,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:generate
+      - if: ${{ inputs.close }}
+        run: npm run close:inbox -- --apply
       - run: npm run audit:inbox
