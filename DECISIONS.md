@@ -6799,3 +6799,15 @@ is one address for both names of the sale (Boxing Day in Australia, the UK and C
 deals; the guide answers the buying question. Today's price is live (`SealedLite.low`, stores only); the Black Friday one is a fixed table in
 the post (`BLACK_FRIDAY_LOWS`), taken from TCG Prices' daily record of the same stores, because the price snapshot keeps no store low per day.
 A gap of 40% or more shows no row. The two pages link to each other.
+
+## 2026-12-23: Four pruned pages are back in Google
+
+Bill: "I'm sure there's stuff we can revert back to when we were doing things correctly." Every drop was laid beside what we changed that day.
+OP Compare's came on 20 November, in the last days of Google's November update, 13 days after our nearest index change, and most of the old
+top pages are "crawled, not indexed": no change of ours explains it, so there is no single one to undo.
+
+The prune of 3 December did go too far on four pages. `/cards/printing/treasure-rare`, `/cards/trait/elbaph`, `/cards/trait/supernovas` and
+`/keywords/when-attacking` were among the 40 pages Google showed most from 20 October to 24 November, and two were still indexed today.
+
+- `PRUNE_KEPT` in `lib/pruned.ts`: they ask to be indexed again and are in the sitemap. The other hubs stay noindex.
+- No address, title or heading changed. Undo: empty the list.

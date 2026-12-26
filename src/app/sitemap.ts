@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { UNLISTED_UTILITY } from "@/lib/pruned";
+import { PRUNE_KEPT, UNLISTED_UTILITY } from "@/lib/pruned";
 import { getCatalog, getLibraryDecks, getSealedCatalog, getTopDemand } from "@/lib/data";
 import { SITEMAP_STORE_PAGES, sitemapCards, sitemapSealed } from "@/lib/sitemap-core";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
@@ -55,6 +55,8 @@ async function everyPage(): Promise<MetadataRoute.Sitemap> {
     "/eu/compare-one-piece-card-prices",
   ].map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.8 }));
   fixed.push(...compare);
+  // The pruned hubs Google already showed people (lib/pruned.ts, 2026-12-23).
+  fixed.push(...PRUNE_KEPT.map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now, changeFrequency: "daily" as const, priority: 0.6 })));
   // A post carries the day it was published, never "today" on every build: Google names re-dating pages to look fresh as
   // search-engine-first (search-engine-first audit, 2026-11-19).
   const posts = POSTS.map((p) => ({ url: `${SITE_URL}${postHref(p)}`, lastModified: new Date(`${p.date}T00:00:00Z`), changeFrequency: "weekly" as const, priority: 0.8 }));

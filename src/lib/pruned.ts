@@ -11,6 +11,18 @@ import type { Metadata } from "next";
 
 export const PRUNED_ROBOTS: NonNullable<Metadata["robots"]> = { index: false, follow: true };
 
+/**
+ * Pruned pages Google showed people anyway (2026-12-23): all four were among the site's 40 most-shown pages from 20 Oct to 24 Nov,
+ * before the prune, and two were still in Google's index when we told it to drop them. They ask to be indexed again and are in the
+ * sitemap. Add a page only on the same evidence from Search Console.
+ */
+export const PRUNE_KEPT: readonly string[] = ["/cards/printing/treasure-rare", "/cards/trait/elbaph", "/cards/trait/supernovas", "/keywords/when-attacking"];
+
+/** The robots part of a pruned template's metadata, to be spread: nothing for a kept page, so it keeps the layout's own tag. */
+export function prunedRobots(path: string): Pick<Metadata, "robots"> {
+  return PRUNE_KEPT.includes(path) ? {} : { robots: PRUNED_ROBOTS };
+}
+
 /** Utility and tool pages kept out of the sitemap: nothing searches for them and they read as thin. */
 export const UNLISTED_UTILITY = new Set([
   "/stores/suggest", "/stores/partners", "/feedback", "/embed", "/trade", "/alerts", "/premium",
