@@ -16,7 +16,8 @@
     "probe:stores": "tsx scripts/probe-stores.ts",
     "icons": "tsx scripts/gen-icons.ts",
     "health:stores": "tsx scripts/store-health.ts",
-    "audit:inbox": "tsx scripts/audit-inbox.ts"
+    "audit:inbox": "tsx scripts/audit-inbox.ts",
+    "close:inbox": "tsx scripts/close-inbox-items.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

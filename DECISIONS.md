@@ -6812,6 +6812,12 @@ The prune of 3 December did go too far on four pages. `/cards/printing/treasure-
 - `PRUNE_KEPT` in `lib/pruned.ts`: they ask to be indexed again and are in the sitemap. The other hubs stay noindex.
 - No address, title or heading changed. Undo: empty the list.
 
+## 2026-12-26: The inbox audit prints no visitor's words, and can close worked store suggestions
+
+Bill asked for every website inbox to be actioned and closed. This repo is public, so `inbox-audit.yml` now prints only each open row's id, date and what
+it is about, never a message, subject, note or address: read those on /admin/messages. Its `close` box runs `scripts/close-inbox-items.ts`, which
+closes the store suggestions named in its list (shop address and day sent) with the outcome each one earned, and nothing else. The four open ones were closed on 26 Dec.
+
 ## 2026-12-26: No star rating on the home page (owner)
 
 Bill: "I think we can get rid of our rating from our website homepages - i think its pointless for now. 39 is too few and a rating
