@@ -1,3 +1,4 @@
+import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import { SMART_ADS_BOOT } from "@/lib/smart-ads";
 import { F1_BOOT } from "@/lib/fold-test";
 import { HB1_BOOT } from "@/lib/home-box-test";
@@ -158,6 +159,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="dark" className={`${inter.variable} ${jetbrainsMono.variable} ${archivo.variable}`} data-xmas-layer={CHRISTMAS_FESTIVE_LAYER ? "" : undefined} suppressHydrationWarning>
       <head>
+        {/* A script file that fails to load never blanks the page (lib/keep-page.ts): first, so it hears every failure. */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_PAGE_SCRIPT }} />
         {/* Address-bar search: lets a browser add this site as a search engine (lib/opensearch.ts). */}
         <link rel="search" type="application/opensearchdescription+xml" title="OP Compare" href="/opensearch.xml" />
         {/* Impact (TCGplayer affiliate programme) site verification. Impact's own snippet
