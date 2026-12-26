@@ -18,11 +18,11 @@ import { HEADER_MENUS } from "./nav-groups";
 // The top bar — RiftCompare's Navbar, a SERVER component with client islands.
 // NavbarShell owns the scroll state; everything in here renders once.
 //
-// Left: the logo and name (always, a link home; the name from lg), "Database", the Premium
-// drop-down (400px up to lg) and, from xl, the card search inline. Right: Sealed and Blog
+// Left: the logo and name (always, a link home; the name from lg), "Database" and, from xl, the card search inline. Right: Sealed and Blog
 // (lg), Tools (xl), Premium (lg), Discord (lg, only when DISCORD_URL is set),
 // the theme (lg), the market (360px up), the account corner, the watchlist (sm
-// up) and the menu button (below lg). Below xl the search takes a second row.
+// up) and the menu button (below lg). Below xl the search takes a second row, with the Premium
+// drop-down beside it (350px up to lg).
 export function Navbar() {
   return (
     <NavbarShell>
@@ -41,7 +41,6 @@ export function Navbar() {
           >
             Database
           </Link>
-          <PremiumMenu className="hidden shrink-0 whitespace-nowrap min-[400px]:block lg:hidden" />
           <div className="hidden min-w-0 flex-1 xl:block xl:w-[36rem]">
             <HeaderSearchSlot>
               <Suspense fallback={<div className="input w-full max-w-xl" />}>
@@ -86,7 +85,7 @@ export function Navbar() {
           <HeaderMenuButton className="lg:hidden" />
         </nav>
        </div>
-        <div className="flex items-center gap-1 pb-3 xl:hidden">
+        <div className="flex items-center gap-2 pb-3 xl:hidden">
           {/* Below sm the cart sits beside the search, not in the top row: the top row has no
               44px to spare at 320-430px (owner, 2026-11-06: "Pricing" ran under the flag). */}
           <div className="min-w-0 flex-1">
@@ -96,6 +95,9 @@ export function Navbar() {
             </Suspense>
           </HeaderSearchSlot>
           </div>
+          {/* Premium stands beside the search on a phone and tablet: the row above had no room for it (it was squeezed against
+              the flag, and gone under 400px). */}
+          <PremiumMenu className="hidden shrink-0 min-[350px]:block lg:hidden" />
           <CartHeaderLink className="shrink-0 text-slate-300 hover:text-white sm:hidden" />
         </div>
       </div>
