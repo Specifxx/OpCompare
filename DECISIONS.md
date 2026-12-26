@@ -6654,6 +6654,141 @@ leader, market, rarity, graded, release and sale pages.
 - `tests/phone-tables.test.ts` refuses a table whose width is not kept for `sm:` and up. No address, title or heading changed.
 - Undo: `sm:min-w-[…]` back to `min-w-[…]` and the `phone` lines off a table.
 
+## 2026-12-24: On eBay, "Full Art" alone does not say Alternate Art
+
+The first eBay pass that asks for English cards only (23 December) was read by eye. The language is right now; one kind of wrong row was left. Shops write
+"Full Art" for the Alternate Art, and the matcher reads it so. On eBay sellers put the words on any foil whose picture fills the card, so the ordinary Super Rare
+"Nico Robin EB03-055 SR Foil Full Art" at US$9.99 stood first on her Alternate Art's page (market price US$31.93). Yamato EB05-046 and Nami EB03-053 were the same.
+
+- **On eBay only**, a title that says the printing with nothing but "Full Art" is refused (`identityReject`, "full-art-only"), for the ordinary card as before and
+  now for the Alternate Art too. "Alt Art", "Alternate Full Art", "Parallel" and the like count as before, and so does "Full Art" where it is the printing's own
+  name (102 cards: 50 in the first Premium Booster, 50 in Starter Decks 29, 30, 37 and 38, EB01-037 and OP16-108).
+- 15 first rows said "Full Art"; 13 name no other word in the 70 characters we keep of a title. Six of them asked under 70% of the card's price; the
+  others could be either card.
+- Stored rows go at the card's next search, within three days. Shops are read as before (`lib/match.ts` is unchanged).
+- `tests/ebay-match.test.ts`.
+
+## 2026-12-24: Cardland Market (US) added, sealed only
+
+Its owner asked to be listed. A Shopify store in California, US dollars, whose `robots.txt` allows the product feed; its web shop has run since
+August 2026. The One Piece collection held 32 products that day, about half in stock: English boxes, cases and special sets, some Japanese
+boxes and five graded cards. No raw singles, so `sealedOnly`: a graded card there is never priced as a single, and the matcher refuses the
+Japanese boxes. Postage stays `unmeasured` in `shipping-rates.json` until the next measurement.
+
+## 2026-12-25: A bold Boxing Day band on the home page, with its own eBay and TCGplayer tiles
+
+Owner, 25 Dec 09:40Z: "boxing day deals need to be more fancy and more ads for the websites to maxiamise our earning potential - we
+dont want to miss it". From 24 to 31 Dec (`lib/boxing-push.ts`, the same as RiftCompare's) the home page shows a red band after the
+sealed shelf: the visitor's market's real count of cards under TCGplayer's market price today (`savingsTotal`), a link to /boxing-day,
+then the eBay and TCGplayer tiles, labelled Ad, under the page `boxing-home` (`InlineAds` `boxing` prop, still behind the traffic gate
+`ADS_ON`). Browser-only tiles, nothing fixed, no pop-up, no "was" price, the h2 outline unchanged. Off on 1 Jan; read `boxing-home`
+clicks on 27 Dec and 2 Jan, then delete `BoxingDayBand`.
+
+## 2026-12-25: The full-screen hero, scroll motion, and one guides section
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want more
+scroll animations ... whilst keeping our ads there as well"; on RiftCompare, "why do we have 2 guide sections?". Ported from RiftCompare
+(its DECISIONS.md, same day). It reverses the masthead hero of the 27 Nov design system and the short-laptop hero of 16 Dec.
+
+- The hero fills the window under the header: the same h1, sentence, search and market switch, then a hand of five of the boxes
+  buyers open most, with the visitor's price (`lib/hero-cards.ts`, `HeroCards.tsx`; boxes, not cards: TCGplayer's One Piece card photos
+  are stamped SAMPLE), fanned open by the scroll, and the six ways in as one bar.
+- `EditorialHub`, the second guides band at the foot of the home pages, is gone; `HomeGuides` after the first products is the one guides
+  section. The creators pill left the hero (the footer still links /creators) and so did the second logo.
+- One block near the end of `globals.css`, `show:start ... show:end`: gold and sea-blue light behind the hero and the top of every page
+  (`PageStage` on card and sealed pages takes it from the product's picture); rows, tiles and headings settle into place as they come into
+  view. CSS scroll timelines only, transforms only, never opacity, so nothing is hidden. Reduced motion turns it off. Delete it to undo.
+- Unchanged: URLs, titles, h1, JSON-LD, ads, the Boxing Day band, the giveaway banner (it shows while a round is open).
+
+## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
+
+Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
+USD there. Like we should indicate it like in the native currency." TCGplayer's ad tiles (rails, inline block, phone strips, dock,
+takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
+the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
+chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
+Here the same goes for TCGplayer's reference row on the price board and in the quick view, and for the cart line it adds (the cart totals each
+currency on its own). Figures that rank or compare across stores (deals, last known prices, collection values) stay in the visitor's currency.
+
+## 2026-12-25: Bronze, Silver, Gold, Diamond
+
+Owner: "Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it should be quite a lot
+more expensive ... silver should start at our lowest price currently, and then gold should include some more features and cost a bit more",
+with a Premium drop-down in the navigation, on phones too, on every site.
+
+- Silver is what Premium was, at its price (US$4.99, 5.99 for new buyers from 1 Jan). Gold US$9.99 / 79.99 a year. Diamond US$79.99 / 799.99.
+  The `premium` key stays in code, database and Stripe, so no member changes. Two plans under Gold would make five columns, so Plus
+  (US$2.99) is not sold to new buyers; a Plus member keeps it at its price until they change it.
+- An upgrade bills the difference now and is refused whole when the card fails (`pending_if_incomplete`). A downgrade is Gold to Silver only.
+- Gold: nine lists over the stores' own daily prices. Diamond: a pricing report and stock gaps for one shop. Built here because the
+  shared account on the other sites is not OP's. TCGplayer's and eBay's figures stay out: their terms do not allow a paid tool on them.
+- `data/gold/seed.json.gz` starts the history from the snapshot branch's past; the lists that need weeks fill as days pass.
+- No money-back line (the sisters' terms have it, OP's do not), no "ad-free" (page ads stay), no invented reviews.
+
+## 2026-12-25: The sitemap offers fewer, better pages with true dates (owner: "completely redesign the way we get SEO"; "make sure we redesign the other sites too")
+
+- **Pages for shops, partners and lawyers are not offered** (contact, creators, widgets, embed, advertise, list your store, legal), nor the Black
+  Friday and Cyber Monday pages outside 1 October to 7 December. They stay live, linked and allowed. One list: `lib/sitemap-rules.ts`,
+  `tests/sitemap-rules.test.ts`.
+- **A date is the day something changed.** Every address said "changed today", which teaches Google to ignore the date. Only the lists rebuilt from the day's
+  prices keep it (`DAILY_LISTS`). Cards, sets, sealed, shops and guides carry none: no change date is recorded here.
+
+## The sign-in page: a pale, drawn panel (2026-12-25)
+
+Owner: "I hate the block on the left where it's just one solid color … it should be a lighter color … even in like dark mode". The panel beside the sign-in form is pale in both themes, with drawings (`JoinArt.tsx`: sealed boxes, cards, an alert envelope) on layered washes of colour; its palette is the `--join-*` list in the `join:start … join:end` block at the end of globals.css. Never one flat colour, never red. On a phone the form comes first and the panel after it.
+
+## The card database and the lists: the picture is the tile (2026-12-25)
+
+Owner: "the other pages can be designed so it's much nicer … probably a better one for SEO as well … we got to redesign all the other pages". On
+/browse, the set, colour, rarity and type pages a card is its picture on a soft light of its own colour, with no box around it; on /sealed a product is
+its photo on a lit plate. The filters people use most (set, colour, price; on sealed the type, in stock, price) are pills above the cards
+(`list/FilterDeck.tsx`, `list/SealedDeck.tsx`); everything else opens in a sheet ("All filters", `list/FilterSheet.tsx`), so the cards take the whole
+width. `WallView` switches between pictures and a price list (CSS from `html[data-wall]`, remembered in the browser). /sets shows each set as its box
+with its dearest card, and a product with no photo yet as a drawing of the shape it is sold in (`list/TypeArt.tsx`, ours, never a maker's box). A card tile gets one
+market's price only (`lib/tile-card.ts`). The long text sits under the cards, and /browse links to every set and colour page there. All of the styling is one
+block in `globals.css`, `wall:start … wall:end`.
+
+Unchanged: every URL, title, h1 and JSON-LD, the filters and what they do. The eBay search panel on /browse is one line and stays above the cards.
+
+## 2026-12-25: US visitors read "After-Christmas deals", not "Boxing Day"
+
+Owner: "I'm really focused on the US." Americans do not shop "Boxing Day"; the days after Christmas are after-Christmas sales. The deals
+band and the offer bar keep their dates, deals, links and placements, and only the name changes for the US (`pushForMarket` by the
+market on the page, `usTimeZone` in the offer bar, which knows no market). Canada and every other market keep Boxing Day and Boxing
+Week. The page stays `/boxing-day`. `tests/boxing-push.test.ts`.
+
+## 2026-12-25: The first visitor after a release no longer waits
+
+A release and an import both empty the page cache, and the next visitor to each page waited while it was built. Timed on 25 Dec
+minutes after a release: `/decks/<deck>` 3.6 and 8.1 s, the sale pages 2 s, `/cards/all` 1 s; half an hour later the same pages took
+under 0.1 s. `scripts/warm-pages.mjs` now opens the main pages once, three at a time: the list in `scripts/warm-pages.sh` plus every
+link on the home page, 90 at most. `warm-pages.yml` runs it after each production release and `import-prices.yml` after it refreshes the
+site. It is not a build-time prewarm: nothing is prerendered, no route gained `generateStaticParams`, and these are pages visitors
+open within the hour anyway, so the cost is the same renders a little earlier. Never fatal, and nothing depends on it.
+
+## 2026-12-25: /premium is a member's dashboard (owner)
+
+Owner: "for users who are already premium ... Can we design the premium dashboard a bit better? And like when they click premium, they
+immediately enter the dashboard, and then within the dashboard, they have the option to like change the plan as well."
+
+- **A member's /premium is their home** (`components/plans/MemberHome.tsx`, the same file on every site): their plan and its next date, four
+  counts and a board from today's Gold file, their own watches, the alerts in their account, and every tool their plan opens. `/dashboard` sends
+  them there. A visitor, a free account and a Plus member still see the plans; a Plus member's card stays above them.
+- **Premium goes straight there.** In the header the word is a link for a member (hovering still opens the list of tools); the phone menu
+  opens with "Premium dashboard".
+- **"Change plan" opens the plans in place.** Up to Gold, over to yearly, down from Gold to Silver, and keeping a plan that is set to end all
+  happen on the subscription the member already has, behind a second press that says what happens to the money. Never a second checkout.
+  The steps are the routes OP already had (`/api/premium/upgrade`, `downgrade`, `switch-to-annual`, `resume`).
+- A Silver member sees the free top rows of the Gold tools, labelled so. Only shops' own prices and shop counts, as in the tools.
+
+## 2026-12-25: a Boxing Day guide that answers "is it cheaper than Black Friday?"
+
+Owner: "We need some boxing day guides to capture SEO for our websites that should be indexed ASAP". `/guides/one-piece-boxing-day-sales-2026`
+is one address for both names of the sale (Boxing Day in Australia, the UK and Canada; after Christmas in the US). `/boxing-day` lists the
+deals; the guide answers the buying question. Today's price is live (`SealedLite.low`, stores only); the Black Friday one is a fixed table in
+the post (`BLACK_FRIDAY_LOWS`), taken from TCG Prices' daily record of the same stores, because the price snapshot keeps no store low per day.
+A gap of 40% or more shows no row. The two pages link to each other.
+
 ## 2026-12-23: Four pruned pages are back in Google
 
 Bill: "I'm sure there's stuff we can revert back to when we were doing things correctly." Every drop was laid beside what we changed that day.

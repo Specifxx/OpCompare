@@ -580,7 +580,7 @@ test("the basket route is Premium only: anyone else gets a 403 before any read (
   // The page renders the tool only for Premium; everyone else sees the wall.
   const page = readCode("src/app/tools/best-basket/page.tsx");
   assert.match(page, /\{user && premium \? \(\n\s*<BestBasket/);
-  assert.match(page, /<PlanButton surface="gate:basket" tier="premium" \/>/);
+  assert.match(page, /<PlanButton surface="gate:basket" \/>/);
 });
 
 test("a failed read answers 503, never a $0.00 plan", () => {
@@ -717,9 +717,9 @@ test("the UI: tracked store links, the free preview's own-numbers copy, and its 
   assert.match(ui, /<a\s+href=\{l\.url\}\s+target="_blank"\s+rel=\{outboundRel\(\)\}\s+data-retailer=\{s\.key\}/, "store lines are tagged outbound links with the store key (the click beacon reads data-retailer)");
   // The saving leads, in money, from this list's own savedCents (lib/basket-saving.ts).
   assert.match(ui, /basketSavingPitch\(r\.savedCents, fmt,/);
-  assert.match(ui, /Your list: \{fmt\(r\.totalCents\)\} delivered from \{stores\}\. Premium shows which store to buy each card from\./);
+  assert.match(ui, /Your list: \{fmt\(r\.totalCents\)\} delivered from \{stores\}\. Silver shows which store to buy each card from\./);
   assert.match(ui, /Buying each card&apos;s cheapest copy is already the cheapest way for\s+this list\./);
-  assert.match(ui, /<PlanButton surface="gate:basket-limit" tier="premium" \/>/);
+  assert.match(ui, /<PlanButton surface="gate:basket-limit" \/>/);
   assert.match(ui, /Skip copies I already own/);
   for (const t of ["Paste a list", "My watchlist", "My binder", "Finish a set"]) assert.ok(ui.includes(t), `tab "${t}"`);
   for (const t of ["Cheapest split", "Best single store", "Best two stores"]) assert.ok(ui.includes(t), `plan card "${t}"`);

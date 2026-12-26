@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { tierOf } from "@/lib/premium";
+import { levelOf, tierOf } from "@/lib/premium";
 import { billingStateFor } from "@/lib/billing-state";
 import { planSwitchPriceLabel } from "@/lib/plan-switch-price";
 import { getCountry } from "@/lib/get-country";
@@ -48,6 +48,8 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard");
   touchActivity(user);
+  // A Silver, Gold or Diamond member has one home, /premium (owner, 2026-12-25). A new account is greeted here first.
+  if (levelOf(user) && Date.now() - user.createdAt.getTime() >= NEW_ACCOUNT_MS) redirect("/premium");
 
   const country = getCountry();
   const info = COUNTRIES[country];
@@ -122,7 +124,7 @@ export default async function DashboardPage() {
         <h2 className="text-lg font-extrabold text-white">{isFree ? "Your tools" : <>Your {tierName} tools</>}</h2>
         {canUpgrade && (
           <PricingLink surface="nav:dashboard" className="text-sm font-semibold text-gold hover:underline">
-            {isFree ? "See plans" : `Upgrade to Premium — ${planSwitchPriceLabel("premium", billing.interval)}`} →
+            {isFree ? "See plans" : `Upgrade to Silver — ${planSwitchPriceLabel("premium", billing.interval)}`} →
           </PricingLink>
         )}
       </div>

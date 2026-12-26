@@ -24,8 +24,19 @@ export type Tier = "plus" | "premium";
 export type Interval = "month" | "year";
 
 export const TIERS: Tier[] = ["plus", "premium"];
+// BRONZE, SILVER, GOLD, DIAMOND (owner, 2026-12-25; DECISIONS.md). What a member may OPEN is still Tier: Premium is sold under the
+// name Silver, Gold and Diamond open everything Premium does, and Plus is no longer sold (its members keep it, at their price).
+// PlanKey is what a subscription PAYS FOR and what User.premiumTier stores: tierOf() reads gold and diamond as Premium, levelOf()
+// (lib/premium.ts) reads which of the three plans it is. The page's own copy of the prices is lib/plan-tiers.ts (tests/gold.test.ts).
+export type PlanKey = Tier | "gold" | "diamond";
+export const PLAN_KEYS: PlanKey[] = ["plus", "premium", "gold", "diamond"];
+export const PLAN_NAMES: Record<PlanKey, string> = { plus: "Plus", premium: "Silver", gold: "Gold", diamond: "Diamond" };
+export const PLAN_RANK: Record<PlanKey, number> = { plus: 1, premium: 2, gold: 3, diamond: 4 };
+export function isPlanKey(v: unknown): v is PlanKey {
+  return v === "gold" || v === "diamond" || isTier(v);
+}
 export const INTERVALS: Interval[] = ["month", "year"];
-export const TIER_NAMES: Record<Tier, string> = { plus: "Plus", premium: "Premium" };
+export const TIER_NAMES: Record<Tier, string> = { plus: "Plus", premium: "Silver" };
 export const TIER_RANK: Record<Tier, number> = { plus: 1, premium: 2 };
 
 export const PLAN_CURRENCY = "usd";
@@ -33,6 +44,11 @@ export const PLAN_CURRENCY = "usd";
 export const PLAN_CENTS: Record<Tier, Record<Interval, number>> = {
   plus: { month: 299, year: 2399 },
   premium: { month: 499, year: 3999 },
+};
+
+export const UPPER_CENTS: Record<"gold" | "diamond", Record<Interval, number>> = {
+  gold: { month: 999, year: 7999 },
+  diamond: { month: 7999, year: 79999 },
 };
 
 // THE PREMIUM PRICE RISE (owner, 2026-12-12: "Yes, same rise on OP", RiftCompare's of 2026-12-08). From 1 Jan 2027 00:00
@@ -49,16 +65,17 @@ export const premiumRisen = (now = Date.now()) => now >= PREMIUM_RISE_CUTOVER_MS
 /** The note "Price increasing soon" shows only before the cutover. */
 export const premiumRiseAnnounced = (now = Date.now()) => !premiumRisen(now);
 /** What a NEW subscriber pays now. Read per call, so a long-lived server instance switches at the cutover. */
-export const planCents = (tier: Tier, interval: Interval, now = Date.now()) => (premiumRisen(now) ? PLAN_CENTS_RISE : PLAN_CENTS)[tier][interval];
+export const planCents = (plan: PlanKey, interval: Interval, now = Date.now()) =>
+  plan === "gold" || plan === "diamond" ? UPPER_CENTS[plan][interval] : (premiumRisen(now) ? PLAN_CENTS_RISE : PLAN_CENTS)[plan][interval];
 
 /** Stripe metadata every OP Compare Price and subscription carries. */
 export const STRIPE_SITE = "opcompare";
 /** The lookup key of the Price sold before the rise (Plus: always). */
-export const baseLookupKey = (tier: Tier, interval: Interval) => `opcompare_${tier}_${interval}`;
+export const baseLookupKey = (tier: PlanKey, interval: Interval) => `opcompare_${tier}_${interval}`;
 /** The lookup key of the risen Premium Price. */
 export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027`;
 /** The lookup key a NEW subscriber is sold now. */
-export const lookupKey = (tier: Tier, interval: Interval, now = Date.now()) =>
+export const lookupKey = (tier: PlanKey, interval: Interval, now = Date.now()) =>
   tier === "premium" && premiumRisen(now) ? riseLookupKey(interval) : baseLookupKey(tier, interval);
 
 export function isTier(v: unknown): v is Tier {
@@ -69,9 +86,9 @@ export function isInterval(v: unknown): v is Interval {
 }
 
 export const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-export const planPrice = (tier: Tier, interval: Interval) => usd(planCents(tier, interval));
-export const perMonth = (tier: Tier) => usd(Math.round(planCents(tier, "year") / 12));
-export const annualSavingPct = (tier: Tier) => Math.round((1 - planCents(tier, "year") / (planCents(tier, "month") * 12)) * 100);
+export const planPrice = (tier: PlanKey, interval: Interval) => usd(planCents(tier, interval));
+export const perMonth = (tier: PlanKey) => usd(Math.round(planCents(tier, "year") / 12));
+export const annualSavingPct = (tier: PlanKey) => Math.round((1 - planCents(tier, "year") / (planCents(tier, "month") * 12)) * 100);
 
 /** Rows a free account sees in Deal Finder; signed-out visitors see none (defined in lib/tier-limits.ts). */
 export { FREE_DEAL_ROWS };
@@ -88,7 +105,7 @@ export const PLAN_PITCH: Record<Tier, string> = {
 // Every number is the enforced constant. Prices are unchanged.
 export const PLAN_FEATURES: Record<Tier, string[]> = {
   plus: ["Every Deal Finder deal, in all six markets", "No watchlist or portfolio limit", `Target alerts on up to ${PLUS_TARGET_ALERT_LIMIT} cards`, `Sealed watches on up to ${SEALED_WATCH_LIMIT_PLUS} products`],
-  premium: ["Everything in Plus", "Best Basket: the cheapest store-by-store plan", "Full Rising Cards and Demand Finder", `Deck price watch on up to ${DECK_WATCH_LIMIT} lists`],
+  premium: ["Every deal, no limits, target-price and sealed alerts", "Best Basket: the cheapest store-by-store plan", "Full Rising Cards and Demand Finder", `Deck price watch on up to ${DECK_WATCH_LIMIT} lists`],
 };
 
 // THE TIER COMPARISON — RiftCompare's TIER_COMPARISON (TierComparisonTable.tsx),

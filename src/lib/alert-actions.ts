@@ -303,10 +303,10 @@ export async function performAlertAction(db: AlertActionDb, token: string | null
 
   // target-set / target-down: an account's watch only, and only while entitled.
   if (!row.userId || !row.user) {
-    return { status: 403, outcome: "no-account", body: { error: "Target prices need a Plus account." } };
+    return { status: 403, outcome: "no-account", body: { error: "Target prices need a Silver account." } };
   }
   const user: EntitlementFields & { id: string } = { ...row.user, id: row.userId, isAdmin: row.user.isAdmin || isAdminEmail(row.user.email) };
-  if (!isPremium(user)) return { status: 403, outcome: "not-plus", body: { error: "Target prices are part of Plus." } };
+  if (!isPremium(user)) return { status: 403, outcome: "not-plus", body: { error: "Target prices are part of Silver." } };
   // Plus holds PLUS_TARGET_ALERT_LIMIT targets; a NEW target past it is a 409
   // (changing an existing target never is). Premium is unlimited.
   const limit = targetAlertLimit(tierOf(user));

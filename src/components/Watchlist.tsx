@@ -477,7 +477,7 @@ export function LocalSealedSection() {
           <h2 id="local-sealed-h" className="font-display text-lg font-bold text-white">
             Sealed — saved in this browser
           </h2>
-          <p className="mb-3 mt-1 text-xs text-slate-500">Kept on this device. Sealed watches that follow you and alert on a restock are part of Plus.</p>
+          <p className="mb-3 mt-1 text-xs text-slate-500">Kept on this device. Sealed watches that follow you and alert on a restock are part of Silver.</p>
           {list}
         </section>
       )}

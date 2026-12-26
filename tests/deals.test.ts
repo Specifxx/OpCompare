@@ -387,7 +387,7 @@ test("every Deal Finder link goes through hrefFor, and the gates are in the quer
   assert.match(page, /href=\{`\/market\/records\?market=\$\{country\}#gaps`\}/);
   // Free accounts: the DEFAULT ranking, three rows.
   assert.match(page, /getTcgDeals\(country, \{ buy: defaultBuy, sort: "saving", page: 1, pageSize: FREE_DEAL_ROWS \}\)/);
-  assert.match(page, /PlanButton surface="gate:deal-finder" tier="plus"/);
+  assert.match(page, /PlanButton surface="gate:deal-finder"/);
   for (const header of ["Best price", "TCGplayer market", "Below market", "% below"]) {
     assert.ok(read("src/components/DealTable.tsx").includes(`>${header}</th>`), `missing the "${header}" column`);
   }
@@ -418,7 +418,7 @@ test("the old Card.low<M> deal ranking is retired", () => {
   // The cached homepage carries every market's deals; HomeTopDeals shows the visitor's.
   assert.match(read("src/app/page.tsx"), /<HomeTopDeals dealsByCountry=\{data\.dealsByCountry\} \/>/);
   assert.match(read("src/components/home/HomeTopDeals.tsx"), /<TodaysTopDeals key=\{country\} deals=\{deals\} \/>/);
-  assert.match(read("src/components/TodaysTopDeals.tsx"), /PlanButton surface="gate:home-deals" tier="plus"/);
+  assert.match(read("src/components/TodaysTopDeals.tsx"), /PlanButton surface="gate:home-deals"/);
 });
 
 test("the homepage's Plus savings rows are limited on the server, never hidden in the browser", () => {

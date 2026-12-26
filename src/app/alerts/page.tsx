@@ -57,7 +57,7 @@ function steps(emailOn: boolean): { title: string; body: React.ReactNode }[] {
           <Link href="/movers" className="text-brand-400 underline">
             the weekly movers
           </Link>{" "}
-          if you want to know whether now is a spike before you start. (Plus members can also set a price of their own —
+          if you want to know whether now is a spike before you start. (Silver members can also set a price of their own —
           see below.)
         </>
       ),
@@ -114,7 +114,7 @@ export default async function AlertsPage() {
         ))}
       </ol>
 
-      <h2 className="mt-10 text-xl font-extrabold text-white">Your own target price, with Plus</h2>
+      <h2 className="mt-10 text-xl font-extrabold text-white">Your own target price, with Silver</h2>
       <div className="card-surface mt-3 p-4 text-sm leading-relaxed text-slate-300">
         <p>{alertsPlusCopy(emailOn)}</p>
         <p className="mt-2">
@@ -127,7 +127,7 @@ export default async function AlertsPage() {
         <p className="mt-2">
           {" "}
           <Link href="/premium" className="text-brand-400 underline">
-            See Plus
+            See Silver
           </Link>
           .
         </p>
@@ -157,7 +157,7 @@ export default async function AlertsPage() {
               <td className="border-b border-ink-800 px-3 py-2 text-slate-300">The watch button — no price to set</td>
             </tr>
             <tr className="odd:bg-ink-900/40">
-              <td className="border-b border-ink-800 px-3 py-2 font-semibold text-white">Target price (Plus)</td>
+              <td className="border-b border-ink-800 px-3 py-2 font-semibold text-white">Target price (Silver)</td>
               <td className="border-b border-ink-800 px-3 py-2 text-slate-300">{target}</td>
               <td className="border-b border-ink-800 px-3 py-2 text-slate-300">&ldquo;Notify me at&rdquo; on your watchlist</td>
             </tr>

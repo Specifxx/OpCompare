@@ -23,12 +23,14 @@ import { marketNovember2026 } from "./posts/market-november-2026";
 import { whereToBuy } from "./posts/where-to-buy";
 import { whereToBuyEb05 } from "./posts/where-to-buy-eb05";
 import { opBoxCompare, opDoublePack } from "./posts/box-choice";
+import { boxingDaySales } from "./posts/boxing-day";
 import { st37St38Value } from "./posts/st37-st38-value";
 import type { Post } from "./types";
 
 // Newest first. Adding a post: write it in posts/, add it here — the blog
 // index, sitemap, RSS feed and share images follow.
 export const POSTS: Post[] = [
+  boxingDaySales,
   st37St38Value,
   op19CardList,
   opBoxCompare,

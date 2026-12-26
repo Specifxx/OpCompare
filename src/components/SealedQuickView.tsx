@@ -211,8 +211,9 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             {data.history && data.history.length >= 2 ? (
               <div className="mb-4 hidden rounded-lg border border-ink-800 p-3 sm:block">
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
+                {/* 120 tall, not 200 (2026-12-24): on a 1366x657 laptop the taller chart pushed every shop button below the first screen. */}
                 <LineChart
-                  height={200}
+                  height={120}
                   width={520}
                   series={[
                     { label: `Cheapest ${cur.adjective} listing`, color: "#ff6b6b", points: visitorHistory(data.history, country as Country).low.points },

@@ -45,13 +45,13 @@ export const DASHBOARD_TOOLS: DashTool[] = [
   },
   {
     title: "Watchlist & target alerts",
-    desc: `Watch up to ${FREE_WATCHLIST_LIMIT} cards free and see when one hits a new low. Plus adds your own target price; Premium watches a whole deck's delivered price.`,
+    desc: `Watch up to ${FREE_WATCHLIST_LIMIT} cards free and see when one hits a new low. Silver adds your own target price and watches a whole deck's delivered price.`,
     href: "/watching",
     tier: "free",
   },
   {
     title: "Sealed watches",
-    desc: `Back in stock after selling out everywhere, or at your price — up to ${SEALED_WATCH_LIMIT_PLUS} products on Plus, any on Premium.`,
+    desc: `Back in stock after selling out everywhere, or at your price. Part of Silver.`,
     href: "/watching#sealed",
     tier: "plus",
   },
@@ -69,7 +69,7 @@ export const DASHBOARD_TOOLS: DashTool[] = [
   },
   {
     title: "Set checklist",
-    desc: `What your binder is missing from a set, and the cheapest listing for each card. Free for your first ${FREE_PORTFOLIO_LIMIT} cards; Plus removes the limit.`,
+    desc: `What your binder is missing from a set, and the cheapest listing for each card. Free for your first ${FREE_PORTFOLIO_LIMIT} cards; Silver removes the limit.`,
     href: "/portfolio/sets",
     tier: "free",
   },

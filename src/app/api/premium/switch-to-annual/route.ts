@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ourSubscription } from "@/lib/plan-subscription";
 import { sameOrigin } from "@/lib/admin-guard";
-import { tierOfSubscription } from "@/lib/stripe-entitlement";
+import { planOfSubscription } from "@/lib/stripe-entitlement";
 import { priceIdFor, stripe, stripeEnabled } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     const item = sub.items.data[0];
     if (!item) return json(400, { error: "The subscription has no plan to switch." });
     if (item.price.recurring?.interval === "year") return json(200, { ok: true, already: true });
-    const tier = tierOfSubscription(sub);
+    const tier = planOfSubscription(sub);
     const target = await priceIdFor(tier, "year");
     if (!target) return json(503, { error: "Yearly billing isn't set up for this plan yet." });
     await stripe().subscriptions.update(sub.id, {

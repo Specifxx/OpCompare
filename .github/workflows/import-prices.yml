@@ -150,6 +150,13 @@ jobs:
         env:
           SNAPSHOT_DIR: .snapshot-out
         run: npx tsx scripts/family-sync.ts
+      # The Gold and Diamond tools' data (lib/gold-file.ts): store prices only, written into the snapshot just built. The script
+      # keeps yesterday's files when it fails and always exits 0, so it can never hold back the prices.
+      - name: Gold tools
+        if: steps.gate.outputs.run == 'true' && steps.snapshot.outcome == 'success'
+        env:
+          SNAPSHOT_DIR: .snapshot-out
+        run: npx tsx scripts/gold.ts || true
       # Scrapers that broke quietly (lib/store-health.ts): a summary table and
       # up to 20 warnings in this run's log. Never fails the import.
       - name: Store health report
@@ -168,6 +175,12 @@ jobs:
       - name: Point the site at it and refresh
         if: steps.gate.outputs.run == 'true'
         run: npx tsx scripts/publish-history.ts
+      # The refresh above empties every saved page: open the main ones so no visitor waits while they are built.
+      - name: Open the main pages
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        run: bash scripts/warm-pages.sh
 
       # ── Price alerts (scripts/alerts.ts; wave 2, 2026-10-03) ──────────────
       # RiftCompare's refresh-prices.yml alert steps, run script-side: the

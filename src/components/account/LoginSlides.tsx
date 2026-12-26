@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { withDealFinderName } from "@/components/DealFinderName";
+import { JoinArt, JoinDefs, JoinDots, JoinHills } from "./JoinArt";
 
 // THE SIGN-IN SLIDES on /login (owner, 2026-11-22: "we need nice profile pages and sign in slides to encourage signing in"). They sell
 // the FREE account by what it does here, one benefit a slide, beside the sign-in buttons. Never a price or Premium (Premium has its own
@@ -14,24 +15,28 @@ import { withDealFinderName } from "@/components/DealFinderName";
 const SLIDES = [
   {
     key: "watch",
+    scene: "alert",
     kicker: "Watchlist",
     title: "Tap ♥ on a card. We keep the price you started at.",
     body: "Every card you watch, in one list, with the price you started tracking at and a flag when one hits a new low or the price you set.",
   },
   {
     key: "binder",
+    scene: "binder",
     kicker: "Binder",
     title: "See what your collection is worth",
     body: "Add the cards and boxes you own. We value them at today's store prices in your currency.",
   },
   {
     key: "deals",
+    scene: "deal",
     kicker: "Deal Finder",
     title: "The top three deals on every list",
     body: "A free account opens the top three cards on each of the Deal Finder's lists: store prices well under TCGplayer's, checked daily.",
   },
   {
     key: "free",
+    scene: "pass",
     kicker: "No password",
     title: "Free, in one tap",
     body: "Continue with Google or Discord, or get a sign-in link by email. Comparing prices stays free for everyone.",
@@ -74,39 +79,23 @@ export function LoginSlides({ className = "" }: { className?: string }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`signin-panel relative overflow-hidden rounded-2xl p-6 text-[#ffffff] sm:p-8 ${className}`}
+      className={`join-panel ${className}`}
     >
-      <div className="grid">
+      <JoinDefs />
+      <JoinHills />
+      <div className="join-slides">
         {SLIDES.map((x, n) => (
-          <div
-            key={x.key}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${n + 1} of ${SLIDES.length}`}
-            aria-hidden={n !== i}
-            className={`col-start-1 row-start-1 transition-[opacity,transform] duration-500 motion-reduce:transition-none ${n === i ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-4 opacity-0"}`}
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#ffffff]/80">{withDealFinderName(x.kicker)}</p>
-            <p className="mt-1 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{x.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-[#ffffff]/85 sm:text-base">{x.body}</p>
+          <div key={x.key} role="group" aria-roledescription="slide" aria-label={`${n + 1} of ${SLIDES.length}`} aria-hidden={n !== i} className="join-slide">
+            <JoinArt scene={x.scene} />
+            <div className="join-words">
+              <p className="join-kicker">{withDealFinderName(x.kicker)}</p>
+              <p className="join-title font-display">{x.title}</p>
+              <p className="join-body">{x.body}</p>
+            </div>
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-center gap-1.5">
-        {SLIDES.map((x, k) => (
-          <button key={x.key} type="button" aria-label={`Show slide ${k + 1} of ${SLIDES.length}`} aria-current={k === i} onClick={() => setI(k)} className={`grid h-6 place-items-center ${k === i ? "w-7" : "w-6"}`}>
-            <span className={`block h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-[#ffffff]" : "w-1.5 bg-[#ffffff]/45"}`} />
-          </button>
-        ))}
-      </div>
-      <ul className="mt-6 hidden gap-2 border-t border-[#ffffff]/20 pt-5 text-sm text-[#ffffff]/90 lg:grid">
-        {SLIDES.map((x) => (
-          <li key={x.key} className="flex items-start gap-2">
-            <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#ffffff]/20 text-[11px] font-bold">✓</span>
-            {x.title}
-          </li>
-        ))}
-      </ul>
+      <JoinDots n={SLIDES.length} i={i} set={setI} />
     </section>
   );
 }

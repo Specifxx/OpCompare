@@ -3,7 +3,7 @@ import { ADS_ON } from "@/lib/traffic-gate";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { affiliateUrl, cardEbayQuery, ebayAffiliateUrl, ebaySearchUrl, outboundRel } from "@/lib/affiliate";
-import { adPriceFromUsd } from "@/lib/fx";
+import { adPriceUsd } from "@/lib/fx";
 import type { ChaseTile } from "@/lib/listing-panel";
 import type { Country } from "@/lib/country";
 import { EbayWordmark } from "./AffiliateAds";
@@ -41,7 +41,7 @@ export function railTiles(tiles: ChaseTile[], country: string, where: "inline" |
   const tcg = byValue
     .filter((t) => t.marketUsd > 0)
     .slice(0, MAX_TILES)
-    .map((t) => ({ key: t.id, href: affiliateUrl(`https://www.tcgplayer.com/product/${t.id}`, `tcgplayer_${where}`, `/${where}-ads`), image: t.imageUrl, name: t.name, price: adPriceFromUsd(t.marketUsd, country), retailer: `tcgplayer_${where}`, card: t.slug }));
+    .map((t) => ({ key: t.id, href: affiliateUrl(`https://www.tcgplayer.com/product/${t.id}`, `tcgplayer_${where}`, `/${where}-ads`), image: t.imageUrl, name: t.name, price: adPriceUsd(t.marketUsd), retailer: `tcgplayer_${where}`, card: t.slug }));
   return { ebay, tcg };
 }
 

@@ -1,23 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PricingCards } from "@/components/PricingCards";
+import { useEffect, useState, type ReactNode } from "react";
+import { useCountry } from "@/components/CountryProvider";
+import { MemberHome } from "@/components/plans/MemberHome";
+import { PlanPage } from "@/components/plans/PlanPage";
+import type { MemberInfo } from "@/components/plans/plan-adapter";
+import { PriceRiseNote } from "@/components/PriceRiseNote";
 import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton";
+import { RecentAlerts, type AlertRow } from "@/components/RecentAlerts";
 import { SubscriptionActions } from "@/components/SubscriptionActions";
-import { TIER_NAMES, planPrice, type Interval, type Tier } from "@/lib/plans";
+import { PLAN_NAMES, planCents, planPrice, type Interval, type PlanKey, type Tier } from "@/lib/plans";
+import { goParamToStart } from "@/lib/premium-start";
+import type { PlanLevel } from "@/lib/plan-tiers";
 import { useMe } from "@/lib/use-me";
-import { PassReturn, PassTimeLeft, PremiumPasses } from "@/components/PremiumPasses";
+import { PassReturn, PassTimeLeft } from "@/components/PremiumPasses";
 import { DealFinderName } from "@/components/DealFinderName";
 
-// The top of /premium: the pricing cards for everyone who is not a member,
-// and, once /api/me says the visitor IS Plus or Premium, their subscription
-// instead — RiftCompare's member view (the "Your subscription" card with
-// SubscriptionActions, then the member quick links), ported in wave 2
-// (2026-10-03). The page itself stays static; who the visitor is is learned
-// here, client-side, like the header.
+// The whole of /premium after the page's data. A Silver, Gold or Diamond member gets their dashboard, with the plans inside it
+// (owner, 2026-12-25: "when they click premium, they immediately enter the dashboard"). Everyone else gets the four plans; a Plus
+// member (a plan no longer sold) keeps the "Your subscription" card above them. The page stays static; who the visitor
+// is is learned here, in the browser, like the header.
 interface Sub {
-  tier: Tier;
+  tier: PlanKey;
   interval: Interval | null;
   status: string;
   periodEnd: string | null;
@@ -27,20 +32,79 @@ interface Sub {
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
-export function PremiumPlans({ checkoutOpen }: { checkoutOpen: boolean }) {
+/** The hero's fan: booster boxes and chase cards, TCGplayer's own photos. */
+const PHOTOS = [712901, 711385, 704752, 694893, 704885].map((id) => ({ src: `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`, name: "" }));
+
+/** Set while this browser's account has a plan, so the next visit opens on the dashboard without a flash of the plans. */
+const MEMBER_KEY = "op:member";
+const HOME_LINKS = [
+  { href: "/watching", label: "Watchlist" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/portfolio/sets", label: "Set checklist" },
+  { href: "/profile", label: "Profile" },
+];
+
+export function PremiumPlans({ checkoutOpen, after }: { checkoutOpen: boolean; after?: ReactNode }) {
   const { me, loaded } = useMe();
-  if (!loaded || !me.tier)
-    return (
-      <>
-        <PassReturn />
-        {/* The passes are the cards' third tab (owner, 2026-12-11), on the first screen, not a section under them. */}
-        <PricingCards checkoutOpen={checkoutOpen} passes={checkoutOpen && loaded ? { signedIn: !!me.user } : null} />
-      </>
-    );
-  return <MemberView tier={me.tier} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} />;
+  const { country } = useCountry();
+  const silverNow = () => ({ month: planCents("premium", "month") / 100, year: planCents("premium", "year") / 100 });
+  // Read again in the browser: the page may have been built before the price rise (lib/plans.ts PREMIUM_RISE_CUTOVER_MS).
+  const [silver, setSilver] = useState(silverNow);
+  useEffect(() => {
+    setSilver(silverNow());
+    // Links from before the plans: ?go=premium_monthly starts a checkout, ?tab=passes opens the passes.
+    const q = new URLSearchParams(window.location.search);
+    const start = goParamToStart(q.get("go"));
+    if (start) window.location.replace(start);
+    else if (q.get("tab") === "passes") document.getElementById("passes")?.scrollIntoView();
+  }, []);
+  const level = loaded ? me.level : null;
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      if (level) localStorage.setItem(MEMBER_KEY, "1");
+      else localStorage.removeItem(MEMBER_KEY);
+    } catch {
+      /* storage blocked: the plans show for a moment first */
+    }
+  }, [loaded, level]);
+  const plans = (member?: MemberInfo) => (
+    <PlanPage embedded={!!member} member={member} silver={silver} photos={PHOTOS} note={!member || member.canCheckout ? <PriceRiseNote /> : null} checkoutLive={checkoutOpen} after={member ? null : after} />
+  );
+  return (
+    <div data-member-plans data-wait={loaded ? undefined : ""}>
+      {/* A known member's browser never draws the sales page first: the mark is set before paint, and member.css reads it. */}
+      <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("${MEMBER_KEY}")&&document.cookie.indexOf("oc_auth=")>=0)document.documentElement.setAttribute("data-plm","")}catch(e){}` }} />
+      <PassReturn />
+      {level ? (
+        <MemberHome photos={PHOTOS} region={country} views={HOME_LINKS} extra={<MyRecentAlerts />} plans={plans} />
+      ) : (
+        <>
+          {loaded && me.tier ? <MemberView tier={me.tier} level={me.level} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} /> : null}
+          {plans()}
+        </>
+      )}
+    </div>
+  );
 }
 
-function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; until: string | null; admin: boolean; onPass: boolean; checkoutOpen: boolean }) {
+/** The alerts OP Compare delivers inside the account (lib/notifications.ts), as on /dashboard. Nothing until there is one. */
+function MyRecentAlerts() {
+  const [feed, setFeed] = useState<{ notifications: AlertRow[]; unreadCount: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/notifications?take=5", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => live && Array.isArray(d?.notifications) && setFeed(d))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return feed?.notifications.length ? <RecentAlerts initial={feed.notifications} unread={feed.unreadCount} /> : null;
+}
+
+function MemberView({ tier, level, until, admin, onPass, checkoutOpen }: { tier: Tier; level: PlanLevel | null; until: string | null; admin: boolean; onPass: boolean; checkoutOpen: boolean }) {
   const [sub, setSub] = useState<Sub | null>(null);
   const [settled, setSettled] = useState(false);
   const [reload, setReload] = useState(0);
@@ -58,13 +122,12 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
     };
   }, [reload]);
 
-  const shownTier = sub?.tier ?? tier;
+  const shownTier: PlanKey = sub?.tier ?? (level === "gold" || level === "diamond" ? level : tier);
   const keep =
     sub?.cancelAtPeriodEnd && sub.periodEnd ? { line: `${planPrice(shownTier, sub.interval ?? "month")}/${sub.interval === "year" ? "yr" : "mo"}`, from: day(sub.periodEnd) } : null;
 
   return (
-    <div className="mx-auto max-w-3xl" data-member-view>
-      <PassReturn />
+    <div className="mx-auto mb-8 max-w-3xl" data-member-view>
       <div id="your-subscription" className="mx-auto mt-2 max-w-md scroll-mt-24 rounded-xl border border-ink-700 bg-ink-900 px-5 py-4 text-center">
         <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Your subscription</div>
         {!settled ? (
@@ -72,13 +135,13 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
         ) : sub ? (
           <div className="mt-2 space-y-1 text-sm text-slate-300">
             <p className="font-semibold text-white">
-              {TIER_NAMES[shownTier]} · {sub.status === "trialing" ? "Trial" : sub.interval === "year" ? "Annual plan" : "Monthly plan"}
+              {PLAN_NAMES[shownTier]} · {sub.status === "trialing" ? "Trial" : sub.interval === "year" ? "Annual plan" : "Monthly plan"}
             </p>
             <p>
               {sub.cancelAtPeriodEnd && sub.periodEnd ? (
                 <>Access ends {day(sub.periodEnd)} — won&apos;t renew</>
               ) : sub.status === "past_due" ? (
-                <>Your last payment didn&apos;t go through. Update your card in billing to keep {TIER_NAMES[shownTier]}.</>
+                <>Your last payment didn&apos;t go through. Update your card in billing to keep {PLAN_NAMES[shownTier]}.</>
               ) : sub.periodEnd ? (
                 <>Renews {day(sub.periodEnd)}</>
               ) : null}
@@ -95,20 +158,20 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
             />
           </div>
         ) : admin ? (
-          <p className="mt-2 text-sm text-slate-300">Admin access — every Premium feature, no subscription required.</p>
+          <p className="mt-2 text-sm text-slate-300">Admin access — every plan, no subscription required.</p>
         ) : onPass && until ? (
           // A one-off pass (lib/premium-pass.ts): it simply ends. The exact end, the time left, and more time below.
           <div className="mt-2 space-y-1 text-sm text-slate-300" data-pass-member>
-            <p className="font-semibold text-white">Premium pass · doesn&apos;t renew</p>
+            <p className="font-semibold text-white">Silver pass · doesn&apos;t renew</p>
             <p>
               Ends {new Date(until).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} ·{" "}
               <PassTimeLeft until={until} />
             </p>
-            <p className="text-xs text-slate-400">Nothing to cancel. Buy another pass to add time, or subscribe to keep Premium going.</p>
+            <p className="text-xs text-slate-400">Nothing to cancel. Buy another pass to add time, or subscribe to keep Silver going.</p>
           </div>
         ) : until ? (
           <p className="mt-2 text-sm text-slate-300">
-            {TIER_NAMES[tier]} until {day(until)}
+            {PLAN_NAMES[tier]} until {day(until)}
           </p>
         ) : null}
       </div>
@@ -147,15 +210,6 @@ function MemberView({ tier, until, admin, onPass, checkoutOpen }: { tier: Tier; 
         </Link>
         {checkoutOpen && !sub && settled && !admin && !onPass ? <ManageSubscriptionButton /> : null}
       </div>
-      {checkoutOpen && onPass && !sub && <PremiumPasses signedIn heading="Add more time" />}
-
-      {/* A MEMBER STILL SEES THE PLANS (owner, 2026-12-17): the same cards, their plan marked, changes through the card above. */}
-      <section className="mt-10 border-t border-ink-800 pt-6" aria-labelledby="member-plans" data-member-plans>
-        <h2 id="member-plans" className="mb-3 text-center text-xl text-white">
-          Plans and prices
-        </h2>
-        <PricingCards checkoutOpen={checkoutOpen} member={{ tier: shownTier, interval: sub?.interval ?? null, onPass: onPass && !sub }} />
-      </section>
     </div>
   );
 }

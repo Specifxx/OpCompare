@@ -69,6 +69,14 @@ const CARDS = [
   { id: 98, name: "Nico Robin", number: "OP18-031", variant: "Manga", setCode: "OP18", setName: "The Dominance of God", marketUsd: null },
   { id: 99, name: "Sabo", number: "OP13-120", variant: "Parallel", setCode: "OP13", setName: "Carrying On His Will", marketUsd: 1376 },
   { id: 100, name: "Sabo", number: "OP13-120", variant: null, setCode: "OP13", setName: "Carrying On His Will", marketUsd: 900 },
+  { id: 110, name: "Nico Robin", number: "EB03-055", variant: null, setCode: "EB-03", setName: "Extra Booster: One Piece Heroines Edition", marketUsd: 567 },
+  { id: 111, name: "Nico Robin", number: "EB03-055", variant: "Alternate Art", setCode: "EB-03", setName: "Extra Booster: One Piece Heroines Edition", marketUsd: 3193 },
+  { id: 112, name: "Ms. All Sunday", number: "OP14-084", variant: null, setCode: "OP14", setName: "The Azure Sea's Seven", marketUsd: 448 },
+  { id: 113, name: "Ms. All Sunday", number: "OP14-084", variant: "Alternate Art", setCode: "OP14", setName: "The Azure Sea's Seven", marketUsd: 5181 },
+  { id: 114, name: "Zeus", number: "OP11-106", variant: null, setCode: "OP11", setName: "A Fist of Divine Speed", marketUsd: 83 },
+  { id: 115, name: "Zeus", number: "OP11-106", variant: "Alternate Art", setCode: "OP11", setName: "A Fist of Divine Speed", marketUsd: 2492 },
+  { id: 116, name: "Satori", number: "OP05-105", variant: null, setCode: "OP05", setName: "Awakening of the New Era", marketUsd: 10 },
+  { id: 117, name: "Satori", number: "OP05-105", variant: "Full Art", setCode: "PRB-01", setName: "Premium Booster -The Best-", marketUsd: 120 },
 ];
 const idx = buildCardIndex(CARDS);
 const single = (id: number, refUsd: number | null = null): ChooseTarget => {
@@ -117,6 +125,18 @@ test("an SP and a red SAA each match only their own printing", () => {
   const saa = "Portgas.D.Ace OP13-119 SAA Super Alternate Art OP13 English NM";
   assert.equal(pickedTitle([item(saa, "590.00"), item(red, "1450.00")], 31), red);
   assert.equal(pickedTitle([item(saa, "590.00"), item(red, "1450.00")], 30), saa);
+});
+
+test("\"Full Art\" alone does not say which printing: sellers write it on ordinary Super and Secret Rares", () => {
+  // First on the Alternate Art's page on 23 December at US$9.99, beside a market price of US$31.93: the ordinary card.
+  const robin = "Bandai Nico Robin EB03-055 SR Foil Full Art Character One Piece CCG EN";
+  assert.equal(identityReject(robin, single(111)), "full-art-only");
+  assert.equal(identityReject(robin, single(110)), "other-printing");
+  // Another word says it too: right, as before.
+  assert.equal(identityReject("Ms. All Sunday OP14-084 SR ALT ART English One Piece TCG Full Art Holo", single(113)), null);
+  assert.equal(identityReject("Zeus (Nami) OP11-106 A Fist of Divine Speed Alternate Full Art ONE PIECE", single(115)), null);
+  // The Premium Booster has printings whose own name is Full Art.
+  assert.equal(identityReject("Satori (Full Art) OP05-105 Premium Booster The Best PRB-01 One Piece", single(117)), null);
 });
 
 test("rejects: foreign titles, Asian seller locations, lots, graded, proxies, junk, ranges", () => {

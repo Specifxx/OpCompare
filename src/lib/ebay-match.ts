@@ -364,6 +364,8 @@ export function wrongCaseQuantity(title: string): boolean {
   return stated.length > 0 && !stated.includes(BOXES_PER_CASE);
 }
 
+const FULL_ART = /\bfull[\s-]*art\b/i;
+
 /**
  * Identity only — is this title the target product, as eBay sellers write it?
  * Junk, foreign and fake words, not-raw wording, sealed words on a single,
@@ -390,6 +392,13 @@ export function identityReject(title: string, target: ChooseTarget, opts: { grad
     const m = matchCardTitle(title, target.idx);
     if (!("id" in m)) return `match:${m.miss}`;
     if (m.id !== target.id) return "other-printing";
+    // "Full Art" is a word sellers put on any foil whose picture fills the card: "Nico Robin EB03-055 SR Foil Full Art" at US$9.99
+    // was the ordinary Super Rare and stood first on her Alternate Art's page (US$31.93, 23 December 2026). A shop means the
+    // Alternate Art by it (lib/match.ts); on eBay another word has to say the printing, unless "Full Art" is its own name.
+    if (!FULL_ART.test(target.variant ?? "") && FULL_ART.test(title)) {
+      const rest = matchCardTitle(title.replace(new RegExp(FULL_ART.source, "gi"), "art"), target.idx);
+      if (!("id" in rest) || rest.id !== target.id) return "full-art-only";
+    }
     // The home-set tie-break is a guess on eBay: a same-tag printing in another
     // set means the title must name the target's own set.
     const number = cardNumbersIn(title)[0];

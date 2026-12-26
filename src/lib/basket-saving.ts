@@ -24,5 +24,5 @@ export function basketSavingPitch(
   const lead = `The store-by-store plan saves you ${fmt(savedCents)} on this list compared with buying each card's cheapest copy separately.`;
   // A Plus member already pays: this is an upgrade, and PremiumButton quotes
   // the switch price on their own billing interval.
-  return opts.plusMember ? `${lead} Upgrade to Premium to unlock it.` : `${lead} Unlock it for ${opts.priceLabel}.`;
+  return opts.plusMember ? `${lead} Upgrade to Silver to unlock it.` : `${lead} Unlock it for ${opts.priceLabel}.`;
 }

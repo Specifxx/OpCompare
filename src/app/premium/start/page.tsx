@@ -6,7 +6,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { CheckoutLauncher } from "@/components/CheckoutLauncher";
 import { enabledProviders } from "@/lib/oauth";
 import { isPremium } from "@/lib/premium";
-import { TIER_NAMES, planPrice } from "@/lib/plans";
+import { PLAN_NAMES, planPrice } from "@/lib/plans";
 import { parseCheckoutSelection, parseStartSrc, planInterval, sanitizeBackPath, PREMIUM_START_PATH } from "@/lib/premium-start";
 import { stripeEnabled } from "@/lib/stripe";
 import { SITE_NAME } from "@/lib/site";
@@ -14,7 +14,7 @@ import { SITE_NAME } from "@/lib/site";
 // SIGN-IN AS A STEP INSIDE CHECKOUT, NOT A GATE IN FRONT OF IT (RiftCompare's
 // /premium/start, ported in wave 2, 2026-10-03).
 //
-// Every "Get Plus/Premium" lands here with the selection already made. Signed
+// Every "Get Silver/Gold" lands here with the selection already made. Signed
 // out, this page IS the sign-in step — the provider buttons render here with
 // ?next= pointing back at this same URL, so the OAuth round trip returns with
 // the tier, plan and `back` intact and the launcher takes over. Signed in, the
@@ -23,8 +23,8 @@ import { SITE_NAME } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Continue to checkout — ${SITE_NAME} Plus & Premium`,
-  description: `Sign in to continue to secure checkout for ${SITE_NAME} Plus or Premium.`,
+  title: `Continue to checkout — ${SITE_NAME} Premium`,
+  description: `Sign in to continue to secure checkout for ${SITE_NAME} Premium.`,
   // A transient funnel step: nothing to rank, and its query combinations would
   // be a small crawl trap. follow:true so the links out still carry.
   robots: { index: false, follow: true },
@@ -40,11 +40,11 @@ export default async function PremiumStartPage({ searchParams }: { searchParams:
   const src = parseStartSrc(searchParams.src);
   const user = await getCurrentUser();
 
-  // Already entitled → /premium, where a Plus member upgrades IN PLACE
+  // Already entitled → /premium, where a member upgrades IN PLACE
   // (prorated, /api/premium/upgrade). The checkout route refuses this too.
   if (isPremium(user)) redirect("/premium");
 
-  const tierName = TIER_NAMES[tier];
+  const tierName = PLAN_NAMES[tier];
   const iv = planInterval(plan);
   const priceLine = iv === "year" ? `${planPrice(tier, "year")}/year` : `${planPrice(tier, "month")}/month`;
 

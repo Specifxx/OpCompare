@@ -1,12 +1,14 @@
+import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
 import { SmartAds } from "@/components/SmartAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareOtherTcgs } from "@/components/CompareOtherTcgs";
 import { InlineAds } from "@/components/InlineAds";
+import { BoxingDayBand } from "@/components/home/BoxingDayBand";
+import { boxingPush } from "@/lib/boxing-push";
 import { CinematicHero } from "@/components/home/CinematicHero";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
-import { EditorialHub } from "@/components/home/EditorialHub";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
@@ -14,7 +16,7 @@ import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
 import { HomeBoxFirst } from "@/components/home/HomeBoxFirst";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
-import { loadHomeData } from "@/components/home/home-data";
+import { heroHand, loadHomeData } from "@/components/home/home-data";
 import { homeLine } from "@/lib/answer-lines";
 import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getSiteStats } from "@/lib/data";
@@ -26,7 +28,7 @@ import { DealFinderName } from "@/components/DealFinderName";
 // The homepage, sealed first since 2026-12-18 (owner: the Dex/MTG engine, "focus on sealed products"): the hero and its
 // search, the box shelf, the sealed shelf and links, Today's Top Deals, then the most popular cards,
 // the eBay chase banner, the price-guide callout, HomeSections and the About +
-// FAQ card. The guides and blog band (EditorialHub) sits at the very bottom.
+// FAQ card. One guides section, HomeGuides, after the first products.
 // WebPage / WebApplication / FAQPage JSON-LD.
 //
 // STATIC: no cookie or header read. One cached HTML (ISR, hourly) carries every
@@ -44,12 +46,15 @@ export default async function HomePage() {
   const [data, site, answer] = await Promise.all([loadHomeData(), getSiteStats().catch(() => null), homeLine(DEFAULT_COUNTRY).catch(() => null)]);
   const faqs = homeFaqs({ ebayLive: site?.ebayLive ?? false });
   const storeCount = data.stats.statsByCountry[DEFAULT_COUNTRY].stores;
+  const push = boxingPush();
   return (
     <div className="rb-display-sans flex flex-col gap-10 home-flow">
+      {/* Boxing Day at the very top (owner, 2026-12-25: "the Boxing Day stuff, it should go at the top"); its ad tiles stay lower. */}
+      {push && <BoxingDayBand part="band" push={push} dealsByCountry={data.dealsByCountry} boxes={[...data.boxShelf, ...data.sealedShelf].filter((x) => x.s.imageUrl).slice(0, 3).map((x) => ({ src: x.s.imageUrl!.replace("_in_1000x1000", "_400w"), alt: `${x.s.name} One Piece sealed product` }))} />}
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        trendingCards={data.trending}
+        hand={heroHand(data)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         answer={answer}
@@ -60,6 +65,10 @@ export default async function HomePage() {
       {/* hb1, the box-first home A/B (owner, 2026-12-17; lib/home-box-test.ts): shown only in the "box" arm by globals.css. */}
       <HomeBoxFirst items={data.boxShelf} />
       <HomeSealedShelf items={data.sealedShelf} />
+      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
+      <HomePremiumPeek />
+      {/* Boxing Day and Boxing Week, 24-31 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
+      {push && <BoxingDayBand part="rest" push={push} dealsByCountry={data.dealsByCountry} />}
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
       <SmartAds ctx={{ kind: "home" }} />
       {/* Guides high on the home page (owner, 2026-12-20: "blogs and guides are our biggest lever"): right after the first
@@ -93,8 +102,8 @@ export default async function HomePage() {
           <Link href="/stores" className="text-brand-300 underline-offset-2 hover:underline">
             which stores we track
           </Link>{" "}
-          each have a page of their own. OP Compare is paid for by affiliate commission (the eBay Partner Network, TCGplayer and Amazon Associates) and Plus and
-          Premium subscriptions, and none of them can buy a store a better place in a comparison. More on{" "}
+          each have a page of their own. OP Compare is paid for by affiliate commission (the eBay Partner Network, TCGplayer and Amazon Associates) and Premium
+          subscriptions, and none of them can buy a store a better place in a comparison. More on{" "}
           <Link href="/about" className="text-brand-300 underline-offset-2 hover:underline">
             who runs OP Compare
           </Link>{" "}
@@ -136,7 +145,6 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-      <EditorialHub cat={data.cat} updatedAt={data.stats.updatedAt} renderedAt={data.renderedAt} />
       <CompareOtherTcgs />
       <script
         type="application/ld+json"

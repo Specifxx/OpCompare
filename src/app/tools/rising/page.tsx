@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 // well, not speculating.
 const TITLE = "Rising Cards — One Piece Cards With Rising Demand | OP Compare";
 const DESCRIPTION =
-  "One Piece Card Game cards ranked by demand and price-timing signals: search interest that is high or rising on cards whose price hasn't moved up yet, with the reason for every pick. Free accounts see the top three; Premium shows every pick. Not financial advice.";
+  "One Piece Card Game cards ranked by demand and price-timing signals: search interest that is high or rising on cards whose price hasn't moved up yet, with the reason for every pick. Free accounts see the top three; Silver shows every pick. Not financial advice.";
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
@@ -54,8 +54,8 @@ const RISING_FAQS = [
     a: "No. It is a screen of public price and demand data, not a prediction, and no track record is published yet. Use it as a starting point and check a card's full price history before you buy.",
   },
   {
-    q: "Do I need Premium?",
-    a: `Not to start. A free account shows the top ${FREE_PREVIEW_ROWS} ranked picks with their reasons. Premium (${planPrice("premium", "month")}/month) shows every ranked pick, in every market or Global.`,
+    q: "Do I need Silver?",
+    a: `Not to start. A free account shows the top ${FREE_PREVIEW_ROWS} ranked picks with their reasons. Silver (${planPrice("premium", "month")}/month) shows every ranked pick, in every market or Global.`,
   },
   {
     q: "How often does it update?",
@@ -325,7 +325,7 @@ export default async function RisingPage({ searchParams }: { searchParams: { sco
             <div>
               <p className="text-sm font-bold text-white">See the top {FREE_PREVIEW_ROWS} rising cards, free</p>
               <p className="mx-auto mt-0.5 max-w-sm text-xs text-slate-400">
-                A free account shows the {FREE_PREVIEW_ROWS} highest-ranked picks and why each one ranks. Premium shows all{" "}
+                A free account shows the {FREE_PREVIEW_ROWS} highest-ranked picks and why each one ranks. Silver shows all{" "}
                 {Math.min(40, analysis.picks.length)}, in every market or Global.
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -374,10 +374,10 @@ export default async function RisingPage({ searchParams }: { searchParams: { sco
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3">
               <p className="text-sm text-slate-300">
                 <strong className="text-white">{hiddenCount} more ranked picks</strong>
-                {where} — Premium shows every one, in every market or Global.
+                {where} — Silver shows every one, in every market or Global.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <PlanButton tier="premium" surface="gate:rising" />
+                <PlanButton surface="gate:rising" />
                 <Link href="/movers" className="btn-ghost text-sm">Free price movers →</Link>
               </div>
             </div>

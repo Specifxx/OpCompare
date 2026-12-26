@@ -98,7 +98,7 @@ export default async function DeckPage({ params }: { params: { slug: string } })
         surface="inline-published-deck"
         className="mt-6"
         title="Buy this deck for less"
-        body="Premium's Best Basket finds the cheapest delivered way to buy this list, store by store, postage included. A free account watches its cards for a price drop."
+        body="Silver's Best Basket finds the cheapest delivered way to buy this list, store by store, postage included. A free account watches its cards for a price drop."
       />
       <RelatedGuides guides={guidesForTool("/decks")} className="card-surface mt-8 p-5" />
     </div>

@@ -10,6 +10,7 @@ import { searchNav } from "./nav-search";
 import { CountrySwitcher } from "./CountrySwitcher";
 import { BrandLogo } from "./BrandLogo";
 import { NavIcon } from "./NavIcon";
+import { PremiumMenuList } from "./plans/PremiumMenu";
 import { useScrollLock, useModalFlag, useEscapeLayer } from "./ui/Dialog";
 import { withDealFinderName } from "@/components/DealFinderName";
 
@@ -456,7 +457,9 @@ export function CinematicNavMenu() {
                 features anymore... they can just scroll down and look at all
                 the features." Scrolling now shows the one copy of everything
                 there is. */}
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Every Premium tool and the plans, one tap away (owner, 2026-12-25). */}
+            <div className="mt-7 text-left"><PremiumMenuList onNavigate={() => setOpen(false)} /></div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sections.map((sec, si) => (
                 <div
                   key={sec.title}

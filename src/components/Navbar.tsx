@@ -6,7 +6,7 @@ import { HeaderSearchSlot } from "./HeaderSearchSlot";
 import { CountrySwitcher } from "./CountrySwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { NavUser } from "./NavUser";
-import { HeaderPricingLink } from "./HeaderPricingLink";
+import { PremiumMenu } from "./plans/PremiumMenu";
 import { DISCORD_URL } from "@/lib/site";
 import { BrandLogo } from "./BrandLogo";
 import { HeaderMenuButton } from "./HeaderMenuButton";
@@ -18,9 +18,9 @@ import { HEADER_MENUS } from "./nav-groups";
 // The top bar — RiftCompare's Navbar, a SERVER component with client islands.
 // NavbarShell owns the scroll state; everything in here renders once.
 //
-// Left: the logo and name (always, a link home; the name from lg), "Database", Pricing
-// (400px up to lg) and, from xl, the card search inline. Right: Sealed and Blog
-// (lg), Tools (xl), Pricing (lg), Discord (lg, only when DISCORD_URL is set),
+// Left: the logo and name (always, a link home; the name from lg), "Database", the Premium
+// drop-down (400px up to lg) and, from xl, the card search inline. Right: Sealed and Blog
+// (lg), Tools (xl), Premium (lg), Discord (lg, only when DISCORD_URL is set),
 // the theme (lg), the market (360px up), the account corner, the watchlist (sm
 // up) and the menu button (below lg). Below xl the search takes a second row.
 export function Navbar() {
@@ -41,12 +41,7 @@ export function Navbar() {
           >
             Database
           </Link>
-          <HeaderPricingLink
-            surface="nav:navbar"
-            className="hidden min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold text-slate-100 hover:bg-ink-800 hover:text-white min-[400px]:inline-flex sm:min-w-0 sm:px-2.5 sm:text-sm lg:hidden"
-          >
-            Pricing
-          </HeaderPricingLink>
+          <PremiumMenu className="hidden shrink-0 whitespace-nowrap min-[400px]:block lg:hidden" />
           <div className="hidden min-w-0 flex-1 xl:block xl:w-[36rem]">
             <HeaderSearchSlot>
               <Suspense fallback={<div className="input w-full max-w-xl" />}>
@@ -67,9 +62,7 @@ export function Navbar() {
           <Link href="/tools" className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white xl:block xl:px-2.5 [@media(pointer:coarse)]:py-3.5">
             Tools
           </Link>
-          <HeaderPricingLink className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white lg:block lg:px-2.5 [@media(pointer:coarse)]:py-3.5" surface="nav:navbar">
-            Pricing
-          </HeaderPricingLink>
+          <PremiumMenu className="hidden shrink-0 whitespace-nowrap lg:block" />
           {DISCORD_URL ? (
             <a
               href={DISCORD_URL}

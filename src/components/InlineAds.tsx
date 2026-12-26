@@ -9,7 +9,7 @@ import type { Country } from "@/lib/country";
 import { useCountry } from "./CountryProvider";
 import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
 import { GUTTER_MIN, loadSealed } from "./GutterAds";
-import { adPriceFromUsd, AD_FX_NOTE } from "@/lib/fx";
+import { adPriceUsd, AD_USD_NOTE } from "@/lib/fx";
 import type { RailSealed } from "@/lib/rail-sealed";
 import { CORE_QUIET } from "@/lib/core-quiet";
 
@@ -89,7 +89,9 @@ function Banner({ brand, tag, headline, cta, ctaHref, ctaRetailer, tiles, note, 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale; across the family these blocks drew about 1 click per 1,000 visitors. DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
-export function InlineAds(props: { page: string; className?: string }) {
+export function InlineAds(props: { page: string; className?: string; boxing?: boolean }) {
+  // The Boxing Day band (owner, 2026-12-25: "more ads … we dont want to miss it") draws its tiles while the other mounts stay off.
+  if (props.boxing && ADS_ON) return <InlineAdsOn {...props} />;
   if (!INLINE_ADS_ON) return PHONE_TCG_ON ? <PhoneTcgAds page={props.page} className={props.className} /> : null;
   return <InlineAdsOn {...props} />;
 }
@@ -138,7 +140,7 @@ function InlineAdsOn({ page, className = "" }: { page: string; className?: strin
         ctaHref={tcgHref}
         ctaRetailer="tcgplayer_inline"
         tiles={tcg}
-        note={`Affiliate links: OP Compare may earn a commission, at no extra cost to you.${country !== "US" ? ` ${AD_FX_NOTE}` : ""}`}
+        note={`Affiliate links: OP Compare may earn a commission, at no extra cost to you.${country !== "US" ? ` ${AD_USD_NOTE}` : ""}`}
         page={page}
       />
     </div>
@@ -165,7 +167,7 @@ export const PHONE_TCG_H = 262;
 export function phoneTcgTiles(items: RailSealed[], country = "US"): Tile[] {
   const tiles = items
     .filter((s) => s.imageUrl && s.marketUsd > 0)
-    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcg_phone", "/phone-ads"), image: s.imageUrl, name: s.name, price: adPriceFromUsd(s.marketUsd, country), retailer: "tcgplayer_phone", card: s.slug }));
+    .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcg_phone", "/phone-ads"), image: s.imageUrl, name: s.name, price: adPriceUsd(s.marketUsd), retailer: "tcgplayer_phone", card: s.slug }));
   return tiles.length >= 2 ? tiles.slice(0, PHONE_TCG_MAX) : [];
 }
 
@@ -203,7 +205,7 @@ function PhoneTcgAds({ page, className = "" }: { page: string; className?: strin
             <span className="text-[10px] leading-3 text-slate-500">Ad</span>
             <span className="text-sm font-bold tracking-tight text-white">Popular sealed on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-slate-400">Most popular first · TCGplayer{country !== "US" ? " · prices ≈ converted from US$" : " prices"}</p>
+          <p className="truncate text-[11px] text-slate-400">Most popular first · TCGplayer{country !== "US" ? " · prices in US$" : " prices"}</p>
         </div>
         <a href={affiliateUrl(TCG_SEARCH, "tcg_phone", `/${pg}`)} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_phone" data-page={pg} data-surface="phone_tcg_ads" className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink-950 hover:bg-slate-200">
           Browse →

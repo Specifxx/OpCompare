@@ -6,12 +6,14 @@
 // yearly fires customer.subscription.updated, and the webhook stamps the new
 // period end from there.
 import type Stripe from "stripe";
-import { isInterval, type Interval, type Tier } from "./plans";
+import { isInterval, type Interval, type PlanKey, type Tier } from "./plans";
 import { stripe } from "./stripe";
-import { isOurSubscription, periodEndFromSubscription, tierOfSubscription } from "./stripe-entitlement";
+import { isOurSubscription, periodEndFromSubscription, planOfSubscription, tierOfSubscription } from "./stripe-entitlement";
 
 export interface SubscriptionSummary {
   tier: Tier;
+  /** The plan it pays for (lib/plans.ts PlanKey). */
+  plan: PlanKey;
   interval: Interval | null;
   status: string;
   /** Next renewal (or, with cancelAtPeriodEnd, the last paid day), ISO. */
@@ -30,6 +32,7 @@ export function summarizeSubscription(sub: unknown, now = Date.now()): Subscript
   const end = periodEndFromSubscription(sub);
   return {
     tier: tierOfSubscription(sub),
+    plan: planOfSubscription(sub),
     interval: isInterval(iv) ? iv : null,
     status: typeof s.status === "string" ? s.status : "unknown",
     periodEnd: end ? end.toISOString() : null,
@@ -38,8 +41,12 @@ export function summarizeSubscription(sub: unknown, now = Date.now()): Subscript
   };
 }
 
-/** The customer's live OP Compare subscription (active or past_due), with its Price expanded. */
-export async function ourSubscription(customerId: string): Promise<Stripe.Subscription | null> {
+/** Every live OP Compare subscription of a customer (active, trialing or past_due), newest first, with its Price expanded. */
+export async function ourLiveSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
   const subs = await stripe().subscriptions.list({ customer: customerId, status: "all", limit: 10, expand: ["data.items.data.price"] });
-  return subs.data.find((s) => (s.status === "active" || s.status === "past_due" || s.status === "trialing") && isOurSubscription(s)) ?? null;
+  return subs.data.filter((s) => (s.status === "active" || s.status === "past_due" || s.status === "trialing") && isOurSubscription(s));
+}
+/** The newest of them. */
+export async function ourSubscription(customerId: string): Promise<Stripe.Subscription | null> {
+  return (await ourLiveSubscriptions(customerId))[0] ?? null;
 }

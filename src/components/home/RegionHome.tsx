@@ -1,3 +1,4 @@
+import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
 import Link from "next/link";
 import { homeLine } from "@/lib/answer-lines";
 import { postHrefFor } from "@/lib/blog";
@@ -7,7 +8,6 @@ import { breadcrumb, faqPage, ldJson, webPage } from "@/lib/jsonld";
 import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PATH } from "@/lib/seo";
 import { CinematicHero } from "./CinematicHero";
 import { FlagshipSisters } from "./FlagshipSisters";
-import { EditorialHub } from "./EditorialHub";
 import { HomePopularCards, HomeSections } from "./HomeSections";
 import { HomeTopDeals } from "./HomeTopDeals";
 import { HomeSealedShelf } from "./HomeSealedShelf";
@@ -15,7 +15,7 @@ import { HomeGuides } from "./HomeGuides";
 import { HomeBoxFirst } from "./HomeBoxFirst";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
-import { loadHomeData } from "./home-data";
+import { heroHand, loadHomeData } from "./home-data";
 
 // RiftCompare's RegionHome: the homepage body for one market (/au, /uk, /ca,
 // /sg, /eu) — the hero and Today's Top Deals locked to that market, its own
@@ -45,11 +45,11 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
     },
   ];
   return (
-    <div className="flex flex-col gap-10">
+    <div className="rb-display-sans flex flex-col gap-10 home-flow">
       <CinematicHero
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
-        trendingCards={data.trending}
+        hand={heroHand(data)}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}
@@ -60,6 +60,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       {/* Cases and booster boxes under the hero on every region home too (owner, 2026-12-18: the region homes never had the shelf). */}
       <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
       <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
+      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
+      <HomePremiumPeek />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
@@ -116,7 +118,6 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
           ))}
         </div>
       </section>
-      <EditorialHub cat={data.cat} updatedAt={data.stats.updatedAt} renderedAt={data.renderedAt} market={region} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

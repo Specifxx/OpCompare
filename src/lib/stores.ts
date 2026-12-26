@@ -485,6 +485,11 @@ const RAW_STORES: StoreInfo[] = [
   // kept in shipping-rates.json; no page states it, so no shippingCents. Its One Piece categories held 13 sealed products that
   // day (booster boxes and starter decks) and no singles: sealed only.
   { key: "forgeandfire", name: "Forge and Fire Gaming", base: "https://forgeandfiregaming.com", country: "US", collections: ["/OnePiece", "/one-piece/"], platform: "bigcommerce", sealedOnly: true },
+  // Cardland Market, California (2026-12-24): its owner asked to be listed.
+  // Shopify, US$. Its One Piece collection held 32 products that day, about half
+  // of them in stock: English boxes, cases and special sets, some Japanese boxes,
+  // five graded cards and no singles, so sealed only.
+  { key: "cardlandmarket", name: "Cardland Market", base: "https://cardlandmarket.com", country: "US", collections: ["one-piece"], sealedOnly: true },
   // ── Store audit, 2026-10-28 (DECISIONS.md "Store audit: dead stores out,
   // stores from the sister sites in"): every store the sister sites track that
   // OP Compare did not, read through scripts/probe-stores.ts (the import's own

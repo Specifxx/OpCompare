@@ -7,7 +7,7 @@
 // and `back` (where they were, sanitizeBackPath) ride on the Session AND the
 // subscription metadata; success lands on /premium/welcome with `back`, and a
 // cancel at Stripe returns to `back` (else /premium).
-import { STRIPE_SITE, TIER_NAMES, type Interval, type Tier } from "./plans";
+import { PLAN_NAMES, STRIPE_SITE, type Interval, type PlanKey } from "./plans";
 
 /**
  * NO TRIAL since 2026-12-03 (owner: the trial converted badly and the free 3-day pass already gives a taste, so "just get rid of
@@ -18,7 +18,7 @@ export const TRIAL_DAYS = 0;
 
 export interface CheckoutInput {
   priceId: string;
-  tier: Tier;
+  tier: PlanKey;
   interval: Interval;
   user: { id: string; email: string; stripeCustomerId: string | null };
   siteUrl: string;
@@ -26,12 +26,27 @@ export interface CheckoutInput {
   surface?: string | null;
   /** A sanitized same-origin path (sanitizeBackPath), or null. */
   back?: string | null;
+  /** Diamond only: the store it is for, so we can point its reports at the right shop. */
+  store?: { name: string; url: string } | null;
+}
+
+/** A store's name and website as typed on the Diamond card, or null when either is not usable. */
+export function parseStore(name: unknown, url: unknown): { name: string; url: string } | null {
+  const n = typeof name === "string" ? name.trim().slice(0, 80) : "";
+  const raw = typeof url === "string" ? url.trim().slice(0, 200) : "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return n && /^https?:$/.test(u.protocol) && /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(u.hostname) ? { name: n, url: u.hostname } : null;
+  } catch {
+    return null;
+  }
 }
 
 export function checkoutParams(i: CheckoutInput) {
   const meta: Record<string, string> = { site: STRIPE_SITE, kind: "oc_premium", userId: i.user.id, tier: i.tier, interval: i.interval };
   if (i.surface) meta.surface = i.surface;
   if (i.back) meta.back = i.back;
+  if (i.store) Object.assign(meta, { storeName: i.store.name, storeUrl: i.store.url });
   const backQ = i.back ? `&back=${encodeURIComponent(i.back)}` : "";
   return {
     mode: "subscription" as const,
@@ -41,7 +56,7 @@ export function checkoutParams(i: CheckoutInput) {
     metadata: meta,
     subscription_data: {
       metadata: meta,
-      description: `OP Compare ${TIER_NAMES[i.tier]}`,
+      description: `OP Compare ${PLAN_NAMES[i.tier]}`,
       ...(TRIAL_DAYS > 0 && !i.user.stripeCustomerId ? { trial_period_days: TRIAL_DAYS } : {}),
     },
     allow_promotion_codes: true,

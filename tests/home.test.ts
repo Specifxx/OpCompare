@@ -22,7 +22,7 @@ const codeOnly = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/
 // ── Rendering model ──────────────────────────────────────────────────────────
 
 test("the homepage and the region homes are static: no cookie, header or session read, six-hour ISR", () => {
-  for (const f of ["src/app/page.tsx", "src/components/home/RegionHome.tsx", "src/components/home/home-data.ts", "src/components/home/HomeSections.tsx", "src/components/home/CinematicHero.tsx", "src/components/home/EditorialHub.tsx"]) {
+  for (const f of ["src/app/page.tsx", "src/components/home/RegionHome.tsx", "src/components/home/home-data.ts", "src/components/home/HomeSections.tsx", "src/components/home/CinematicHero.tsx"]) {
     const src = codeOnly(read(f));
     assert.doesNotMatch(src, /getCountry|next\/headers|cookies\(\)|headers\(\)|getCurrentUser/, f);
   }
@@ -34,12 +34,12 @@ test("the homepage and the region homes are static: no cookie, header or session
   }
 });
 
-test("the homepage leads with sealed: the sealed shelf and links, deals, then popular cards; guides and blog last (owner, 2026-12-18)", () => {
+test("the homepage leads with sealed: the sealed shelf and links, deals, then popular cards; one guides section (owner, 2026-12-25)", () => {
   const page = codeOnly(read("src/app/page.tsx"));
   // The heading face is the root layout's since 2026-11-14 (one voice site-wide); the wrapper keeps its tracking.
   assert.match(page, /className="rb-display-sans flex flex-col gap-10 home-flow"/);
   // The ad banners mid-page, after the deals (owner, 2026-11-25: "why are the display ads at the very bottom of the site?").
-  const order = ["<CinematicHero", "<HomeSealedShelf", "<HomeGuides", "<HomeSealedLinks", "<HomeTopDeals", "<HomePopularCards", "<InlineAds", "<PriceGuideCallout", "<HomeSections", "card-surface p-6", "<EditorialHub"];
+  const order = ["<CinematicHero", "<HomeSealedShelf", "<HomeGuides", "<HomeSealedLinks", "<HomeTopDeals", "<HomePopularCards", "<InlineAds", "<PriceGuideCallout", "<HomeSections", "card-surface p-6"];
   let at = -1;
   for (const t of order) {
     const i = page.indexOf(t);
@@ -48,11 +48,12 @@ test("the homepage leads with sealed: the sealed shelf and links, deals, then po
   }
   const region = codeOnly(read("src/components/home/RegionHome.tsx"));
   at = -1;
-  for (const t of ["<CinematicHero", "<HomeSealedShelf", "<HomeGuides", "<HomeSealedLinks", "<HomeTopDeals", "<HomePopularCards", "<HomeSections", "<EditorialHub"]) {
+  for (const t of ["<CinematicHero", "<HomeSealedShelf", "<HomeGuides", "<HomeSealedLinks", "<HomeTopDeals", "<HomePopularCards", "<HomeSections"]) {
     const i = region.indexOf(t);
     assert.ok(i > at, `region home: ${t} out of order`);
     at = i;
   }
+  for (const src of [page, region]) assert.equal(src.split("<HomeGuides").length, 2);
   // The sea hero, the bob animation and the old SectionHeader sections are gone.
   assert.doesNotMatch(page, /SectionHeader|animate-bob|sea-grid|MarketPills/);
 });
@@ -142,7 +143,7 @@ test("every FAQ claim is built from the constants it states", () => {
 
 test("the About copy names only revenue OP Compare really has", () => {
   const page = read("src/app/page.tsx");
-  assert.match(page, /affiliate commission \(the eBay Partner Network, TCGplayer and Amazon Associates\) and Plus and\s+Premium subscriptions/);
+  assert.match(page, /affiliate commission \(the eBay Partner Network, TCGplayer and Amazon Associates\) and Premium\s+subscriptions/);
   assert.doesNotMatch(page, /display ads|consulting/);
 });
 

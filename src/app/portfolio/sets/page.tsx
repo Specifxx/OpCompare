@@ -76,7 +76,7 @@ export default async function SetChecklistIndex({ searchParams }: { searchParams
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-400">
           Tick what&apos;s in your binder and see how far through each set you are, what&apos;s missing, and the cheapest listing for
-          each missing card in {info.place}. Free for your first {FREE_PORTFOLIO_LIMIT} cards; Plus removes the limit so a whole set
+          each missing card in {info.place}. Free for your first {FREE_PORTFOLIO_LIMIT} cards; Silver removes the limit so a whole set
           fits, and nobody loses cards they already have.
         </p>
       </div>

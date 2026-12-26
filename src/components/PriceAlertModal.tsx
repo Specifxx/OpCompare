@@ -324,7 +324,7 @@ export function PriceAlertModal({ providers = [] }: { providers?: OAuthProvider[
                     modal before opening the upgrade dialog. */}
                 {user && subscribed && subscribed.email === user.email.toLowerCase() && (
                   <p className="mx-auto mt-3 max-w-xs text-xs text-slate-400">
-                    Plus members can set their own price on it from{" "}
+                    Silver members can set their own price on it from{" "}
                     <Link href="/watchlist" className="font-semibold text-brand-400 hover:underline">
                       the watchlist
                     </Link>
@@ -352,7 +352,7 @@ export function PriceAlertModal({ providers = [] }: { providers?: OAuthProvider[
                 <div className="mt-3 rounded-xl border border-ink-600 bg-ink-900 p-3 text-left" data-free-limit="watchlist">
                   <p className="text-sm font-semibold text-white">{freeLimitHeadline("watchlist", limit.count)}</p>
                   <div className="mt-2.5">
-                    <PlanButton tier="plus" surface="nudge:alert-limit" />
+                    <PlanButton surface="nudge:alert-limit" />
                   </div>
                 </div>
                 {/* No "sign in for unlimited" here: this phase only shows when the
@@ -362,7 +362,7 @@ export function PriceAlertModal({ providers = [] }: { providers?: OAuthProvider[
                     a paying member who typed a different address. */}
                 {!user && (
                   <p className="mt-3 text-xs text-slate-400">
-                    Already a Plus or Premium member?{" "}
+                    Already a member?{" "}
                     <Link href={`/login?next=${encodeURIComponent(pathname ?? "/watchlist")}&src=alert_modal`} rel="nofollow" className="font-semibold text-brand-400 hover:underline">
                       Sign in
                     </Link>{" "}

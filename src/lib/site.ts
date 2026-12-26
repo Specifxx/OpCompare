@@ -70,4 +70,4 @@ export function familySearchLinks(q: string): { key: SisterSite["key"]; name: st
 export const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || "https://discord.gg/zkUVnPbaHD";
 
 // Our Instagram: one account for every card game. A plain footer link.
-export const INSTAGRAM_URL = "https://www.instagram.com/tcgprices.app/";
+export const INSTAGRAM_URL = "https://www.instagram.com/riftcompare/";

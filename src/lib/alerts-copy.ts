@@ -33,7 +33,7 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
   return [
     {
       q: "How do I set a price alert for a One Piece card?",
-      a: `Open the card's page or its quick view and tap the watch button — a free alert needs no price. We check the cheapest Near Mint (or unstated-condition) copy at the stores we track once a day, after the morning price update. We ${tell} when it falls by ${MATERIAL} from ${told}${emailOn ? " — or, if we haven't emailed you about that card in the last 30 days, from where it stood before it started falling" : ""}, so a slow slide in small steps still adds up to an alert. If no store has the card yet, we ${tell} when it's first listed instead, and if it sells out we ${tell} when it's back. Plus members can also set their own price on up to ${PLUS_TARGET_ALERT_LIMIT} watched cards (every card on Premium).`,
+      a: `Open the card's page or its quick view and tap the watch button — a free alert needs no price. We check the cheapest Near Mint (or unstated-condition) copy at the stores we track once a day, after the morning price update. We ${tell} when it falls by ${MATERIAL} from ${told}${emailOn ? " — or, if we haven't emailed you about that card in the last 30 days, from where it stood before it started falling" : ""}, so a slow slide in small steps still adds up to an alert. If no store has the card yet, we ${tell} when it's first listed instead, and if it sells out we ${tell} when it's back. Silver members can also set their own price on up to ${PLUS_TARGET_ALERT_LIMIT} watched cards (every card on Silver).`,
     },
     {
       q: "Can I watch a card with no price yet?",
@@ -41,7 +41,7 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
     },
     {
       q: "Do price alerts cost anything?",
-      a: `No. Watchlists and new-low alerts are free on up to ${FREE_WATCHLIST_LIMIT} cards and need only a free account. Plus and Premium watch unlimited cards; if you already watch more than ${FREE_WATCHLIST_LIMIT}, you keep them all and only a new card needs Plus. Setting your own target price on a card is part of Plus.`,
+      a: `No. Watchlists and new-low alerts are free on up to ${FREE_WATCHLIST_LIMIT} cards and need only a free account. Silver watches unlimited cards; if you already watch more than ${FREE_WATCHLIST_LIMIT}, you keep them all and only a new card needs Silver. Setting your own target price on a card is part of Silver.`,
     },
     {
       q: "Which price triggers the alert?",
@@ -50,12 +50,12 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
     {
       q: emailOn ? "How often will I actually get emailed?" : "How often will I be alerted?",
       a: emailOn
-        ? `At most one email a week, only when a card hits a new low, is first listed or is back in stock. Every card you watch is still checked daily, but if you'd already had an alert email in the last 7 days, the next one waits for the following week — and if the price has recovered by then, nothing goes. Plus has two exceptions, emailed as soon as they happen: your own target price being met, and a watched card dropping below TCGplayer market at a new low (at least ${BELOW_MARKET_MIN_PCT}% under).`
-        : `At most one alert a week for the free new-low, first-listed and back-in-stock alerts. Every card you watch is still checked daily, but if you'd already had an alert in the last 7 days, the next one waits for the following week — and if the price has recovered by then, there's nothing to tell you. Plus has two exceptions, flagged as soon as they happen: your own target price being met, and a watched card dropping below TCGplayer market at a new low (at least ${BELOW_MARKET_MIN_PCT}% under).`,
+        ? `At most one email a week, only when a card hits a new low, is first listed or is back in stock. Every card you watch is still checked daily, but if you'd already had an alert email in the last 7 days, the next one waits for the following week — and if the price has recovered by then, nothing goes. Silver has two exceptions, emailed as soon as they happen: your own target price being met, and a watched card dropping below TCGplayer market at a new low (at least ${BELOW_MARKET_MIN_PCT}% under).`
+        : `At most one alert a week for the free new-low, first-listed and back-in-stock alerts. Every card you watch is still checked daily, but if you'd already had an alert in the last 7 days, the next one waits for the following week — and if the price has recovered by then, there's nothing to tell you. Silver has two exceptions, flagged as soon as they happen: your own target price being met, and a watched card dropping below TCGplayer market at a new low (at least ${BELOW_MARKET_MIN_PCT}% under).`,
     },
     {
       q: "How often are prices checked?",
-      a: "Prices are imported twice a day. New-low alerts are checked once a day, straight after the morning import; Plus target-price, below-market and back-in-stock alerts are checked after both. A drop is picked up on the next check rather than instantly — One Piece Card Game prices move over days, not seconds, so that is the right resolution for buying decisions.",
+      a: "Prices are imported twice a day. New-low alerts are checked once a day, straight after the morning import; Silver target-price, below-market and back-in-stock alerts are checked after both. A drop is picked up on the next check rather than instantly — One Piece Card Game prices move over days, not seconds, so that is the right resolution for buying decisions.",
     },
     emailOn
       ? {
@@ -69,7 +69,7 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
     emailOn
       ? {
           q: "How do I stop, snooze or pause alert emails?",
-          a: `Every card in an alert email has one-tap links: 'Stop watching' removes that card, and 'Snooze 30 days' stops emails about it for a month while we keep checking its price. Plus and Premium members also get a one-tap target ${TARGET_REFIRE_STEP_PCT}% under the price in the email. Each link opens a short confirmation page first, so a mail app scanning links can't change anything. The footer's 'Pause alert emails' stops every price-alert email to your address and keeps your watchlist and targets; your inbox's own Unsubscribe button does the same. Deleting all your watches is a separate, explicit button on that page.`,
+          a: `Every card in an alert email has one-tap links: 'Stop watching' removes that card, and 'Snooze 30 days' stops emails about it for a month while we keep checking its price. Silver members also get a one-tap target ${TARGET_REFIRE_STEP_PCT}% under the price in the email. Each link opens a short confirmation page first, so a mail app scanning links can't change anything. The footer's 'Pause alert emails' stops every price-alert email to your address and keeps your watchlist and targets; your inbox's own Unsubscribe button does the same. Deleting all your watches is a separate, explicit button on that page.`,
         }
       : {
           q: "How do I stop alerts for a card?",
@@ -85,8 +85,8 @@ export function alertsFaqs(emailOn: boolean): AlertsFaq[] {
 /** The answer box under the H1. */
 export function alertsAnswer(emailOn: boolean): string {
   return emailOn
-    ? `A watchlist is a list of One Piece cards you want; a price alert is an email when one drops to a new low — at most one email a week. Both are free, with no price to set, on up to ${FREE_WATCHLIST_LIMIT} cards (unlimited with Plus). The trigger is the cheapest Near Mint copy in stock at the stores we track for your market — never an eBay listing or a played copy. That is the item price, before postage, so every alert names up to three stores and links each listing.`
-    : `A watchlist is a list of One Piece cards you want; a price alert flags one on your watchlist and dashboard when it drops to a new low — at most one a week. Both are free, with no price to set, on up to ${FREE_WATCHLIST_LIMIT} cards (unlimited with Plus). The trigger is the cheapest Near Mint copy in stock at the stores we track for your market — never an eBay listing or a played copy — and the alert names the store with it.`;
+    ? `A watchlist is a list of One Piece cards you want; a price alert is an email when one drops to a new low — at most one email a week. Both are free, with no price to set, on up to ${FREE_WATCHLIST_LIMIT} cards (unlimited with Silver). The trigger is the cheapest Near Mint copy in stock at the stores we track for your market — never an eBay listing or a played copy. That is the item price, before postage, so every alert names up to three stores and links each listing.`
+    : `A watchlist is a list of One Piece cards you want; a price alert flags one on your watchlist and dashboard when it drops to a new low — at most one a week. Both are free, with no price to set, on up to ${FREE_WATCHLIST_LIMIT} cards (unlimited with Silver). The trigger is the cheapest Near Mint copy in stock at the stores we track for your market — never an eBay listing or a played copy — and the alert names the store with it.`;
 }
 
 /** The Plus section's first paragraph. */
@@ -94,5 +94,5 @@ export function alertsPlusCopy(emailOn: boolean): string {
   const deliver = emailOn
     ? "we email you straight away, without the weekly wait: the card, the price, the store and a link to the listing"
     : "we flag it on your watchlist and dashboard straight away, without the weekly wait: the card, the price and the store";
-  return `Know what you'd pay? Plus members can set a price on any watched card — "Notify me at" — on up to ${PLUS_TARGET_ALERT_LIMIT} cards, or every card on Premium. After each of the two daily price updates we check every store we track in that card's market, and when the lowest in-stock price is at or below your number ${deliver}. It fires once, then again only if the price falls another ${TARGET_REFIRE_STEP_PCT}% — or if it goes back above your number and comes down again. Never more than one alert a day about the same card.`;
+  return `Know what you'd pay? Silver members can set a price on any watched card — "Notify me at". After each of the two daily price updates we check every store we track in that card's market, and when the lowest in-stock price is at or below your number ${deliver}. It fires once, then again only if the price falls another ${TARGET_REFIRE_STEP_PCT}% — or if it goes back above your number and comes down again. Never more than one alert a day about the same card.`;
 }

@@ -31,7 +31,6 @@ test("the FAQ quotes the enforced constants, in both versions", () => {
     assert.ok(text.includes(`at least ${BELOW_MARKET_MIN_PCT}% under`), "below-market floor");
     assert.ok(text.includes(`another ${TARGET_REFIRE_STEP_PCT}%`), "target re-fire step");
     assert.ok(text.includes(`${FREE_WATCHLIST_LIMIT} cards`), "free watch limit");
-    assert.ok(text.includes(`up to ${PLUS_TARGET_ALERT_LIMIT} cards`), "Plus target limit");
   }
   assert.doesNotMatch(code("src/lib/alerts-copy.ts").replace(/^\s*\*.*$/gm, ""), /\b(5%|40%|15%|10 cards|50 cents)/, "no number is typed in the copy");
 });

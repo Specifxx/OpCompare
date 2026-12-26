@@ -3,7 +3,9 @@ import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DiscoveryTip } from "@/components/DiscoveryTip";
-import { SealedFilters } from "@/components/SealedFilters";
+import { BoxFan } from "@/components/list/BoxFan";
+import { SealedDeck } from "@/components/list/SealedDeck";
+import { WallView } from "@/components/list/WallView";
 import { SealedSort } from "@/components/SealedSort";
 import { SearchOutcome } from "@/components/SearchOutcome";
 import { SealedTile } from "@/components/SealedTile";
@@ -69,7 +71,10 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
     .filter((s) => s.sealedCount > 0)
     .sort((a, b) => (b.releasedOn ?? "").localeCompare(a.releasedOn ?? ""))
     .map((s) => ({ slug: s.slug, code: s.code, name: s.name }));
-  const types = SEALED_KINDS.filter((k) => sealed.some((s) => s.kind === k));
+  // Most products first: the pills show the first few, the sheet all of them.
+  const made = (k: string) => sealed.reduce((n, s) => n + (s.kind === k ? 1 : 0), 0);
+  const types = SEALED_KINDS.filter((k) => made(k) > 0);
+  const mainTypes = types.filter((k) => k !== "Promo Pack").sort((a, b) => Number(b === "Booster Box") - Number(a === "Booster Box") || made(b) - made(a)).slice(0, 7);
   const shown = rows.slice(0, 120);
   const inStockHere = sealed.filter((s) => s.stores[country] > 0 && s.kind !== "Promo Pack").length;
   // The first line's price and day (AI answers often have only the title and the first 200 characters; DECISIONS.md, 2026-12-22).
@@ -107,30 +112,37 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
       <Breadcrumbs trail={[{ name: "Sealed" }]} />
       {/* DexCompare's sealed list (owner, 2026-12-18: OP onto the Dex/MTG engine, sealed first): the market in the h1, the count,
           then straight into the grid; pre-orders and the newest set are one compact row of links, not cards above the results. */}
-      <header className="max-w-[65ch]">
-        <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Compare One Piece sealed prices in {SHORT_PLACE[country]}</h1>
-        <p className="mt-2 text-[15px] text-slate-300">
-          <span className="num font-semibold text-white">{int(inStockHere)}</span> products in stock at {c.adjective} stores
-          {readAt ? ` on ${longDate(readAt)}` : ""}
-          {boxFrom != null ? (
-            <>
-              , booster boxes from <span className="num font-semibold text-white">{money(boxFrom, country)}</span>
-            </>
-          ) : null}
-          . {SITE_NAME} checks {storesIn(country).length} {c.adjective} stores, beside TCGplayer and eBay. Prices are in {c.currency} and exclude shipping.
-        </p>
-        <HubIntro path="/sealed" />
+      <header className="db-head">
+        <div className="db-words">
+          <h1>Compare One Piece sealed prices in {SHORT_PLACE[country]}</h1>
+          <HubIntro
+            path="/sealed"
+            lead={
+              <>
+                <span className="num font-semibold text-white">{int(inStockHere)}</span> products in stock at {c.adjective} stores
+                {readAt ? ` on ${longDate(readAt)}` : ""}
+                {boxFrom != null ? (
+                  <>
+                    , booster boxes from <span className="num font-semibold text-white">{money(boxFrom, country)}</span>
+                  </>
+                ) : null}
+                . {SITE_NAME} checks {storesIn(country).length} {c.adjective} stores, beside TCGplayer and eBay. Prices are in {c.currency} and exclude shipping.
+              </>
+            }
+          />
+        </div>
+        <BoxFan srcs={shown.filter((x) => x.kind === "Booster Box").map((x) => x.imageUrl)} />
       </header>
 
       {preorderLinks.length || newest ? (
-        <nav aria-label="Pre-orders and the newest set" className="mt-4 flex flex-wrap gap-2">
+        <nav aria-label="Pre-orders and the newest set" className="deck-links">
           {preorderLinks.map((l) => (
-            <Link key={l.code} href={l.href} className="chip min-h-10" title={`Every store's pre-order price, out ${longDateOf(l.releasedOn)}`}>
+            <Link key={l.code} href={l.href} className="deck-price" title={`Every store's pre-order price, out ${longDateOf(l.releasedOn)}`}>
               <span className="font-bold">{l.code}</span> pre-orders · out {longDateOf(l.releasedOn)} →
             </Link>
           ))}
           {newest ? (
-            <Link href={`/sealed?set=${newest.slug}`} className="chip min-h-10">
+            <Link href={`/sealed?set=${newest.slug}`} className="deck-price">
               Newest set: <span className="font-bold">{newest.code}</span> →
             </Link>
           ) : null}
@@ -138,21 +150,24 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
       ) : null}
 
       <DiscoveryTip id="sealed-watch" surface="tip:sealed" tier="plus" className="mt-4">
-        Plus can watch a booster box and tell you when it restocks or drops to the price you set.
+        Silver can watch a booster box and tell you when it restocks or drops to the price you set.
       </DiscoveryTip>
 
-      <div className="mt-6 flex flex-col gap-6 xl:flex-row">
-        <SealedFilters types={types} sets={sets} currency={c.currency} />
-        <div id="results" className="min-w-0 flex-1 scroll-mt-20">
+      <SealedDeck types={types} main={mainTypes} sets={sets} country={country} />
+      <div>
+        <div id="results" className="min-w-0 scroll-mt-24">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-400">
               <span className="num font-semibold text-white">{int(rows.length)}</span> products
             </p>
-            <SealedSort />
+            <div className="flex items-center gap-2">
+              <WallView />
+              <SealedSort />
+            </div>
           </div>
           {query.q ? <SearchOutcome query={query.q} fixedTo={null} results={rows.length} template="sealed" /> : null}
           {rows.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="wall grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {shown.map((s) => (
                 <SealedTile key={s.id} s={s} country={country} setCode={s.setId ? cat.setById.get(s.setId)?.code : null} soldOut={soldOut.has(s.id)} />
               ))}
@@ -162,7 +177,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
               <EmptyState icon="browse" title="No sealed products match" body="Try another set or product type." primary={{ href: "/sealed", label: "Clear filters" }} />
               {/* Never a dead end (owner, 2026-11-23 UX review, P2 18): the most widely stocked products here instead. */}
               <h2 className="mt-6 text-lg text-white">Most widely stocked</h2>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+              <div className="wall mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {[...sealed]
                   .filter((s) => s.stores[country] > 0 && s.kind !== "Promo Pack")
                   .sort((a, b) => b.stores[country] - a.stores[country] || a.id - b.id)

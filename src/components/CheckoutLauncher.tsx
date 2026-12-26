@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { dfn1Checkout } from "@/lib/deal-finder-name";
-import { TIER_NAMES, type Tier } from "@/lib/plans";
+import { PLAN_NAMES, type PlanKey } from "@/lib/plans";
 import type { StartPlan, StartSrc } from "@/lib/premium-start";
 import { recallPremiumSurface } from "@/lib/premium-surface";
 
@@ -17,7 +17,7 @@ import { recallPremiumSurface } from "@/lib/premium-surface";
 // row and stamps the surface. premium_checkout_started fires here BEFORE the
 // fetch, and SignupWelcome (root layout) gets its chance to fire sign_up off
 // ?welcome= for an account created seconds ago on the way in.
-export function CheckoutLauncher({ tier, plan, back, src }: { tier: Tier; plan: StartPlan; back: string | null; src: StartSrc }) {
+export function CheckoutLauncher({ tier, plan, back, src }: { tier: PlanKey; plan: StartPlan; back: string | null; src: StartSrc }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   // ONE checkout session per mount: SignupWelcome strips ?welcome= with
@@ -56,7 +56,7 @@ export function CheckoutLauncher({ tier, plan, back, src }: { tier: Tier; plan: 
 
   return (
     <div className="mx-auto w-full max-w-sm py-10 text-center">
-      <p className="text-sm font-semibold text-white">{busy ? "Opening secure checkout…" : `Continue to ${TIER_NAMES[tier]} checkout`}</p>
+      <p className="text-sm font-semibold text-white">{busy ? "Opening secure checkout…" : `Continue to ${PLAN_NAMES[tier]} checkout`}</p>
       <p className="mt-1 text-xs text-slate-400">You&apos;ll finish on Stripe&apos;s secure payment page. We never see your card details.</p>
 
       {/* Always rendered: an auto-redirect a popup blocker, a slow network or a

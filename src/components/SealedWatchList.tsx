@@ -59,7 +59,7 @@ export function SealedWatchList({ names, limit, lapsed = false, snooze = false }
           /sealed
         </Link>{" "}
         and we {snooze ? "email you" : "flag it here"} when it is back in stock after selling out everywhere, at your target, or on a real drop — checked{" "}
-        {SEALED_CHECK_CADENCE}.{limit != null ? ` Plus watches up to ${SEALED_WATCH_LIMIT_PLUS}; Premium has no limit.` : ""}
+        {SEALED_CHECK_CADENCE}.{limit != null ? ` Plus watches up to ${SEALED_WATCH_LIMIT_PLUS}; Silver has no limit.` : ""}
       </p>
     );
   }
@@ -67,7 +67,7 @@ export function SealedWatchList({ names, limit, lapsed = false, snooze = false }
     <div>
       {lapsed && (
         <p className="mb-2 text-xs leading-relaxed text-amber-300" data-lapsed-note>
-          Your plan has ended, so these are not being checked. They resume if you rejoin Plus; stop any you no longer want.
+          Your plan has ended, so these are not being checked. They resume if you subscribe again; stop any you no longer want.
         </p>
       )}
       {error && (

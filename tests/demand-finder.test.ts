@@ -66,7 +66,7 @@ test("the page gates on the premium minimum (Plus does not open it) and asks the
   assert.match(page, /isPremium\(user, "premium"\)/, "Plus must not open it");
   assert.match(page, /demandQueryFor\(access, days\)/);
   assert.match(page, /visibleDemandRows\(result, access, list\)/);
-  assert.match(page, /<PlanButton surface="gate:demand" tier="premium"/);
+  assert.match(page, /<PlanButton surface="gate:demand"/);
   assert.match(code(read("src/app/movers/page.tsx")), /getTopDemand\(7, MOST_SEARCHED_ROWS\)/, "/movers is the free strip's one call");
   assert.match(code(read("src/app/movers/page.tsx")), /MOST_SEARCHED_ROWS = FREE_DEMAND_ROWS/);
 });

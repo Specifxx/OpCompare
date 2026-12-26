@@ -162,7 +162,7 @@ export function MarketReference({
   return (
     <>
       {/* Outside the US the board's pinned TCGplayer row carries this figure (2026-10-27). */}
-      {country === "US" ? <TcgMarketPrice marketUsd={marketUsd} country={country} href={tcgHref} page={page} card={card} /> : null}
+      {country === "US" ? <TcgMarketPrice marketUsd={marketUsd} href={tcgHref} page={page} card={card} /> : null}
     </>
   );
 }
