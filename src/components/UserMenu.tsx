@@ -46,12 +46,13 @@ export function UserMenu({ user }: { user: Me["user"] }) {
   }, [email]);
 
   if (!user) {
+    // Below 720px only the button stands (2026-12-26): the phone header is one row, both go to the same screen, and the menu has Log in.
     return (
       <>
         <Link
           href={loginHref}
           rel="nofollow"
-          className="tap-link whitespace-nowrap rounded-lg px-1.5 text-xs font-semibold text-slate-200 hover:bg-ink-800 hover:text-white sm:px-2"
+          className="tap-link hidden whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-slate-200 hover:bg-ink-800 hover:text-white min-[720px]:inline-flex"
         >
           Log in
         </Link>
@@ -59,10 +60,10 @@ export function UserMenu({ user }: { user: Me["user"] }) {
           href={loginHref}
           rel="nofollow"
           onClick={() => trackEvent("signup_cta_click", { placement: "header" })}
-          className="btn-primary whitespace-nowrap px-2.5 py-1.5 text-xs"
+          className="btn-primary whitespace-nowrap px-1.5 py-1.5 text-xs min-[430px]:px-2.5"
         >
           <span>
-            Sign up<span className="hidden min-[420px]:inline">&nbsp;free</span>
+            Sign up<span className="hidden sm:inline">&nbsp;free</span>
           </span>
         </Link>
       </>

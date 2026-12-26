@@ -140,7 +140,7 @@ test("the account menu: dashboard first, Pricing for non-members, Admin for admi
   assert.match(menu, /\{!premium && \(\s*<PremiumNavLink/);
   assert.match(menu, /me\.admin \?/);
   assert.match(menu, /invalidateMe\(\);\s*invalidateWatchlist\(\);/);
-  assert.match(menu, /Sign up<span className="hidden min-\[420px\]:inline">&nbsp;free<\/span>/);
+  assert.match(menu, /Sign up<span className="hidden sm:inline">&nbsp;free<\/span>/);
 });
 
 test("the root layout carries one Organization + WebSite node, and the WebSite searches /browse", () => {

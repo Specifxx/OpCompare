@@ -71,7 +71,7 @@ test("the header heart is a button that toggles the drawer, with RiftCompare's b
   assert.match(src, /count > 9 \? "9\+" : count/);
   assert.match(src, /num absolute right-0\.5 top-0\.5 grid h-3\.5 min-w-\[14px\] place-items-center rounded-full bg-accent px-0\.5 text-\[9px\] font-bold text-ink-950/);
   assert.match(src, /open \? "text-brand-400" : "text-slate-200"/);
-  assert.match(code("src/components/Navbar.tsx"), /<HeaderWatchButton className="hidden sm:inline-flex" \/>/);
+  assert.match(code("src/components/Navbar.tsx"), /<HeaderWatchButton className="hidden min-\[720px\]:inline-flex" \/>/);
   assert.ok(!existsSync(join(process.cwd(), "src/components/WatchDrawer.tsx")), "wave 1's drawer is replaced");
 });
 
