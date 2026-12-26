@@ -123,23 +123,19 @@ test("the wordmark, not a nav control, is what pays for the tablet band", () => 
   assert.doesNotMatch(code, /tracking-tight text-white sm:block/, "the wordmark must not turn back on at sm");
 });
 
-test("Pricing keeps the phone slot Premium had — gold again, like RiftCompare (2026-12-15)", () => {
-  // 2026-09-10: Premium was deliberately put beside Database on phones, gold
-  // and shimmering. 2026-09-28: the owner moved upgrade prompts to where a
-  // free account hits a limit, "not in popups and headers", so the slot is a
-  // plain "Pricing" link to /premium now — still the reason the left group
-  // must be able to shrink. 2026-12-15 (owner: "make the premium button more
-  // visible … like Rift Compare"): the label shines gold again, as Rift's does
-  // (.premium-cta), with the same slot and widths.
+test("the phone header is ONE row: Premium and the search stand in it (owner, 2026-12-26)", () => {
+  // Owner, 26 Dec: "Premium is still super glitchy on mobile phones and also I don't want two rows for the header." One Premium
+  // element at every width (the star, or a member's medal, until 430px has room for the word), and the search is a button that
+  // lays its box over the row.
   const code = readCode(NAVBAR);
-  const row = code.slice(code.indexOf("<HeaderSearchSlot mobile>"));
-  // 2026-12-25 (owner: a Premium drop-down in the navigation, on phones too): the slot is the drop-down now. 26 Dec ("still a bit
-  // glitchy"): it overlapped the flag and was gone under 400px, so it stands beside the search, one row down.
-  assert.match(row, /<PremiumMenu/);
-  const premClass = /<PremiumMenu[\s\S]*?className="([^"]*)"/.exec(row)?.[1] ?? "";
-  // shrink-0 + nowrap, and BOTH are load-bearing: see the next test. It shows from 350px; below that the menu's
-  // Premium list (CinematicNavMenu) has the same entries.
-  for (const t of ["shrink-0", "lg:hidden", "hidden", "min-[350px]:block"]) assert.ok(premClass.split(/\s+/).includes(t), `Premium must keep "${t}" (has: ${premClass})`);
+  const row = code.slice(code.indexOf("h-16 w-full items-center"));
+  assert.equal((row.match(/<PremiumMenu\b/g) ?? []).length, 1);
+  assert.match(row, /<PremiumMenu fit className="shrink-0" \/>/);
+  assert.match(row, /<PhoneSearch /);
+  assert.doesNotMatch(code, /pb-3 (lg|xl):hidden/, "no second row");
+  const css = readFileSync(new URL("../src/components/plans/plans.css", import.meta.url), "utf8");
+  assert.match(css, /\.pl-menu-btn \{[^}]*white-space: nowrap/);
+  assert.match(css, /\.is-fit::after \{[^}]*inset: -2px/, "a full 44px tap target");
   assert.match(readCode("src/components/CinematicNavMenu.tsx"), /<PremiumMenuList /);
 });
 

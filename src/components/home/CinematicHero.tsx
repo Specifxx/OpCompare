@@ -107,7 +107,7 @@ export function CinematicHero({
             currency. Single cards are priced too.
           </span>
         </p>
-        <div className="rb-rise relative z-20 mx-auto mt-6 hidden max-w-2xl sm:block" style={riseAt(2)}>
+        <div className="rb-rise relative z-20 mx-auto mt-5 max-w-2xl sm:mt-6" style={riseAt(2)}>
           <Suspense fallback={<div className="input mx-auto h-14 max-w-2xl" />}>
             <CardSearch size="lg" placeholder="Search a set, box or card…" />
           </Suspense>

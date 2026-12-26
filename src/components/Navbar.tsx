@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NavbarShell } from "./NavbarShell";
 import { CardSearch } from "./CardSearch";
 import { HeaderSearchSlot } from "./HeaderSearchSlot";
+import { PhoneSearch } from "./PhoneSearch";
 import { CountrySwitcher } from "./CountrySwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { NavUser } from "./NavUser";
@@ -19,15 +20,15 @@ import { HEADER_MENUS } from "./nav-groups";
 // NavbarShell owns the scroll state; everything in here renders once.
 //
 // Left: the logo and name (always, a link home; the name from lg), "Database" and, from xl, the card search inline. Right: Sealed and Blog
-// (lg), Tools (xl), Premium (lg), Discord (lg, only when DISCORD_URL is set),
+// (lg), Tools (xl), Premium (every width), Discord (lg, only when DISCORD_URL is set),
 // the theme (lg), the market (360px up), the account corner, the watchlist (sm
-// up) and the menu button (below lg). Below xl the search takes a second row, with the Premium
-// drop-down beside it (350px up to lg).
+// up) and the menu button (below lg). ONE row at every width (owner, 2026-12-26: "I don't want two rows for the header"): below xl
+// the search is a button that lays the box over the row (PhoneSearch), and Premium is its star until 430px gives it the word.
 export function Navbar() {
   return (
     <NavbarShell>
       <div className="mx-auto w-full px-2 sm:px-6">
-       <div className="flex h-16 w-full items-center justify-between gap-1 sm:gap-4">
+       <div className="relative flex h-16 w-full items-center justify-between gap-1 sm:gap-4">
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-3">
           <Link href="/" className="tap-link min-w-11 shrink-0 gap-2" aria-label="OP Compare home">
             <BrandLogo cap />
@@ -37,7 +38,7 @@ export function Navbar() {
           </Link>
           <Link
             href="/browse"
-            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-1 text-xs font-semibold text-slate-100 hover:bg-ink-800 hover:text-white sm:px-2.5 sm:text-sm"
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-1 text-xs font-semibold max-[389px]:px-0.5 text-slate-100 hover:bg-ink-800 hover:text-white sm:px-2.5 sm:text-sm"
           >
             Database
           </Link>
@@ -61,7 +62,7 @@ export function Navbar() {
           <Link href="/tools" className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white xl:block xl:px-2.5 [@media(pointer:coarse)]:py-3.5">
             Tools
           </Link>
-          <PremiumMenu className="hidden shrink-0 whitespace-nowrap lg:block" />
+          <PremiumMenu fit className="shrink-0" />
           {DISCORD_URL ? (
             <a
               href={DISCORD_URL}
@@ -77,29 +78,22 @@ export function Navbar() {
             </a>
           ) : null}
           <ThemeToggle className="hidden lg:grid" />
-          <CountrySwitcher className="hidden min-[360px]:block sm:ml-1" />
+          {/* Below xl the search is a button here: it lays the box over this row (owner, 2026-12-26: "I don't want two rows for the header"). */}
+            <PhoneSearch button="tap-icon xl:hidden rounded-lg text-slate-200 hover:bg-ink-800 hover:text-white max-sm:!w-10" bar="xl:hidden bg-ink-950 text-slate-200">
+              <HeaderSearchSlot mobile>
+                <Suspense fallback={<div className="input" />}>
+                  <CardSearch />
+                </Suspense>
+              </HeaderSearchSlot>
+            </PhoneSearch>
+            <CountrySwitcher className="hidden min-[360px]:block sm:ml-1" />
           <NavUser />
           {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
-          <CartHeaderLink className="hidden text-slate-300 hover:text-white sm:inline-flex" />
-          <HeaderWatchButton className="hidden sm:inline-flex" />
-          <HeaderMenuButton className="lg:hidden" />
+          <CartHeaderLink className="hidden text-slate-300 hover:text-white min-[720px]:inline-flex" />
+          <HeaderWatchButton className="hidden min-[720px]:inline-flex" />
+          <HeaderMenuButton className="max-sm:!w-11 lg:hidden" />
         </nav>
        </div>
-        <div className="flex items-center gap-2 pb-3 xl:hidden">
-          {/* Below sm the cart sits beside the search, not in the top row: the top row has no
-              44px to spare at 320-430px (owner, 2026-11-06: "Pricing" ran under the flag). */}
-          <div className="min-w-0 flex-1">
-          <HeaderSearchSlot mobile>
-            <Suspense fallback={<div className="input" />}>
-              <CardSearch />
-            </Suspense>
-          </HeaderSearchSlot>
-          </div>
-          {/* Premium stands beside the search on a phone and tablet: the row above had no room for it (it was squeezed against
-              the flag, and gone under 400px). */}
-          <PremiumMenu className="hidden shrink-0 min-[350px]:block lg:hidden" />
-          <CartHeaderLink className="shrink-0 text-slate-300 hover:text-white sm:hidden" />
-        </div>
       </div>
     </NavbarShell>
   );

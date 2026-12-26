@@ -38,8 +38,8 @@ interface Tab {
 
 const ico = (name: NavIconName) => <NavIcon name={name} className="h-[22px] w-[22px]" />;
 
-// OP Compare's tabs (owner, 2026-11-18: "better nav bar options"). Search is NOT a tab: the header keeps the card search on every phone
-// screen (its second row), so a Search tab would only repeat it. Prices (the price guide, the sets and every card page) and Sealed are the
+// OP Compare's tabs (owner, 2026-11-18: "better nav bar options"). Search is NOT a tab: the header keeps a search button on every phone
+// screen, so a Search tab would only repeat it. Prices (the price guide, the sets and every card page) and Sealed are the
 // two ways in visitors use most. A function, so no JSX runs when the module loads (the tests import this file before React exists).
 export const tabs = (): Tab[] => [
   { key: "home", label: "Home", href: "/", icon: ico("home") },
