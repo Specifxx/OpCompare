@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
-import { ReviewsSection } from "@/components/ReviewsSection";
 import { HowItWorks } from "./HowItWorks";
 import { AccountStrip } from "./AccountStrip";
 import { WelcomeBack } from "./WelcomeBack";
@@ -119,7 +118,6 @@ export function HomeSections({ data, ebayPicks = null }: { data: HomeData; ebayP
           <JustOutLine links={justOut} />
         </Reveal>
       ) : null}
-      <ReviewsSection />
       <AccountStrip />
       <WelcomeBack />
       <PartnersStrip />
