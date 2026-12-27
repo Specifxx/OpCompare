@@ -573,6 +573,8 @@ export default async function CardPage({ params }: Props) {
           <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
             <MarketHistory history={historyTuples} live={liveIn} />
           </div>
+          {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
+          <InlineAds page="card" about={{ id: card.set.id, name: card.set.name }} />
 
           <InlineSignupPrompt surface="card" title="Get the top deals in your market, free" body="A free account shows Deal Finder's three biggest savings in your market right now, and is how you get a paid plan if you ever want one." />
 
@@ -789,8 +791,6 @@ export default async function CardPage({ params }: Props) {
 
       <RelatedGuides guides={guides} className="card-surface mt-10 p-5" />
       <MarketStickyBuyBar best={best} paid={paidBest} boardId="price-comparison" page="card" slug={card.slug} name={title} cardId={card.id} />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="card" className="mt-12" />
     </div>
   );
 }

@@ -10,9 +10,12 @@ export const dynamic = "force-dynamic";
 // The ad blocks get the boxes and cases order (lib/rail-sealed.ts railSealedS0: popular set first, then case, box, bundle).
 // ?k=takeover (the takeover pop-up, owner 2026-12-18: boxes and cases, cases first): a deeper list, so the cases are in it.
 export async function GET(req: Request) {
-  const takeover = new URL(req.url).searchParams.get("k") === "takeover";
+  const q = new URL(req.url).searchParams;
+  const takeover = q.get("k") === "takeover";
+  // ?set=<id> (2026-12-27): a set's own page asks for that set's products first. Digits only, so the CDN keeps one copy a set.
+  const set = /^\d{1,6}$/.test(q.get("set") ?? "") ? Number(q.get("set")) : null;
   const items = await getSealedCatalog()
-    .then((all) => (takeover ? railSealed(all, 40) : railSealedS0(all)))
+    .then((all) => (takeover ? railSealed(all, 40) : railSealedS0(all, undefined, set)))
     .catch(() => []);
   return NextResponse.json(items, {
     headers: { "X-Robots-Tag": "noindex", "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" },
