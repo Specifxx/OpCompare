@@ -12,6 +12,10 @@ import type { OfferRow, SealedLite, SetLite } from "../src/lib/data";
 import type { PanelListing } from "../src/lib/listing-panel";
 import { AUTO_PREORDER_KINDS, codeSlug, preorderPageRetired, preorderRouteOf, setForPreorderSlug, daysUntil, groupForSet, longDateOf, PREORDER_PAGES, preorderAnswer, preorderGroups, preorderPageFor, preorderSummary, productBoard, releaseDateOf, releasedSetProducts, shortDateOf, upcomingPreorderPages } from "../src/lib/preorders";
 import { storesIn } from "../src/lib/stores";
+import { ANNOUNCED_SETS, announcedFor, announcedUpcoming } from "../src/lib/announced-sets";
+import { setKind } from "../src/lib/catalog";
+import { setCodesIn } from "../src/lib/match";
+import { joinSetCodes } from "../src/lib/sealed-query";
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -439,4 +443,37 @@ test("released (2026-11-20): the page lists the set's own sealed products, box f
   const page = read("src/components/PreorderPage.tsx");
   assert.match(page, /releasedSetProducts\(sealed, set\?\.id\)/);
   assert.match(page, /<SealedTile key=\{s\.id\}/);
+});
+
+// Announced sets (lib/announced-sets.ts, 2026-12-27): Bandai's news, before TCGplayer lists the set.
+test("announced sets: an early page until the catalogue has the set, then the automatic page, in either spelling, and never a 404", () => {
+  const cat = [set({ id: 1, code: "OP18" })];
+  const early = announcedFor("peb01", cat);
+  assert.ok(early && "set" in early && early.set.releasedOn === "2027-04-23");
+  assert.equal(announcedFor("op99", cat), null);
+  assert.deepEqual(announcedUpcoming(cat, "2026-12-27").map((a) => a.href), ["/preorders/peb01"]);
+  assert.deepEqual(announcedUpcoming(cat, "2027-04-23"), [], "off the lists on release day");
+  for (const code of ["PEB01", "PEB-01"]) {
+    const listed = [set({ id: 2, code, kind: setKind({ name: "Premium Extra Booster: The Drawing of Your Dreams", abbreviation: code }), releasedOn: "2027-04-23" })];
+    assert.deepEqual(announcedUpcoming(listed, "2027-01-10"), [], code);
+    const href = upcomingPreorderPages(listed, "2027-01-10")[0]?.href;
+    assert.ok(href, code);
+    if (!setForPreorderSlug(listed, "peb01")) assert.deepEqual(announcedFor("peb01", listed), { movedTo: href });
+  }
+});
+
+test("announced sets: every entry names the publisher's page and states no box price", () => {
+  for (const a of ANNOUNCED_SETS) {
+    assert.match(a.source, /^https:\/\/en\.onepiece-cardgame\.com\//, a.code);
+    assert.match(a.releasedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(a.packUsdCents > 0 && a.cardsPerPack > 0);
+  }
+  const page = read("src/components/AnnouncedSetPage.tsx");
+  assert.ok(!/AggregateOffer|priceCurrency/.test(page), "no price of ours in the structured data");
+});
+
+test("a Premium Extra Booster title is read by its own code, never as an Extra Booster's", () => {
+  assert.deepEqual(setCodesIn("Premium Extra Booster The Drawing of Your Dreams [PEB-01] Booster Box"), ["PEB-01"]);
+  assert.deepEqual(setCodesIn("EB-01 Memorial Collection Booster Box"), ["EB-01"]);
+  assert.equal(joinSetCodes("peb 01 booster box"), "peb01 booster box");
 });

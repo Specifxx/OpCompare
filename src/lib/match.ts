@@ -827,7 +827,7 @@ export interface SealedRef {
 /** "OP-13" / "op13" / "[OP-13]" → "OP13"; "ST36" → "ST-36"; "EB-02" → "EB-02". */
 export function setCodesIn(title: string): string[] {
   const out = new Set<string>();
-  for (const m of title.matchAll(/\b(OP|EB|PRB|ST|SD)[-\s]?(\d{2})\b(?!-\d{3})(?:\s+(PRE|RE|ANN|pre[\s-]?release|release\s+event|anniversary)\b)?/gi)) {
+  for (const m of title.matchAll(/\b(OP|EB|PEB|PRB|ST|SD)[-\s]?(\d{2})\b(?!-\d{3})(?:\s+(PRE|RE|ANN|pre[\s-]?release|release\s+event|anniversary)\b)?/gi)) {
     const p = m[1].toUpperCase();
     const code = p === "OP" || p === "SD" ? `${p}${m[2]}` : `${p}-${m[2]}`;
     // "OP03 PRE", "OP15 RE" / "OP15 Release Event", "OP09 ANN": the event group,

@@ -187,7 +187,7 @@ const SEALED_SYNONYMS: Record<string, string> = {
  * "st15", "prb01", "eb02"), on both the query and the product's text, so a code always meets itself.
  */
 export function joinSetCodes(s: string): string {
-  return s.replace(/\b(op|st|eb|prb|sd|lt)\s?(\d{1,2})\b/g, (_m, p: string, d: string) => `${p}${d.padStart(2, "0")}`);
+  return s.replace(/\b(op|st|eb|peb|prb|sd|lt)\s?(\d{1,2})\b/g, (_m, p: string, d: string) => `${p}${d.padStart(2, "0")}`);
 }
 
 /** The words a product is found by besides its name: its kind and its set's code and name (owner, 2026-11-26: "OP13 booster box" found nothing). */

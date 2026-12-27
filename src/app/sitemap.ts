@@ -5,6 +5,7 @@ import { SITEMAP_STORE_PAGES, sitemapCards, sitemapSealed } from "@/lib/sitemap-
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { AUTHORS, POSTS, postHref } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
+import { announcedUpcoming } from "@/lib/announced-sets";
 import { PREORDER_PAGES, upcomingPreorderPages } from "@/lib/preorders";
 import { getStoreStats } from "@/lib/data";
 import { leaderSlug, RARITY_FACETS, TYPE_FACETS } from "@/lib/facets";
@@ -82,6 +83,8 @@ async function everyPage(): Promise<MetadataRoute.Sitemap> {
     ...cat.sets.map((s) => ({ url: `${SITE_URL}/sets/${s.slug}` })),
     // Every automatic pre-order page (/preorders/<code>) while its set is unreleased; the dedicated ones are in `fixed`.
     ...upcomingPreorderPages(cat.sets, now.toISOString().slice(0, 10)).filter((l) => !PREORDER_PAGES[l.code]).map((l) => ({ url: `${SITE_URL}${l.href}`, changeFrequency: "daily" as const, priority: 0.8 })),
+    // Sets Bandai has announced that the catalogue does not have yet (lib/announced-sets.ts).
+    ...announcedUpcoming(cat.sets, today).map((a) => ({ url: `${SITE_URL}${a.href}` })),
     // Per-set pack-sim and pull-tracker pages stay live and linked from their tools, but out of the core.
     ...sitemapSealed(sealed, today).map((s) => ({ url: `${SITE_URL}/sealed/${s.slug}` })),
     // Thin printings are noindex (lib/card-index.ts), so never listed.
