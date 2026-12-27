@@ -8,6 +8,7 @@ import { pageOg } from "@/lib/og/meta";
 import { DATA_TABLE } from "@/components/prose";
 import { ReleaseCountdownTimer } from "@/components/ReleaseCountdownTimer";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
+import { announcedUpcoming, printedCode } from "@/lib/announced-sets";
 import { preorderPageFor } from "@/lib/preorders";
 import { phoneTable } from "@/lib/phone-table";
 
@@ -39,6 +40,8 @@ export default async function ReleaseDates() {
   const past = main
     .filter((s) => s.releasedOn! <= today)
     .sort((a, b) => b.releasedOn!.localeCompare(a.releasedOn!));
+  // Announced by Bandai, not on TCGplayer yet: listed under the catalogue's own upcoming sets.
+  const announced = announcedUpcoming(cat.sets, today);
   const next = upcoming[0];
   // A set with a pre-order board links to it until its release day (preorderPageFor).
   const nextPreorder = next ? preorderPageFor(next, today) : null;
@@ -78,7 +81,7 @@ export default async function ReleaseDates() {
         </div>
       ) : null}
       {next ? <ReleaseAlertSlot setSlug={next.slug} setName={next.name} releasedOn={next.releasedOn} source="release-dates" className="mt-6 max-w-2xl" /> : null}
-      {upcoming.length ? (
+      {upcoming.length || announced.length ? (
         <section className="mt-8">
           <SectionHeader title="Coming up" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -108,6 +111,17 @@ export default async function ReleaseDates() {
                 </div>
               );
             })}
+            {announced.map((a) => (
+              <Link key={a.code} href={a.href} className="card-surface p-4 hover:border-ink-600">
+                <p className="rb-eyebrow text-slate-500">
+                  {printedCode(a.code)} · {a.line}
+                </p>
+                <p className="mt-1 text-lg font-bold text-white">{a.name}</p>
+                <p className="num mt-2 text-sm text-slate-300">
+                  {longDate(a.releasedOn)} · in {int(Math.max(0, daysUntil(a.releasedOn)))} days
+                </p>
+              </Link>
+            ))}
           </div>
         </section>
       ) : null}

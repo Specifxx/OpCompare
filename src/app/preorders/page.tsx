@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
 import { setLine } from "@/lib/answer-lines";
+import { announcedUpcoming, printedCode } from "@/lib/announced-sets";
 import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { pageOg } from "@/lib/og/meta";
@@ -25,13 +26,14 @@ export default async function PreordersHub() {
   const today = new Date().toISOString().slice(0, 10);
   const [cat, line] = await Promise.all([getCatalog(), setLine("next", DEFAULT_COUNTRY).catch(() => null)]);
   const links = upcomingPreorderPages(cat.sets, today);
+  const announced = announcedUpcoming(cat.sets, today);
   return (
     <div className="mx-auto max-w-4xl">
       <Breadcrumbs trail={[{ href: "/sealed", name: "Sealed" }, { name: "Pre-orders" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece pre-order prices</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
         {line ? <><span className="text-slate-200">{line}</span> </> : null}
-        Every set still to come has its own page with each store&apos;s pre-order price for its boxes, cases and packs, in your currency. A set appears here as soon as TCGplayer lists it and leaves on its release day.
+        Every set still to come has its own page with each store&apos;s pre-order price for its boxes, cases and packs, in your currency. A set's prices appear as soon as TCGplayer lists it, and it leaves this page on its release day.
       </p>
       {links.length ? (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -59,6 +61,22 @@ export default async function PreordersHub() {
           </p>
         </div>
       )}
+      {announced.length ? (
+        <section className="mt-8">
+          <h2 className="text-xl font-extrabold text-white">Announced, no prices yet</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {announced.map((a) => (
+              <li key={a.code}>
+                <Link href={a.href} className="card-surface block p-4 hover:border-brand-400/40">
+                  <span className="text-xs font-semibold text-slate-400 [font-feature-settings:'lnum'_1]">Releases {longDateOf(a.releasedOn)}</span>
+                  <span className="mt-1 block font-display text-xl font-extrabold text-white">{printedCode(a.code)} {a.name}</span>
+                  <span className="block text-sm text-slate-400">Release date, pack price and what is confirmed</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div className="mt-8"><FamilyCluster kind="preorder" /></div>
       <div className="mt-8 flex flex-wrap gap-2 text-sm">
         <Link href="/release-dates" className="btn-ghost">Release dates</Link>

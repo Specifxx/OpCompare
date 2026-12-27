@@ -33,6 +33,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { BlogImage, CardImage, FallbackImage, GuideImage, HotImage, MoversImage, PreorderImage, SealedImage, SetImage, type GuideVariant } from "./compose";
 import { OG_AFTER_ERROR, OG_CACHED, OG_FALLBACK_TTL, ogResponse } from "./respond";
+import { announcedFor } from "../announced-sets";
 import { ogDate } from "./theme";
 import { findSealed, ogPriceLines, setBoxImage, pickGuideRows, pickDropRows, pickHotRows, pickMoverRows, setPreviewCards, setTopRows, storesTracked } from "./select";
 
@@ -307,6 +308,11 @@ export async function autoPreorderOg(slug: string): Promise<Response> {
   try {
     const cat = await catalogWith((c) => !!setForPreorderSlug(c.sets, slug));
     const set = cat ? setForPreorderSlug(cat.sets, slug) : null;
+    const early = set ? null : announcedFor(slug, []);
+    if (early && "set" in early) {
+      const a = early.set;
+      return await ogResponse(<PreorderImage code={a.code} name={a.name} out={ogDate(`${a.releasedOn}T00:00:00Z`).toUpperCase()} released={false} announced arts={[null, null]} />, OG_CACHED);
+    }
     if (!set?.releasedOn) return fallbackOg();
     const sealed = await getSealedCatalogForImages().catch(() => [] as Awaited<ReturnType<typeof getSealedCatalogForImages>>);
     const shot = (kind: string) => sealed.find((s) => s.setId === set.id && s.kind === kind && s.imageUrl)?.imageUrl ?? null;

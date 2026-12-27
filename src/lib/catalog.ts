@@ -89,7 +89,8 @@ export function setKind(g: Pick<TcgcsvGroup, "name" | "abbreviation">): SetKind 
   if (/\b(PRE|RE|ANN)$/.test(code) || /pre-release|release event|anniversary tournament/i.test(name)) return "event";
   if (code === "OP-PR") return "promo";
   if (/^OP\d{2}(?:-EB\d{2})?$/.test(code)) return "booster";
-  if (/^EB-?\d/.test(code)) return "extra";
+  // "PEB-01" is Bandai's Premium Extra Booster (announced 2026-12): an extra booster with a bigger pack.
+  if (/^P?EB-?\d/.test(code)) return "extra";
   if (/^PRB-?\d/.test(code)) return "premium";
   if (/^(ST|SD|LT)-?\d/.test(code) || /starter deck|ultra deck|deck set/i.test(name)) return "starter";
   return "collection";

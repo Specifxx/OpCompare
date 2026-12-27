@@ -6867,3 +6867,14 @@ Owner: "Premium is still super glitchy on mobile phones and also I don't want tw
 - `PremiumMenu` is now ONE link for everyone, the same width before and after the account answers (this browser remembers the last
   plan). For a visitor a tap opens the list; a member goes to the dashboard. A tap before the scripts arrive still leads there. The
   list hangs from `<body>` and on a phone is a sheet under the header with its own scroll. `tests/premium-menu-phone.test.ts`.
+
+## 2026-12-27 · A set Bandai has announced gets an early page before TCGplayer lists it
+
+Owner said yes to three ideas from the day's news; this one is PEB-01 "The Drawing of Your Dreams" (Premium Extra Booster, 23 April 2027).
+
+- The automatic pre-order page needs TCGplayer's group, which comes weeks after the news. `lib/announced-sets.ts` holds what the publisher's
+  own product page states (day, pack price, cards in a pack), and `/preorders/<code>` draws `AnnouncedSetPage` from it. It shows no store
+  price, no box price (Bandai has not said how many packs a box holds) and nothing second-hand.
+- When the catalogue has the set, the automatic page takes the same address over with no edit; if TCGplayer writes the code with a hyphen,
+  the early address redirects to it. So an entry can stay. The hub, /release-dates and the sitemap list it until then.
+- `PEB` is a set code now: `setKind` files it as an extra booster, titles naming it are read as that set only, and search joins "peb 01".
