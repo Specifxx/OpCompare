@@ -6879,7 +6879,7 @@ Owner said yes to three ideas from the day's news; this one is PEB-01 "The Drawi
   the early address redirects to it. So an entry can stay. The hub, /release-dates and the sitemap list it until then.
 - `PEB` is a set code now: `setKind` files it as an extra booster, titles naming it are read as that set only, and search joins "peb 01".
 
-## 2026-12-27 — dfn1: "Flip Finder" cut early
+## 2026-12-27 · dfn1: "Flip Finder" cut early
 
 The 20 Dec cut rule fired on the pooled Rift + OP read: buy clicks deal 250, flip 196, arb 263 (goal counts at the coin's even split,
 flip -22%, p 0.007; OP alone 65 / 28 / 72). `DFN1_FLIP_END` in `lib/deal-finder-name-boot.ts` (the same as RiftCompare's): from
