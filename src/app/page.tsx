@@ -67,7 +67,7 @@ export default async function HomePage() {
       <HomeSealedShelf items={data.sealedShelf} />
       {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
       <HomePremiumPeek />
-      {/* Boxing Day and Boxing Week, 24-31 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
+      {/* Boxing Day, 24-26 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
       {push && <BoxingDayBand part="rest" push={push} dealsByCountry={data.dealsByCountry} />}
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
       <SmartAds ctx={{ kind: "home" }} />

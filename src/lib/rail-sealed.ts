@@ -19,6 +19,8 @@ export interface RailSealed {
   tcgplayerUrl: string;
   /** The product's kind ("Booster Case", "Booster Box"…), so the takeover can put cases first (lib/sealed-tier.ts). */
   type?: string;
+  /** The set it belongs to, so a set's own page can lead with its own products. */
+  set?: number;
 }
 
 export function railSealed(items: readonly SealedLite[], max = RAIL_MAX): RailSealed[] {
@@ -33,15 +35,16 @@ export function railSealed(items: readonly SealedLite[], max = RAIL_MAX): RailSe
  * only to fill. Same products and popularity as railSealed. Used by /api/rail-sealed for the in-content TCGplayer block and the
  * phone dock; the takeover (?k=takeover, another thread's) and the smart-ads test's picks keep railSealed's plain order. Pure.
  */
-export function railSealedS0(items: readonly SealedLite[], max = RAIL_MAX): RailSealed[] {
+export function railSealedS0(items: readonly SealedLite[], max = RAIL_MAX, firstSet: number | null = null): RailSealed[] {
   const ranked = railRanked(items);
   return orderSealed(ranked, (r) => ({ set: r.s.setId != null ? String(r.s.setId) : null, type: `${r.s.kind} ${r.s.name}`, pop: r.p, live: true }), {
     limit: max,
     min: max,
+    firstSet: firstSet != null ? String(firstSet) : null,
   }).map(({ s }) => toRail(s));
 }
 
-const toRail = (s: SealedLite): RailSealed => ({ id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl!, marketUsd: s.marketUsd!, tcgplayerUrl: s.tcgplayerUrl, type: s.kind });
+const toRail = (s: SealedLite): RailSealed => ({ id: s.id, slug: s.slug, name: s.name, imageUrl: s.imageUrl!, marketUsd: s.marketUsd!, tcgplayerUrl: s.tcgplayerUrl, type: s.kind, ...(s.setId != null ? { set: s.setId } : {}) });
 
 function railRanked(items: readonly SealedLite[]): { s: SealedLite; p: number }[] {
   const ok = items.filter((s) => !s.presale && (s.marketUsd ?? 0) > 0 && !!s.imageUrl && !!s.tcgplayerUrl);

@@ -25,9 +25,9 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
   assert.equal(PHONE_TCG_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
   const s = code("src/components/InlineAds.tsx");
   const strip = s.slice(s.indexOf("function PhoneTcgAds"));
-  assert.ok(strip.includes(`min-[${GUTTER_MIN}px]:hidden`), "the CSS hand-over is the rails' own width");
+  assert.ok(s.includes(`GUTTER_ADS_ON ? "min-[${GUTTER_MIN}px]:hidden"`), "the CSS hand-over is the rails' own width");
   assert.match(strip, /min-width: \$\{GUTTER_MIN\}px/);
-  assert.match(strip, /loadSealed\(\)/, "the rails' sealed picks, one shared request");
+  assert.match(strip, /loadSealed\(setId\)/, "the rails' sealed picks, one shared request a set");
   assert.match(strip, />Ad<\/span>/);
   assert.match(strip, /rel=\{outboundRel\(\)\}/);
   assert.match(strip, /data-surface="phone_tcg_ads"/);
@@ -46,7 +46,7 @@ test("phones see the strip at the top, in the first screen, not below the conten
   assert.match(s, /rel=\{outboundRel\(\)\}/);
   assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
   const strip = code("src/components/InlineAds.tsx");
-  assert.ok(strip.slice(strip.indexOf("function PhoneTcgAds")).includes("max-md:hidden"), "the lower strip starts at md");
+  assert.match(strip, /PHONE_TOP_ON && !CORE_QUIET \? "max-md:hidden"/, "the lower strip leaves phones to the top one only while that is on");
   const layout = code("src/app/layout.tsx");
   assert.ok(layout.indexOf("<PhoneTopAd />") > -1 && layout.indexOf("<PhoneTopAd />") < layout.indexOf("{children}"), "above the page");
   const { phoneTopTiles } = await import("../src/components/PhoneTopAd");
@@ -56,3 +56,21 @@ test("phones see the strip at the top, in the first screen, not below the conten
   assert.match(t[1].href, /product%2F3|product\/3/);
   assert.match(t[1].href, /tcg_phone_top/);
 });
+
+test("a set's own page leads with that set's products and says so only when three or more are from it (owner, 2026-12-27)", async () => {
+  const { phoneTcgHeadline } = await import("../src/components/InlineAds");
+  const about = { id: 7, name: "Set Seven" };
+  const items = [1, 2, 3, 4].map((i) => ({ ...item(i), set: i < 4 ? 7 : 1 }));
+  assert.equal(phoneTcgHeadline(items as never, about), "Set Seven");
+  assert.equal(phoneTcgHeadline(items.slice(1) as never, about), "Popular sealed");
+  assert.equal(phoneTcgHeadline(items as never, null), "Popular sealed");
+  assert.match(code("src/app/api/rail-sealed/route.ts"), /railSealedS0\(all, undefined, set\)/);
+});
+
+test("it hides only where another TCGplayer block really shows: with the rails and the top strip off, every width has it (2026-12-27)", async () => {
+  const { phoneTcgHide } = await import("../src/components/InlineAds");
+  const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");
+  assert.equal(Boolean(GUTTER_ADS_ON), false);
+  assert.equal(phoneTcgHide(), "");
+});
+

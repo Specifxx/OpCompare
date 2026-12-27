@@ -242,6 +242,8 @@ export default async function SetPage({ params, searchParams }: Props) {
           </div>
         </div>
       </section>
+      {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
+      <InlineAds page="set" className="mt-10" about={{ id: set.id, name: set.name }} />
 
       {/* About the set: written from its own rows (lib/content/collection-narrative.ts), open, under the grid, as on
           RiftCompare's set pages. It used to sit folded behind "More about" above the grid. */}
@@ -370,8 +372,6 @@ export default async function SetPage({ params, searchParams }: Props) {
           ]}
         />
       </div>
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="set" className="mt-12" />
     </div>
   );
 }

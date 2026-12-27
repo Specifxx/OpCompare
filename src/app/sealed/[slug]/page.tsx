@@ -407,6 +407,8 @@ export default async function SealedDetailPage({ params }: Props) {
           </section>
           {s.presale && set ? <ReleaseAlertSlot setSlug={set.slug} setName={set.name} releasedOn={set.releasedOn} source="sealed" unreleasedOnly /> : null}
           <CardMarketsTable offers={s.offers} name={s.name} country={country} noun="price by market" />
+          {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
+          <InlineAds page="sealed" about={set ? { id: set.id, name: set.name, skip: s.slug } : null} />
           {boxEv && boxEvLocal != null && set && (
             <BoxEvCard
               setCode={set.code}
@@ -488,8 +490,6 @@ export default async function SealedDetailPage({ params }: Props) {
         guides={[...(set ? setOwnGuides(set.code, 1) : []), ...guidesForCatalogue("sealed")].filter((g, i, a) => a.findIndex((x) => x.slug === g.slug) === i).slice(0, 3)}
         className="card-surface mt-10 p-5"
       />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="sealed" className="mt-12" />
     </div>
   );
 }

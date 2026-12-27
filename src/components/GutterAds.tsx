@@ -46,13 +46,17 @@ export function sealedRailTiles(items: RailSealed[], country = "US"): Tile[] {
     .map((s) => ({ key: s.id, href: affiliateUrl(s.tcgplayerUrl, "tcgplayer_gutter", "/gutter-ads"), image: s.imageUrl, name: s.name, price: adPriceUsd(s.marketUsd), retailer: "tcgplayer_gutter", card: s.slug }));
 }
 
-let inflight: Promise<RailSealed[] | null> | null = null;
-/** One CDN-held request a page view, shared by the rails and the phone strip (InlineAds.tsx). */
-export function loadSealed(): Promise<RailSealed[] | null> {
-  inflight ??= fetch("/api/rail-sealed")
-    .then((r) => (r.ok ? (r.json() as Promise<RailSealed[]>) : null))
-    .catch(() => null);
-  return inflight;
+const inflight = new Map<number, Promise<RailSealed[] | null>>();
+/** One CDN-held request a page view, shared by the rails and the in-page strip (InlineAds.tsx). `set`: that set's products first. */
+export function loadSealed(set = 0): Promise<RailSealed[] | null> {
+  let hit = inflight.get(set);
+  if (!hit) {
+    hit = fetch(set ? `/api/rail-sealed?set=${set}` : "/api/rail-sealed")
+      .then((r) => (r.ok ? (r.json() as Promise<RailSealed[]>) : null))
+      .catch(() => null);
+    inflight.set(set, hit);
+  }
+  return hit;
 }
 
 /** ON since 2026-12-06 (owner Bill: the two-and-two side rails on the empty wide-screen sides). Off again only by the owner's word. */
