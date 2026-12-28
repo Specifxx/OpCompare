@@ -7013,3 +7013,12 @@ the same thing".
 The price imports of 27 Dec 22:50 UTC and 28 Dec 14:12 UTC stopped at "the snapshot is missing core, prices, cards or sealed" while all
 four files were there: GitHub had turned the runner away for a moment and one refusal counted as "no such file". `snapshotFile` now asks
 up to four times, 30 seconds in all, in a GitHub job or a production build. A visit still never waits, and a 404 still means "no such file".
+
+## 2026-12-28 — The sealed buy button test ends: everyone gets the buy button
+
+Read of `op-sealed-buy` (15–27 Dec, growth report of 29 Dec): visits that saw the large buy button clicked a paid row (eBay or
+TCGplayer) 12.2% of the time against 3.7% with Watch as the main action (11/90 vs 4/108, p 0.024); clicks to shops that pay nothing
+fell (2.2% vs 5.6%, p 0.24, not significant). Paid clicks are what earn, so "buy" ships to every visitor: `SEALED_BUY_BOOT` now always
+sets `data-sb="buy"` and stores it, so a browser that had "watch" moves too. The `sealed_buy` events keep counting `buy:*` as a guard;
+the small samples mean the next month's paid clicks per sealed visit are the check, not this test's +230%. No-JS visitors (mostly
+crawlers) still see the Watch header; the h1 and outline are unchanged either way.
