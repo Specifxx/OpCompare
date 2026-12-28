@@ -6879,6 +6879,15 @@ Owner said yes to three ideas from the day's news; this one is PEB-01 "The Drawi
   the early address redirects to it. So an entry can stay. The hub, /release-dates and the sitemap list it until then.
 - `PEB` is a set code now: `setKind` files it as an extra booster, titles naming it are read as that set only, and search joins "peb 01".
 
+## 2026-12-28: Filters are all in view on a phone
+
+A RiftCompare visitor on a phone could not get at the card filters ("il est plutôt difficile d'accéder aux différents filtres des cartes en
+haut"). Checked on every site at 360 and 390px: the card list showed 2 of its 12 or so domain/colour and price pills and 2 of its set pills beside "All filters"; the rest ran off the side with nothing to say so. Bill asked for the fix on every site at once.
+
+Below 1024px those rows are replaced by one button per kind of filter, all in view in two short lines, and "All filters". Each opens the
+same sheet at its own part, with every part open and two choices to a line; the one-tap price ranges are in the sheet. From 1024px the pills
+stay and wrap instead of scrolling. The query string, headings and links are unchanged (`tests/filters-in-view.test.ts`).
+
 ## 2026-12-27 · dfn1: "Flip Finder" cut early
 
 The 20 Dec cut rule fired on the pooled Rift + OP read: buy clicks deal 250, flip 196, arb 263 (goal counts at the coin's even split,
@@ -6909,6 +6918,19 @@ products and mostly link to each other, and Google has taken most of them out wh
 - **Links between our own sites are `nofollow`** (the sister row under the home hero, the footer cluster and `/our-sites`, "Compare other TCGs" and the authors page). They look and work the same for people. Rift Compare's change waits for
   February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
 - This site itself stays in Google as it is: it is the one site for its game.
+
+## 2026-12-28 · A box for people who want our prices
+
+The owner's card, 28 Dec: "Yes, add the box". The paid data offer on TCG Prices had been seen by a few dozen people, while the real interest
+came from people who wrote to us first. So the four main card sites (RiftCompare, DexCompare, MTG Compare, OP Compare) now ask.
+
+- **Where:** one form at `/advertise#use-our-prices`, with a link from the footer and the contact page. No new page, no sitemap entry, no pop-up.
+- **What it offers:** a free sample for a visible credit link, or a price the person names (owner: "whatever price they want to pay"). The
+  owner approves any price before we answer; the form says nothing is agreed until then.
+- **What we may hand over:** only shop prices we collected ourselves. Never eBay, TCGplayer or Amazon figures, never visitor data.
+- **How:** it posts to RiftCompare's `/api/sister-ads/enquiry` with `kind: "data"` (same origins, limit and honeypot). Nothing is stored; the
+  company inbox gets it. `tests/use-our-prices.test.ts`.
+- **Not linked from the box:** `/prices.json`. Its `low` is the cheapest ask anywhere, eBay and TCGplayer included (`lib/import.ts`), so it is not a shop-only sample.
 
 ## 2026-12-28 · The free price file really leaves eBay out
 
