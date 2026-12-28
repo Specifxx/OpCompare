@@ -166,7 +166,7 @@ export function TargetPriceField({
       <p id={`${id}-note`} className="mt-1 text-[11px] leading-snug text-slate-500" aria-live="polite">
         {!premium ? (
           <span onClickCapture={onUpgradeClick}>
-            <PlanButton surface="gate:target-alert" className="font-semibold text-gold underline-offset-2 hover:underline">
+            <PlanButton surface="gate:target-alert" className="font-semibold text-white underline underline-offset-2">
               Set your own price with Silver
             </PlanButton>
           </span>
@@ -174,7 +174,7 @@ export function TargetPriceField({
           <>
             All {finiteLimit} target prices are in use — clear one, or{" "}
             <span onClickCapture={onUpgradeClick}>
-              <PlanButton surface="gate:target-limit" className="font-semibold text-gold underline-offset-2 hover:underline">
+              <PlanButton surface="gate:target-limit" className="font-semibold text-white underline underline-offset-2">
                 go unlimited with Silver
               </PlanButton>
             </span>

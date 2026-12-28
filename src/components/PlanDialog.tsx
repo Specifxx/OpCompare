@@ -122,7 +122,7 @@ export function PlanDialog({ surface, checkoutOpen, providers = [], onClose }: {
           <div className="flex items-center justify-between border-b border-ink-700 bg-ink-950/60 py-1 pl-5 pr-2">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">OP Compare</span>
-              <span className="rounded border border-gold/40 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">{TIER_NAMES[tier]}</span>
+              <span className="rounded border border-ink-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">{TIER_NAMES[tier]}</span>
             </div>
             <button type="button" onClick={onClose} aria-label="Close" className="tap-icon rounded-lg text-slate-400 hover:bg-ink-800 hover:text-white">
               <Icon name="x" className="h-4 w-4" />
@@ -146,7 +146,7 @@ export function PlanDialog({ surface, checkoutOpen, providers = [], onClose }: {
                 <div className="h-28 animate-pulse rounded-lg bg-ink-800" />
               ) : me.tier ? (
                 <div className="text-center">
-                  <p className="text-sm font-semibold text-gold">You&apos;re on {me.level ? TIER_NAME[me.level] : TIER_NAMES[me.tier]}</p>
+                  <p className="text-sm font-semibold text-slate-200">You&apos;re on {me.level ? TIER_NAME[me.level] : TIER_NAMES[me.tier]}</p>
                   {me.tier === "plus" ? (
                     <>
                       <p className="mt-1 text-xs text-slate-400">
@@ -159,7 +159,7 @@ export function PlanDialog({ surface, checkoutOpen, providers = [], onClose }: {
                       ) : me.trialing ? (
                         <p className="mt-3 rounded-lg border border-ink-700 px-3 py-2 text-xs text-slate-300">
                           Plan changes open once your trial has converted — upgrade from{" "}
-                          <Link href="/premium" onClick={onClose} className="font-semibold text-gold hover:underline">
+                          <Link href="/premium" onClick={onClose} className="font-semibold text-white underline underline-offset-2">
                             your membership page
                           </Link>{" "}
                           then.
