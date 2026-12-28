@@ -8,14 +8,14 @@ import { QUERY_MAX, type BrowseQuery } from "@/lib/browse";
 import type { SetLite } from "@/lib/data";
 import { canonical, clearFilters, filterCount, priceInput, toggle, values, withArticle, withKeywords } from "@/lib/filter-chips";
 
-function Section({ title, open = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+function Section({ title, facet, open = false, two = false, children }: { title: string; /** What the phone's buttons call this part (list/FilterSheet.tsx). */ facet: string; open?: boolean; /** Two choices to a line. */ two?: boolean; children: React.ReactNode }) {
   return (
-    <details open={open} className="group border-t border-ink-800 py-3">
+    <details data-facet={facet} open={open} className="group border-t border-ink-800 py-3">
       <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-[12px] font-bold uppercase tracking-[0.1em] text-slate-300">
         {title}
         <span className="text-slate-500 transition-transform group-open:rotate-180">⌄</span>
       </summary>
-      <div className="mt-3 space-y-1.5">{children}</div>
+      <div className={two ? "mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5" : "mt-3 space-y-1.5"}>{children}</div>
     </details>
   );
 }
@@ -42,7 +42,7 @@ function Check({ name, value, checked, onToggle, children }: { name: string; val
 // it applies as you type, after a pause, and at once on Enter or blur.
 // `hide={["q"]}` drops it where the page has its own box for q (the price
 // guide's toolbar); the words then ride along as a hidden field.
-export function BrowseFilters({ q, sets, country, action = "/browse", hide = [], onDone }: { q: BrowseQuery; sets: SetLite[]; country: Country; action?: string; hide?: string[]; /** Drawn in the card database's sheet (list/FilterDeck.tsx): "Show results" closes it. */ onDone?: () => void }) {
+export function BrowseFilters({ q, sets, country, action = "/browse", hide = [], priceQuick, onDone }: { q: BrowseQuery; sets: SetLite[]; country: Country; action?: string; hide?: string[]; /** One-tap price ranges, above the two price boxes. */ priceQuick?: React.ReactNode; /** Drawn in the card database's sheet (list/FilterDeck.tsx): "Show results" closes it. */ onDone?: () => void }) {
   const c = COUNTRIES[country];
   const router = useRouter();
   const params = useSearchParams();
@@ -214,7 +214,8 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [],
           which navigate on their own); carried here so applying a filter keeps them. */}
       <input type="hidden" name="sort" value={q.sort} />
       <input type="hidden" name="per" value={String(q.per)} />
-      <Section title={`Price (${c.currency})`} open>
+      <Section title={`Price (${c.currency})`} facet="price" open>
+        {priceQuick ? <div className="deck-quick">{priceQuick}</div> : null}
         <div className="flex items-center gap-2">
           <input
             name="min"
@@ -258,7 +259,7 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [],
         </label>
       </Section>
       {!hide.includes("set") ? (
-        <Section title="Set" open>
+        <Section title="Set" facet="set" open>
           <input
             type="text"
             inputMode="search"
@@ -288,7 +289,7 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [],
         </Section>
       ) : null}
       {!hide.includes("color") ? (
-        <Section title="Colour" open={values(sp, "color").length > 0}>
+        <Section title="Colour" facet="color" two={!!onDone} open={!!onDone || values(sp, "color").length > 0}>
           {COLOR_KEYS.map((k) => (
             <Check key={k} name="color" value={k.toLowerCase()} checked={on("color", k)} onToggle={() => flip("color", k.toLowerCase())}>
               <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: COLORS[k].hex }} />
@@ -297,21 +298,21 @@ export function BrowseFilters({ q, sets, country, action = "/browse", hide = [],
           ))}
         </Section>
       ) : null}
-      <Section title="Rarity" open={values(sp, "rarity").length > 0}>
+      <Section title="Rarity" facet="rarity" two={!!onDone} open={!!onDone || values(sp, "rarity").length > 0}>
         {Object.entries(RARITIES).map(([k, v]) => (
           <Check key={k} name="rarity" value={k} checked={on("rarity", k)} onToggle={() => flip("rarity", k)}>
             {v.label} <span className="text-slate-500">({k})</span>
           </Check>
         ))}
       </Section>
-      <Section title="Card type" open={values(sp, "type").length > 0}>
+      <Section title="Card type" facet="type" two={!!onDone} open={!!onDone || values(sp, "type").length > 0}>
         {CARD_TYPES.map((t) => (
           <Check key={t} name="type" value={t} checked={on("type", t)} onToggle={() => flip("type", t)}>
             {t}
           </Check>
         ))}
       </Section>
-      <Section title="Printing" open>
+      <Section title="Printing" facet="printing" two={!!onDone} open>
         {PRINTING_KEYS.map((k) => (
           <Check key={k} name="printing" value={k} checked={on("printing", k)} onToggle={() => flip("printing", k)}>
             <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: PRINTINGS[k].dot }} />

@@ -8,7 +8,7 @@ import { COLORS, COLOR_KEYS, type ColorKey } from "@/lib/constants";
 import { COUNTRIES, type Country } from "@/lib/country";
 import type { SetLite } from "@/lib/data";
 import { canonical, toggle, values } from "@/lib/filter-chips";
-import { FilterSheet, PricePills, toResults } from "./FilterSheet";
+import { FilterSheet, PricePills, toResults, type Facet } from "./FilterSheet";
 
 // The card database's filters (owner, 2026-12-25: the CSFloat/Skinport column can go, "there is probably a better design"). The three
 // questions a buyer asks first are one tap each, in view: which set, which colour, how much. Everything else (rarity, card type,
@@ -53,6 +53,34 @@ export function FilterDeck({ q, sets, country, basePath = "/browse", hideSet = f
   const hidden =
     ["rarity", "type", "printing"].reduce((n, k) => n + values(sp, k).length, 0) + (sp.get("priced") === "1" ? 1 : 0) + (hideSet ? 0 : values(sp, "set").filter((v) => !shown.has(v.toLowerCase())).length);
 
+  const n = (key: string) => values(sp, key).length;
+  const facets: Facet[] = [
+    ...(hideSet ? [] : [{ key: "set", label: "Set", n: n("set") }]),
+    { key: "color", label: "Colour", n: n("color") },
+    { key: "price", label: "Price", n: (n("min") || n("max") ? 1 : 0) + (sp.get("priced") === "1" ? 1 : 0) },
+    { key: "rarity", label: "Rarity", n: n("rarity") },
+    { key: "type", label: "Type", n: n("type") },
+    // A set's page has room for it; on the whole list it is in the sheet and counted on "All filters".
+    ...(hideSet ? [{ key: "printing", label: "Printing", n: n("printing") }] : []),
+  ];
+  const prices = (
+    <PricePills
+      steps={[1, 5, 20, 100]}
+      symbol={c.symbol}
+      currency={c.currency}
+      min={values(sp, "min")[0] ?? ""}
+      max={values(sp, "max")[0] ?? ""}
+      onPick={(min, max) => {
+        const next = new URLSearchParams(sp);
+        next.delete("min");
+        next.delete("max");
+        if (min) next.set("min", min);
+        if (max) next.set("max", max);
+        go(next);
+      }}
+    />
+  );
+
   return (
     <>
       {hideSet ? null : (
@@ -78,23 +106,9 @@ export function FilterDeck({ q, sets, country, basePath = "/browse", hideSet = f
               </button>
             ))}
           </div>
-          <PricePills
-            steps={[1, 5, 20, 100]}
-            symbol={c.symbol}
-            currency={c.currency}
-            min={values(sp, "min")[0] ?? ""}
-            max={values(sp, "max")[0] ?? ""}
-            onPick={(min, max) => {
-              const next = new URLSearchParams(sp);
-              next.delete("min");
-              next.delete("max");
-              if (min) next.set("min", min);
-              if (max) next.set("max", max);
-              go(next);
-            }}
-          />
+          {prices}
         </div>
-        <FilterSheet count={hidden}>{(close) => <BrowseFilters q={q} sets={sets} country={country} action={basePath} hide={hideSet ? ["set"] : []} onDone={close} />}</FilterSheet>
+        <FilterSheet count={hidden} rest={hideSet ? 0 : n("printing")} facets={facets}>{(close) => <BrowseFilters q={q} sets={sets} country={country} action={basePath} hide={hideSet ? ["set"] : []} priceQuick={prices} onDone={close} />}</FilterSheet>
       </div>
     </>
   );

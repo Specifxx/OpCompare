@@ -6879,6 +6879,15 @@ Owner said yes to three ideas from the day's news; this one is PEB-01 "The Drawi
   the early address redirects to it. So an entry can stay. The hub, /release-dates and the sitemap list it until then.
 - `PEB` is a set code now: `setKind` files it as an extra booster, titles naming it are read as that set only, and search joins "peb 01".
 
+## 2026-12-28: Filters are all in view on a phone
+
+A RiftCompare visitor on a phone could not get at the card filters ("il est plutôt difficile d'accéder aux différents filtres des cartes en
+haut"). Checked on every site at 360 and 390px: the card list showed 2 of its 12 or so domain/colour and price pills and 2 of its set pills beside "All filters"; the rest ran off the side with nothing to say so. Bill asked for the fix on every site at once.
+
+Below 1024px those rows are replaced by one button per kind of filter, all in view in two short lines, and "All filters". Each opens the
+same sheet at its own part, with every part open and two choices to a line; the one-tap price ranges are in the sheet. From 1024px the pills
+stay and wrap instead of scrolling. The query string, headings and links are unchanged (`tests/filters-in-view.test.ts`).
+
 ## 2026-12-27 · dfn1: "Flip Finder" cut early
 
 The 20 Dec cut rule fired on the pooled Rift + OP read: buy clicks deal 250, flip 196, arb 263 (goal counts at the coin's even split,
