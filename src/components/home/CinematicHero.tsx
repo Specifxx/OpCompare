@@ -6,7 +6,11 @@ import { CardSearch } from "@/components/CardSearch";
 import { HeroStats } from "./HeroStats";
 import { NavIcon, type NavIconName } from "@/components/NavIcon";
 import { HeroCards } from "./HeroCards";
-import type { HeroBox } from "@/lib/hero-cards";
+import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
+import { HeroAd } from "@/components/HomeAds";
+import { heroDrift, type HeroBox } from "@/lib/hero-cards";
+import { cardImage } from "@/lib/images";
+import type { TileItem } from "./PopularCardsCarousel";
 import { HalloweenDecor } from "./HalloweenDecor";
 import { ChristmasGifts } from "./ChristmasGifts";
 import { COUNTRY_LIST, type Country } from "@/lib/country";
@@ -58,13 +62,14 @@ const riseAt = (i: number) => ({ "--rise": i }) as React.CSSProperties;
 // THE HOME PAGE'S HERO: ONE FULL SCREEN (owner, 2026-12-25: "it's just one massive screen, and it filled up the entire screen. And I want
 // more scroll animations"; DECISIONS.md, same day; ported from RiftCompare). Top to bottom, centred on a lit stage: the season's one
 // small line, the h1 (word for word as before), the buy phrase, the search (sm+; a phone has the header's), the market switch, one line of
-// numbers, then the hand (HeroCards: five of the most opened boxes with the visitor's price) and the ways in on a glass bar over its foot.
+// numbers, then the boxes (HeroCards: five of the most opened, fallen into place, with the visitor's price; the ad cases beside the words, HomeAds.tsx) and the ways in on a glass bar over its foot.
 // Motion is CSS only (globals.css, `show:start`).
 // A server component: the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
 export function CinematicHero({
   totalCards,
   statsByCountry,
   hand,
+  drift,
   updatedAt,
   renderedAt,
   region,
@@ -74,6 +79,8 @@ export function CinematicHero({
   statsByCountry: Record<Country, MarketStat>;
   /** The boxes buyers here open most (home-data.ts `heroHand`). */
   hand: HeroBox[];
+  /** Cards whose art falls out of focus behind the boxes. */
+  drift: TileItem[];
   updatedAt: string | null;
   renderedAt: string;
   region?: HeroRegion;
@@ -86,10 +93,21 @@ export function CinematicHero({
     <ParallaxShell>
       {/* The stage: gold and sea-blue light, and a floor that catches it. All decorative. */}
       <div className="show-stage pointer-events-none absolute inset-0 z-0" aria-hidden>
+        <div className="show-light" />
+        <div className="show-light show-light-b" />
         <div className="show-beam" />
         <div className="show-floor" />
+        {/* Out of focus on purpose: big ones close to the lens, small ones far behind. Pictures only; the five boxes below are the links. */}
+        {heroDrift(drift).map((id) => (
+          <span key={id} className="show-drift">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cardImage.thumb(id)} alt="" aria-hidden="true" width={160} height={224} loading="lazy" decoding="async" />
+          </span>
+        ))}
         <HalloweenDecor />
       </div>
+
+      <GiveawaySign />
 
       <div className="op-hero-content container-app relative z-20 w-full text-center">
         <div className="rb-rise hero-gift max-md:hidden" style={riseAt(0)}>
@@ -120,6 +138,7 @@ export function CinematicHero({
         </div>
       </div>
 
+      <HeroAd />
       <HeroCards boxes={hand} />
 
       <nav aria-label="Start here" className="show-dock hero-ways">

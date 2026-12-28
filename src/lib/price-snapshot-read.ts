@@ -19,6 +19,7 @@ import { PICKS_MAX_AGE_HOURS, isChasePrinting, panelTitle } from "./listing-pane
 import { SNAPSHOT_FRESH_MS, rangeFile, shardOf, snapshotFile, type SnapshotMeta } from "./price-snapshot";
 import type { DealInputsFile, SnapshotCard, SnapshotEbay, SoldOutFile, StoreListingsFile, StorePricesFile } from "./price-snapshot-build";
 import type { Country } from "./country";
+import type { SealedEbayTops } from "./home-ads";
 import { MARKETS } from "./country";
 import type { DealInputTuple } from "./deals";
 import type { ShopLowsFile } from "./shop-lows";
@@ -126,6 +127,19 @@ export async function snapEbayPanel(productId: number): Promise<EbayPanelData> {
 /** Every product's slabs (the /graded guide). */
 /** The whole eBay file: every product's listings and slabs (the sale pages' price watch reads both once). */
 export const snapEbay = (): Promise<SnapshotEbay> => need<SnapshotEbay>("ebay.json.gz");
+
+/** Each sealed product's first stored eBay listing per market (the home page's ads and "Suggested for you"). */
+export async function snapSealedEbayTops(): Promise<SealedEbayTops> {
+  const [sealed, e] = await Promise.all([snapSealedCatalog(), snapEbay()]);
+  const out: SealedEbayTops = {};
+  for (const s of sealed) {
+    for (const l of [...(e.listings[String(s.id)] ?? [])].sort((a, b) => a.rank - b.rank)) {
+      const row = (out[String(s.id)] ??= {});
+      row[l.market] ??= { url: l.url, priceCents: l.priceCents, currency: l.currency, u: l.u };
+    }
+  }
+  return out;
+}
 
 export async function snapEbayGraded(): Promise<SnapshotEbay["graded"]> {
   return (await need<SnapshotEbay>("ebay.json.gz")).graded;

@@ -19,7 +19,6 @@ import { sealedBuyClick } from "@/lib/sealed-buy-test";
 import { smartAdsClick } from "@/lib/smart-ads-track";
 import { metaClick } from "@/lib/meta-test-track";
 import { f1Click } from "@/lib/fold-test";
-import { hb1Click } from "@/lib/home-box-test";
 import { dfn1Buy } from "@/lib/deal-finder-name";
 import { bxClick } from "@/lib/bx";
 import { visitStep } from "@/lib/visit-signals";
@@ -59,7 +58,6 @@ function BuyClickEvents() {
         smartAdsClick(a, props.paid === true);
         metaClick(a, props.paid === true);
         f1Click(props.paid === true);
-        hb1Click(props.paid === true);
         dfn1Buy();
         // Boxes and cases programme (lib/bx-boot.ts, W1): which tier of sealed product the click was on (data-tier on the link or a
         // block around it: case, box, bundle, other) and which placement (data-place / data-ad), plus the programme holdout's goals.

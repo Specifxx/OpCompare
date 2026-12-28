@@ -1,4 +1,4 @@
-import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
+import { BrowseAds } from "@/components/HomeAds";
 import Link from "next/link";
 import { homeLine } from "@/lib/answer-lines";
 import { postHrefFor } from "@/lib/blog";
@@ -9,16 +9,14 @@ import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PAT
 import { CinematicHero } from "./CinematicHero";
 import { FlagshipSisters } from "./FlagshipSisters";
 import { HomePopularCards, HomeSections } from "./HomeSections";
-import { HomeTopDeals } from "./HomeTopDeals";
-import { HomeSealedShelf } from "./HomeSealedShelf";
+import { HomeMoving } from "./HomeMoving";
 import { HomeGuides } from "./HomeGuides";
-import { HomeBoxFirst } from "./HomeBoxFirst";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
 import { heroHand, loadHomeData } from "./home-data";
 
 // RiftCompare's RegionHome: the homepage body for one market (/au, /uk, /ca,
-// /sg, /eu) — the hero and Today's Top Deals locked to that market, its own
+// /sg, /eu) — the hero and the moving prices locked to that market, its own
 // "Buying One Piece cards in <place>" block and FAQ, and reciprocal hreflang
 // (lib/seo.ts) with "/" as x-default. The rest of the page follows the
 // visitor's market like "/" does.
@@ -50,22 +48,21 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
         hand={heroHand(data)}
+        drift={data.popular}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         region={{ code: region, adjective: info.adjective }}
         answer={answer}
       />
+      {/* The ads right under the hero (owner, 2026-12-28; components/HomeAds.tsx). */}
+      <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="-mt-6" />
-      {/* Cases and booster boxes under the hero on every region home too (owner, 2026-12-18: the region homes never had the shelf). */}
-      <HomeBoxFirst items={data.boxShelf} lockCountry={region} />
-      <HomeSealedShelf items={data.sealedShelf} lockCountry={region} />
-      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
-      <HomePremiumPeek />
+      <FlagshipSisters />
+      {/* One section of moving prices, this market's (owner, 2026-12-28). */}
+      <HomeMoving dealsByCountry={data.dealsByCountry} lockCountry={region} />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
-      <HomeTopDeals dealsByCountry={data.dealsByCountry} lockCountry={region} />
       {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, sealed first). */}
       <HomePopularCards data={data} storeCount={stat.stores} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
