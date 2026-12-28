@@ -32,8 +32,6 @@ interface Sub {
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 
-/** The hero's fan: booster boxes and chase cards, TCGplayer's own photos. */
-const PHOTOS = [712901, 711385, 704752, 694893, 704885].map((id) => ({ src: `https://tcgplayer-cdn.tcgplayer.com/product/${id}_in_1000x1000.jpg`, name: "" }));
 
 /** Set while this browser's account has a plan, so the next visit opens on the dashboard without a flash of the plans. */
 const MEMBER_KEY = "op:member";
@@ -69,7 +67,7 @@ export function PremiumPlans({ checkoutOpen, after }: { checkoutOpen: boolean; a
     }
   }, [loaded, level]);
   const plans = (member?: MemberInfo) => (
-    <PlanPage embedded={!!member} member={member} silver={silver} photos={PHOTOS} note={!member || member.canCheckout ? <PriceRiseNote /> : null} checkoutLive={checkoutOpen} after={member ? null : after} />
+    <PlanPage embedded={!!member} member={member} silver={silver} note={!member || member.canCheckout ? <PriceRiseNote /> : null} checkoutLive={checkoutOpen} after={member ? null : after} />
   );
   return (
     <div data-member-plans data-wait={loaded ? undefined : ""}>
@@ -77,7 +75,7 @@ export function PremiumPlans({ checkoutOpen, after }: { checkoutOpen: boolean; a
       <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("${MEMBER_KEY}")&&document.cookie.indexOf("oc_auth=")>=0)document.documentElement.setAttribute("data-plm","")}catch(e){}` }} />
       <PassReturn />
       {level ? (
-        <MemberHome photos={PHOTOS} region={country} views={HOME_LINKS} extra={<MyRecentAlerts />} plans={plans} />
+        <MemberHome region={country} views={HOME_LINKS} extra={<MyRecentAlerts />} plans={plans} />
       ) : (
         <>
           {loaded && me.tier ? <MemberView tier={me.tier} level={me.level} until={me.until} admin={me.admin} onPass={me.source === "pass"} checkoutOpen={checkoutOpen} /> : null}

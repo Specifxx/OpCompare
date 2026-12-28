@@ -453,7 +453,7 @@ function Locked({ country }: { country: Country }) {
         </ul>
         <div className="absolute inset-0 flex items-center justify-center bg-ink-950/70 p-4">
           <div className="mx-auto max-w-sm rounded-lg border border-ink-700 bg-ink-900 p-5 text-center">
-            <Icon name="lock" className="mx-auto h-5 w-5 text-gold" />
+            <Icon name="lock" className="mx-auto h-5 w-5 text-slate-200" />
             <h3 className="mt-1 text-base font-bold text-white">See today&apos;s top {FREE_DEAL_ROWS} deals, free</h3>
             <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-slate-400">
               A free account shows the top three cards on this list. {PLUS_GATE_LINE}
