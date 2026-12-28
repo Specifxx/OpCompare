@@ -56,6 +56,7 @@ export function LineChart({
   width,
   empty,
   live,
+  compact,
 }: {
   series: Series[];
   format: (v: number) => string;
@@ -65,7 +66,9 @@ export function LineChart({
   empty?: string;
   /** False where the chart's market has no live price: "Last recorded price", muted, instead of "Now" (LineChartInteractive). */
   live?: boolean;
+  /** The quick views' short chart: lower still on a phone, where the range buttons stand down (LineChartInteractive). */
+  compact?: boolean;
 }) {
   const data = buildChartData(series, format, height, width);
-  return data ? <LineChartInteractive data={data} live={live} /> : <ChartEmpty text={empty} />;
+  return data ? <LineChartInteractive data={data} live={live} compact={compact} /> : <ChartEmpty text={empty} />;
 }

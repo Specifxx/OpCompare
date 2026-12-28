@@ -10,7 +10,7 @@ import { StoreCodeChip } from "./StoreCodeChip";
 import { ago, money, usd } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 import { cardDisplayName, type QuickViewPayload } from "@/lib/quick-view";
-import { EbayAdCarouselLive } from "./EbayAdCarouselLive";
+import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor } from "./QuickAds";
 import { CartAddButton } from "./cart/CartAddButton";
 import { pushRecentCard } from "@/lib/recently-viewed";
 import { ColorDots, Delta, PrintingBadge, RarityBadge } from "./ui";
@@ -26,13 +26,10 @@ import { AddToCollectionButton } from "./AddToCollectionButton";
 import { LastKnownPrice } from "./LastKnownPrice";
 import { F1FoldRows } from "./F1Fold";
 
-// The QuickView panel (RiftCompare's QuickViewModal, adapted): art and the
-// "Open full page" link on the left; on the right the printing, the visitor's
-// cheapest price and store, the 7-day move, the top rows of the comparison with
-// affiliate Buy buttons, the eBay search, every market's cheapest, and the
-// TCGplayer market price as a reference block (never a row). Everything comes
-// from one cached GET /api/card/[slug]; the visitor's market only picks which
-// slice of it to show, so switching market needs no second request.
+// The QuickView panel, in the owner's order (2026-12-28, the owner's sketch): on the left the photo, the name with the cheapest price, and
+// TCGplayer's listings; on the right eBay's live listings at the very top, the price history, then the price rows; everything else under
+// those. Below lg the two columns are one list (`contents` and the `order` classes) in the same order. Everything comes from one cached
+// GET /api/card/[slug]; the visitor's market only picks which slice of it to show, so switching market needs no second request.
 /** The cheapest of the popup's rows: the pinned eBay and TCGplayer rows come first, so it is not always the first. */
 // Cheapest by delivered total (item + shipping where known), matching the board's rank (mobile test report, 2026-12-02, BUG-05).
 const cheapestIndex = (rows: { priceCents: number; shippingCents?: number | null }[]) =>
@@ -114,7 +111,9 @@ export function QuickView({
   // (PriceBoardView), so the popup draws them too: it said "no store has this" beside a page that listed both (owner, 2026-11-16).
   const fetchHere = country === "AU" ? data?.fetch?.rows ?? [] : [];
   const tcgExtra = country !== "US" && data?.marketUsd != null && !m?.rows.some((r) => r.source === "tcgplayer");
-  const best = m?.rows[0] ?? null;
+  // The row the table marks as the cheapest, so the line beside the name and the mark never disagree.
+  const best = m?.rows.length ? m.rows[cheapestIndex(m.rows)] : null;
+  const ebayListings = ebayListingsFor(data?.ebayListings, country);
   // Only where the price line would say "—" (no open row here, no TCGplayer market price).
   const lastKnown = !best && data?.marketUsd == null ? (data?.lastKnown?.[country] ?? null) : null;
   const name = data ? display(data) : label;
@@ -132,74 +131,89 @@ export function QuickView({
         <Icon name="x" className="h-4 w-4" />
       </button>
 
-      <div className="grid sm:grid-cols-[240px_minmax(0,1fr)]">
-        {/* Art + the real page. Capped on phones so the prices sit higher. */}
-        {/* Phones (2026-12-22): a thumbnail with the full-page button beside it, so a whole shop button is on the first screen. */}
-        <div className="bg-ink-950/40 p-3 pr-14 max-sm:flex max-sm:items-center max-sm:gap-3 sm:p-4">
-          <div className="w-20 shrink-0 sm:mx-auto sm:w-full">
-            {data?.hasImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={cardImage.large(data.id)}
-                alt={`${name ?? "Card"} — One Piece Card Game`}
-                width={300}
-                height={419}
-                className="aspect-[300/419] w-full rounded-md bg-ink-800 object-cover"
-                style={thumb ? { backgroundImage: `url(${thumb})`, backgroundSize: "cover" } : undefined}
-              />
-            ) : thumb && !data ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={thumb} alt="" width={300} height={419} className="aspect-[300/419] w-full rounded-md bg-ink-800 object-cover" />
-            ) : (
-              <div className="grid aspect-[300/419] w-full place-items-center rounded-md bg-ink-800 text-xs text-slate-500">
-                {data ? "No image" : ""}
-              </div>
-            )}
-          </div>
-          {/* A plain anchor: the URL is already /card/<slug>, so this loads the
-              full server-rendered page. */}
-          <a href={href} data-quickview-fullpage className="btn-primary min-h-12 w-full text-sm max-sm:min-w-0 max-sm:flex-1 max-sm:text-center sm:mt-3">
-            See full page: price history and details →
-          </a>
-        </div>
-
-        <div className="min-w-0 p-4 sm:p-5">
-          {data ? (
-            <div className="flex flex-wrap items-center gap-1.5 pr-10">
-              {data.colors.length ? (
-                <span className="chip border border-ink-700 bg-ink-850 text-slate-200">
-                  <ColorDots colors={data.colors} size="h-2 w-2" />
-                  {data.colors.join(" / ")}
-                </span>
-              ) : null}
-              <RarityBadge rarity={data.rarity} />
-              {data.cardType ? <span className="chip border border-ink-700 bg-ink-850 text-slate-200">{data.cardType}</span> : null}
-              <PrintingBadge printing={data.printing} variant={data.variant} />
+      <div className="flex flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+        <div className="contents lg:block lg:p-5 lg:pr-0">
+          <div className="order-1 flex gap-3 p-4 pb-3 lg:block lg:p-0">
+            <div className="w-20 shrink-0 lg:mx-auto lg:w-44">
+              {data?.hasImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={cardImage.large(data.id)}
+                  alt={`${name ?? "Card"} — One Piece Card Game`}
+                  width={300}
+                  height={419}
+                  className="aspect-[300/419] w-full rounded-md bg-ink-800 object-cover"
+                  style={thumb ? { backgroundImage: `url(${thumb})`, backgroundSize: "cover" } : undefined}
+                />
+              ) : thumb && !data ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumb} alt="" width={300} height={419} className="aspect-[300/419] w-full rounded-md bg-ink-800 object-cover" />
+              ) : (
+                <div className="grid aspect-[300/419] w-full place-items-center rounded-md bg-ink-800 text-xs text-slate-500">
+                  {data ? "No image" : ""}
+                </div>
+              )}
             </div>
-          ) : null}
-
-          <div className="mt-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-            <div className="min-w-0 flex-1 basis-56">
-              <h2 id="quickview-title" className="break-words text-xl leading-tight text-white sm:text-2xl">
+            <div className="min-w-0 flex-1 lg:mt-3">
+              <h2 id="quickview-title" className="pr-10 lg:pr-0 break-words text-lg leading-tight text-white lg:text-xl">
                 {data ? data.name : (label ?? "Loading card…")}
-                {data?.variant ? <span className="block text-base font-bold text-slate-300">{data.variant}</span> : null}
+                {data?.variant ? <span className="block text-sm font-bold text-slate-300">{data.variant}</span> : null}
               </h2>
               {data ? (
                 <p className="num mt-1 text-xs text-slate-400">
                   {data.set.name} ({data.set.code}){data.number ? ` · ${data.number}` : ""}
                 </p>
               ) : null}
+              {data ? (
+                <div className="mt-1.5 hidden flex-wrap items-center gap-1.5 lg:flex">
+                  {data.colors.length ? (
+                    <span className="chip border border-ink-700 bg-ink-850 text-slate-200">
+                      <ColorDots colors={data.colors} size="h-2 w-2" />
+                      {data.colors.join(" / ")}
+                    </span>
+                  ) : null}
+                  <RarityBadge rarity={data.rarity} />
+                  {data.cardType ? <span className="chip border border-ink-700 bg-ink-850 text-slate-200">{data.cardType}</span> : null}
+                  <PrintingBadge printing={data.printing} variant={data.variant} />
+                </div>
+              ) : null}
+              {data && m ? (
+                <CheapestLine>
+                  {best ? (
+                    <>
+                      <span className="text-xs text-slate-400">Cheapest price</span>
+                      <span className="num text-xl font-extrabold text-accent">{money(best.priceCents + (best.shippingCents ?? 0), country)}</span>
+                      <span className="text-sm font-semibold text-slate-200">{best.label}</span>
+                    </>
+                  ) : data.marketUsd != null ? (
+                    <>
+                      <span className="text-xs text-slate-400">TCGplayer market price</span>
+                      <span className="num text-xl font-extrabold text-accent">{money(data.marketUsd, "US")}</span>
+                    </>
+                  ) : lastKnown ? (
+                    <div>
+                      <p className="text-xs text-slate-400">No live price in {co.place}</p>
+                      <LastKnownPrice lk={lastKnown} country={country} amountClass="text-lg font-semibold" noteClass="text-xs" />
+                    </div>
+                  ) : (
+                    <span className="text-xs text-slate-400">No price yet</span>
+                  )}
+                </CheapestLine>
+              ) : failed ? null : (
+                <div aria-hidden className="mt-2 h-7 w-40 animate-pulse rounded bg-ink-800/70" />
+              )}
+              {/* A plain anchor: the URL is already /card/<slug>, so this loads the full server-rendered page. */}
+              <a href={href} data-quickview-fullpage className="btn-primary mt-2.5 min-h-12 w-full text-center text-sm max-lg:px-2 max-lg:text-xs">
+                See full page: price history and details →
+              </a>
             </div>
-            {data ? (
-              <div className="flex shrink-0 items-start gap-2">
-                <PriceWatchButton cardId={data.id} slug={data.slug} name={display(data)} variant="full" limitInline />
-                <ShareButton responsive name={display(data)} rows={(m?.rows ?? []).map((r) => ({ priceCents: r.priceCents, retailerName: r.label }))} path={href} medium="card" />
-              </div>
-            ) : null}
           </div>
+          <QuickTcgListings ads={data?.tcgAds} page={PAGE} className="order-3 px-4 pb-4 lg:mt-4 lg:p-0" />
+        </div>
 
+        <div className="qv-main contents lg:block lg:min-w-0 lg:p-5">
           {failed ? (
-            <div className="mt-4 rounded-lg border border-ink-700 bg-ink-950/50 p-4 text-sm text-slate-300">
+            <div className="order-2 mx-4 mb-4 rounded-lg border border-ink-700 bg-ink-950/50 p-4 text-sm text-slate-300 lg:mx-0 lg:mt-10">
               <p>We couldn&apos;t load this card&apos;s prices just now.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => setAttempt((a) => a + 1)} className="btn-ghost min-h-10 text-xs">
@@ -211,47 +225,54 @@ export function QuickView({
               </div>
             </div>
           ) : !data || !m ? (
-            <div className="mt-4 space-y-3" aria-busy="true" aria-live="polite">
-              <div className="h-[76px] animate-pulse rounded-lg bg-ink-800/70" />
-              <p className="flex items-center gap-2 text-sm text-slate-400">
+            <div className="order-2 min-h-[44rem] px-4 pb-4 lg:p-0" aria-busy="true" aria-live="polite">
+              <QuickEbayShimmer />
+              <div aria-hidden className="mt-4 h-48 animate-pulse rounded-lg bg-ink-800/70" />
+              <p className="mt-4 flex items-center gap-2 text-sm text-slate-400">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-500 border-t-transparent" />
                 Loading live prices…
               </p>
             </div>
           ) : (
             <>
-              {/* The visitor's market: the cheapest open listing and its store,
-                  or TCGplayer's market price in US$ when no store has it. */}
-              <div className="mt-3 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-ink-950/50 p-3 sm:p-4">
-                {lastKnown ? (
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">No live price · {co.place}</p>
-                    <LastKnownPrice lk={lastKnown} country={country} amountClass="text-2xl font-semibold" noteClass="text-xs" />
-                  </div>
-                ) : (
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cheapest · {co.place}</p>
-                    <p className="num text-3xl font-extrabold text-accent">
-                      {best ? money(best.shippingCents != null ? best.priceCents + best.shippingCents : best.priceCents, country) : data.marketUsd != null ? `${money(data.marketUsd, "US")}` : "—"}
-                    </p>
-                    <p className="truncate text-xs text-slate-400">
-                      {best
-                        ? `at ${best.label} · ${m.count} ${m.count === 1 ? "listing" : "listings"} in stock`
-                        : data.marketUsd != null
-                          ? country === "US"
-                            ? "TCGplayer market price — no store we track has it in stock"
-                            : "TCGplayer market price, converted — no store we track has it"
-                          : "No price yet"}
-                    </p>
-                  </div>
-                )}
-                <div className="text-right">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">7 days</p>
-                  <Delta v={data.change7d} className="text-sm" />
+              <QuickEbayListings
+                listings={ebayListings}
+                country={country}
+                page={PAGE}
+                card={data.slug}
+                className="order-2 px-4 pb-4 lg:mb-4 lg:p-0"
+                search={
+                  <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={PAGE} data-card={data.slug} data-surface="ebay_more" className={QUICK_SEARCH_LINK}>
+                    Search eBay →
+                  </a>
+                }
+              />
+              {/* Price history, above the price rows (owner, 2026-12-28): the card
+                  page's own series, last 90 days, US dollars. */}
+              <div className="order-4 px-4 pb-4 lg:mb-4 lg:p-0">
+                <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Price history · 90 days</p>
+                  <p className="flex items-baseline gap-1.5 text-xs text-slate-400">
+                    US$ · 7 days <Delta v={data.change7d} className="text-xs" />
+                  </p>
                 </div>
+                <LineChart
+                  compact
+                  height={140}
+                  width={640}
+                  series={[
+                    { label: "TCGplayer market", color: "#e9b73a", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.marketUsd })) },
+                    { label: "Cheapest US listing", color: "#ff6b6b", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.lowUsd })), dashed: true },
+                  ]}
+                  format={(v) => usd(Math.round(v))}
+                  // The chart is the US's: "Now" only while the US has a live price (an open row or TCGplayer's market price).
+                  live={data.marketUsd != null || data.markets.US.count > 0}
+                  empty="Not enough price history yet — the chart draws once there are two days of prices."
+                />
               </div>
 
-              <div className="mt-4">
+              <div className="order-5 px-4 pb-4 lg:p-0">
+              <div>
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Price comparison</p>
                 {!m.rows.length && !fetchHere.length && !tcgExtra ? (
                   <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
@@ -427,7 +448,7 @@ export function QuickView({
                 ) : null}
               </div>
 
-              {m.ebayRow ? (
+              {m.ebayRow && !ebayListings.length ? (
                 <a
                   href={m.ebaySearch}
                   target="_blank"
@@ -442,12 +463,15 @@ export function QuickView({
                 </a>
               ) : null}
 
-              {/* The eBay ad carousel (owner, 2026-11-18: "ads can show in the quick view"): the card page's live listings in
-                  this market, labelled Ad; nothing when the market has none (the search above already covers it). */}
-              {data.ebayListings?.some((l) => l.market === country) ? (
-                <EbayAdCarouselLive listings={data.ebayListings} country={country} query={cardDisplayName(data)} name={display(data)} page={PAGE} card={data.slug} compact preRelease={data.preRelease} className="mt-3" />
-              ) : null}
-
+              <p className="mt-3 text-[11px] leading-snug text-slate-500">
+                Item prices, cheapest first; postage is added at each seller&apos;s checkout. Affiliate links: as an eBay Partner Network affiliate and a
+                TCGplayer affiliate, OP Compare earns from qualifying purchases — at no extra cost to you.
+              </p>
+              {/* Everything else, under the prices (owner, 2026-12-28). */}
+              <div className="mt-4 flex flex-wrap items-start gap-2">
+                <PriceWatchButton cardId={data.id} slug={data.slug} name={display(data)} variant="full" limitInline />
+                <ShareButton responsive name={display(data)} rows={m.rows.map((r) => ({ priceCents: r.priceCents, retailerName: r.label }))} path={href} medium="card" />
+              </div>
               {/* The one-click price-drop alert, compact (RiftCompare's QuickView
                   row; wave 2): after the buy path, ghost buttons only. */}
               <PriceDropAlertCta
@@ -488,35 +512,16 @@ export function QuickView({
                 <TcgMarketPrice marketUsd={data.marketUsd} href={data.tcgHref} page={PAGE} card={data.slug} compact disclosure={false} />
               </div>
 
-              {/* Price history, right in the preview (RiftCompare): the card
-                  page's own series, last 90 days, US dollars. */}
-              <div className="mt-4">
-                <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Price history · 90 days</p>
-                  <p className="text-[11px] text-slate-500">US$ · TCGplayer market and cheapest US listing</p>
-                </div>
-                <LineChart
-                  height={220}
-                  width={520}
-                  series={[
-                    { label: "TCGplayer market", color: "#e9b73a", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.marketUsd })) },
-                    { label: "Cheapest US listing", color: "#ff6b6b", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.lowUsd })), dashed: true },
-                  ]}
-                  format={(v) => usd(Math.round(v))}
-                  // The chart is the US's: "Now" only while the US has a live price (an open row or TCGplayer's market price).
-                  live={data.marketUsd != null || data.markets.US.count > 0}
-                  empty="Not enough price history yet — the chart draws once there are two days of prices."
-                />
               </div>
-
-              <p className="mt-3 text-[11px] leading-snug text-slate-500">
-                Item prices, cheapest first; postage is added at each seller&apos;s checkout. Affiliate links: as an eBay Partner Network affiliate and a
-                TCGplayer affiliate, OP Compare earns from qualifying purchases — at no extra cost to you.
-              </p>
             </>
           )}
         </div>
       </div>
     </div>
   );
+}
+
+/** One slim line beside the name: the price the table below marks as the cheapest, and whose it is. */
+function CheapestLine({ children }: { children: React.ReactNode }) {
+  return <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">{children}</div>;
 }

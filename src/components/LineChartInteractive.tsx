@@ -35,8 +35,8 @@ const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString
 // value is history, not a price anyone can buy at: the summary line calls it
 // "Last recorded price" with its day, in the muted colour, never "Now" in the
 // price accent (DECISIONS.md, "Last known price where a card has none").
-export function LineChartInteractive({ data, live = true }: { data: ChartData; live?: boolean }) {
-  const { xs, series, ranges, height: H } = data;
+export function LineChartInteractive({ data, live = true, compact = false }: { data: ChartData; live?: boolean; compact?: boolean }) {
+  const { xs, series, ranges } = data;
   const [rangeKey, setRangeKey] = useState(ranges[ranges.length - 1].key);
   const [hover, setHover] = useState<number | null>(null);
   const [measured, setMeasured] = useState<number | null>(null);
@@ -63,6 +63,7 @@ export function LineChartInteractive({ data, live = true }: { data: ChartData; l
   );
   const n = view.xs.length;
   const W = measured ?? data.width ?? FALLBACK_W;
+  const H = compact && W < 480 ? Math.min(110, data.height) : data.height;
   const padL = Math.max(44, Math.ceil(Math.max(...range.ticks.map((t) => t.label.length)) * 6.6) + 12);
   const plotW = Math.max(1, W - padL - PAD.r);
   const X = (i: number) => padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW);
@@ -112,9 +113,9 @@ export function LineChartInteractive({ data, live = true }: { data: ChartData; l
 
   return (
     <figure>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className={`${compact ? "mb-1" : "mb-2"} flex flex-wrap items-center justify-between gap-x-4 gap-y-2`}>
         {stats && head ? (
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+          <p className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm ${compact ? "max-sm:gap-x-2.5 max-sm:text-xs" : ""}`}>
             {live ? (
               <span className="text-slate-300">
                 Now <span className="num font-bold text-accent">{stats.now}</span>
@@ -141,7 +142,7 @@ export function LineChartInteractive({ data, live = true }: { data: ChartData; l
           <span />
         )}
         {ranges.length > 1 ? (
-          <div className="flex gap-1" role="group" aria-label="Chart range">
+          <div className={`flex gap-1 ${compact ? "max-sm:hidden" : ""}`} role="group" aria-label="Chart range">
             {ranges.map((r) => (
               <button
                 key={r.key}
@@ -236,7 +237,7 @@ export function LineChartInteractive({ data, live = true }: { data: ChartData; l
         ) : null}
       </div>
 
-      <figcaption className="mt-2 flex flex-wrap gap-4 text-xs text-slate-400">
+      <figcaption className={`${compact ? "mt-1 gap-x-4 gap-y-0.5" : "mt-2 gap-4"} flex flex-wrap text-xs text-slate-400`}>
         {series.map((s) => (
           <span key={s.label} className="flex items-center gap-1.5">
             <span className="h-0.5 w-4" style={{ background: s.color }} />

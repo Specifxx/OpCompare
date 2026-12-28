@@ -88,7 +88,7 @@ export function useEscapeLayer(active: boolean, onEscape: () => void) {
  *  card from `sm` up. The quick view inside draws its own frame. */
 export const QUICK_VIEW_SHEET = "rounded-t-2xl border-0 bg-transparent shadow-none";
 
-export type DialogSize = "md" | "lg" | "xl" | "2xl" | "3xl";
+export type DialogSize = "md" | "lg" | "xl" | "2xl" | "3xl" | "5xl";
 export type DialogPlacement = "center" | "top" | "sheet" | "right";
 export type DialogZ = "overlay" | "modal" | "sheet";
 
@@ -101,6 +101,7 @@ const SIZE_CLASS: Record<DialogSize, string> = {
   xl: "max-w-xl",
   "2xl": "max-w-2xl",
   "3xl": "max-w-3xl",
+  "5xl": "max-w-5xl",
 };
 const Z_CLASS: Record<DialogZ, string> = {
   overlay: "z-overlay",

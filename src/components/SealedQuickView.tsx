@@ -21,6 +21,7 @@ import { SealedWatchButton } from "./SealedWatchButton";
 import { Dialog, QUICK_VIEW_SHEET } from "./ui/Dialog";
 import { StoreCodeChip } from "./StoreCodeChip";
 import { F1FoldRows } from "./F1Fold";
+import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor } from "./QuickAds";
 import { useLinkQuickView } from "./useLinkQuickView";
 
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
@@ -92,7 +93,7 @@ export function SealedQuickViewProvider({ children }: { children: React.ReactNod
   return (
     <Ctx.Provider value={{ open, prefetch }}>
       {children}
-      <Dialog open={!!shown} onClose={close} size="2xl" z="overlay" placement="sheet" className={QUICK_VIEW_SHEET} labelledBy="sealed-quickview-title">
+      <Dialog open={!!shown} onClose={close} size="5xl" z="overlay" placement="sheet" className={QUICK_VIEW_SHEET} labelledBy="sealed-quickview-title">
         {display ? <SealedQuickViewModal key={`${display.slug}-${display.n}`} slug={display.slug} thumb={display.thumb} label={display.label} onClose={close} onLeave={hide} /> : null}
       </Dialog>
     </Ctx.Provider>
@@ -143,6 +144,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
   const open = listings.filter((l) => offerStock(l) === "open");
   const storeCount = new Set(open.filter((l) => !l.ebay).map((l) => l.source)).size;
   const name = data?.name ?? label ?? "Sealed product";
+  const ebayListings = ebayListingsFor(data?.ebayListings, country as Country);
   const cur = COUNTRIES[country as Country];
   const reportable = [...new Map(listings.filter((l) => !l.ebay).map((l) => [l.source, { source: l.source, label: l.label }])).values()];
 
@@ -153,68 +155,85 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
         ✕
       </button>
       <div className="max-h-[88vh] overflow-y-auto">
-        <div className="flex gap-4 border-b border-ink-800 p-4 sm:p-5">
-          <div className="grid aspect-square w-20 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink-800 bg-white p-2 sm:w-32">
-            {(data?.imageUrl ?? thumb) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={(data?.imageUrl ?? thumb)!.replace("_in_1000x1000", "_400w")} alt={`${name} One Piece sealed product`} className="max-h-full max-w-full object-contain" />
-            ) : (
-              <span className="px-1 text-center text-xs font-bold text-slate-600">{data?.kind ?? ""}</span>
-            )}
-          </div>
-          <div className="min-w-0 flex-1 pr-8">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {data ? <span className="chip bg-brand-500/15 font-semibold text-brand-300">{data.kind}</span> : null}
-              {data?.set ? <span className="chip bg-ink-800 text-slate-300">{data.set.code}</span> : null}
-              {data?.preRelease ? <span className="chip bg-ink-800 text-slate-300">Pre-order</span> : null}
+        {/* The owner's order (2026-12-28, the owner's sketch): the photo, the name with the cheapest price and TCGplayer's listings on the
+            left; eBay's live listings at the very top of the right, then the price history, then the price rows. Below lg the two columns
+            are one list (`contents` and the `order` classes) in the same order. */}
+        <div className="flex flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+          <div className="contents lg:block lg:p-5 lg:pr-0">
+            <div className="order-1 flex gap-3 p-4 pb-3 lg:block lg:p-0">
+              <div className="grid aspect-square w-20 shrink-0 place-items-center self-start overflow-hidden rounded-lg border border-ink-800 bg-white p-2 lg:mx-auto lg:w-52">
+                {(data?.imageUrl ?? thumb) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={(data?.imageUrl ?? thumb)!.replace("_in_1000x1000", "_400w")} alt={`${name} One Piece sealed product`} className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <span className="px-1 text-center text-xs font-bold text-slate-600">{data?.kind ?? ""}</span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 lg:mt-3">
+                <h2 id="sealed-quickview-title" className="pr-10 lg:pr-0 break-words text-lg font-extrabold leading-tight text-white">
+                  {name}
+                </h2>
+                {data ? (
+                  <div className="mt-1.5 hidden flex-wrap items-center gap-1.5 lg:flex">
+                    <span className="chip bg-brand-500/15 font-semibold text-brand-300">{data.kind}</span>
+                    {data.set ? <span className="chip bg-ink-800 text-slate-300">{data.set.code}</span> : null}
+                    {data.preRelease ? <span className="chip bg-ink-800 text-slate-300">Pre-order</span> : null}
+                  </div>
+                ) : null}
+                {failed ? (
+                  <p className="mt-2 text-sm text-slate-400">Could not load this product.</p>
+                ) : data ? (
+                  <>
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
+                      {best ? (
+                        <>
+                          <span className="text-xs text-slate-400">Cheapest price</span>
+                          <span className="num text-xl font-extrabold text-accent">{money(best.priceCents, country as Country)}</span>
+                          <span className="text-sm font-semibold text-slate-200">{best.label}</span>
+                        </>
+                      ) : (
+                        <span className="text-sm font-semibold text-slate-300">No store has this in {cur.place} right now</span>
+                      )}
+                    </div>
+                    {storeCount ? (
+                      <p className="mt-0.5 text-xs text-slate-400">
+                        {storeCount} {storeCount === 1 ? "store" : "stores"} in stock
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <div className="mt-2 h-12 animate-pulse rounded bg-ink-800" aria-hidden />
+                )}
+                <Link href={`/sealed/${slug}`} data-quickview-fullpage className="btn-primary mt-2.5 min-h-12 w-full text-center text-sm max-lg:px-2 max-lg:text-xs" onClick={onLeave}>
+                  See full page: price history and details →
+                </Link>
+              </div>
             </div>
-            <h2 id="sealed-quickview-title" className="mt-1.5 text-lg font-extrabold leading-tight text-white">
-              {name}
-            </h2>
-            {failed ? (
-              <p className="mt-2 text-sm text-slate-400">Could not load this product. <Link href={`/sealed/${slug}`} onClick={onLeave} className="text-brand-400 hover:underline">Open the full page →</Link></p>
-            ) : data ? (
-              <>
-                <div className="mt-2">
-                  {best ? (
-                    <>
-                      <div className="text-[11px] uppercase tracking-wide text-slate-500">Cheapest price · {cur.place}</div>
-                      <div className="num text-2xl font-extrabold text-accent">{money(best.priceCents, country as Country)}</div>
-                    </>
-                  ) : (
-                    <div className="text-lg font-extrabold text-down">Currently unavailable</div>
-                  )}
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  {storeCount} {storeCount === 1 ? "store" : "stores"} in stock
-                </p>
-              </>
-            ) : (
-              <div className="mt-3 h-14 animate-pulse rounded bg-ink-800" aria-hidden />
-            )}
+            <QuickTcgListings ads={data?.tcgAds} page="sealed" className="order-3 px-4 pb-4 lg:mt-4 lg:p-0" />
           </div>
-        </div>
 
-        {/* "See full page" (owner, 2026-11-18): a real button right under the header, visible without scrolling on a phone. Secondary
-            (btn-ghost) since 2026-11-20: as the first primary button above the price rows it drew taps away from the buy buttons
-            (Rift quick-view buy clickers fell ~41 to ~10 a day the day it went primary). */}
-        <div className="border-b border-ink-800 px-4 pb-4 pt-0 sm:px-5">
-          <Link href={`/sealed/${slug}`} data-quickview-fullpage className="btn-primary min-h-12 w-full text-sm" onClick={onLeave}>
-            See full page: price history and details →
-          </Link>
-        </div>
-
+          <div className="qv-main contents lg:block lg:min-w-0 lg:p-5">
         {data && m ? (
-          <div className="p-4">
-            {/* The price history leads the panel (owner, 2026-11-17: "visible without scrolling past dozens of stores"), in the visitor's
-                market, from the sealed page's own series. */}
+          <>
+            <QuickEbayListings
+              listings={ebayListings}
+              country={country as Country}
+              page="sealed"
+              card={data.slug}
+              className="order-2 px-4 pb-4 lg:mb-4 lg:p-0"
+              search={
+                <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-card={data.slug} data-surface="ebay_search" className={QUICK_SEARCH_LINK}>
+                  Search eBay →
+                </a>
+              }
+            />
             {data.history && data.history.length >= 2 ? (
-              <div className="mb-4 hidden rounded-lg border border-ink-800 p-3 sm:block">
+              <div className="order-4 px-4 pb-4 lg:mb-4 lg:p-0">
                 <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
-                {/* 120 tall, not 200 (2026-12-24): on a 1366x657 laptop the taller chart pushed every shop button below the first screen. */}
                 <LineChart
-                  height={120}
-                  width={520}
+                  compact
+                  height={140}
+                  width={640}
                   series={[
                     { label: `Cheapest ${cur.adjective} listing`, color: "#ff6b6b", points: visitorHistory(data.history, country as Country).low.points },
                     { label: "TCGplayer market (converted)", color: "#e9b73a", points: visitorHistory(data.history, country as Country).market.points, dashed: true },
@@ -224,8 +243,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                 />
               </div>
             ) : null}
-            {/* The small eBay + TCGplayer pair (owner, 2026-10-29). */}
-            <div className="mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
+            <div className="order-5 px-4 pb-4 lg:p-0">
+            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
             {listings.length === 0 && fallbacks.length === 0 ? (
               <div className="p-4 text-center text-sm text-slate-400">
                 <p>No store is listing this in {cur.place} right now.</p>
@@ -321,28 +340,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
               ) : null}
               </>
             )}
-            {/* Phones (2026-12-22): the watch button and the price history follow the rows. Above them they filled the first screen,
-                and with "View deal" gone no shop button was in view. From sm the history still leads (owner, 2026-11-17). */}
-            <div className="mt-4">
-              <SealedWatchButton sealedId={data.id} slug={data.slug} name={data.name} />
-            </div>
-            {data.history && data.history.length >= 2 ? (
-              <div className="mt-4 rounded-lg border border-ink-800 p-3 sm:hidden">
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
-                <LineChart
-                  height={160}
-                  width={520}
-                  series={[
-                    { label: `Cheapest ${cur.adjective} listing`, color: "#ff6b6b", points: visitorHistory(data.history, country as Country).low.points },
-                    { label: "TCGplayer market (converted)", color: "#e9b73a", points: visitorHistory(data.history, country as Country).market.points, dashed: true },
-                  ]}
-                  format={(v) => money(Math.round(v), country as Country)}
-                  empty="Not enough price history yet."
-                />
-              </div>
-            ) : null}
-            {listings.length > 0 ? (
-              <p className="mt-2 border-t border-ink-800 pt-2 text-right text-[11px]">
+            {listings.length > 0 && !ebayListings.length ? (
+              <p className="mt-2 border-t border-ink-800 pt-2 text-right text-xs">
                 <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-card={data.slug} data-surface="ebay_search" className="font-semibold text-brand-400 hover:underline">
                   Search eBay for more listings →
                 </a>
@@ -354,8 +353,19 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
               </div>
             ) : null}
             <AffiliateDisclosure partner="both" />
+            <div className="mt-4">
+              <SealedWatchButton sealedId={data.id} slug={data.slug} name={data.name} />
+            </div>
+            </div>
+          </>
+        ) : failed ? null : (
+          <div className="order-2 min-h-[44rem] px-4 pb-4 lg:p-0" aria-busy="true">
+            <QuickEbayShimmer />
+            <div aria-hidden className="mt-4 h-48 animate-pulse rounded-lg bg-ink-800/70" />
           </div>
-        ) : null}
+        )}
+          </div>
+        </div>
       </div>
     </div>
   );
