@@ -6910,6 +6910,19 @@ products and mostly link to each other, and Google has taken most of them out wh
   February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
 - This site itself stays in Google as it is: it is the one site for its game.
 
+## 2026-12-28 · A box for people who want our prices
+
+The owner's card, 28 Dec: "Yes, add the box". The paid data offer on TCG Prices had been seen by a few dozen people, while the real interest
+came from people who wrote to us first. So the four main card sites (RiftCompare, DexCompare, MTG Compare, OP Compare) now ask.
+
+- **Where:** one form at `/advertise#use-our-prices`, with a link from the footer and the contact page. No new page, no sitemap entry, no pop-up.
+- **What it offers:** a free sample for a visible credit link, or a price the person names (owner: "whatever price they want to pay"). The
+  owner approves any price before we answer; the form says nothing is agreed until then.
+- **What we may hand over:** only shop prices we collected ourselves. Never eBay, TCGplayer or Amazon figures, never visitor data.
+- **How:** it posts to RiftCompare's `/api/sister-ads/enquiry` with `kind: "data"` (same origins, limit and honeypot). Nothing is stored; the
+  company inbox gets it. `tests/use-our-prices.test.ts`.
+- **Not linked from the box:** `/prices.json`. Its `low` is the cheapest ask anywhere, eBay and TCGplayer included (`lib/import.ts`), so it is not a shop-only sample.
+
 ## 2026-12-28 · Premium, quieter (owner)
 
 "i feel like premium has too much now and looks way too flashy. I want it more subtle and the same vibe as mtgstocks". Newer than, and in
