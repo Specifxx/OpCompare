@@ -45,6 +45,8 @@ export interface SealedQvPayload {
   set: { code: string; name: string; slug: string } | null;
   marketUsd: number | null;
   tcgHref: string;
+  /** The same page, untagged: the cart list's store and line. Absent in a response the CDN kept from before 2026-12-28. */
+  tcgUrl?: string;
   markets: Record<Country, SealedQvMarket>;
   /** The last 90 days of the product's price history (the sealed page's chart series); added by the route, absent in a response the CDN kept from before. */
   history?: HistoryPoint[];
@@ -92,6 +94,7 @@ export function sealedQuickViewPayload(
     preRelease: s.presale || isPreRelease(s.releasedOn, today),
     set,
     marketUsd: s.marketUsd,
+    tcgUrl: s.tcgplayerUrl,
     tcgHref: affiliateUrl(s.tcgplayerUrl, "tcgplayer", loc),
     markets,
   };

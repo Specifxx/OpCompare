@@ -135,6 +135,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
   const pinEbay = ranked.find((l) => l.ebay && offerStock(l) === "open") ?? null;
   const pinTcg = ranked.find((l) => l.source === "tcgplayer" && offerStock(l) === "open") ?? null;
   const pins = pinnedOrder(pinEbay, pinTcg);
+  // TCGplayer's US$ price outside the US (owner, 2026-12-28), right after eBay's row. Not one of the listings: never ranked, never the best price.
+  const tcgExtra = country !== "US" && !!data && (data.marketUsd ?? 0) > 0 && !ranked.some((l) => l.source === "tcgplayer");
   // Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, cheapest first, one per
   // retailer. They are excluded from the ranked listings, so they can never be the best price; they render below, in
   // place of a search button.
@@ -147,6 +149,22 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
   const ebayListings = ebayListingsFor(data?.ebayListings, country as Country);
   const cur = COUNTRIES[country as Country];
   const reportable = [...new Map(listings.filter((l) => !l.ebay).map((l) => [l.source, { source: l.source, label: l.label }])).values()];
+
+  const tcgExtraRow = tcgExtra && data && data.marketUsd != null ? (
+    <li key="tcg-extra" className="flex items-center gap-3 py-2.5">
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-semibold text-white">TCGplayer</div>
+        <div className="text-xs text-slate-400">
+          US$ market price · check shipping at checkout {isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px]">Paid link</span> : null}
+        </div>
+      </div>
+      <div className="num text-right text-sm font-bold text-white">{money(data.marketUsd, "US")}</div>
+      <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl ?? data.tcgHref} storeName="TCGplayer" title={data.name} priceCents={data.marketUsd} currency="USD" image={data.imageUrl} className="text-slate-300" />
+      <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="sealed" data-card={data.slug} data-surface="quickview_pinned" className="btn-primary px-3 py-1.5 text-xs">
+        TCGplayer →
+      </a>
+    </li>
+  ) : null;
 
   return (
     <div className="relative max-h-[88vh] overflow-hidden rounded-t-2xl border border-ink-700 bg-ink-900 shadow-2xl sm:rounded-lg">
@@ -254,13 +272,14 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                     Search eBay →
                   </a>
                 </div>
+                {tcgExtraRow ? <ul className="mt-3 border-t border-ink-800 text-left">{tcgExtraRow}</ul> : null}
               </div>
             ) : (
               <>
               <ul className="divide-y divide-ink-800">
                 {/* f1 (lib/fold-test.ts): the pinned paid rows and the first store (the cheapest open one: listings rank stock,
                     then price) always show; in the fold arm the rest waits behind "Compare N more stores". */}
-                <F1FoldRows keep={pins.length + 1} others={Math.max(0, open.filter((l) => !pins.includes(l)).length - 1)} rows={listings.map((l) => {
+                <F1FoldRows keep={pins.length + (tcgExtraRow ? 1 : 0) + 1} others={Math.max(0, open.filter((l) => !pins.includes(l)).length - 1)} rows={[pinEbay ? null : tcgExtraRow, ...listings.flatMap((l) => {
                   const state = offerStock(l);
                   const isOpen = state === "open";
                   const isBest = l === best;
@@ -269,11 +288,11 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                   // Bigger quick-view rows (2026-12-02, as on RiftCompare): a pinned marketplace row, and the cheapest row, are the
                   // ads the visitor decides on - larger row, larger price, larger CTA. Other rows stay compact.
                   const big = false; // every row is the same size as a store row (owner, 2026-12-05)
-                  return (
+                  const row = (
                     <li key={l.source} data-stock={state} data-price-row="" data-cents={isOpen && l.priceCents > 0 ? l.priceCents : undefined} data-paid={l.ebay || l.source === "tcgplayer" ? 1 : 0} className={`flex items-center gap-3 ${big ? "py-3.5" : "py-2.5"} ${isOpen ? "" : "opacity-55"} ${bt === "loud" && listings.length > 1 ? `-mx-1 rounded-md px-1 ${PIN_OUTLINE.cheapest}` : ""}`}>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-semibold text-white">{l.label}</div>
-                        {bt === "plain" ? <BestPriceNote has={{ ebay: listings.some((x) => x.ebay), tcgplayer: listings.some((x) => x.source === "tcgplayer") }} /> : null}
+                        {bt === "plain" ? <BestPriceNote has={{ ebay: listings.some((x) => x.ebay), tcgplayer: tcgExtra || listings.some((x) => x.source === "tcgplayer") }} /> : null}
                         <div className="flex flex-wrap items-center gap-x-2 text-[11px]">
                           <span className={isOpen ? "text-brand-400" : "text-slate-500"}>● {offerStockLabel(state, data.preRelease)}</span>
                           <span className="text-slate-500">checked {ago(l.lastSeen)}</span>
@@ -301,7 +320,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                       </a>
                     </li>
                   );
-                })} />
+                  return l === pinEbay ? [row, tcgExtraRow] : [row];
+                })]} />
               </ul>
               {/* Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, never the
                   best price. The price is not struck through and the row is not dimmed: it is the best information we

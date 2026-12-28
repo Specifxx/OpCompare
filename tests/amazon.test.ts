@@ -32,12 +32,12 @@ test("the link: a tagged search on the market's Amazon, ascsubtag oc-<market>-<p
   assert.equal(AMAZON_REL, "sponsored nofollow noopener");
 });
 
-test("placed on sealed pages only, as the second row right under eBay (owner, 2026-11-06); Amazon's own price only through the live slot", () => {
+test("placed on sealed pages only, right after eBay's and TCGplayer's rows (owner, 2026-11-17, 2026-12-28); Amazon's own price only through the live slot", () => {
   const sealed = read("src/app/sealed/[slug]/page.tsx");
   assert.match(sealed, /thirdRow=\{amazonCarriesSealed\(s\.kind\) \? <AmazonCheck country=\{country\} name=\{s\.name\} slug=\{s\.slug\} \/> : undefined\}/, "only kinds Amazon carries (2026-11-12)");
   const view = read("src/components/PriceBoardView.tsx");
   assert.match(view, /o === pins\[pins\.length - 1\] \? <Fragment key="third-row">\{thirdRow\}<\/Fragment>/, "right after the last affiliated row (owner, 2026-11-17)");
-  assert.match(view, /\{hasEbayRow \? null : thirdRow\}/, "right after eBay's search row when eBay has no listing");
+  assert.match(view, /\{tcgStandIn\}[\s\S]{0,200}\{pins\.length \? null : thirdRow\}/, "after eBay's search row and TCGplayer's when neither has a live listing, and never twice");
   const comp = read("src/components/AmazonCheck.tsx");
   assert.match(comp, /\{AMAZON_STATEMENT\}/);
   assert.match(comp, />Ad</, "labelled Ad");

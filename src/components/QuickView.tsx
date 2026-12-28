@@ -364,7 +364,7 @@ export function QuickView({
                       <li key="tcg-extra" className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-white">TCGplayer</p>
-                          <p className="text-[11px] text-slate-500">{isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
+                          <p className="text-xs text-slate-400">US$ market price · check shipping at checkout {isPaidLink(data.tcgHref) ? <span className="rounded bg-ink-800 px-1 text-[11px] text-slate-400">Paid link</span> : null}</p>
                         </div>
                         <span className="num shrink-0 text-sm font-bold text-white">{money(data.marketUsd, "US")}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">

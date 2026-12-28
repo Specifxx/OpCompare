@@ -21,6 +21,7 @@ export function PriceBoard({
   name,
   preRelease = false,
   thirdRow,
+  tcgRef,
   image,
 }: {
   image?: string | null;
@@ -41,6 +42,8 @@ export function PriceBoard({
   preRelease?: boolean;
   /** PriceBoardView's `thirdRow`: one more pinned row after eBay and TCGplayer. */
   thirdRow?: React.ReactNode;
+  /** PriceBoardView's `tcgRef`: TCGplayer's US$ price, a row outside the US. */
+  tcgRef?: { marketUsd: number | null; href: string; url?: string };
 }) {
   return (
     <PriceBoardView
@@ -56,6 +59,7 @@ export function PriceBoard({
       name={name}
       preRelease={preRelease}
       thirdRow={thirdRow}
+      tcgRef={tcgRef}
       image={image}
     />
   );

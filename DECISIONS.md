@@ -6976,3 +6976,11 @@ the right, then the price history, then the price rows. "If they don't have TCG 
 - **Tags:** eBay tiles keep `card-panel` / `ebay_carousel`; "Search eBay" keeps `ebay_more` and `ebay_search`. New: `tcgplayer_quickview`, surface
   `tcg_quickview`. Display only: never a row, a rank, an alert or the cheapest. The paid price rows are unchanged.
 - An empty block draws nothing, not even its heading. While loading, the eBay block's height is held. `tests/quick-ads.test.ts`.
+
+## 2026-12-28 · TCGplayer in the price rows outside the US (owner)
+
+"TCG Player does ship to Australia ... It should be in the price rows", at the very top. The card page and card popup already had the row; the
+sealed page and the sealed popup did not, and the card page drew it above a live eBay row. Now every price table outside the US has it right
+after eBay's row, and before Amazon's: TCGplayer's market price in US$, "check shipping at checkout", our tagged link. Display only: it is not
+an offer in our data, so it is never ranked, counted, the best price, in an alert or in JSON-LD. No price on file, no price shown.
+`tests/tcg-abroad.test.ts`.

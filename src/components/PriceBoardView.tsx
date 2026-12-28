@@ -114,6 +114,87 @@ export function PriceBoardView({
   const staleTcg = !pinTcg ? stale.find((o) => o.source === "tcgplayer") ?? null : null;
   const showTcgSearch = !pinTcg && !showTcgRef && !staleTcg;
   const tcgSearchHref = tcgRef?.href || affiliateUrl(`https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${encodeURIComponent(name ?? slug ?? "")}`, "tcgplayer", page === "sealed" ? "/sealed" : "/card");
+  // TCGplayer's row where this market has no live TCGplayer listing: its US$ price outside the US (owner, 2026-12-28: "it needs to be at the
+  // very, very top as well, because TCG Player does ship to Australia"), else its last price or its search. Always right after eBay's row,
+  // live or search. Display only: it is never in the model, so never ranked, the cheapest, an alert or JSON-LD.
+  const tcgStandIn = pinTcg ? null : (
+    <Fragment key="tcg-stand-in">
+      {showTcgRef && tcgRef?.marketUsd != null ? (
+        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          <span className="w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+              <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
+              <TcgSaleChip />
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              US$ market price · check shipping at checkout{" "}
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
+            </p>
+          </div>
+          <span className="num shrink-0 text-right text-base font-bold text-white sm:text-lg">
+            {money(tcgRef.marketUsd, "US")}
+          </span>
+          {tcgRef.url ? (
+            <CartAddButton href={tcgRef.href} productUrl={tcgRef.url} storeName="TCGplayer" title={name ?? slug ?? "Item"} priceCents={tcgRef.marketUsd} currency="USD" image={image} className="pb-cart text-slate-300" />
+          ) : null}
+          <a href={tcgRef.href} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="board_pinned" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
+            <span className="hidden sm:inline">Buy on TCGplayer →</span>
+            <span className="sm:hidden">→</span>
+          </a>
+        </li>
+      ) : null}
+      {staleTcg ? (
+        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          <span className="w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+              <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
+              <TcgSaleChip />
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Last known price · checked <Ago at={staleTcg.updatedAt} now={now} />{" "}
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+            </p>
+          </div>
+          <span className="shrink-0 text-right">
+            <span className="num block text-base font-bold text-white sm:text-lg">{money(staleTcg.deliveredCents ?? staleTcg.priceCents, country)}</span>
+            {staleTcg.deliveredCents != null && staleTcg.deliveredCents !== staleTcg.priceCents ? (
+              <span className="num block text-xs text-slate-500">{money(staleTcg.priceCents, country)} item + {money(staleTcg.deliveredCents - staleTcg.priceCents, country)} postage</span>
+            ) : null}
+          </span>
+          {staleTcg.host ? (
+            <CartAddButton href={staleTcg.href} productUrl={staleTcg.productUrl} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail={staleTcg.condition ?? null} priceCents={staleTcg.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
+          ) : null}
+          <a href={staleTcg.href} target="_blank" rel={outboundRel()} data-retailer={staleTcg.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
+            Buy on TCGplayer →
+          </a>
+        </li>
+      ) : showTcgSearch ? (
+        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          <span className="w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
+              <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
+              <TcgSaleChip />
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              No TCGplayer price on file for this {noun}. See its current listings.{" "}
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
+            </p>
+          </div>
+          <CartAddButton href={tcgSearchHref} productUrl={tcgRef?.url ?? tcgSearchHref} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
+          <a href={tcgSearchHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="tcg_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
+            {tcgRef?.href ? "Buy on TCGplayer →" : "Search TCGplayer →"}
+          </a>
+        </li>
+      ) : null}
+    </Fragment>
+  );
   // The eBay row always exists on this board (a listing, else the pinned search row), and so does TCGplayer's.
   const hasMarketRows = { ebay: true, tcgplayer: true };
   // Long lists fold to the cheapest ten stores (owner, 2026-12-09; lib/row-filter.ts, RowFoldBoard): the pinned eBay and TCGplayer
@@ -137,7 +218,7 @@ export function PriceBoardView({
           </span>
         ) : null}
       </div>
-      {!hasEbayRow || showTcgRef || showTcgSearch || staleEbay || staleTcg ? (
+      {!hasEbayRow ? (
         <ol className="divide-y divide-ink-800 border-b border-ink-800">
           {staleEbay ? (
             <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
@@ -165,7 +246,7 @@ export function PriceBoardView({
                 Buy on eBay →
               </a>
             </li>
-          ) : hasEbayRow ? null : (
+          ) : (
             <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <span className="w-5 shrink-0" />
               <div className="min-w-0 flex-1">
@@ -186,81 +267,9 @@ export function PriceBoardView({
               </a>
             </li>
           )}
-          {/* The slot's row (thirdRow) is the second row, right under eBay (owner, 2026-11-06). */}
-          {hasEbayRow ? null : thirdRow}
-          {showTcgRef && tcgRef?.marketUsd != null ? (
-            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
-                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
-                  <TcgSaleChip />
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
-                </p>
-              </div>
-              <span className="num shrink-0 text-right text-base font-bold text-white sm:text-lg">
-                {money(tcgRef.marketUsd, "US")}
-              </span>
-              {tcgRef.url ? (
-                <CartAddButton href={tcgRef.href} productUrl={tcgRef.url} storeName="TCGplayer" title={name ?? slug ?? "Item"} priceCents={tcgRef.marketUsd} currency="USD" image={image} className="pb-cart text-slate-300" />
-              ) : null}
-              <a href={tcgRef.href} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="board_pinned" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-                <span className="hidden sm:inline">Buy on TCGplayer →</span>
-                <span className="sm:hidden">→</span>
-              </a>
-            </li>
-          ) : null}
-          {staleTcg ? (
-            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
-                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
-                  <TcgSaleChip />
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Last known price · checked <Ago at={staleTcg.updatedAt} now={now} />{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
-                </p>
-              </div>
-              <span className="shrink-0 text-right">
-                <span className="num block text-base font-bold text-white sm:text-lg">{money(staleTcg.deliveredCents ?? staleTcg.priceCents, country)}</span>
-                {staleTcg.deliveredCents != null && staleTcg.deliveredCents !== staleTcg.priceCents ? (
-                  <span className="num block text-xs text-slate-500">{money(staleTcg.priceCents, country)} item + {money(staleTcg.deliveredCents - staleTcg.priceCents, country)} postage</span>
-                ) : null}
-              </span>
-              {staleTcg.host ? (
-                <CartAddButton href={staleTcg.href} productUrl={staleTcg.productUrl} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail={staleTcg.condition ?? null} priceCents={staleTcg.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
-              ) : null}
-              <a href={staleTcg.href} target="_blank" rel={outboundRel()} data-retailer={staleTcg.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-                Buy on TCGplayer →
-              </a>
-            </li>
-          ) : showTcgSearch ? (
-            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
-                  <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
-                  <TcgSaleChip />
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  No TCGplayer price on file for this {noun}. See its current listings.{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
-                </p>
-              </div>
-              <CartAddButton href={tcgSearchHref} productUrl={tcgRef?.url ?? tcgSearchHref} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
-              <a href={tcgSearchHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="tcg_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-                {tcgRef?.href ? "Buy on TCGplayer →" : "Search TCGplayer →"}
-              </a>
-            </li>
-          ) : null}
+          {tcgStandIn}
+          {/* The slot's row (thirdRow) follows TCGplayer's (lib/pinned-order.ts); under a live TCGplayer row it is drawn there instead. */}
+          {pins.length ? null : thirdRow}
         </ol>
       ) : null}
       {open.length ? (
@@ -336,6 +345,7 @@ export function PriceBoardView({
               </li>,
               // f1 (lib/fold-test.ts): the fold arm shows the paid rows and this first store, the rest behind "Compare N more stores".
               !pinned && at === pins.length && stores.length > 1 ? <F1BoardMore key="f1-more" others={stores.length - 1} /> : null,
+              o === pinEbay ? tcgStandIn : null,
               o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
               ...(o === pins[pins.length - 1] ? fetchLis : []),
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
