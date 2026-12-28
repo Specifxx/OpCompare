@@ -7007,3 +7007,9 @@ the same thing".
 - **`op_hb1` ended:** the boxes-first test's shelf is gone, so its boot script and counting are too. RiftCompare's reader of it gets nothing new.
 - Title, h1, meta, JSON-LD, URLs and `revalidate = 21600` are unchanged. `tests/home-ads.test.ts`, `home-moving.test.ts`, `home-shelf.test.ts`,
   `suggest-panel.test.ts`, `show-look.test.ts`.
+
+## 2026-12-28: A job or a build asks GitHub again for a snapshot file
+
+The price imports of 27 Dec 22:50 UTC and 28 Dec 14:12 UTC stopped at "the snapshot is missing core, prices, cards or sealed" while all
+four files were there: GitHub had turned the runner away for a moment and one refusal counted as "no such file". `snapshotFile` now asks
+up to four times, 30 seconds in all, in a GitHub job or a production build. A visit still never waits, and a 404 still means "no such file".

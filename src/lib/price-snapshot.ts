@@ -99,6 +99,28 @@ const memo = new Map<string, { at: number; value: unknown }>();
  * process keeps the decoded file for ten minutes; Next's fetch cache keeps the
  * bytes ten minutes more (the raw CDN caches a branch name for a few minutes).
  */
+/** Waits between tries, only in a job or a build: GitHub turns shared runners away for a few seconds at a time (429), and one
+ *  such answer stopped the price imports of 27 and 28 Dec 2026. A visit never waits: a page falls back at once. */
+const RETRY_MS = process.env.GITHUB_ACTIONS || process.env.NEXT_PHASE === "phase-production-build" ? [2_000, 8_000, 20_000] : [];
+
+async function fetchBytes(url: string): Promise<Uint8Array | null> {
+  for (let i = 0; ; i++) {
+    let status = 0;
+    try {
+      // Next stores only a 200, so a retry reaches the network ("no-store" would make a static page dynamic).
+      const r = await fetch(url, { next: { revalidate: 600 } });
+      if (r.ok) return new Uint8Array(await r.arrayBuffer());
+      status = r.status;
+      if (status === 404) return null;
+    } catch {
+      // the network failed: worth another try
+    }
+    if (i >= RETRY_MS.length) return null;
+    console.warn(`price snapshot: ${url} answered ${status || "nothing"}, trying again`);
+    await new Promise((done) => setTimeout(done, RETRY_MS[i]));
+  }
+}
+
 /** Test hook: forget every file read so far. */
 export function clearSnapshotMemo(): void {
   memo.clear();
@@ -113,8 +135,8 @@ export async function snapshotFile<T>(rel: string): Promise<T | null> {
     if (local) {
       value = unpack<T>(await fs.readFile(path.join(local, rel)));
     } else {
-      const r = await fetch(`${RAW}/${SNAPSHOT_BRANCH}/${rel}`, { next: { revalidate: 600 } });
-      if (r.ok) value = unpack<T>(new Uint8Array(await r.arrayBuffer()));
+      const bytes = await fetchBytes(`${RAW}/${SNAPSHOT_BRANCH}/${rel}`);
+      if (bytes) value = unpack<T>(bytes);
     }
   } catch {
     value = null;
