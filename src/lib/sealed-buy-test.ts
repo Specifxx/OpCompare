@@ -9,7 +9,7 @@
 // Counted through ONE event, `sealed_buy` {k}: "<arm>:seen" once a visit on a sealed page, then "<arm>:paid" / "<arm>:store" on that
 // visit's first buy click of each kind on a sealed page (outside the quick view). Read 28 Dec 2026 (two weeks after the 14 Dec
 // release): paid clickers per 100 seen visits and buy clickers per 100, per arm; watch taps from Vercel's watch events as the guard.
-// Keep "buy": make the boot script always set "buy". Drop it: delete this file, SealedBuyHero and the boot script.
+// Kept "buy" (28 Dec 2026): the boot script always sets it. Drop it: delete this file, SealedBuyHero and the boot script.
 import { track } from "@vercel/analytics";
 import { trackWhenReady } from "./track-ready";
 
@@ -20,7 +20,9 @@ const SEEN = "sealed-buy-seen";
 export type SealedBuyArm = "watch" | "buy";
 
 /** Runs inline before the header paints: toss the coin once per browser, then mark <html data-sb>. */
-export const SEALED_BUY_BOOT = `(function(){try{if(Date.now()<${SEALED_BUY_START})return;var k=${JSON.stringify(SEALED_BUY_KEY)},a=localStorage.getItem(k);if(a!=="watch"&&a!=="buy"){a=Math.random()<0.5?"watch":"buy";localStorage.setItem(k,a);if(localStorage.getItem(k)!==a)return;}document.documentElement.setAttribute("data-sb",a);}catch(e){}})();`;
+// Read 28 Dec 2026: "buy" won on paid clicks (3.7% → 12.2% of sealed visits, p 0.024), so every visitor gets it now: the boot
+// script always sets "buy" (and stores it, so an old "watch" browser moves too). The events keep counting "buy:*" as a guard.
+export const SEALED_BUY_BOOT = `(function(){try{var a="buy";try{localStorage.setItem(${JSON.stringify(SEALED_BUY_KEY)},a);}catch(e){}document.documentElement.setAttribute("data-sb",a);}catch(e){}})();`;
 
 /** This visitor's arm as the boot script set it; null before the start, with no storage, or off a browser. */
 export function sealedBuyArm(): SealedBuyArm | null {

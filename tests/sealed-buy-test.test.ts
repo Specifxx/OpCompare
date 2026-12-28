@@ -11,10 +11,11 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "u
 const offer = (source: string, priceCents: number, url = `https://example.com/${source}`): OfferRow =>
   ({ source, market: "US", priceCents, currency: "USD", url, inStock: true, condition: null, shippingCents: 0, updatedAt: "2026-12-08T00:00:00Z" }) as unknown as OfferRow;
 
-test("starts 8 Dec; off a browser there is no arm; the boot script only ever sets watch or buy", () => {
+test("buy won (read 28 Dec): off a browser there is no arm; the boot script sets buy for everyone, never watch", () => {
   assert.equal(SEALED_BUY_START, Date.parse("2026-12-08T00:00:00Z"));
   assert.equal(sealedBuyArm(), null);
-  assert.match(SEALED_BUY_BOOT, /"watch":"buy"/);
+  assert.match(SEALED_BUY_BOOT, /var a="buy"/);
+  assert.doesNotMatch(SEALED_BUY_BOOT, /"watch"|Math\.random/);
   assert.match(SEALED_BUY_BOOT, /setAttribute\("data-sb",a\)/);
 });
 
