@@ -6945,3 +6945,11 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 - **Dashboard:** a plain heading, and the tools as a list of names.
 - **Older gold pieces** went too: the gold Premium buttons and boxes in the dialog, the tools and the limits are plain now.
 - Plans, prices, what each plan includes, checkout, and every address are unchanged. `tests/premium-quiet.test.ts` keeps the look.
+
+## 2026-12-28 · The free price file really leaves eBay out
+
+`/prices.json` said "never eBay" from the day it shipped, but it read the catalogue's `low`, which is the cheapest row of any source. On the
+28 Dec snapshot eBay set the Australian price of 122 of 6,072 cards and 49 of 125 sealed products. People reuse this file on their own sites, and
+eBay's prices are not ours to hand on. It now reads `shop-lows.json.gz`, which every snapshot writes from the same offers without the eBay rows
+(`lib/shop-lows.ts`). A product only eBay has in a market has no price there in the file. TCGplayer's US price stays for now: a separate question
+to the owner. The pages are unchanged. The file changes with the first release after a price job has written the new snapshot file.

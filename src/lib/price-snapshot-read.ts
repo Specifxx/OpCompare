@@ -21,6 +21,7 @@ import type { DealInputsFile, SnapshotCard, SnapshotEbay, SoldOutFile, StoreList
 import type { Country } from "./country";
 import { MARKETS } from "./country";
 import type { DealInputTuple } from "./deals";
+import type { ShopLowsFile } from "./shop-lows";
 import type { StoreCheck } from "./link-check";
 
 type OfferShard = Record<string, OfferRow[]>;
@@ -132,6 +133,9 @@ export async function snapEbayGraded(): Promise<SnapshotEbay["graded"]> {
 
 // ── The answers the import computed in SQL ───────────────────────────────────
 export const snapDealInputs = async (country: Country): Promise<DealInputTuple[]> => (await need<DealInputsFile>("deal-inputs.json.gz"))[country] ?? [];
+
+/** Each product's cheapest price per market with eBay left out (lib/shop-lows.ts): what /prices.json hands on. */
+export const snapShopLows = (): Promise<ShopLowsFile> => need<ShopLowsFile>("shop-lows.json.gz");
 
 /** The store picker's data: each store's price per card in a market. */
 /**
