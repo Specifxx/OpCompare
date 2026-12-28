@@ -28,7 +28,7 @@ export default function OurSites() {
       <ul>
         {sites.map((s) => (
           <li key={s.id}>
-            <a href={s.url} rel="noopener">
+            <a href={s.url} rel="noopener nofollow">
               {s.name}
             </a>
             : {s.label}

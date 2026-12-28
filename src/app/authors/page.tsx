@@ -27,14 +27,14 @@ export default function Authors() {
         also run{" "}
         {rift ? (
           <>
-            <a href={rift.url}>{rift.name}</a>, the {rift.game} price-comparison
+            <a href={rift.url} rel="nofollow">{rift.name}</a>, the {rift.game} price-comparison
             site OP Compare is built on, as well as{" "}
           </>
         ) : null}
         {others.map((s, i) => (
           <span key={s.key}>
             {i ? (i === others.length - 1 ? " and " : ", ") : ""}
-            <a href={s.url}>{s.name}</a> ({s.game})
+            <a href={s.url} rel="nofollow">{s.name}</a> ({s.game})
           </span>
         ))}
         .{" "}

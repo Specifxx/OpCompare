@@ -59,7 +59,9 @@ test("the footer carries the share band, the sister site, the affiliate line and
   assert.doesNotMatch(src, /footerSisters|NETWORK_PAGE/);
   const page = read("src/app/our-sites/page.tsx");
   assert.match(page, /FAMILY_SITES\.filter\(\(s\) => s\.id !== "op" && sameSide\("op", s\.id\)\)/);
-  assert.doesNotMatch(page, /nofollow|sponsored|outboundRel|@\/lib\/db/);
+  // One site per game (owner, 2026-12-28): links between our own sites are for people; Google does not count them.
+  assert.match(page, /href=\{s\.url\} rel="noopener nofollow"/);
+  assert.doesNotMatch(page, /sponsored|outboundRel|@\/lib\/db/);
   assert.match(src, /eBay Partner Network affiliate and a TCGplayer affiliate/);
   assert.match(src, /Bandai, Eiichiro Oda, Shueisha or Toei Animation/);
   // No email capture in the footer while nothing sends: the newsletter is a

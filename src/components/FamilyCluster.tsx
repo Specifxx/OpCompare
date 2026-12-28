@@ -1,7 +1,7 @@
 // "Other card games on sale" (DECISIONS.md "Sites that grow each other", 2026-11-02): one tile per sister
 // card site with its best real store deal or pre-order today, read from the snapshot's family-cluster.json
 // through getFamilyFeeds (six hours). One block per page; nothing when no sister has anything or the file
-// can't be read. Plain followed links: our own sites, one cluster, no commission. The baseline market (US)
+// can't be read. Links Google does not count (rel nofollow; owner, 2026-12-28): our own sites, one cluster, no commission. The baseline market (US)
 // only: the page is cached once for every visitor.
 import { getFamilyFeeds } from "@/lib/data";
 import { blockHeading, familyMoney, pickTiles, tileNote, type FamilyFeed } from "@/lib/family-network";
@@ -33,12 +33,12 @@ export async function FamilyCluster({ kind }: { kind: "deal" | "preorder" }) {
             {item.image ? <img src={item.image} alt={item.title} className="h-16 w-14 shrink-0 object-contain" loading="lazy" /> : null}
             <div className="min-w-0 text-sm">
               <p className="text-xs uppercase tracking-wide text-slate-400">{site.topic} · {site.name}</p>
-              <a href={item.url} rel="noopener" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
+              <a href={item.url} rel="noopener nofollow" className="line-clamp-2 font-semibold hover:underline">{item.title}</a>
               <p>
                 <span className="font-bold tabular-nums">{familyMoney(item.cents, item.currency)}</span> <span className="text-slate-400">at {item.store}</span>
               </p>
               <p className="text-xs text-slate-400">{tileNote(item)}</p>
-              {more ? <a href={more} rel="noopener" className="text-xs font-semibold hover:underline">More on {site.name} →</a> : null}
+              {more ? <a href={more} rel="noopener nofollow" className="text-xs font-semibold hover:underline">More on {site.name} →</a> : null}
             </div>
           </li>
         ))}
