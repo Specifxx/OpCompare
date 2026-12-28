@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { StaticPage } from "@/components/StaticPage";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -38,6 +39,10 @@ export default function Contact() {
         title (for example “OP01-120”) can usually be added within a day.{" "}
         <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Add my store")}`}>Email us</a> its
         address and the market it ships to.
+      </p>
+      <h2>Our prices on your site or app</h2>
+      <p>
+        <Link href="/advertise#use-our-prices">Ask for a free sample or name your price</Link>.
       </p>
       <h2>Feedback</h2>
       <p>
