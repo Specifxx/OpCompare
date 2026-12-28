@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCardDetail, getEbayPanel, getProductHistory } from "@/lib/data";
+import { getCardDetail, getCatalog, getEbayPanel, getProductHistory } from "@/lib/data";
 import { quickViewPayload } from "@/lib/quick-view";
+import { cardTcgAds, quickEbayListings } from "@/lib/quick-ads";
 import { fetchRowsFor } from "@/lib/fetchtcg";
 
 // The card QuickView's data (components/QuickView.tsx): one card's facts, every
@@ -23,14 +24,11 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   const history = await getProductHistory(card.id).catch(() => []);
   const panel = await getEbayPanel(card.id).catch(() => ({ listings: [], graded: [] }));
   const payload = quickViewPayload(card, undefined, history, panel.graded, fetchRowsFor(card));
-  // The quick view's eBay ad carousel (owner, 2026-11-18): the panel's own listings, at most four per market.
-  const perMarket = new Map<string, number>();
-  const ebayListings = [...panel.listings].sort((a, b) => a.rank - b.rank).filter((l) => {
-    const n = perMarket.get(l.market) ?? 0;
-    perMarket.set(l.market, n + 1);
-    return n < 4;
-  }).map(({ u: _u, ...l }) => l);
-  return NextResponse.json(ebayListings.length ? { ...payload, ebayListings } : payload, {
+  // The popup's two ad blocks (owner, 2026-12-28): the stored panel's own listings, eight a market, and this card then its set's on TCGplayer.
+  const ebayListings = quickEbayListings(panel.listings);
+  const cat = await getCatalog().catch(() => null);
+  const tcgAds = cat ? cardTcgAds({ id: card.id, setId: card.set.id }, cat.cards) : null;
+  return NextResponse.json({ ...payload, ...(ebayListings.length ? { ebayListings } : {}), ...(tcgAds ? { tcgAds } : {}) }, {
     headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" },
   });
 }

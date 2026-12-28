@@ -149,7 +149,7 @@ export default function QuickViewProvider({ children, providers = [] }: { childr
   return (
     <QuickViewContext.Provider value={{ open, prefetch }}>
       {children}
-      <Dialog open={!!shown} onClose={close} size="3xl" placement="sheet" className={QUICK_VIEW_SHEET} labelledBy="quickview-title">
+      <Dialog open={!!shown} onClose={close} size="5xl" placement="sheet" className={QUICK_VIEW_SHEET} labelledBy="quickview-title">
         {display ? <QuickView key={`${display.slug}-${display.n}`} slug={display.slug} thumb={display.thumb ?? null} label={display.label ?? null} onClose={close} providers={providers} /> : null}
       </Dialog>
     </QuickViewContext.Provider>

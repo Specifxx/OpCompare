@@ -6960,3 +6960,27 @@ The owner asked for more partners. Cold pitches to shops have brought no paying 
 owner reading their own store page was offered a badge to paste and never told the Spotlight exists. The badge section now ends with two sentences
 and a link to `/advertise#store-spotlight`, the same on RiftCompare, DexCompare, MTG Compare, OP Compare and TCG Prices. Existing pages only: no pop-up,
 no email, and the order of stores never changes. Read it by visits to `/advertise` and applications in the inbox.
+
+## 2026-12-28 · The quick views open on the ads (owner)
+
+"It needs to be at the very top", with a sketch: the photo with a TCGplayer listings box under it on the left; eBay listings at the very top of
+the right, then the price history, then the price rows. "If they don't have TCG Player or eBay, that's fine. Just don't put it there."
+
+- **Computer:** left: photo, name, one line with the cheapest price and its store (the row the table marks), the full-page button, up to five
+  TCGplayer listings (this product, then its set's). Right: up to eight eBay listings, four in view; the 90-day history, 140 tall; the rows.
+  Watch, share, alert, collection, graded copies and the rest come after the rows. The popup is 1,024 wide.
+- **Phone and tablet:** small photo beside the name and price, eBay, TCGplayer in one sideways row, a 110-tall history, the rows, the rest.
+  This replaces "history under the rows on phones" (22 Dec) and "history leads the panel" (17 Nov).
+- **Data:** nothing new is asked of eBay. The listings are the ones the daily pass stored (`getEbayPanel`, eight a market, was four; the sealed
+  popup had none), the TCGplayer prices are its US market price, always US$, and say "market price". `lib/quick-ads.ts`, `components/QuickAds.tsx`.
+- **Tags:** eBay tiles keep `card-panel` / `ebay_carousel`; "Search eBay" keeps `ebay_more` and `ebay_search`. New: `tcgplayer_quickview`, surface
+  `tcg_quickview`. Display only: never a row, a rank, an alert or the cheapest. The paid price rows are unchanged.
+- An empty block draws nothing, not even its heading. While loading, the eBay block's height is held. `tests/quick-ads.test.ts`.
+
+## 2026-12-28 · TCGplayer in the price rows outside the US (owner)
+
+"TCG Player does ship to Australia ... It should be in the price rows", at the very top. The card page and card popup already had the row; the
+sealed page and the sealed popup did not, and the card page drew it above a live eBay row. Now every price table outside the US has it right
+after eBay's row, and before Amazon's: TCGplayer's market price in US$, "check shipping at checkout", our tagged link. Display only: it is not
+an offer in our data, so it is never ranked, counted, the best price, in an alert or in JSON-LD. No price on file, no price shown.
+`tests/tcg-abroad.test.ts`.

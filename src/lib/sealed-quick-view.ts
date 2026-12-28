@@ -6,6 +6,8 @@ import { affiliateUrl, ebaySearchUrl, onePieceEbayQuery } from "./affiliate";
 import { retailerSubId } from "./board";
 import { COUNTRIES, MARKETS, type Country } from "./country";
 import type { HistoryPoint, SealedDetail } from "./data";
+import type { PanelListing } from "./listing-panel";
+import type { QuickTcgAds } from "./quick-ads";
 import { isPreRelease } from "./quick-view";
 import { isEbaySource, sourceLabel } from "./stores";
 
@@ -43,9 +45,14 @@ export interface SealedQvPayload {
   set: { code: string; name: string; slug: string } | null;
   marketUsd: number | null;
   tcgHref: string;
+  /** The same page, untagged: the cart list's store and line. Absent in a response the CDN kept from before 2026-12-28. */
+  tcgUrl?: string;
   markets: Record<Country, SealedQvMarket>;
   /** The last 90 days of the product's price history (the sealed page's chart series); added by the route, absent in a response the CDN kept from before. */
   history?: HistoryPoint[];
+  /** The popup's ad blocks (lib/quick-ads.ts): stored eBay listings and TCGplayer listings. Display only; added by the route, absent when none. */
+  ebayListings?: PanelListing[];
+  tcgAds?: QuickTcgAds;
 }
 
 export function sealedQuickViewPayload(
@@ -87,6 +94,7 @@ export function sealedQuickViewPayload(
     preRelease: s.presale || isPreRelease(s.releasedOn, today),
     set,
     marketUsd: s.marketUsd,
+    tcgUrl: s.tcgplayerUrl,
     tcgHref: affiliateUrl(s.tcgplayerUrl, "tcgplayer", loc),
     markets,
   };

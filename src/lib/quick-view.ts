@@ -18,6 +18,7 @@ import { decodeLastKnown, lastKnownTupleOf, type LastKnown } from "./last-known"
 import { isEbaySource, sourceLabel } from "./stores";
 import { pinnedOrder } from "./pinned-order";
 import type { FetchRows } from "./fetchtcg";
+import type { QuickTcgAds } from "./quick-ads";
 
 /** Rows per market in the popup; the full page lists the rest ("See all N"). */
 export const QUICKVIEW_ROWS = 5;
@@ -211,9 +212,11 @@ export interface QuickViewPayload {
   lastKnown?: Partial<Record<Country, LastKnown>>;
   /**
    * The live eBay listings the card page's eBay panel draws (EbayListing, captured by the price pass; display only), for
-   * the quick view's ad carousel (owner, 2026-11-18: "ads can show in the quick view"). Never a price row. Absent when none.
+   * the quick view's eBay block (owner, 2026-12-28: the first thing on the right). Never a price row. Absent when none.
    */
   ebayListings?: PanelListing[];
+  /** This card, then its set's, on TCGplayer: the listings under the photo. Display only; added by the route, absent when none. */
+  tcgAds?: QuickTcgAds;
 }
 
 /** Days of price history the popup's chart shows (the card page shows a year). */

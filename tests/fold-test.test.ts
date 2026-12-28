@@ -19,7 +19,7 @@ test("f1 fold: the cheapest price is never hidden; CSS folds only .f1-rest in th
   const q = read("src/components/QuickView.tsx");
   assert.match(q, /keep=\{paidHead\.length \+ 1\}/);
   const s = read("src/components/SealedQuickView.tsx");
-  assert.match(s, /keep=\{pins\.length \+ 1\}/);
+  assert.match(s, /keep=\{pins\.length \+ \(tcgExtraRow \? 1 : 0\) \+ 1\}/);
   const b = read("src/components/PriceBoardView.tsx");
   // The first store (at === pins.length) never carries f1-rest.
   assert.match(b, /!pinned && at > pins\.length \? " f1-rest" : ""/);
