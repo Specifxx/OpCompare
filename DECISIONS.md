@@ -6909,3 +6909,11 @@ products and mostly link to each other, and Google has taken most of them out wh
 - **Links between our own sites are `nofollow`** (the sister row under the home hero, the footer cluster and `/our-sites`, "Compare other TCGs" and the authors page). They look and work the same for people. Rift Compare's change waits for
   February (its release push). Undo: take `nofollow` off again; the tests that pin it say where.
 - This site itself stays in Google as it is: it is the one site for its game.
+
+## 2026-12-28 · The free price file really leaves eBay out
+
+`/prices.json` said "never eBay" from the day it shipped, but it read the catalogue's `low`, which is the cheapest row of any source. On the
+28 Dec snapshot eBay set the Australian price of 122 of 6,072 cards and 49 of 125 sealed products. People reuse this file on their own sites, and
+eBay's prices are not ours to hand on. It now reads `shop-lows.json.gz`, which every snapshot writes from the same offers without the eBay rows
+(`lib/shop-lows.ts`). A product only eBay has in a market has no price there in the file. TCGplayer's US price stays for now: a separate question
+to the owner. The pages are unchanged. The file changes with the first release after a price job has written the new snapshot file.

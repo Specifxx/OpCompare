@@ -16,7 +16,7 @@ import { SNAPSHOT_FRESH_MS, snapshotFile } from "./price-snapshot";
 import { CLUSTER_FILE, validCluster, type FamilyFeed } from "./family-network";
 import { decodeLastKnownRow, type LastKnown, type LastKnownFile } from "./last-known";
 import {
-  freshFromSnapshot, snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapOffersOf, snapPrices,
+  freshFromSnapshot, snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapOffersOf, snapPrices, snapShopLows,
   snapSealedCatalog, snapSealedDetail, snapSiteStats, snapSoldOut, snapStoreCheck, snapStoreListings, snapStorePrices, snapStoreStats,
 } from "./price-snapshot-read";
 
@@ -435,6 +435,9 @@ export const getDealInputs = unstable_cache(
   ["deal-inputs-v2"],
   { tags: [PRICES_TAG], revalidate: TTL },
 );
+
+/** The free price file's prices: each product's cheapest per market, never eBay (lib/shop-lows.ts). */
+export const getShopLows = unstable_cache(async () => snapShopLows(), ["shop-lows-v1"], { tags: [PRICES_TAG], revalidate: TTL });
 
 function num(v: unknown): number | null {
   return v == null ? null : Number(v);

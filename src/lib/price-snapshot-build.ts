@@ -15,6 +15,7 @@
 //   deal-inputs, store-prices/<market>, store-stats, store-listings/<market>,
 //   sealed-soldout           the answers to the queries that scan every offer, computed
 //                            here in SQL so a request never has to
+//   shop-lows                each product's cheapest price without eBay, for /prices.json (lib/shop-lows.ts)
 // and, inside prices.json.gz, the additive `lastKnown` table (lib/last-known.ts):
 // for each card with no price in some market, the sold-out row its card page
 // shows as "Last seen" there (lastSeen over the very rows written below, after
@@ -27,6 +28,7 @@ import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pub } from "./pubdb";
+import { shopLowsOf } from "./shop-lows";
 import { buildStoreChecks, type CheckCatalogEntry } from "./link-check-build";
 import { bucketOf, dayNum, type BucketFile } from "./history";
 import { historyDir, readBucket } from "./history-store";
@@ -206,6 +208,7 @@ export async function buildSnapshot(outDir: string, opts: BuildOptions): Promise
       storeMap.set(k, row);
     }
   }
+  sizes.shopLows = await write("shop-lows.json.gz", shopLowsOf(offerRows, ebaySinceMs));
   let offerBytes = 0;
   for (const [key, shard] of byRange) {
     for (const rows of Object.values(shard)) rows.sort((a, b) => a.priceCents - b.priceCents);
