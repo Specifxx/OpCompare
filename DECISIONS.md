@@ -6953,3 +6953,10 @@ place of, the gradients, medals and graphics of 25 Dec. The same change on every
 eBay's prices are not ours to hand on. It now reads `shop-lows.json.gz`, which every snapshot writes from the same offers without the eBay rows
 (`lib/shop-lows.ts`). A product only eBay has in a market has no price there in the file. TCGplayer's US price stays for now: a separate question
 to the owner. The pages are unchanged. The file changes with the first release after a price job has written the new snapshot file.
+
+## 2026-12-28 · A shop's own page tells its owner about the Store spotlight
+
+The owner asked for more partners. Cold pitches to shops have brought no paying customer; the shops that were interested wrote to us first. A shop
+owner reading their own store page was offered a badge to paste and never told the Spotlight exists. The badge section now ends with two sentences
+and a link to `/advertise#store-spotlight`, the same on RiftCompare, DexCompare, MTG Compare, OP Compare and TCG Prices. Existing pages only: no pop-up,
+no email, and the order of stores never changes. Read it by visits to `/advertise` and applications in the inbox.
