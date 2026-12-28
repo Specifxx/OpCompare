@@ -18,7 +18,7 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export function SealedFilters({ types, sets, currency, onDone }: { types: string[]; sets: { slug: string; code: string; name: string }[]; currency: string; /** "Show results" closes the sheet it is drawn in (list/SealedDeck.tsx). */ onDone: () => void }) {
+export function SealedFilters({ types, sets, currency, priceQuick, onDone }: { types: string[]; sets: { slug: string; code: string; name: string }[]; currency: string; /** One-tap price ranges, above the two price boxes. */ priceQuick?: React.ReactNode; /** "Show results" closes the sheet it is drawn in (list/SealedDeck.tsx). */ onDone: () => void }) {
   const router = useRouter();
   const params = useSearchParams();
   const paramsStr = params.toString();
@@ -30,6 +30,13 @@ export function SealedFilters({ types, sets, currency, onDone }: { types: string
   const [q, setQ] = useState(params.get("q") ?? "");
   const [min, setMin] = useState(params.get("min") ?? "");
   const [max, setMax] = useState(params.get("max") ?? "");
+  // The boxes follow a price set elsewhere (a one-tap range, Back).
+  const urlMin = params.get("min") ?? "";
+  const urlMax = params.get("max") ?? "";
+  useEffect(() => {
+    setMin(urlMin);
+    setMax(urlMax);
+  }, [urlMin, urlMax]);
   const [setQuery, setSetQuery] = useState("");
 
   const filteredSets = useMemo(() => {
@@ -107,7 +114,8 @@ export function SealedFilters({ types, sets, currency, onDone }: { types: string
         <input type="search" aria-label="Search sealed products" placeholder="Name, set or code (OP13)…" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => q.trim() !== (sp.get("q") ?? "") && update((p) => (q.trim() ? p.set("q", q.trim()) : p.delete("q")))} className="input w-full" />
       </form>
 
-      <Section title={`Price (${currency})`} defaultOpen>
+      <Section title={`Price (${currency})`} facet="price" defaultOpen>
+        {priceQuick ? <div className="deck-quick">{priceQuick}</div> : null}
         <div className="flex items-center gap-2">
           <input type="number" min={0} aria-label="Minimum price" placeholder="Min" value={min} onChange={(e) => setMin(e.target.value)} className="input" />
           <span className="text-slate-500">–</span>
@@ -130,8 +138,8 @@ export function SealedFilters({ types, sets, currency, onDone }: { types: string
         <Check className="mt-1" checked={sp.get("promo") === "1"} onChange={() => update((p) => (p.get("promo") === "1" ? p.delete("promo") : p.set("promo", "1")))} label="Include tournament promo packs" />
       </Section>
 
-      <Section title="Product type" defaultOpen>
-        <div className="flex flex-col gap-1">
+      <Section title="Product type" facet="kind" defaultOpen>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           {types.map((t) => (
             <Check key={t} checked={kinds.includes(t)} onChange={() => toggleKind(t)} label={t} />
           ))}
@@ -139,7 +147,7 @@ export function SealedFilters({ types, sets, currency, onDone }: { types: string
       </Section>
 
       {sets.length > 0 ? (
-        <Section title="Set" last defaultOpen>
+        <Section title="Set" facet="set" last defaultOpen>
           {sets.length > 8 ? <input type="search" value={setQuery} onChange={(e) => setSetQuery(e.target.value)} placeholder={`Search ${sets.length} sets…`} className="input mb-2 w-full text-sm" /> : null}
           <div className="flex max-h-64 flex-col gap-1 overflow-y-auto pr-1">
             {filteredSets.map((s) => (
@@ -159,10 +167,10 @@ export function SealedFilters({ types, sets, currency, onDone }: { types: string
   );
 }
 
-function Section({ title, children, defaultOpen = false, last }: { title: string; children: React.ReactNode; defaultOpen?: boolean; last?: boolean }) {
+function Section({ title, facet, children, defaultOpen = false, last }: { title: string; /** What the phone's buttons call this part (list/FilterSheet.tsx). */ facet: string; children: React.ReactNode; defaultOpen?: boolean; last?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={last ? "" : "border-b border-ink-700"}>
+    <div data-facet={facet} className={last ? "" : "border-b border-ink-700"}>
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-h-11 w-full items-center justify-between py-3 text-xs font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-200">
         {title}
         <Chevron open={open} />

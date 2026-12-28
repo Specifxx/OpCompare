@@ -1,3 +1,4 @@
+import { MoreRow } from "@/components/MoreRow";
 import { InlineAds } from "@/components/InlineAds";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
@@ -135,18 +136,20 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
       </header>
 
       {preorderLinks.length || newest ? (
-        <nav aria-label="Pre-orders and the newest set" className="deck-links">
-          {preorderLinks.map((l) => (
-            <Link key={l.code} href={l.href} className="deck-price" title={`Every store's pre-order price, out ${longDateOf(l.releasedOn)}`}>
-              <span className="font-bold">{l.code}</span> pre-orders · out {longDateOf(l.releasedOn)} →
-            </Link>
-          ))}
-          {newest ? (
-            <Link href={`/sealed?set=${newest.slug}`} className="deck-price">
-              Newest set: <span className="font-bold">{newest.code}</span> →
-            </Link>
-          ) : null}
-        </nav>
+        <MoreRow>
+          <nav aria-label="Pre-orders and the newest set" className="deck-links">
+            {preorderLinks.map((l) => (
+              <Link key={l.code} href={l.href} className="deck-price" title={`Every store's pre-order price, out ${longDateOf(l.releasedOn)}`}>
+                <span className="font-bold">{l.code}</span> pre-orders · out {longDateOf(l.releasedOn)} →
+              </Link>
+            ))}
+            {newest ? (
+              <Link href={`/sealed?set=${newest.slug}`} className="deck-price">
+                Newest set: <span className="font-bold">{newest.code}</span> →
+              </Link>
+            ) : null}
+          </nav>
+        </MoreRow>
       ) : null}
 
       <DiscoveryTip id="sealed-watch" surface="tip:sealed" tier="plus" className="mt-4">
