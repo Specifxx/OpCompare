@@ -415,10 +415,9 @@ test("the old Card.low<M> deal ranking is retired", () => {
   assert.doesNotMatch(read("src/lib/selectors.ts"), /biggestSavings|DEAL_MAX_SAVING_PCT/);
   assert.doesNotMatch(read("src/app/page.tsx"), /DealList|biggestSavings/);
   assert.ok(!fs.existsSync(path.resolve(__dirname, "../src/components/DealList.tsx")));
-  // The cached homepage carries every market's deals; HomeTopDeals shows the visitor's.
-  assert.match(read("src/app/page.tsx"), /<HomeTopDeals dealsByCountry=\{data\.dealsByCountry\} \/>/);
-  assert.match(read("src/components/home/HomeTopDeals.tsx"), /<TodaysTopDeals key=\{country\} deals=\{deals\} \/>/);
-  assert.match(read("src/components/TodaysTopDeals.tsx"), /PlanButton surface="gate:home-deals"/);
+  // The cached homepage carries every market's deals; HomeMoving shows the visitor's (owner, 2026-12-28).
+  assert.match(read("src/app/page.tsx"), /<HomeMoving dealsByCountry=\{data\.dealsByCountry\} \/>/);
+  assert.match(read("src/components/home/MovingBoards.tsx"), /byMarket\[country\]/);
 });
 
 test("the homepage's Plus savings rows are limited on the server, never hidden in the browser", () => {
@@ -428,7 +427,9 @@ test("the homepage's Plus savings rows are limited on the server, never hidden i
   const route = read("src/app/api/top-deals/savings/route.ts");
   assert.match(route, /if \(!isPremium\(user\)\) return NextResponse\.json/);
   assert.match(route, /getMemberSavings\(country\)/);
-  const ui = read("src/components/TodaysTopDeals.tsx");
-  assert.doesNotMatch(ui, /items\.slice\(0, 1\)/, "no client-side hiding of rows the server sent");
+  const ui = read("src/components/home/MovingBoards.tsx");
+  // The public page carries the list's real count only; the rows come from the route, which checks the tier.
+  assert.doesNotMatch(read("src/components/home/HomeMoving.tsx"), /\.savings\b/);
+  assert.match(ui, /useMemberSavings\(has\(level, "silver"\)/);
   assert.match(ui, /\/api\/top-deals\/savings/);
 });

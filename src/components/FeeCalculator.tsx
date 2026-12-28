@@ -104,7 +104,7 @@ export function FeeCalculator() {
       <div className="card-surface p-5">
         {/* Touch-only 48px floor (2026-09-23): the chips measured 20px tall on a
             phone. Scoped to pointer:coarse so the mouse-desktop chips stay 20px,
-            the same convention as the TodaysTopDeals pills. aria-pressed because
+            the same convention as the site's other pills. aria-pressed because
             the selected marketplace was shown by colour alone. */}
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Marketplace">
           {(Object.keys(PRESETS) as Marketplace[]).map((m) => (

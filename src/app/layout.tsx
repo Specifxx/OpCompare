@@ -1,7 +1,6 @@
 import { KEEP_PAGE_SCRIPT } from "@/lib/keep-page";
 import { SMART_ADS_BOOT } from "@/lib/smart-ads";
 import { F1_BOOT } from "@/lib/fold-test";
-import { HB1_BOOT } from "@/lib/home-box-test";
 import { META_TEST_BOOT } from "@/lib/meta-decks";
 import { DFN1_BOOT_SCRIPT } from "@/lib/deal-finder-name-boot";
 import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
@@ -14,6 +13,7 @@ import { HolidayStrip } from "@/components/HolidayStrip";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
+import "@/components/home-ads.css";
 import "./globals.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
 import "@/components/plans/plans.css";
@@ -46,6 +46,7 @@ import { SignupWelcome } from "@/components/SignupWelcome";
 import { ReferralCapture } from "@/components/ReferralCapture";
 import { PriceAlertModalGate } from "@/components/PriceAlertModalGate";
 import { SiteTakeover } from "@/components/SiteTakeover";
+import { SuggestedForYou } from "@/components/SuggestedForYou";
 import { EmailOnly } from "@/components/EmailOnly";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { stripeEnabled } from "@/lib/stripe";
@@ -174,7 +175,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The smart ad test (lib/smart-ads.ts, 14 Dec 2026 to 10 Jan 2027): the visitor's arm on <html data-oa>, before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: SMART_ADS_BOOT }} />
         <script dangerouslySetInnerHTML={{ __html: F1_BOOT }} />
-        <script dangerouslySetInnerHTML={{ __html: HB1_BOOT }} />
         {/* op-meta, the tournament-deck strip guard test (lib/meta-decks.ts): data-om on <html>. */}
         <script dangerouslySetInnerHTML={{ __html: META_TEST_BOOT }} />
         {/* dfn1, the Deal Finder name A/B (lib/deal-finder-name-boot.ts): data-dfn on <html>. */}
@@ -259,6 +259,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               NEXT_PUBLIC_ANON_ALERTS=1 (reads one cached Meta row, never the session). */}
           {/* The takeover pop-up (owner, 2026-12-16): browser only, never Premium (SiteTakeover.tsx, lib/takeover-kit.ts). */}
           <SiteTakeover />
+          {/* "Suggested for you", a tab at the side (owner, 2026-12-28): never Premium, never on the first page (lib/suggest-panel.ts). */}
+          <SuggestedForYou />
           <PriceAlertModalGate />
         </CountryProvider>
         {/* The newsletter signup sits atop the footer; it renders nothing while email is off. */}

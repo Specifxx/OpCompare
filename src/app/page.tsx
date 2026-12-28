@@ -1,4 +1,3 @@
-import { HomePremiumPeek } from "@/components/home/HomePremiumPeek";
 import { SmartAds } from "@/components/SmartAds";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,12 +7,10 @@ import { BoxingDayBand } from "@/components/home/BoxingDayBand";
 import { boxingPush } from "@/lib/boxing-push";
 import { CinematicHero } from "@/components/home/CinematicHero";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
-import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
+import { BrowseAds } from "@/components/HomeAds";
+import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
-import { HomeTopDeals } from "@/components/home/HomeTopDeals";
 import { HomeGuides } from "@/components/home/HomeGuides";
-import { HomeSealedShelf } from "@/components/home/HomeSealedShelf";
-import { HomeBoxFirst } from "@/components/home/HomeBoxFirst";
 import { HomeSealedLinks } from "@/components/home/HomeSealedLinks";
 import { PriceGuideCallout } from "@/components/home/PriceGuideCallout";
 import { heroHand, loadHomeData } from "@/components/home/home-data";
@@ -26,7 +23,7 @@ import { faqPage, ldJson, webApplication, webPage } from "@/lib/jsonld";
 import { DealFinderName } from "@/components/DealFinderName";
 
 // The homepage, sealed first since 2026-12-18 (owner: the Dex/MTG engine, "focus on sealed products"): the hero and its
-// search, the box shelf, the sealed shelf and links, Today's Top Deals, then the most popular cards,
+// search, the ads right under it, one section of moving prices, the guides, the sealed links, then the most popular cards,
 // the eBay chase banner, the price-guide callout, HomeSections and the About +
 // FAQ card. One guides section, HomeGuides, after the first products.
 // WebPage / WebApplication / FAQPage JSON-LD.
@@ -55,18 +52,17 @@ export default async function HomePage() {
         totalCards={data.stats.totalCards}
         statsByCountry={data.stats.statsByCountry}
         hand={heroHand(data)}
+        drift={data.popular}
         updatedAt={data.stats.updatedAt}
         renderedAt={data.renderedAt}
         answer={answer}
       />
+      {/* The ads right under the hero (owner, 2026-12-28; components/HomeAds.tsx). */}
+      <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
-      <FlagshipSisters className="-mt-6" />
-      <GiveawayHomeBanner />
-      {/* hb1, the box-first home A/B (owner, 2026-12-17; lib/home-box-test.ts): shown only in the "box" arm by globals.css. */}
-      <HomeBoxFirst items={data.boxShelf} />
-      <HomeSealedShelf items={data.sealedShelf} />
-      {/* A look inside Premium, real rows, the rest behind a blur (owner, 2026-12-25). */}
-      <HomePremiumPeek />
+      <FlagshipSisters />
+      {/* One section of moving prices, in place of the box shelf, Today's Top Deals and the look inside Premium (owner, 2026-12-28). */}
+      <HomeMoving dealsByCountry={data.dealsByCountry} />
       {/* Boxing Day, 24-26 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
       {push && <BoxingDayBand part="rest" push={push} dealsByCountry={data.dealsByCountry} />}
       {/* The smart ad test (lib/smart-ads.ts): "picks" and "bar" draw here; "fit" has no product to fit. */}
@@ -75,11 +71,10 @@ export default async function HomePage() {
           product rows, never above them (products first, 2026-11-13). Was near the bottom, under the sections. */}
       <HomeGuides cat={data.cat} />
       <HomeSealedLinks kinds={data.sealedKinds} />
-      <HomeTopDeals dealsByCountry={data.dealsByCountry} />
       {/* Single cards after the sealed shelves and deals (owner, 2026-12-18: the Dex/MTG engine, "focus on sealed products"). */}
       <HomePopularCards data={data} storeCount={storeCount} />
       {/* The ad banners mid-page (owner, 2026-11-25: the ads sat at the very bottom of the page): after the cards, sealed
-          and deals the visitor came for, before the guides and the questions; never under the hero (2026-11-19 quality pass). */}
+          and deals the visitor came for, before the guides and the questions; the hero has its own pair (BrowseAds). */}
       <InlineAds page="home" />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />

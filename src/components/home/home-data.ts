@@ -10,9 +10,14 @@ import { dearFirst, FEATURE_CARD_MIN_CENTS } from "@/lib/featured-floor";
 import { movers, newestBoosterSet, upcomingSets } from "@/lib/selectors";
 import { getTopDeals, type TopDeals } from "@/lib/top-deals";
 import { rankCards, rankSealed } from "@/lib/home-demand";
-import type { SealedShelfItem } from "./HomeSealedShelf";
 import type { TileItem } from "./PopularCardsCarousel";
 import type { TrendingCard } from "./TrendingChips";
+
+/** A sealed product and its set's code: what the hero's hand is picked from. */
+export interface SealedShelfItem {
+  s: SealedLite;
+  setCode: string | null;
+}
 
 export interface HomeData {
   cat: Catalog;
@@ -29,7 +34,7 @@ export interface HomeData {
   newestSetName?: string;
   newestSetCode?: string;
   sealedShelf: SealedShelfItem[];
-  /** hb1's box shelf (lib/home-box-test.ts): boxes and cases, pre-orders first, then sets newest first. */
+  /** The newest boxes: boxes and cases, pre-orders first, then sets newest first. */
   boxShelf: SealedShelfItem[];
   sealedKinds: string[];
 }
@@ -46,7 +51,7 @@ export function sealedShelf(cat: Catalog, sealed: readonly SealedLite[], today: 
   return rankSealed(pool).slice(0, limit).map((s) => ({ s, setCode: s.setId != null ? cat.setById.get(s.setId)?.code ?? null : null }));
 }
 
-// hb1 (owner, 2026-12-17: booster boxes and cases, the most recent first): English booster boxes and cases only, never packs or
+// The newest boxes (owner, 2026-12-17: booster boxes and cases, the most recent first): English booster boxes and cases only, never packs or
 // promo product. Pre-orders lead (soonest release first), then released sets newest first; inside a set the case before its box
 // (owner, 2026-12-18: "cases are important").
 // A tile needs a price somewhere (TCGplayer's market or a store's low), so nothing on the shelf is a dead end.

@@ -6984,3 +6984,26 @@ sealed page and the sealed popup did not, and the card page drew it above a live
 after eBay's row, and before Amazon's: TCGplayer's market price in US$, "check shipping at checkout", our tagged link. Display only: it is not
 an offer in our data, so it is never ranked, counted, the best price, in an alert or in JSON-LD. No price on file, no price shown.
 `tests/tcg-abroad.test.ts`.
+
+## 2026-12-28 · The home page: ads right under the hero, cards falling in, one moving section (owner)
+
+The same home page work as DexCompare, MTG Compare and RiftCompare. The owner: "move the ad positions to the very, very top … right under the
+hero"; "dont make our givaway take up the entire top - just have a small signage in the top right hand corner"; "cards are falling down and
+shifting and blurring in and out"; "have all of that inside the see what's moving before you buy ... and get rid of the need to have multiple of
+the same thing".
+
+- **Ads:** two wide blocks under the hero, TCGplayer and eBay (`BrowseAds`), and two small ones beside the headline (`HeroAd`; a slim strip under
+  the search on phones). Six boxes each at most, from `/api/home-picks` (static data, CDN six hours): TCGplayer's market price in US$, eBay's from
+  the listings the daily pass already stored. No new eBay call, no Amazon, all under the traffic gate. Shown to everyone. Tags
+  `tcg_hero` / `hero_<market>`, `tcg_browse` / `browse_<market>`, `tcg_suggest` / `suggest_<market>`.
+- **"Suggested for you":** RiftCompare's panel, never for Premium members, never on the first page of a visit, no timer, no backdrop, one prompt a visit, never over a buy button.
+- **Hero:** five boxes fall into place across the whole width, blurred then sharp, and drift apart on scroll. Boxes, not cards: TCGplayer's One
+  Piece card photos are stamped SAMPLE. CSS only; a still picture under reduced motion.
+- **Giveaway:** a small sign in the hero's top right corner, drawn only while a round is open (none is today).
+- **"See what's moving before you buy"** (`HomeMoving`, `lib/home-moving.ts`) replaces the boxes-first shelf, the sealed shelf, Today's Top Deals,
+  the deal rows and the Premium band. Boards: boxes, movers, vanishing stock, price gaps, at their lowest, price drops, climbing cards. A
+  board with under three real rows is not drawn. Gold boards show two rows and blur the rest; the savings list is still Silver's and is
+  fetched for members only. The old shelf's budget tabs went.
+- **`op_hb1` ended:** the boxes-first test's shelf is gone, so its boot script and counting are too. RiftCompare's reader of it gets nothing new.
+- Title, h1, meta, JSON-LD, URLs and `revalidate = 21600` are unchanged. `tests/home-ads.test.ts`, `home-moving.test.ts`, `home-shelf.test.ts`,
+  `suggest-panel.test.ts`, `show-look.test.ts`.

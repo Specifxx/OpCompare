@@ -16,7 +16,7 @@ import { SNAPSHOT_FRESH_MS, snapshotFile } from "./price-snapshot";
 import { CLUSTER_FILE, validCluster, type FamilyFeed } from "./family-network";
 import { decodeLastKnownRow, type LastKnown, type LastKnownFile } from "./last-known";
 import {
-  freshFromSnapshot, snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapOffersOf, snapPrices, snapShopLows,
+  freshFromSnapshot, snapCardDetail, snapCardsById, snapCardTextRows, snapChaseStrip, snapCore, snapDealInputs, snapEbay, snapEbayGraded, snapEbayPanel, snapEbayPicks, snapSealedEbayTops, snapOffersOf, snapPrices, snapShopLows,
   snapSealedCatalog, snapSealedDetail, snapSiteStats, snapSoldOut, snapStoreCheck, snapStoreListings, snapStorePrices, snapStoreStats,
 } from "./price-snapshot-read";
 
@@ -1432,7 +1432,7 @@ export const getFamilyFeeds = unstable_cache(
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 
-// ── The home page's look inside Premium (components/home/HomePremiumPeek.tsx) ──
+// ── The Gold boards in the home page's moving section (components/home/HomeMoving.tsx) ──
 // A few Gold tools' first rows per market (a tool with under three rows today is not shown). A missing file throws, so "nothing yet" is never cached.
 const PEEK = ["movers", "price-gaps", "vanishing-stock", "floor-finder"] as const;
 export const getHomePeek = unstable_cache(
@@ -1450,6 +1450,10 @@ export const getHomePeek = unstable_cache(
   ["home-gold-peek-v1"],
   { tags: [PRICES_TAG], revalidate: TTL },
 );
+
+// ── The home page's ads and "Suggested for you" (lib/home-ads.ts, /api/home-picks; owner, 2026-12-28) ──
+// Each sealed product's first stored eBay listing per market: display only, never ranked, never a store, no eBay call.
+export const getSealedEbayTops = unstable_cache(async () => snapSealedEbayTops(), ["sealed-ebay-tops-v1"], { tags: [PRICES_TAG], revalidate: TTL });
 
 // ---- "Is this a good price?" (2026-11-08) ----
 // One store host's listings, from the snapshot's `check/<host>.json.gz` (lib/link-check-build.ts), or null for a host the

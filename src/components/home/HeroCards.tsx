@@ -7,10 +7,10 @@ import type { HeroBox } from "@/lib/hero-cards";
 import { headline } from "@/lib/price";
 
 /**
- * The hero's hand (owner, 2026-12-25: "one massive screen … much better scroll animations"): the boxes buyers here open most, on lit white
- * cards fanned in 3D under the headline, each a link to its price page with the price in the visitor's market. Boxes, not single cards:
- * TCGplayer's One Piece card photos are stamped SAMPLE. The hand opens as the page scrolls. All of the motion is CSS (globals.css,
- * `show:start`); this is a client component only for the price's market.
+ * The hero's five real boxes (owner, 2026-12-28: "cards are falling down and shifting and blurring in and out"): the ones buyers here open
+ * most, fallen into place across the whole screen, each a link to its price page with the price in the visitor's market. Boxes, not single
+ * cards: TCGplayer's One Piece card photos are stamped SAMPLE. All of the motion is CSS (globals.css, `show:start`); this is a client
+ * component only for the price's market.
  */
 export function HeroCards({ boxes }: { boxes: HeroBox[] }) {
   const { country } = useCountry();
