@@ -7042,3 +7042,12 @@ crawlers) still see the Watch header; the h1 and outline are unchanged either wa
 Bill's answer to the question left open on 28 Dec: TCGplayer's US price leaves `/prices.json` too. `shopLowsOf` now takes "store:" sources
 only, so a product only TCGplayer has in the US has no US price in the file. The pages, alerts and every other file are unchanged. The
 file changes with the first release after a price job has written the new `shop-lows.json.gz`.
+
+## 2026-12-29 · The new-year guide, with blocks that move as you scroll (owner)
+
+Bill asked for new-year guides on every site with scroll animations on the posts themselves. Ours: `/blog/one-piece-pre-order-or-wait-2027`: what each
+2026 box did from 3 October to 29 December, how EB05 and OP18 fell through release, and the three dated 2027 booster sets.
+
+- `lib/story.ts` + `styles/story.css`: a timeline, bars and figures in plain HTML with CSS scroll timelines. No script; every word and number is in the
+  page with motion off; reduced motion turns it off. `blog/[slug]/layout.tsx` imports the stylesheet.
+- Its prices are dated figures from our own history files, not live ones, so the before-and-after stays true. No forecast.
