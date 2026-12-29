@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
-import { HowItWorks } from "./HowItWorks";
+import { SiteLine } from "./SiteLine";
 import { AccountStrip } from "./AccountStrip";
 import { WelcomeBack } from "./WelcomeBack";
 import { NextSetCountdownCard } from "./NextSetCountdownCard";
@@ -59,7 +59,7 @@ export function HomeSections({ data, ebayPicks = null }: { data: HomeData; ebayP
   return (
     <>
       {ebayPicks}
-      <HowItWorks totalCards={cat.cards.length} />
+      <SiteLine totalCards={cat.cards.length} />
       <section>
         <h2 className="mb-4 text-xl font-extrabold text-white">Explore the database</h2>
         <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">By set</div>
