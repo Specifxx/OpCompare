@@ -60,8 +60,6 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
       {/* One section of moving prices, this market's (owner, 2026-12-28). */}
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory lockCountry={region} />
       <HomeMoving dealsByCountry={data.dealsByCountry} lockCountry={region} />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
@@ -70,6 +68,10 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       <HomePopularCards data={data} storeCount={stat.stores} />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory lockCountry={region} />
+
       <section className="container-app">
         <h2 className="text-xl font-extrabold text-white">Buying One Piece cards in {info.place}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-400">
