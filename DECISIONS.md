@@ -7022,3 +7022,17 @@ fell (2.2% vs 5.6%, p 0.24, not significant). Paid clicks are what earn, so "buy
 sets `data-sb="buy"` and stores it, so a browser that had "watch" moves too. The `sealed_buy` events keep counting `buy:*` as a guard;
 the small samples mean the next month's paid clicks per sealed visit are the check, not this test's +230%. No-JS visitors (mostly
 crawlers) still see the Watch header; the h1 and outline are unchanged either way.
+
+## 2026-12-29 · The home page says what we are, and stops lagging on phones (owner)
+
+"I want people to know we are a price comparison website not a store"; "the dynamic home page is quite laggy on phone so make it better".
+
+- **A line above the headline at every width:** "Price comparison site · N stores" (`components/home/CompareTag.tsx`). Above the h1, not after it: assistants
+  keep about 200 characters from the h1, and those stay today's price.
+- **Every product in the hero says how many stores its price was picked from** ("lowest of 38 stores"; a phone's side cards say "16 stores"), in the visitor's market.
+- The bold line reads "Every store's price on boxes, cases and decks" (was "Booster boxes, cases and decks at the best price").
+- **Phones and tablets (under 1024px) draw the same picture for less work.** The cards never stop falling, and a photo enlarged six times under a blur
+  filter, masks over the stage and floor, the glass bar's backdrop blur and two breathing lights were all drawn again for every frame. Plain
+  gradients stand in for them there; the falling cards, their blur-in and the scroll motion stay. A computer is unchanged.
+- Measured on a phone screen with a processor slowed four times: Gundam 13 to 60 frames a second at rest and 26 to 42 while scrolling the hero, Rift 10 to 60
+  and 22 to 44. Never put a filter, mask or backdrop blur back on the stage under 1024px: `tests/hero-phone.test.ts`.
