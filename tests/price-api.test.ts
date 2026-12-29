@@ -34,7 +34,7 @@ test("prices.json never reads the last known price and is open to every origin, 
   assert.match(route, /Access-Control-Allow-Origin/);
 });
 
-test("shop lows never take an eBay row, a sold-out one or one past its time", () => {
+test("shop lows never take an eBay, TCGplayer or Amazon row, a sold-out one or one past its time", () => {
   const now = new Date("2026-12-28T00:00:00Z");
   const old = new Date("2026-12-20T00:00:00Z");
   const row = (productId: number, source: string, priceCents: number, over: object = {}) => ({ productId, source, market: "AU", priceCents, inStock: true, updatedAt: now, ...over });
@@ -43,10 +43,11 @@ test("shop lows never take an eBay row, a sold-out one or one past its time", ()
       row(1, "ebay", 500), row(1, "store:a", 900), row(1, "store:b", 800), row(1, "store:c", 100, { inStock: false }), row(1, "store:d", 200, { updatedAt: old }),
       row(2, "ebay", 700), row(2, "ebay_us", 600),
       row(3, "tcgplayer", 300, { market: "US" }), row(3, "store:a", 400, { market: "US" }),
+      row(4, "tcgplayer", 300, { market: "US" }), row(4, "amazon", 200, { market: "US" }),
     ],
     now.getTime() - 72 * 3_600_000,
   );
-  assert.deepEqual(lows, { ...none, AU: { 1: 800 }, US: { 3: 300 } });
+  assert.deepEqual(lows, { ...none, AU: { 1: 800 }, US: { 3: 400 } });
 });
 
 test("prices.json reads the shop lows, not the catalogue's low, which can be eBay's", () => {

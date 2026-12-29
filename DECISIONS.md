@@ -7036,3 +7036,9 @@ crawlers) still see the Watch header; the h1 and outline are unchanged either wa
   gradients stand in for them there; the falling cards, their blur-in and the scroll motion stay. A computer is unchanged.
 - Measured on a phone screen with a processor slowed four times: Gundam 13 to 60 frames a second at rest and 26 to 42 while scrolling the hero, Rift 10 to 60
   and 22 to 44. Never put a filter, mask or backdrop blur back on the stage under 1024px: `tests/hero-phone.test.ts`.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's answer to the question left open on 28 Dec: TCGplayer's US price leaves `/prices.json` too. `shopLowsOf` now takes "store:" sources
+only, so a product only TCGplayer has in the US has no US price in the file. The pages, alerts and every other file are unchanged. The
+file changes with the first release after a price job has written the new `shop-lows.json.gz`.

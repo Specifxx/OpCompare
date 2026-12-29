@@ -1,7 +1,7 @@
 // The free public price file (competitor scan, 2026-11-08; Scryfall's model: free data, credited with a link, is
 // how a price site gets used by bots, deck tools and blogs). Served at /prices.json (src/app/prices.json/route.ts)
 // from the pages' own catalogue loaders in lib/data.ts, held six hours by the CDN. The price is the cheapest in-stock
-// one per market from a store (or TCGplayer, in the US), in that market's own currency: never eBay, never converted,
+// one per market from an independent store, in that market's own currency: never eBay or TCGplayer, never converted,
 // never the display-only fallback price shown where a market has none. It comes from lib/shop-lows.ts, NOT from the
 // catalogue's `low`, which takes the cheapest row of any source, eBay included (until 2026-12-28 this file did too).
 import { COUNTRIES, MARKETS } from "./country";

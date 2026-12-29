@@ -15,7 +15,7 @@
 //   deal-inputs, store-prices/<market>, store-stats, store-listings/<market>,
 //   sealed-soldout           the answers to the queries that scan every offer, computed
 //                            here in SQL so a request never has to
-//   shop-lows                each product's cheapest price without eBay, for /prices.json (lib/shop-lows.ts)
+//   shop-lows                each product's cheapest price at an independent store, for /prices.json (lib/shop-lows.ts)
 // and, inside prices.json.gz, the additive `lastKnown` table (lib/last-known.ts):
 // for each card with no price in some market, the sold-out row its card page
 // shows as "Last seen" there (lastSeen over the very rows written below, after
