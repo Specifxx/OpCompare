@@ -62,8 +62,6 @@ export default async function HomePage() {
       <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory />
       {/* One section of moving prices, in place of the box shelf, Today's Top Deals and the look inside Premium (owner, 2026-12-28). */}
       <HomeMoving dealsByCountry={data.dealsByCountry} />
       {/* Boxing Day, 24-26 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}
@@ -81,6 +79,10 @@ export default async function HomePage() {
       <InlineAds page="home" />
       <PriceGuideCallout totalCards={data.stats.totalCards} />
       <HomeSections data={data} />
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory />
+
       <section className="home-about card-surface p-6">
         <h2 className="text-xl font-extrabold text-white">
           One Piece card prices in the US, Australia, the UK, Singapore, Canada and the EU — all in one place
