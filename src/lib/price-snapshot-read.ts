@@ -148,7 +148,7 @@ export async function snapEbayGraded(): Promise<SnapshotEbay["graded"]> {
 // ── The answers the import computed in SQL ───────────────────────────────────
 export const snapDealInputs = async (country: Country): Promise<DealInputTuple[]> => (await need<DealInputsFile>("deal-inputs.json.gz"))[country] ?? [];
 
-/** Each product's cheapest price per market with eBay left out (lib/shop-lows.ts): what /prices.json hands on. */
+/** Each product's cheapest price per market at an independent store (lib/shop-lows.ts): what /prices.json hands on. */
 export const snapShopLows = (): Promise<ShopLowsFile> => need<ShopLowsFile>("shop-lows.json.gz");
 
 /** The store picker's data: each store's price per card in a market. */
