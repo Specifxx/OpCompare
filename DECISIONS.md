@@ -7042,3 +7042,16 @@ crawlers) still see the Watch header; the h1 and outline are unchanged either wa
 Bill's answer to the question left open on 28 Dec: TCGplayer's US price leaves `/prices.json` too. `shopLowsOf` now takes "store:" sources
 only, so a product only TCGplayer has in the US has no US price in the file. The pages, alerts and every other file are unchanged. The
 file changes with the first release after a price job has written the new `shop-lows.json.gz`.
+
+## 2026-12-29 · "See what's moving" changes calmly, in place (owner)
+
+"the scoll animation that swaps the tabs from deals to movers etc is way too crazy and shifts way too fast and doesnt look modern." The boards
+slid sideways, tilted and blurred, one every 480 ms, and a fast scroll played every one of them.
+
+- The boards now lie on one stage that stands still while the page scrolls a stretch below it (38% of a screen a board). One fades into the
+  next where it is, over about a second, with a short upward drift; the pictures follow a beat apart. Only opacity and transform move.
+- `components/home/use-moving-stage.ts` (the same file on every site that has the section) decides: at least 0.9 s between two changes, none
+  while the page is only passing through, straight to the board the scroll rests on. The line under the chosen tab fills with the scroll.
+- A tap, an arrow key or a sideways swipe goes straight to a board. Nothing is pinned under reduced motion or where the stage does not fit the
+  window (short phones): plain tabs then. Without scripts every board shows. All rows stay real links in the server's HTML.
+- On a phone the four products are a list, so a whole board is in sight at once. `tests/home-moving.test.ts`.
