@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ParallaxRoot } from "./ParallaxRoot";
 import { CountryHeroToggle } from "@/components/CountryHeroToggle";
 import { CardSearch } from "@/components/CardSearch";
-import { HeroStats } from "./HeroStats";
+import { HeroStats, MarketCompareTag } from "./HeroStats";
 import { NavIcon, type NavIconName } from "@/components/NavIcon";
 import { HeroCards } from "./HeroCards";
 import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
@@ -113,11 +113,12 @@ export function CinematicHero({
         <div className="rb-rise hero-gift max-md:hidden" style={riseAt(0)}>
           <ChristmasGifts />
         </div>
+        <MarketCompareTag statsByCountry={statsByCountry} lockCountry={region?.code} />
         <h1 className="mx-auto max-w-5xl text-[2.25rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl">
           Compare <span className="text-brand-400">One Piece</span> booster box &amp; card prices{region ? ` in ${SHORT_PLACE[region.code]}` : ""}
         </h1>
         <p className="rb-rise hero-sub mx-auto mt-4 max-w-4xl text-slate-300 sm:mt-5" style={riseAt(1)}>
-          <strong className="block text-lg font-semibold text-white sm:text-xl">Booster boxes, cases and decks at the best price</strong>
+          <strong className="block text-lg font-semibold text-white sm:text-xl">Every store&rsquo;s price on boxes, cases and decks</strong>
           <span className="mt-1.5 block text-sm leading-relaxed sm:text-base">
             {/* The most wanted box's price today comes first (AI answers, 2026-12-22; lib/answer-lines.ts). */}
             {answer ? `${answer} ` : null}

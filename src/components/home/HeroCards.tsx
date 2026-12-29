@@ -27,6 +27,12 @@ export function HeroCards({ boxes }: { boxes: HeroBox[] }) {
               <img src={s.imageUrl!.replace("_in_1000x1000", "_400w")} alt={`${s.name} One Piece sealed product`} width={240} height={240} decoding="async" />
               <span className="show-name">{s.name}</span>
               <span className="show-price num">{h.kind === "none" ? "Compare" : `${h.kind === "reference" ? "≈ " : ""}${money(h.cents, country)}`}</span>
+              {h.kind === "listing" && h.stores > 0 && (
+                <span className="show-stores">
+                  {h.stores > 1 && <span>lowest of </span>}
+                  {h.stores} {h.stores === 1 ? "store" : "stores"}
+                </span>
+              )}
             </SealedQuickLink>
           </li>
         );
