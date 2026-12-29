@@ -8,6 +8,7 @@ import { boxingPush } from "@/lib/boxing-push";
 import { CinematicHero } from "@/components/home/CinematicHero";
 import { FlagshipSisters } from "@/components/home/FlagshipSisters";
 import { BrowseAds } from "@/components/HomeAds";
+import { HomeStory } from "@/components/home/HomeStory";
 import { HomeMoving } from "@/components/home/HomeMoving";
 import { HomePopularCards, HomeSections } from "@/components/home/HomeSections";
 import { HomeGuides } from "@/components/home/HomeGuides";
@@ -61,6 +62,8 @@ export default async function HomePage() {
       <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory />
       {/* One section of moving prices, in place of the box shelf, Today's Top Deals and the look inside Premium (owner, 2026-12-28). */}
       <HomeMoving dealsByCountry={data.dealsByCountry} />
       {/* Boxing Day, 24-26 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}

@@ -9,6 +9,7 @@ import { CHEAPER_ABROAD_SLUG, COMPARE_PATH, COUNTRY_GUIDE_SLUGS, REGION_HOME_PAT
 import { CinematicHero } from "./CinematicHero";
 import { FlagshipSisters } from "./FlagshipSisters";
 import { HomePopularCards, HomeSections } from "./HomeSections";
+import { HomeStory } from "./HomeStory";
 import { HomeMoving } from "./HomeMoving";
 import { HomeGuides } from "./HomeGuides";
 import { HomeSealedLinks } from "./HomeSealedLinks";
@@ -59,6 +60,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
       {/* One section of moving prices, this market's (owner, 2026-12-28). */}
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory lockCountry={region} />
       <HomeMoving dealsByCountry={data.dealsByCountry} lockCountry={region} />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
       <HomeGuides cat={data.cat} />
