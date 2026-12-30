@@ -197,6 +197,11 @@ Admin pages read through uncached `src/lib/admin*.ts`; public forms write
 through `src/lib/inbox.ts`. Share images read only `src/lib/data.ts` loaders
 (see "Share images").
 
+## Item page order (owner, 2026-12-30)
+
+The quick view's order (`components/ItemLayout.tsx`): left photo and name, TCGplayer's listings, the alert; right eBay's listings, price history, then the
+price rows. No best-price box, no jump links; an empty block is not drawn. `tests/item-page-order.test.ts`.
+
 ## Last known prices are display only
 
 Where a card has no price in a market, tiles, the price guide, the QuickView and

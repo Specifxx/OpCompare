@@ -7,10 +7,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineChart } from "@/components/LineChart";
-import { MarketSectionNav } from "@/components/MarketSectionNav";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForCatalogue, setOwnGuides } from "@/lib/content/catalogue-guides";
 import { CardMarketsTable } from "@/components/CardMarketsTable";
+import { ItemLayout } from "@/components/ItemLayout";
+import { QuickTcgListings } from "@/components/QuickAds";
+import { ITEM_TCG_TAG, sealedTcgAds } from "@/lib/quick-ads";
 import { EbayCardPanel } from "@/components/EbayCardPanel";
 import { PriceBoard } from "@/components/PriceBoard";
 import { SealedTile } from "@/components/SealedTile";
@@ -18,11 +20,10 @@ import { TcgMarketPrice } from "@/components/TcgMarketPrice";
 import { ShareButton } from "@/components/ShareButton";
 import { SealedWatchButton } from "@/components/SealedWatchButton";
 import { Breadcrumbs, Faq, JsonLd, SectionHeader } from "@/components/ui";
-import { affiliateUrl, ebayLabel, ebaySearchUrl, onePieceEbayQuery } from "@/lib/affiliate";
+import { affiliateUrl, onePieceEbayQuery } from "@/lib/affiliate";
 import { COUNTRIES, isoCountry } from "@/lib/country";
 import { priceGap, shareText } from "@/lib/share-link";
-import { buyRow, marketRows, sealedHeroRows } from "@/lib/quick-view";
-import { SealedBuyBoot, SealedBuyHero } from "@/components/SealedBuyHero";
+import { buyRow, marketRows } from "@/lib/quick-view";
 import {
   getCatalog,
   getProductHistory,
@@ -154,8 +155,7 @@ export default async function SealedDetailPage({ params }: Props) {
     slug: s.slug,
   });
   const ebayLd = ebayJsonLdOffers(inMarket, co.currency, isoCountry(country));
-  // The sealed buy test (lib/sealed-buy-test.ts): the "buy" arm's button for this market's best price.
-  const hero = sealedHeroRows(s.offers, country, `/sealed/${s.slug}`);
+  const tcgAds = lite ? sealedTcgAds(lite, all, undefined, ITEM_TCG_TAG) : null;
   // The page's questions, shown in the FAQ and as FAQPage JSON-LD (GEO, 18 Dec 2026).
   const faqItems: { q: string; a: string }[] = [
     {
@@ -217,25 +217,23 @@ export default async function SealedDetailPage({ params }: Props) {
         ]}
       />
       </div>
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        {/* Phones show a small photo beside the title instead (below); this block sat alone on its own row and held the price
-            table 136px lower on a 390px phone (design pass 2026-12-16). */}
-        <div className="pp-plate hidden h-fit justify-self-center p-4 sm:block sm:w-72 lg:w-auto lg:justify-self-stretch lg:p-6">
-          {s.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={s.imageUrl}
-              alt={`${s.name} — One Piece Card Game sealed product`}
-              className="mx-auto aspect-square w-full object-contain"
-            />
-          ) : (
-            <div className="grid aspect-square place-items-center text-sm text-[#52525b]">
-              No image yet
-            </div>
-          )}
-        </div>
-        <div className="min-w-0 space-y-6">
-          <div className="pp-info">
+      {/* The quick view's order (owner, 2026-12-30; components/ItemLayout.tsx). */}
+      <ItemLayout
+        head={
+          <div className="pp-info flex items-start gap-4 lg:flex-col">
+          <div className="pp-plate w-28 shrink-0 p-2 sm:w-40 sm:p-4 lg:w-full lg:p-6">
+            {s.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={s.imageUrl}
+                alt={`${s.name} — One Piece Card Game sealed product`}
+                className="mx-auto aspect-square w-full object-contain"
+              />
+            ) : (
+              <div className="grid aspect-square place-items-center text-sm text-[#52525b]">No image yet</div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 lg:w-full">
             <div className="flex flex-wrap gap-2">
               <span className="chip border border-ink-700 bg-ink-850 font-semibold text-slate-200">
                 {s.kind}
@@ -251,17 +249,7 @@ export default async function SealedDetailPage({ params }: Props) {
                 </span>
               ) : null}
             </div>
-            <div className="mt-2 flex flex-wrap items-start justify-between gap-3 sm:mt-3">
-              <div className="min-w-0 flex-[1_1_12rem]">
-                {s.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={s.imageUrl}
-                    alt={`${s.name} — One Piece Card Game sealed product`}
-                    className="float-right mb-1.5 ml-3 pp-plate aspect-square w-28 object-contain p-2 sm:hidden"
-                  />
-                ) : null}
-                <h1 className="text-white">
+                <h1 className="mt-2 text-white">
                   {sealedHeading(s.name, set?.code)}
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
@@ -279,43 +267,29 @@ export default async function SealedDetailPage({ params }: Props) {
                     ? ` · ${s.presale ? "out" : "released"} ${longDate(s.releasedOn ?? set?.releasedOn)}`
                     : ""}
                 </p>
-              </div>
               {/* The dated one-line answer (2026-12-15, "op18 booster pack"; price first since 2026-12-22, lib/answer-lines.ts): the
-                  cheapest in-stock STORE price in this market, where, and how many stores have it. Never eBay or Amazon. Right after
-                  the heading in the HTML, drawn under the buttons at full width: beside them it ran to nine short lines on a phone. */}
+                  cheapest in-stock STORE price in this market, where, and how many stores have it. Never eBay or Amazon. */}
               {line ? (
-                <p className="order-last basis-full text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>
                   {line.before}
                   <strong className="text-white">{line.price}</strong>
                   {line.after}
                 </p>
               ) : null}
-              {/* min-w-0 on the row and the watch block: at 390px the watch
-                  block's note ran to its max-w-xs and pushed the Share button
-                  past the screen edge (2026-11-03 phone audit). */}
-              <div className="flex min-w-0 items-start gap-2">
-                {/* The sealed buy test (lib/sealed-buy-test.ts): "watch" keeps this Watch button as the primary action; "buy"
-                    shows the heart instead and the buy button below. The boot script picks the arm before paint. */}
-                <SealedBuyBoot />
-                <SealedWatchButton sealedId={s.id} slug={s.slug} name={s.name} className={`min-w-0 max-w-xs${hero ? " sb-watch" : ""}`} />
-                {hero ? <span className="sb-heart"><SealedWatchButton compact sealedId={s.id} slug={s.slug} name={s.name} /></span> : null}
-                <ShareButton responsive name={s.name} medium="sealed" text={shareText(s.name, priceGap(marketRows(s.offers, country).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, country, `/sealed/${s.slug}`).label }))), (c) => money(c, country))} />
-              </div>
+            <a href="#prices" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-slate-200 underline decoration-ink-700 underline-offset-2 hover:text-white">
+              See every store&rsquo;s price <span aria-hidden="true">&nbsp;↓</span>
+            </a>
+            <div className="mt-2">
+              <ShareButton responsive name={s.name} medium="sealed" text={shareText(s.name, priceGap(marketRows(s.offers, country).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, country, `/sealed/${s.slug}`).label }))), (c) => money(c, country))} />
             </div>
-            {hero ? <SealedBuyHero best={hero.best} paid={hero.paid} country={country} slug={s.slug} presale={s.presale} /> : null}
-            <div className="pp-facts mt-6 hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Cheapest · {co.place}
-                </p>
-                <p className="num mt-1 text-xl font-bold text-accent">
-                  {h.kind === "listing"
-                    ? money(h.cents, country)
-                    : h.kind === "reference"
-                      ? `≈ ${money(h.cents, country)}`
-                      : "—"}
-                </p>
-              </div>
+          </div>
+          </div>
+        }
+        tcg={<QuickTcgListings ads={tcgAds} page="sealed" />}
+        actions={
+          <>
+            <SealedWatchButton sealedId={s.id} slug={s.slug} name={s.name} className="min-w-0 max-w-xs" />
+            <div className="pp-facts mt-4 hidden grid-cols-3 gap-3 sm:grid lg:grid-cols-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   In stock at · {co.code}
@@ -341,9 +315,29 @@ export default async function SealedDetailPage({ params }: Props) {
                 </p>
               </div>
             </div>
-          </div>
-          {/* Jump links (owner, 2026-11-23 UX review, P1 13: the page is long). Plain anchors in the server HTML. */}
-          <MarketSectionNav sections={[{ id: "prices", label: "Prices" }, { id: "history", label: "History" }, { id: "faq", label: "Questions" }]} />
+          </>
+        }
+        ebay={
+          <EbayCardPanel productId={s.id} country={country} query={ebayQ} name={s.name} card={s.slug} page="sealed" sealed preRelease={s.presale || isPreRelease(s.releasedOn ?? set?.releasedOn ?? null, new Date().toISOString().slice(0, 10))} />
+        }
+        history={
+          <section id="history" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-lg text-white">{vh.title}</h2>
+              <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate{vh.lowSince && vh.lowDays < history.length ? `; ${co.place} listing history starts ${longDate(vh.lowSince)}` : ""}</p>
+            </div>
+            <LineChart
+              series={[
+                { label: `Cheapest ${co.adjective} listing`, color: "#ff6b6b", points: vh.low.points },
+                { label: "TCGplayer market (converted)", color: "#e9b73a", points: vh.market.points, dashed: true },
+              ]}
+              format={(v) => money(Math.round(v), country)}
+              empty="The chart draws once there are two days of prices."
+            />
+          </section>
+        }
+        rows={
+          <div className="space-y-6">
           {bf && <BlackFridayStrip {...bf} />}
           {newestCheck && shortDate(newestCheck) && (
             <p className="mb-2 text-xs text-slate-400" data-prices-checked="">
@@ -391,21 +385,11 @@ export default async function SealedDetailPage({ params }: Props) {
                   : null,
             }}
           />
-          {/* The price history sits right under the prices (owner, 2026-11-23 UX review, P1 13), above the banners. */}
-          <section id="history" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
-            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg text-white">{vh.title}</h2>
-              <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate{vh.lowSince && vh.lowDays < history.length ? `; ${co.place} listing history starts ${longDate(vh.lowSince)}` : ""}</p>
-            </div>
-            <LineChart
-              series={[
-                { label: `Cheapest ${co.adjective} listing`, color: "#ff6b6b", points: vh.low.points },
-                { label: "TCGplayer market (converted)", color: "#e9b73a", points: vh.market.points, dashed: true },
-              ]}
-              format={(v) => money(Math.round(v), country)}
-              empty="The chart draws once there are two days of prices."
-            />
-          </section>
+          </div>
+        }
+      />
+
+      <div className="mt-8 space-y-6">
           {s.presale && set ? <ReleaseAlertSlot setSlug={set.slug} setName={set.name} releasedOn={set.releasedOn} source="sealed" unreleasedOnly /> : null}
           <CardMarketsTable offers={s.offers} name={s.name} country={country} noun="price by market" />
           {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
@@ -444,9 +428,6 @@ export default async function SealedDetailPage({ params }: Props) {
             page="sealed"
             card={s.slug}
           />
-          {/* Listings tab only: no graded slabs for sealed product. */}
-          <EbayCardPanel productId={s.id} country={country} query={ebayQ} name={s.name} card={s.slug} page="sealed" sealed preRelease={s.presale || isPreRelease(s.releasedOn ?? set?.releasedOn ?? null, new Date().toISOString().slice(0, 10))} />
-        </div>
       </div>
       {sameSet.length ? (
         <section className="mt-10">

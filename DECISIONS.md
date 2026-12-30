@@ -7082,3 +7082,19 @@ dynamic visual way", and "some suggestions in the search bar for people to click
 - `HomeStory` moves from right under the hero to below the ads, the moving prices, the product rows and the guides, just above the page's closing
   text and questions. This replaces the place given in the entry above. The story itself and the searches under the search box are unchanged.
 - Never put it above an ad, a price row or a product row again. `tests/home-story-place.test.ts`.
+
+## 2026-12-30 · The item page follows the quick view (owner)
+
+"I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to
+have that there. Yeah, have the same format, please."
+
+- Left: the photo and the name, TCGplayer's listings, the price alert. Right: eBay's live listings, the price history, then the price rows. A
+  block with nothing in it is not drawn. A phone reads one column: product, eBay, TCGplayer, history, alert, rows.
+- The best-price box and the jump links are gone. The one-line answer under the name stays (search and AI assistants quote it), with one link
+  down to the price rows.
+- The listings are the quick view's own blocks and data: no new call to eBay or TCGplayer, never a price row, a rank or "the cheapest".
+- Unchanged: addresses, titles, the h1, JSON-LD, the order of the price rows.
+- The sealed page's big buy button (the winner of its test, read 28 Dec) went with the box: the listings at the top now do that job. Watch paid
+  clicks per sealed visit against its 12.2%.
+- `components/ItemLayout.tsx`. TCGplayer clicks from here carry the sub id `tcgplayer_item`.
+- `tests/item-page-order.test.ts`.

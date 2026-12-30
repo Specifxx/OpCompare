@@ -1,7 +1,10 @@
-import { ebaySoldUrl, outboundRel } from "@/lib/affiliate";
+"use client";
+
+import { ebaySearchUrl, ebaySoldUrl, outboundRel } from "@/lib/affiliate";
 import type { Country } from "@/lib/country";
 import type { EbayPanelData } from "@/lib/listing-panel";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
+import { QUICK_SEARCH_LINK, QuickEbayListings, ebayListingsFor } from "./QuickAds";
 import { EbayAdCarouselLive } from "./EbayAdCarouselLive";
 import { EbayGradedLive } from "./EbayGradedLive";
 import { EbayTabs, type EbayTab } from "./EbayTabs";
@@ -37,11 +40,27 @@ export function EbayCardPanelLive({
   className?: string;
 }) {
   const gradedHere = showGraded ? data.graded.filter((g) => g.market === country) : [];
-  const listingsHere = data.listings.some((l) => l.market === country);
+  const tiles = ebayListingsFor(data.listings, country);
+  const listingsHere = tiles.length > 0;
   const listingsTab: EbayTab = {
     key: "listings",
     label: "Listings",
-    content: <EbayAdCarouselLive listings={data.listings} country={country} query={query} name={name} page={page} card={card} preRelease={preRelease} bare />,
+    // The quick view's own row of listings (owner, 2026-12-30: the item page has the quick view's format); with none here, the search.
+    content: listingsHere ? (
+      <QuickEbayListings
+        listings={tiles}
+        country={country}
+        page={page}
+        card={card ?? ""}
+        search={
+          <a href={ebaySearchUrl(country, query, `${page}-panel`)} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={page} data-card={card} data-surface="ebay_more" className={QUICK_SEARCH_LINK}>
+            Search eBay →
+          </a>
+        }
+      />
+    ) : (
+      <EbayAdCarouselLive listings={data.listings} country={country} query={query} name={name} page={page} card={card} preRelease={preRelease} bare />
+    ),
   };
   const gradedTab: EbayTab | null = gradedHere.length
     ? { key: "graded", label: "Graded", count: gradedHere.length, content: <EbayGradedLive listings={gradedHere} country={country} rawCents={rawCents} card={card} page={page} /> }
