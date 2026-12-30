@@ -82,7 +82,7 @@ export function HistoryOffer({ since, onClose }: { since: string | null; onClose
       <span className="min-w-0 flex-1 basis-56">
         <strong className="font-semibold text-white">See the full price history{since ? ` since ${since}` : ""}.</strong>{" "}
         <span className="text-slate-400">
-          Part of Premium: US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.
+          Part of Premium: 7 days free, then US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.
         </span>
       </span>
       <span className="flex items-center gap-3">
