@@ -7135,3 +7135,9 @@ watches. It doesn't have any details there."
 - The plan dialog is gone: every wall and Premium button goes to `/premium` (`PlanProvider`). Signed-out `/watching` says what alerts do, what is
   free and both ways in, instead of a bare sign-in page (its redirects in `next.config.js` and the segment layout are gone). One line about Premium sits on the movers page. No new pop-up.
 - `tests/premium-open.test.ts`.
+
+## 2026-12-30: Premium in the phone menu opens the page
+
+The live check after the Premium release found that on sites whose phone header has no Premium link, pressing "Premium" in the phone menu
+still only opened a list. The owner asked for the page ("if I click on it, it should take me to the page"), so the word is now a link to
+`/premium` and only the arrow beside it opens the list (`PremiumMenuList`, `tests/premium-menu-phone.test.ts`).
