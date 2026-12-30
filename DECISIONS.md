@@ -7217,3 +7217,18 @@ already have the ads we should probably put it on the sides."
 - **Item pages on computers:** a smaller photo, so TCGplayer's own listings under it are in the first screen.
 - Watch: people leaving after one page, and TCGplayer clicks per 100 visits, against 21-30 December. Undo: `GUTTER_ADS_ON` and `TITLE_ADS_ON`.
 - `tests/phone-tcg-ads.test.ts`.
+
+## 2026-12-30 · eBay's ads get the attention TCGplayer's had (owner)
+
+"Why are we sending triple the buy clicks to TCGPlayer than eBay can we fix that pls - get more eBay ads more attention"
+
+- eBay's row was already first in every price list, and most boxes have an eBay listing, so neither was the cause. What was: TCGplayer's listings came first
+  in the home page's ads and the "Suggested for you" panel, and eBay's tiles in the quick view and on product pages had no button.
+- Each eBay tile there now shows its name, price and a solid "View on eBay" button (`QuickAds.tsx`).
+- eBay comes first in the home page's ads and in "Suggested for you" (`mixStores`, the same file on every card site); the two still take turns.
+- No row moved, no price changed, no eBay call was added, and nothing names a cheapest shop. TCGplayer keeps every spot it has: the aim is more eBay
+  clicks, not fewer TCGplayer ones. Read both together two weeks after release.
+- **The new side rails and the strip under the title carry both shops:** eBay on the left with a solid button, TCGplayer on the right; in the strip they take
+  turns, eBay first, and each tile names its shop. Each product shows once, at one shop. eBay's price shows only from a listing the daily pass stored and still
+  fresh (`/api/home-picks`), else the tile is an eBay search with no price (`components/ebay-turn.ts`). No eBay call added, and the strip keeps its height.
+- `tests/ebay-attention.test.ts`.

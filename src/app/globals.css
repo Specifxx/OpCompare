@@ -2558,12 +2558,12 @@ html[data-wall="list"] .wall .pc-row { grid-column: 2; grid-row: 1 / span 3; mar
 /* The quick views (owner, 2026-12-28): eBay's listings across the top of the right column, four in view on a computer, two and a bit on a
    phone. The first line of that column keeps clear of the close button, whatever block it is. */
 .qv-ebay-tile { width: 9.25rem; }
-.qv-ebay-wait { height: 16.75rem; }
+.qv-ebay-wait { height: 17.5rem; }
 @media (min-width: 640px) {
   .qv-ebay-tile { width: calc((100% - 1.5rem) / 4); }
 }
 @media (min-width: 1024px) {
-  .qv-ebay-wait { height: 17.75rem; }
+  .qv-ebay-wait { height: 18.3rem; }
   .qv-main > :first-child > :first-child { padding-right: 2.75rem; }
 }
 
