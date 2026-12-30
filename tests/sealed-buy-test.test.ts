@@ -33,15 +33,6 @@ test("the best is never an eBay listing; the paid option is a real paid row with
   assert.equal(sealedHeroRows([offer("ebay", 9000)], "US", "/sealed/x", isPaid), null);
 });
 
-test("the page wires both arms with no layout shift, the Ad tag, and the click counter", () => {
-  const page = read("src/app/sealed/[slug]/page.tsx");
-  assert.match(page, /<SealedBuyBoot \/>/);
-  assert.match(page, /sb-watch/);
-  assert.match(page, /<SealedBuyHero /);
-  const hero = read("src/components/SealedBuyHero.tsx");
-  assert.match(hero, />Ad<\/span>/);
-  assert.match(hero, /data-surface="sealed_hero_buy"/);
-  const css = read("src/app/globals.css");
-  assert.match(css, /html\[data-sb="buy"\] \.sb-buy \{\s*display: flex;/);
-  assert.match(read("src/components/ConsentGatedAnalytics.tsx"), /sealedBuyClick\(a, props\.paid === true\)/);
+test("the page's big buy button is gone: the item page has no best-price box (owner, 2026-12-30)", () => {
+  assert.doesNotMatch(read("src/app/sealed/[slug]/page.tsx"), /SealedBuyBoot|SealedBuyHero|sb-watch/);
 });

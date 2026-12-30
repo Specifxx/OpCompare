@@ -31,7 +31,6 @@ import { Ago } from "../Ago";
 import { CardMarketsTableView, type MarketsTableData } from "../CardMarketsTableView";
 import { CardNoListings } from "../CardNoListings";
 import { CardStickyBuyBar } from "../CardStickyBuyBar";
-import { CardTopBuy } from "../CardTopBuy";
 import { useCountry } from "../CountryProvider";
 import { EbayCardPanelLive } from "../EbayCardPanelLive";
 import { LastKnownPrice } from "../LastKnownPrice";
@@ -42,7 +41,7 @@ import { TcgMarketPrice } from "../TcgMarketPrice";
 
 const useMarket = (): Country => useCountry().country;
 
-/** The header's two market tiles: "Cheapest · <place>" and "In stock at · <code>". */
+/** The header's two market tiles: the last price seen where nothing is in stock, and "In stock at · <code>". */
 export interface MarketTile {
   kind: "listing" | "reference" | "none";
   cents: number | null;
@@ -65,7 +64,8 @@ export function MarketTiles({ tiles, now }: { tiles: PerMarket<MarketTile>; now:
   const country = useMarket();
   const co = COUNTRIES[country];
   const t = pickMarket(tiles, country);
-  // Only where the tile would say "—": no listing, no reference, no sold-out row.
+  // No "Cheapest" tile (owner, 2026-12-30: no best price on the item page); the answer line and the board say it. A last known price only
+  // where there is nothing else: no listing, no reference, no sold-out row.
   const lk = t.kind === "none" && !t.seen ? t.lastKnown : null;
   return (
     <>
@@ -76,19 +76,15 @@ export function MarketTiles({ tiles, now }: { tiles: PerMarket<MarketTile>; now:
             <LastKnownPrice lk={lk} country={country} amountClass="text-xl font-semibold" noteClass="mt-0.5 text-[11px]" />
           </div>
         </div>
-      ) : (
+      ) : t.kind === "none" && t.seen ? (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cheapest · {co.place}</p>
-          <p className="num mt-1 text-xl font-bold text-accent">
-            {t.kind === "listing" ? money(t.cents, country) : t.kind === "reference" ? `≈ ${money(t.cents, country)}` : t.seen ? money(t.seen.cents, country) : "—"}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Out of stock · {co.place}</p>
+          <p className="num mt-1 text-xl font-bold text-accent">{money(t.seen.cents, country)}</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">
+            Last seen <Ago at={t.seen.at} now={now} />
           </p>
-          {t.kind === "none" && t.seen ? (
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              Last seen <Ago at={t.seen.at} now={now} />
-            </p>
-          ) : null}
         </div>
-      )}
+      ) : null}
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">In stock at · {co.code}</p>
         <p className="num mt-1 text-xl font-bold text-white">
@@ -100,23 +96,7 @@ export function MarketTiles({ tiles, now }: { tiles: PerMarket<MarketTile>; now:
   );
 }
 
-/** The phone buy block under the card's name: the market's cheapest open row. */
-export function MarketTopBuy({
-  best,
-  alt,
-  page,
-  slug,
-}: {
-  best: PerMarket<BuyRow | null>;
-  alt?: PerMarket<{ row: BuyRow; pctMore: number } | null>;
-  page: string;
-  slug: string;
-}) {
-  const country = useMarket();
-  return <CardTopBuy best={pickMarket(best, country)} alt={alt ? pickMarket(alt, country) : null} country={country} page={page} slug={slug} />;
-}
-
-/** The pinned phone buy bar: the same row as MarketTopBuy. Keyed by market so it re-measures. */
+/** The pinned phone buy bar: the market's cheapest open row. Keyed by market so it re-measures. */
 export function MarketStickyBuyBar({ best, paid, ...rest }: { best: PerMarket<BuyRow | null>; paid?: PerMarket<BuyRow | null>; boardId: string; page: string; slug: string; name: string; cardId: number }) {
   const country = useMarket();
   const b = pickMarket(best, country);
@@ -219,7 +199,7 @@ export function MarketTable({ tables, name }: { tables: PerMarket<MarketsTableDa
   return data ? <CardMarketsTableView data={data} name={name} country={country} /> : null;
 }
 
-/** "Also available on eBay": the captured listings and slabs on the visitor's eBay. */
+/** The item page's first block on the right: the captured listings and slabs on the visitor's eBay. */
 export function MarketEbayPanel({
   data,
   raw,
@@ -237,7 +217,7 @@ export function MarketEbayPanel({
   preRelease: boolean;
 }) {
   const country = useMarket();
-  return <EbayCardPanelLive data={data} country={country} query={query} name={name} card={card} page="card" rawCents={raw[country] ?? null} showGraded preRelease={preRelease} className="mt-4" />;
+  return <EbayCardPanelLive data={data} country={country} query={query} name={name} card={card} page="card" rawCents={raw[country] ?? null} showGraded preRelease={preRelease} />;
 }
 
 /** The visitor's market as prose ("the United States"). */
