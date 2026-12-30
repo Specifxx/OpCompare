@@ -7228,4 +7228,7 @@ already have the ads we should probably put it on the sides."
 - eBay comes first in the home page's ads and in "Suggested for you" (`mixStores`, the same file on every card site); the two still take turns.
 - No row moved, no price changed, no eBay call was added, and nothing names a cheapest shop. TCGplayer keeps every spot it has: the aim is more eBay
   clicks, not fewer TCGplayer ones. Read both together two weeks after release.
+- **The new side rails and the strip under the title carry both shops:** eBay on the left with a solid button, TCGplayer on the right; in the strip they take
+  turns, eBay first, and each tile names its shop. Each product shows once, at one shop. eBay's price shows only from a listing the daily pass stored and still
+  fresh (`/api/home-picks`), else the tile is an eBay search with no price (`components/ebay-turn.ts`). No eBay call added, and the strip keeps its height.
 - `tests/ebay-attention.test.ts`.

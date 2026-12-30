@@ -74,7 +74,7 @@ test("narrower windows get one strip right under the title, and no second block 
   assert.match(s, /height: TITLE_ADS_H/, "height reserved (CLS 0)");
   assert.match(s, />Ad<\/span>/);
   assert.match(s, /rel=\{outboundRel\(\)\}/);
-  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.doesNotMatch(s, /amazon|\bfixed\b|sticky/i);
   assert.match(code("src/components/FooterMiniChase.tsx"), /data-title-ads/);
   assert.doesNotMatch(code("src/app/layout.tsx"), /PhoneTopAd|<TitleAds/, "never above a title (owner, 2026-12-21)");
   const t = titleTiles([1, 2, 3, 4].map((i) => ({ ...item(i), imageUrl: i === 2 ? "" : `https://img/${i}.jpg` })) as never);
