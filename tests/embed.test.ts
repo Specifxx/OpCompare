@@ -14,7 +14,7 @@ test("the badge is noindex, escapes text and links back; the snippet carries a p
   assert.match(h, /name="robots" content="noindex"/);
   assert.ok(!h.includes("<b>x</b>"));
   assert.match(h, /href="https:\/\/e\.com\/card\/a"/);
-  assert.match(embedSnippet("https://e.com", "S", "a", "A", "t"), /<a href="https:\/\/e\.com\/card\/a">A price on S<\/a>/);
+  assert.match(embedSnippet("https://e.com", "S", "a", "A", "t"), /Price from <a href="https:\/\/e\.com\/card\/a" rel="nofollow">S<\/a>/);
 });
 
 test("only the widgets can be framed, never the rest of the site", () => {

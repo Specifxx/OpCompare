@@ -7232,3 +7232,9 @@ already have the ads we should probably put it on the sides."
   turns, eBay first, and each tile names its shop. Each product shows once, at one shop. eBay's price shows only from a listing the daily pass stored and still
   fresh (`/api/home-picks`), else the tile is an eBay search with no price (`components/ebay-turn.ts`). No eBay call added, and the strip keeps its height.
 - `tests/ebay-attention.test.ts`.
+
+## 2026-12-30 · Our widgets' credit line is our name, nofollow
+
+Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
+OP Compare"). The line under each widget now names only OP Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
+longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
