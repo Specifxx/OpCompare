@@ -22,6 +22,7 @@ import { homeFaqs } from "@/lib/home-faq";
 import { homeMetadata } from "@/lib/home-metadata";
 import { faqPage, ldJson, webApplication, webPage } from "@/lib/jsonld";
 import { DealFinderName } from "@/components/DealFinderName";
+import { DayBar } from "@/components/plans/DayBar";
 
 // The homepage, sealed first since 2026-12-18 (owner: the Dex/MTG engine, "focus on sealed products"): the hero and its
 // search, the ads right under it, one section of moving prices, the guides, the sealed links, then the most popular cards,
@@ -62,6 +63,8 @@ export default async function HomePage() {
       <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
+      {/* The daily check-in and the free day of Premium it earns (owner, 2026-12-30; plans/DayBar.tsx). */}
+      <DayBar place="home" className="pl-daily-home" />
       {/* One section of moving prices, in place of the box shelf, Today's Top Deals and the look inside Premium (owner, 2026-12-28). */}
       <HomeMoving dealsByCountry={data.dealsByCountry} />
       {/* Boxing Day, 24-26 Dec (owner, 2026-12-25: "more fancy and more ads"; components/home/BoxingDayBand.tsx). */}

@@ -22,6 +22,7 @@ import {
   evalSite,
   evalSnapshotAge, evalFamilyFeedAge,
   evalGoldAge,
+  evalCheckins,
   evalStoreCodes,
   evalStores,
   unknown,
@@ -299,8 +300,26 @@ export async function collectJobs(now: Date): Promise<Check[]> {
   );
 }
 
+/** The daily check-ins (lib/loyalty.ts): counts only, never who. */
+export async function collectLoyalty(now: Date): Promise<Check[]> {
+  return guarded(
+    "check-ins",
+    async () => {
+      const week = { gte: new Date(now.getTime() - 7 * 86_400_000) };
+      const [newest, checkins7d, members, claims7d] = await Promise.all([
+        prisma.loyaltyDay.aggregate({ _max: { createdAt: true } }),
+        prisma.loyaltyDay.count({ where: { createdAt: week } }),
+        prisma.loyaltyDay.groupBy({ by: ["userId"], where: { createdAt: week } }),
+        prisma.loyaltyRedemption.count({ where: { createdAt: week } }),
+      ]);
+      return [evalCheckins({ newest: newest._max.createdAt, checkins7d, members7d: members.length, claims7d }, now)];
+    },
+    () => [unknown("loyalty-checkins", "site", "Member check-ins", "The check-ins could not be read.")],
+  );
+}
+
 /** Everything, in parallel groups; the report is always produced. */
 export async function collectAll(now: Date = new Date()): Promise<{ report: HealthReport; inbox: InboxCounts | null }> {
-  const [neon, prices, stores, ebay, email, inbox, site, amazon, fetchRow, jobs] = await Promise.all([collectNeon(now), collectPrices(now), collectStores(), collectEbay(now), collectEmail(), collectInbox(now), collectSite(), collectAmazon(), collectFetchRow(), collectJobs(now)]);
-  return { report: buildReport([...neon, ...prices, ...ebay, ...stores, ...site, ...amazon, ...fetchRow, ...jobs, ...email, ...inbox.checks], now), inbox: inbox.counts };
+  const [neon, prices, stores, ebay, email, inbox, site, amazon, fetchRow, jobs, loyalty] = await Promise.all([collectNeon(now), collectPrices(now), collectStores(), collectEbay(now), collectEmail(), collectInbox(now), collectSite(), collectAmazon(), collectFetchRow(), collectJobs(now), collectLoyalty(now)]);
+  return { report: buildReport([...neon, ...prices, ...ebay, ...stores, ...site, ...amazon, ...fetchRow, ...loyalty, ...jobs, ...email, ...inbox.checks], now), inbox: inbox.counts };
 }

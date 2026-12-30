@@ -5,6 +5,7 @@ import { PremiumNavLink } from "./PremiumNavLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, readAvatarPick, type AvatarPick } from "./account/avatars";
+import { CheckInDot } from "./plans/DayBar";
 import { invalidateMe, useMe, type Me } from "@/lib/use-me";
 import { invalidateWatchlist } from "@/lib/use-watchlist";
 import { useDismiss } from "@/lib/use-dismiss";
@@ -94,6 +95,7 @@ export function UserMenu({ user }: { user: Me["user"] }) {
               initials
             )}
           </span>
+          <span className="absolute -right-0.5 -top-0.5 flex text-brand-400"><CheckInDot /></span>
         </span>
       </button>
       {open && (
@@ -115,7 +117,7 @@ export function UserMenu({ user }: { user: Me["user"] }) {
                 Pricing
               </PremiumNavLink>
             )}
-            <MenuLink href="/profile" onClick={() => setOpen(false)}>Profile</MenuLink>
+            <MenuLink href="/profile" onClick={() => setOpen(false)}>Profile and daily check-in<CheckInDot /></MenuLink>
             <MenuLink href="/portfolio" onClick={() => setOpen(false)}>My binder</MenuLink>
             <MenuLink href="/watching" onClick={() => setOpen(false)}>My watchlist</MenuLink>
             <MenuLink href="/feedback" onClick={() => setOpen(false)}>

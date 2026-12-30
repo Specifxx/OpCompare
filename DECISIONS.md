@@ -7142,6 +7142,23 @@ The live check after the Premium release found that on sites whose phone header 
 still only opened a list. The owner asked for the page ("if I click on it, it should take me to the page"), so the word is now a link to
 `/premium` and only the arrow beside it opens the list (`PremiumMenuList`, `tests/premium-menu-phone.test.ts`).
 
+## 2026-12-30 · A free day of Premium for coming back (owner)
+
+"we need a better loyalty system [...] there should be like a progress bar towards like 1 day of premium, and they can claim it".
+
+- One slim row (`components/plans/DayBar.tsx`) shows the points toward a day of Premium, today's check-in and the claim: on the home pages under
+  the ads, on `/profile` and on `/premium`. 28 points is a day (seven check-ins in a row: 1, 2, 3 ... up to 10 a day), one a Sydney week at most.
+- `DayBar.tsx` and `day-bar.css` are the same file on every site with accounts; `day-bar-adapter.ts` is ours. The rules are RiftCompare's
+  (`lib/loyalty.ts`, `lib/streak.ts`), but OP Compare has its own accounts, so its points are its own and don't add up with the other sites'.
+- Two small private tables, `LoyaltyDay` and `LoyaltyRedemption`; the price import's schema push creates them. Until then `/api/loyalty` answers
+  503 and the row is not drawn for a signed-in member. The unique (userId, slot) makes two presses at once take one day.
+- The day is kept as a pass: it ends, nothing renews, and the member can still buy a pass or a plan. A member on a plan sees their streak
+  instead. Claiming asks Stripe first and grants nothing when it can't be read. This is the one exception to "Premium is bought" (6 December).
+- Nothing opens by itself and nothing is checked in without a press. The page is served with the signed-out row; every state is as tall. The
+  answer is kept in the browser for an hour. A dot on the account picture says today's check-in is waiting.
+- Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
+- Watchdog check `loyalty-checkins`. `tests/loyalty.test.ts`, `tests/day-bar.test.ts`.
+
 ## 2026-12-30: A card gallery on the card-list posts of sets in reveal season
 
 The owner asked for galleries of every card shown before the 29 January launches, in Google, for each game. OP Compare is the One Piece
