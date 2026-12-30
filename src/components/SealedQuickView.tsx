@@ -205,9 +205,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
                       {best ? (
                         <>
-                          <span className="text-xs text-slate-400">Cheapest price</span>
+                          <span className="text-xs text-slate-400">From</span>
                           <span className="num text-xl font-extrabold text-accent">{money(best.priceCents, country as Country)}</span>
-                          <span className="text-sm font-semibold text-slate-200">{best.label}</span>
                         </>
                       ) : (
                         <span className="text-sm font-semibold text-slate-300">No store has this in {cur.place} right now</span>

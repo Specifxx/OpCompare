@@ -9,7 +9,6 @@ import { rankSealed } from "./home-demand";
 import { AUTO_PREORDER_KINDS } from "./preorders";
 import { cheapestStoreOffer, isRealStore, sealedHeading } from "./set-wording";
 import { SITE_NAME } from "./site";
-import { sourceLabel } from "./stores";
 import { wantedCardLine } from "./wanted-card";
 
 /** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
@@ -40,11 +39,11 @@ const tcgplayerRow = (offers: readonly OfferRow[], country: Country): OfferRow |
   offers.filter((o) => o.source === "tcgplayer" && o.market === country && o.inStock && !o.stale).sort((a, b) => a.priceCents - b.priceCents)[0];
 
 /**
- * "Cheapest OP18 The Dominance of God Booster Box in US stores on 22 Dec 2026: US$149.99 at Onboard Gaming." The day is short: said in
+ * "Cheapest OP18 The Dominance of God Booster Box in US stores on 22 Dec 2026: US$149.99." No store is named (owner, 2026-12-30: no page spotlights one store). The day is short: said in
  * full it pushed the price past the 200 characters under the region homes' longer headings (2026-12-23).
  */
 export const wantedAnswer = (name: string, offer: OfferRow, country: Country): string =>
-  endStop(`Cheapest ${name} in ${inStores(country)} on ${fixedShortDate(offer.updatedAt)}: ${money(offer.priceCents, country)} at ${sourceLabel(offer.source, country)}`);
+  endStop(`Cheapest ${name} in ${inStores(country)} on ${fixedShortDate(offer.updatedAt)}: ${money(offer.priceCents, country)}`);
 
 /** The sealed page's line around its price, which the page sets in bold. */
 export interface SealedLine {
@@ -54,7 +53,7 @@ export interface SealedLine {
 }
 
 /**
- * /sealed/<product>: the day, the price and the store first, the product's name after them. The heading, the set and its release day
+ * /sealed/<product>: the day and the price first, the product's name after them. The heading, the set and its release day
  * stand right above, so with the name said first the price came after the 200 characters on half of the products (2026-12-22).
  *
  * TCGplayer's price stands beside the store's when it is lower: the table below puts that row first, and one page never says two things.
@@ -73,7 +72,7 @@ export function sealedLine(name: string, offers: OfferRow[], country: Country, p
   return {
     ...said,
     after:
-      ` at ${sourceLabel(store.source, country)} is the cheapest ${presale ? "pre-order " : ""}price in ${inStores(country)}${under} for ${name}, ` +
+      ` is the cheapest ${presale ? "pre-order " : ""}price in ${inStores(country)}${under} for ${name}, ` +
       `${presale ? "open for pre-order" : "in stock"} at ${open} ${open === 1 ? "store" : "stores"} ${SITE_NAME} tracks.`,
   };
 }
@@ -96,11 +95,11 @@ export interface SaleDeal {
   under: number;
 }
 
-/** "Top deals in US stores on 27 December 2026: <box>, US$149.99 at <store>, 8% under TCGplayer's market price; <the next one>." */
+/** "Top deals in US stores on 27 December 2026: <box>, US$149.99, 8% under TCGplayer's market price; <the next one>." */
 export function dealsAnswer(deals: readonly SaleDeal[], country: Country): string | null {
   if (!deals.length) return null;
   const day = longDate(deals.map((d) => d.offer.updatedAt).sort()[0]);
-  const said = deals.map((d) => `${d.name}, ${money(d.offer.priceCents, country)} at ${sourceLabel(d.offer.source, country)}, ${d.under}% under TCGplayer's market price`);
+  const said = deals.map((d) => `${d.name}, ${money(d.offer.priceCents, country)}, ${d.under}% under TCGplayer's market price`);
   return `Top deal${deals.length > 1 ? "s" : ""} in ${inStores(country)} on ${day}: ${said.join("; ")}.`;
 }
 
@@ -137,8 +136,8 @@ export async function saleLine(under: readonly SealedLite[]): Promise<string | n
 }
 
 /**
- * /sets and /preorders: "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026. Its booster box is US$149.99 at
- * Onboard Gaming, the lowest of 16 US stores on 22 Dec 2026." The next set's box is a pre-order and is called one; TCGplayer's price
+ * /sets and /preorders: "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026. Its booster box is US$149.99,
+ * the lowest of 16 US stores on 22 Dec 2026." The next set's box is a pre-order and is called one; TCGplayer's price
  * stands beside a store's it beats; a price no second store backs up is left out and the line ends at the release day.
  */
 export function setAnswer(which: "newest" | "next", set: Pick<SetLite, "name" | "code" | "releasedOn">, box: OfferRow[], country: Country): string {
@@ -148,7 +147,7 @@ export function setAnswer(which: "newest" | "next", set: Pick<SetLite, "name" | 
   const tcg = tcgplayerRow(box, country);
   const under = tcg && tcg.priceCents < best.priceCents ? ` (${money(tcg.priceCents, country)} on TCGplayer)` : "";
   return (
-    `${out} Its booster box is ${money(best.priceCents, country)}${which === "next" ? " to pre-order" : ""} at ${sourceLabel(best.source, country)}, ` +
+    `${out} Its booster box is ${money(best.priceCents, country)}${which === "next" ? " to pre-order" : ""}, ` +
     `the lowest of ${storesOpen(box, country)} ${inStores(country)} on ${fixedShortDate(best.updatedAt)}${under}.`
   );
 }
@@ -169,7 +168,7 @@ const MAIN_PRODUCT: Record<string, string | undefined> = { booster: "Booster Box
 
 /**
  * A set's own page: the two prices people ask a set for. "As of 22 Dec 2026, its most valuable card is Sabo (Red Super Alternate Art)
- * OP13-120, US$4,800 at TCGplayer's market price. Its booster box is US$389.75 at Common Lands, the lowest of 10 US stores." A starter set
+ * OP13-120, US$4,800 at TCGplayer's market price. Its booster box is US$389.75, the lowest of 10 US stores." A starter set
  * says its deck first, because its cards are worth cents. A set that is not out has no card price yet, and its box is called a pre-order.
  *
  * `product` is the rows of its box or deck. Where TCGplayer asks less than every store its price is said first; a store's price that no
@@ -187,9 +186,9 @@ export function setPageAnswer(
   const lowest = cheapestStoreOffer(product, country);
   const tcg = tcgplayerRow(product, country);
   const sellers: { row: OfferRow; at: string }[] = [];
-  if (tcg && !(lowest && lowest.priceCents <= tcg.priceCents)) sellers.push({ row: tcg, at: "on TCGplayer" });
+  if (tcg && !(lowest && lowest.priceCents <= tcg.priceCents)) sellers.push({ row: tcg, at: " on TCGplayer" });
   const best = backedOffer(product, country);
-  if (best) sellers.push({ row: best, at: `at ${sourceLabel(best.source, country)}, the lowest of ${storesOpen(product, country)} ${inStores(country)}` });
+  if (best) sellers.push({ row: best, at: `, the lowest of ${storesOpen(product, country)} ${inStores(country)}` });
 
   const said: { text: string; day: string }[] = [];
   if (!upcoming && card?.marketUsd && readAt) {
@@ -198,7 +197,7 @@ export function setPageAnswer(
   }
   if (sellers.length) {
     const noun = set.kind !== "starter" ? "booster box" : /\bdeck set\b/i.test(set.name) ? "deck set" : "deck";
-    const prices = sellers.map(({ row, at }, i) => `${money(row.priceCents, country)}${upcoming && i === 0 ? " to pre-order" : ""} ${at}`);
+    const prices = sellers.map(({ row, at }, i) => `${money(row.priceCents, country)}${upcoming && i === 0 ? " to pre-order" : ""}${at}`);
     const box = { text: `${noun} is ${prices.join(" and ")}`, day: sellers.map(({ row }) => row.updatedAt).sort()[0] };
     if (set.kind === "starter") said.unshift(box);
     else said.push(box);

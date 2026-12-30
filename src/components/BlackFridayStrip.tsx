@@ -34,7 +34,7 @@ export function BlackFridayStrip({ label, cheapest, shipping, checked, now, preo
         <span className="chip border border-ink-700 bg-ink-850 font-semibold text-white">{label} check</span>
         {cheapest && (
           <span className="text-slate-300">
-            Cheapest today <b className="num font-semibold text-white">{cheapest}</b>
+            Today <b className="num font-semibold text-white">{cheapest}</b>
           </span>
         )}
         {shipping && <span className={/^free/i.test(shipping) ? "font-medium text-emerald-400" : "text-slate-400"}>{shipping}</span>}

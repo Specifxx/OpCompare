@@ -89,7 +89,7 @@ test("OP sealed page: the cheapest open non-eBay row, its stated postage only, t
   });
   const offers = [row("ebay_us", 9000, 0), row("blackvaultgaming", 11999), row("capefear", 12999, 0)];
   const s = bfStripFor({ offers, country: "US", currentCents: 11999, history: [], presale: true, releasedOn: "2026-12-12", now })!;
-  assert.match(s.cheapest!, /\$119\.99 at /);
+  assert.match(s.cheapest!, /from US\$119\.99$/);
   assert.equal(s.shipping, null); // no stated rate: nothing guessed
   assert.equal(s.preorder, "Pre-order · out 12 Dec");
   assert.equal(s.cue, null); // no history, no cue

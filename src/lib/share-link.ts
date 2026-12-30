@@ -44,7 +44,7 @@ export function priceGap(rows: readonly GapRow[]): PriceGap | null {
 
 export function shareText(name: string, gap: PriceGap | null, fmt: (cents: number) => string, site = "OP Compare"): string {
   if (!gap) return `${name}: every store's price on ${site}`;
-  return `${name}: ${fmt(gap.low.priceCents)} at ${gap.low.retailerName}, up to ${fmt(gap.high.priceCents)} elsewhere (${gap.pct}% less). Compared on ${site}`;
+  return `${name}: ${fmt(gap.low.priceCents)} to ${fmt(gap.high.priceCents)} at ${gap.sellers} sellers (${gap.pct}% less). Compared on ${site}`;
 }
 
 // "Share this deal with your group chat" (owner, 2026-11-23; ported from DexCompare, components/DropShare.tsx): the cheapest in-stock
@@ -52,7 +52,7 @@ export function shareText(name: string, gap: PriceGap | null, fmt: (cents: numbe
 // drops into restock chats anyway; this makes the link they paste ours.
 export function dropText(name: string, best: { priceCents: number; retailerName: string } | null, place: string, fmt: (cents: number) => string, site = "OP Compare"): string | null {
   if (!best) return null;
-  return `${name} for ${fmt(best.priceCents)} at ${best.retailerName}, the cheapest store price we found in ${place}. Every store compared on ${site}:`;
+  return `${name} from ${fmt(best.priceCents)}, the lowest store price we found in ${place}. Every store compared on ${site}:`;
 }
 
 // Share-for-a-deal test (owner, 2026-11-18: "if you share … you can open Deal

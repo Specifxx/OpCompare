@@ -205,7 +205,7 @@ function SaleRow({ row, basis, fmt, page, alertBar, discordHref, telegramHref }:
             className="inline-flex min-h-11 flex-1 items-center justify-center truncate rounded-lg bg-brand-500 px-3 text-center text-sm font-bold text-white hover:bg-brand-400 sm:flex-none"
             aria-label={`Buy ${row.name} at ${row.storeName}`}
           >
-            Buy at {row.storeName}
+            View deal
           </a>
           <a
             href={row.ebayHref}

@@ -181,9 +181,9 @@ export function QuickView({
                 <CheapestLine>
                   {best ? (
                     <>
-                      <span className="text-xs text-slate-400">Cheapest price</span>
+                      <span className="text-xs text-slate-400">From</span>
                       <span className="num text-xl font-extrabold text-accent">{money(best.priceCents + (best.shippingCents ?? 0), country)}</span>
-                      <span className="text-sm font-semibold text-slate-200">{best.label}</span>
+                      {m.count > 1 ? <span className="text-sm text-slate-400">{m.count} prices in {co.place}</span> : null}
                     </>
                   ) : data.marketUsd != null ? (
                     <>

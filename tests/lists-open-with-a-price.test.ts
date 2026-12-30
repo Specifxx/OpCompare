@@ -27,7 +27,7 @@ test("a list of cards opens with a card people search for, its price, the store 
   const line = wantedCardLine(w, "US", PRICES);
   assert.equal(
     line,
-    "Rocks.D.Xebec OP17-118, one of OP Compare's most searched cards, is US$8.00 at TCGplayer, the lowest of 3 US stores on 22 Dec 2026. " +
+    "Rocks.D.Xebec OP17-118, one of OP Compare's most searched cards, is US$8.00, the lowest of 3 US stores on 22 Dec 2026. " +
       "Half of the 25 cards in stock cost US$0.13 or less.",
   );
   const read = `Compare One Piece Card Prices Across Stores ${line}`;
@@ -48,7 +48,7 @@ test("a card whose lowest price cannot be trusted is passed over", () => {
   assert.equal(pickWantedCard([card("One Shop Twice", [row("store:a", 900), row("store:a", 910)])], "US"), null, "a store does not back itself up");
   // eBay and Amazon are never counted as stores, and a price in another currency is never a market's own.
   const uk = pickWantedCard([card("Pounds", [ukRow("store:a", 780), ukRow("store:b", 800), ukRow("ebay", 900), row("tcgplayer", 100, { market: "UK" })])], "UK");
-  assert.match(wantedCardLine(uk, "UK") ?? "", / is £7\.80 at a, the lowest of 2 UK stores on 22 Dec 2026\.$/);
+  assert.match(wantedCardLine(uk, "UK") ?? "", / is £7\.80, the lowest of 2 UK stores on 22 Dec 2026\.$/);
 });
 
 test("'half of the cards' needs enough prices to mean something", () => {
@@ -93,9 +93,9 @@ test("/sets and /preorders open with a set, its day and its box", () => {
   const box = [row("store:a", 14999), row("store:b", 15499), row("store:c", 20000), row("ebay", 13000), row("tcgplayer", 15487)];
   assert.equal(
     setAnswer("newest", OP18, box, "US"),
-    "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026. Its booster box is US$149.99 at a, the lowest of 3 US stores on 22 Dec 2026.",
+    "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026. Its booster box is US$149.99, the lowest of 3 US stores on 22 Dec 2026.",
   );
-  assert.match(setAnswer("next", OP18, box, "US"), /^The next One Piece set is .* Its booster box is US\$149\.99 to pre-order at a, /);
+  assert.match(setAnswer("next", OP18, box, "US"), /^The next One Piece set is .* Its booster box is US\$149\.99 to pre-order, /);
   assert.match(setAnswer("newest", OP18, [...box, row("tcgplayer", 14000)], "US"), / on 22 Dec 2026 \(US\$140\.00 on TCGplayer\)\.$/, "one page never says two prices");
   const day = "The newest One Piece set is The Dominance of God (OP18), out 20 November 2026.";
   assert.equal(setAnswer("newest", OP18, [row("store:a", 9000), row("store:b", 15499)], "US"), day, "a price no second store backs up is left out");
@@ -110,10 +110,10 @@ test("a set's own page opens with its most valuable card and its box", () => {
   const OP13 = { name: "Carrying On His Will", kind: "booster", releasedOn: "2025-11-07" };
   const box = [row("store:a", 38975), row("store:b", 38999), row("ebay", 37500)];
   const card = "As of 22 Dec 2026, its most valuable card is Sabo (Red Super Alternate Art) OP13-120, US$4,800 at TCGplayer's market price.";
-  assert.equal(setPageAnswer(OP13, SABO, box, "US", READ, TODAY), `${card} Its booster box is US$389.75 at a, the lowest of 2 US stores.`);
-  assert.equal(setPageAnswer(OP13, SABO, [...box, row("tcgplayer", 38000)], "US", READ, TODAY), `${card} Its booster box is US$380.00 on TCGplayer and US$389.75 at a, the lowest of 2 US stores.`);
+  assert.equal(setPageAnswer(OP13, SABO, box, "US", READ, TODAY), `${card} Its booster box is US$389.75, the lowest of 2 US stores.`);
+  assert.equal(setPageAnswer(OP13, SABO, [...box, row("tcgplayer", 38000)], "US", READ, TODAY), `${card} Its booster box is US$380.00 on TCGplayer and US$389.75, the lowest of 2 US stores.`);
   assert.equal(setPageAnswer(OP13, SABO, [row("store:a", 20000), row("store:b", 38999), row("tcgplayer", 38000)], "US", READ, TODAY), card, "a price nobody backs up is left out, and so is a dearer one beside it");
-  assert.match(setPageAnswer(OP13, SABO, [ukRow("store:a", 29900), ukRow("store:b", 31000)], "UK", READ, TODAY) ?? "", /Its booster box is £299\.00 at a, the lowest of 2 UK stores\.$/);
+  assert.match(setPageAnswer(OP13, SABO, [ukRow("store:a", 29900), ukRow("store:b", 31000)], "UK", READ, TODAY) ?? "", /Its booster box is £299\.00, the lowest of 2 UK stores\.$/);
   // The longest headings of the catalogue are about 90 characters: the day and the price still stand in the first 200.
   const long = `Carrying On His Will Release Event Cards (3rd Anniversary Tournament) card list & prices ${setPageAnswer({ ...OP13, kind: "event" }, { name: "Tony Tony.Chopper", variant: "3rd Anniversary Tournament", number: "OP13-030", marketUsd: 3274 }, [], "US", READ, TODAY)}`;
   assert.match(long.slice(0, 200), /22 Dec 2026.*US\$32\.74/);
@@ -124,11 +124,11 @@ test("a starter set says its deck first, an unreleased set its pre-order, and a 
   const ace = { name: "Ace & Newgate", variant: "Parallel", number: "ST22-001", marketUsd: 1275 };
   assert.equal(
     setPageAnswer(deck, ace, [row("tcgplayer", 1297), row("store:a", 1799), row("store:b", 1899)], "US", READ, TODAY),
-    "As of 22 Dec 2026, its deck is US$12.97 on TCGplayer and US$17.99 at a, the lowest of 2 US stores. Its most valuable card is Ace & Newgate (Parallel) ST22-001, US$12.75 at TCGplayer's market price.",
+    "As of 22 Dec 2026, its deck is US$12.97 on TCGplayer and US$17.99, the lowest of 2 US stores. Its most valuable card is Ace & Newgate (Parallel) ST22-001, US$12.75 at TCGplayer's market price.",
   );
   assert.match(setPageAnswer({ ...deck, name: "Set Sail Deck Set" }, undefined, [row("tcgplayer", 1200)], "US", READ, TODAY) ?? "", /, its deck set is US\$12\.00 on TCGplayer\.$/);
   const next = { name: "Come In, World", kind: "booster", releasedOn: "2027-03-05" };
-  assert.equal(setPageAnswer(next, SABO, [row("store:a", 20895), row("store:b", 21000)], "US", READ, TODAY), "As of 22 Dec 2026, its booster box is US$208.95 to pre-order at a, the lowest of 2 US stores.", "its cards have no sales yet");
+  assert.equal(setPageAnswer(next, SABO, [row("store:a", 20895), row("store:b", 21000)], "US", READ, TODAY), "As of 22 Dec 2026, its booster box is US$208.95 to pre-order, the lowest of 2 US stores.", "its cards have no sales yet");
   assert.equal(setPageAnswer(next, SABO, [], "US", READ, TODAY), null);
   assert.equal(setPageAnswer(deck, ace, [], "US", null, TODAY), null, "no day, no price");
   assert.match(setPageAnswer(deck, ace, [row("store:a", 1799, { updatedAt: "2026-12-20T01:00:00.000Z" }), row("store:b", 1799)], "US", READ, TODAY) ?? "", /^As of 20 Dec 2026, /);
