@@ -30,7 +30,6 @@ import {
   MarketTable,
   MarketTiles,
   MarketTopBuy,
-  type HistoryTuple,
   type MarketTile,
 } from "@/components/card/CardMarket";
 import { KeywordText } from "@/components/KeywordTooltip";
@@ -52,7 +51,7 @@ import { affiliateUrl, cardEbayQuery, outboundRel } from "@/lib/affiliate";
 import { rarityLabel, SET_KINDS } from "@/lib/constants";
 import { COUNTRIES, DEFAULT_COUNTRY, isoCountry, type Country } from "@/lib/country";
 import { cardAnswer } from "@/lib/card-answer";
-import { getCardDetail, getCardText, getCatalog, getEbayPanel, getEmailStatus, getProductHistory } from "@/lib/data";
+import { freeHistory, getCardDetail, getCardText, getCatalog, getEbayPanel, getEmailStatus, getProductHistory } from "@/lib/data";
 import { traitHref, traitHubs } from "@/lib/traits";
 import { InlineAds } from "@/components/InlineAds";
 import { SmartAds } from "@/components/SmartAds";
@@ -265,7 +264,8 @@ export default async function CardPage({ params }: Props) {
   const fetchRows = fetchRowsFor(card);
   const boards = perMarket((m) => boardModel(card.offers, m, { page: "card", ebayQuery, ...(m === "AU" ? { fetch: fetchRows } : {}) }));
   const tables = perMarket((m) => marketsTableData(card.offers, card.name, m));
-  const historyTuples = history.map((p): HistoryTuple => [p.day, p.marketUsd, p.lows ?? [p.lowUsd]]);
+  // The free week only: this page is one copy for everyone (lib/history-access.ts; owner, 2026-12-30).
+  const shownHistory = await freeHistory(card.id, history);
   // The chart's summary line says "Now" only in a market with a live price (a listing or TCGplayer's market price).
   const liveIn = perMarket((m) => headlineIn(m).kind !== "none");
 
@@ -571,7 +571,7 @@ export default async function CardPage({ params }: Props) {
           {cardText ? <div className="lg:hidden">{cardText}</div> : null}
 
           <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
-            <MarketHistory history={historyTuples} live={liveIn} />
+            <MarketHistory history={shownHistory} live={liveIn} />
           </div>
           {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
           <InlineAds page="card" about={{ id: card.set.id, name: card.set.name }} />
