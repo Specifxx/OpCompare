@@ -13,13 +13,12 @@ test("starts on 3 Dec and draws today's bar before then (and off a browser)", ()
   assert.equal(barArm(BAR_TEST_START + 1), null, "no window on the server");
 });
 
-test("the paid arm says Ad, clicks are counted on card pages outside the quick view", () => {
+test("the test is over: the bar names no store and opens the rows, and clicks are counted on card pages outside the quick view", () => {
   const bar = read("src/components/CardStickyBuyBar.tsx");
-  assert.match(bar, /const ad = arm === "paid" && paid \? paid : null;/);
-  assert.match(bar, /\{ad \? <span[^>]*>Ad<\/span> : null\}/);
+  assert.doesNotMatch(bar, /barTestSeen|\{row\.store|href=\{row/, "owner, 2026-12-30: no page spotlights one store");
+  assert.match(bar, /href=\{`#\$\{boardId\}`\}/);
   const lib = read("src/lib/bar-test.ts");
   assert.match(lib, /closest\('\[role="dialog"\]'\)\) return/);
   assert.match(lib, /startsWith\("\/card\/"\)/);
   assert.match(read("src/components/ConsentGatedAnalytics.tsx"), /barTestClick\(a, props\.paid === true\)/);
-  assert.match(read("src/app/card/[slug]/page.tsx"), /paid=\{paidBest\}/);
 });

@@ -108,7 +108,7 @@ export const PLAN_FEATURES: Record<Tier, string[]> = {
   premium: ["Every deal, no limits, target-price and sealed alerts", "Best Basket: the cheapest store-by-store plan", "Full Rising Cards and Demand Finder", `Deck price watch on up to ${DECK_WATCH_LIMIT} lists`],
 };
 
-// THE TIER COMPARISON — RiftCompare's TIER_COMPARISON (TierComparisonTable.tsx),
+// THE TIER COMPARISON — RiftCompare's TIER_COMPARISON,
 // ported in wave 2 (2026-10-03): eighteen rows, each a real entitlement whose
 // gate lives in code, and every number is the enforced constant from
 // lib/tier-limits.ts (never typed here). tests/access-tiers.test.ts and

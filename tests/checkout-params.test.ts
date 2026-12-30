@@ -41,8 +41,11 @@ test("the route validates both before Stripe sees them, and records the start", 
   assert.match(admin, /Started checkout by surface/);
 });
 
-test("no trial since 2026-12-03: checkout charges the plan at once, for a first-time buyer too", () => {
-  assert.equal("trial_period_days" in checkoutParams(base).subscription_data, false);
-  const again = checkoutParams({ ...base, user: { ...base.user, stripeCustomerId: "cus_1" } });
-  assert.equal("trial_period_days" in again.subscription_data, false);
+test("7 free days on a first Silver or Gold plan, once per person, never on Diamond (owner, 2026-12-30)", () => {
+  const days = (tier: "premium" | "gold" | "diamond", stripeCustomerId: string | null) =>
+    (checkoutParams({ ...base, tier, user: { ...base.user, stripeCustomerId } }).subscription_data as { trial_period_days?: number }).trial_period_days;
+  assert.equal(days("premium", null), 7);
+  assert.equal(days("gold", null), 7);
+  assert.equal(days("diamond", null), undefined);
+  assert.equal(days("premium", "cus_1"), undefined);
 });

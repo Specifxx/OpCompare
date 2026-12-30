@@ -19,6 +19,8 @@ export interface PlanState {
   ready: boolean;
   signedIn: boolean;
   level: PlanLevel | null;
+  /** False once the account has had a plan (or its free days) before; left out while we do not know, which means offer them. */
+  trial?: boolean;
 }
 export interface MemberInfo {
   level: PlanLevel;
@@ -53,7 +55,7 @@ interface Sub {
 
 export function usePlan(): PlanState {
   const { me, loaded } = useMe();
-  return { ready: loaded, signedIn: !!me.user, level: me.level };
+  return { ready: loaded, signedIn: !!me.user, level: me.level, trial: loaded && me.user ? !me.billing : undefined };
 }
 
 /** The member's own subscription, asked for once, and only by a member. Until it arrives nothing can be bought or changed. */
@@ -141,7 +143,8 @@ export function track(event: string, props: Record<string, string | number | boo
 }
 /** A press on something that leads to the plans, with the surface it came from (lib/nudge-surface.ts). */
 export function planClick(surface: string): void {
-  firePlanClick(surface);
+  // The shared files' own prefixes, in the words lib/nudge-surface.ts accepts.
+  firePlanClick(surface.replace(/^(?:line|premium-board):/, "nudge:").slice(0, 38));
 }
 
 async function post(url: string, body: unknown): Promise<{ url?: string; error?: string }> {

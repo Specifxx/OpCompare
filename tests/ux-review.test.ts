@@ -63,8 +63,8 @@ test("P0 2: the snapshot is red at 14 hours, amber at 10, and Price freshness is
   assert.match(wf, /-ge 14 \]; then/);
 });
 
-test("P0 6 and P1 13: the promo line closes; sealed and card pages carry jump links", () => {
+test("P0 6 and P1 13: the promo line closes; sealed and card pages carry one link to the price rows (2026-12-30)", () => {
   assert.match(read("src/components/HolidayStrip.tsx"), /<StripClose id=/);
-  assert.match(read("src/app/sealed/[slug]/page.tsx"), /<MarketSectionNav sections=/);
-  assert.match(read("src/app/card/[slug]/page.tsx"), /<MarketSectionNav sections=/);
+  assert.match(read("src/app/sealed/[slug]/page.tsx"), /href="#prices"/);
+  assert.match(read("src/app/card/[slug]/page.tsx"), /href="#price-comparison"/);
 });

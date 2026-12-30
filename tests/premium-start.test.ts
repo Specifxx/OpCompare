@@ -62,8 +62,6 @@ test("checkout opens from the API route only — the launcher is one session per
 
 test("every signed-out buy button goes through the start step", () => {
   assert.match(code("src/components/plans/plan-adapter.ts"), /premiumStartHref\(/);
-  assert.match(code("src/components/PlanDialog.tsx"), /premiumStartHref\(/);
-  assert.doesNotMatch(code("src/components/PlanDialog.tsx"), /\/login\?next=/);
 });
 
 test("the welcome page proves the session is this viewer's before confirming anything", () => {

@@ -1,3 +1,5 @@
+import { heroTries } from "./HomeStory";
+import { SearchTries } from "./SearchTries";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ParallaxRoot } from "./ParallaxRoot";
@@ -65,7 +67,7 @@ const riseAt = (i: number) => ({ "--rise": i }) as React.CSSProperties;
 // numbers, then the boxes (HeroCards: five of the most opened, fallen into place, with the visitor's price; the ad cases beside the words, HomeAds.tsx) and the ways in on a glass bar over its foot.
 // Motion is CSS only (globals.css, `show:start`).
 // A server component: the interactive leaves are their own client islands, so the h1 is in the HTML without waiting for hydration.
-export function CinematicHero({
+export async function CinematicHero({
   totalCards,
   statsByCountry,
   hand,
@@ -130,6 +132,7 @@ export function CinematicHero({
           <Suspense fallback={<div className="input mx-auto h-14 max-w-2xl" />}>
             <CardSearch size="lg" placeholder="Search a set, box or card…" />
           </Suspense>
+          <SearchTries words={await heroTries()} />
         </div>
         <div className="rb-rise hero-markets" style={riseAt(3)}>
           <CountryHeroToggle />

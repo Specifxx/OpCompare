@@ -12,7 +12,10 @@ import { prisma } from "./db";
 import { bucketOf, chartSeries, dayNum, type BucketFile, type IndexFile } from "./history";
 import { MARKETS, type Country } from "./country";
 import { slugify } from "./catalog";
+import { FREE_WINDOW, recordedDays } from "./history-access";
 import { SNAPSHOT_FRESH_MS, snapshotFile } from "./price-snapshot";
+import type { StoreSeries } from "./store-series";
+import { storeSeriesFile, type StoreSeriesFile } from "./store-series-file";
 import { CLUSTER_FILE, validCluster, type FamilyFeed } from "./family-network";
 import { decodeLastKnownRow, type LastKnown, type LastKnownFile } from "./last-known";
 import {
@@ -416,6 +419,28 @@ export async function getProductHistory(id: number): Promise<HistoryPoint[]> {
   return chartSeries(f?.p[String(id)], dayNum(new Date().toISOString()), 365);
 }
 
+/** The shops' own price series behind a chart's paid ranges (lib/store-series.ts): null until the price job has written it. */
+export const getStoreSeries = unstable_cache(
+  async (id: number): Promise<StoreSeries | null> => {
+    const f = await snapshotFile<StoreSeriesFile>(storeSeriesFile(id));
+    const markets = f?.v === 1 ? f.p[String(id)] : undefined;
+    return f && markets ? { through: f.through, markets } : null;
+  },
+  ["store-series-v1"],
+  { tags: [PRICES_TAG], revalidate: TTL },
+);
+
+/** What a page or a quick view sends for its price chart: the free week and the days recorded, never more (lib/history-access.ts). */
+export async function freeHistory(id: number, history: HistoryPoint[]): Promise<{ id: number; points: HistoryPoint[]; recorded: Partial<Record<Country, number>> }> {
+  const s = await getStoreSeries(id).catch(() => null);
+  const from = new Date(Date.now() - (FREE_WINDOW - 1) * 86_400_000).toISOString().slice(0, 10);
+  return {
+    id,
+    points: history.filter((p) => p.day >= from && (p.marketUsd != null || p.lowUsd != null || p.lows?.some((x) => x != null))),
+    recorded: s ? Object.fromEntries(Object.entries(s.markets).map(([m, pts]) => [m, recordedDays(pts, s.through)])) : {},
+  };
+}
+
 // ---- deals track loaders ----
 import { ebaySourceFor, encodeDealInput, type DealInputTuple, type EbayListingRow, type StoreListing as DealStoreListing } from "./deals";
 // Deal Finder, the homepage's Today's Top Deals, /market/records and the
@@ -540,6 +565,16 @@ export const getCardText = unstable_cache(
     };
   },
   ["card-text-v2"],
+  { tags: [PRICES_TAG], revalidate: TTL },
+);
+
+/** The rules text and types of ONE set's cards, for a card gallery (a set in reveal season has a few dozen cards, so the entry stays small). */
+export const getSetText = unstable_cache(
+  async (codePrefix: string): Promise<Record<string, { effect: string; types: string }>> =>
+    Object.fromEntries(
+      (await snapCardTextRows()).filter((r) => r.number.startsWith(`${codePrefix}-`)).map((r) => [r.number, { effect: r.effect ?? "", types: r.subtypes.join(", ") }]),
+    ),
+  ["set-text-v1"],
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 

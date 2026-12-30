@@ -83,6 +83,7 @@ export const QUICK_SEARCH_LINK = MORE;
 
 export function QuickTcgListings({ ads, page, className = "" }: { ads: QuickTcgAds | null | undefined; page: string; className?: string }) {
   if (!ads?.tiles.length) return null;
+  const tag = ads.tag ?? "tcgplayer_quickview";
   return (
     <section data-ad-placement="" aria-label="Ad: TCGplayer listings" className={`min-w-0 ${className}`}>
       <div className="mb-1.5 flex items-center gap-2 whitespace-nowrap">
@@ -90,7 +91,7 @@ export function QuickTcgListings({ ads, page, className = "" }: { ads: QuickTcgA
           TCG<span className="text-sky-400">player</span>
         </span>
         <span className={LABEL}>Ad · live listings</span>
-        <a href={ads.searchHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer_quickview" data-page={page} data-surface="tcg_quickview" className={MORE}>
+        <a href={ads.searchHref} target="_blank" rel={outboundRel()} data-retailer={tag} data-page={page} data-surface="tcg_quickview" className={MORE}>
           See all →
         </a>
       </div>
@@ -101,7 +102,7 @@ export function QuickTcgListings({ ads, page, className = "" }: { ads: QuickTcgA
               href={t.href}
               target="_blank"
               rel={outboundRel()}
-              data-retailer="tcgplayer_quickview"
+              data-retailer={tag}
               data-page={page}
               data-card={t.slug}
               data-surface="tcg_quickview"

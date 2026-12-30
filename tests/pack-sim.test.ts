@@ -98,11 +98,10 @@ test("the set pages are CDN-cached, never ISR or prewarmed, and the hub is ISR l
   }
 });
 
-test("the real box link is affiliate-tagged on the server and marked for the buy-click count", () => {
-  assert.match(read("src/app/tools/pack-sim/load.ts"), /affiliateUrl\(o\.url, retailer, path\)/);
+test("the real box link opens the box's own price rows, never one store (owner, 2026-12-30)", () => {
   const ui = read("src/components/PackSim.tsx");
-  assert.match(ui, /rel=\{outboundRel\(\)\}/);
-  assert.match(ui, /data-page="pack_sim"/);
+  assert.match(ui, /href=\{`\/sealed\/\$\{offer\.boxSlug\}`\}/);
+  assert.doesNotMatch(ui, /offer\.(href|retailer)/);
 });
 
 // ── The pull tracker (lib/pull-tracker.ts) ───────────────────────────────────
@@ -133,5 +132,5 @@ test("the pull tracker's set pages are CDN-cached and nothing it shares reaches 
   const ui = read("src/components/PullTracker.tsx");
   assert.match(ui, /window\.location\.hash/);
   assert.doesNotMatch(ui, /fetch\(/, "the tracker posts nothing");
-  assert.match(ui, /data-page="pull_tracker"/);
+  assert.match(ui, /href=\{`\/sealed\/\$\{offer\.boxSlug\}`\}/);
 });

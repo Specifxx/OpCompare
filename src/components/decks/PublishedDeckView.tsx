@@ -172,7 +172,7 @@ export function PublishedDeckView(props: {
                 </Link>
                 <span className="block text-xs text-slate-500">
                   {swapped ? `${swapped.label} (cheapest printing)` : `${l.card.setCode} · ${l.card.number ?? ""}${l.card.variant ? ` ${l.card.variant}` : ""}`}
-                  {!swapped && best ? ` · cheapest at ${best.store}` : ""}
+                  {!swapped && best ? `` : ""}
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">

@@ -49,6 +49,6 @@ test("the card page's eBay panel carries the two sold-sales links, labelled Ad, 
   assert.match(src, /\{showGraded && \(\s+<p[^>]*data-sold-links/);
   assert.match(src, /ebaySoldUrl\(country, query, `\$\{page\}-sold`\)/);
   assert.match(src, /ebaySoldUrl\(country, `\$\{query\} PSA`, `\$\{page\}-sold-graded`\)/);
-  assert.equal((src.match(/rel=\{outboundRel\(\)\}/g) ?? []).length, 2);
+  assert.equal((src.match(/rel=\{outboundRel\(\)\}/g) ?? []).length, 3, "the two sold links and the listings' own search");
   assert.match(src, />Ad<\/span>/);
 });

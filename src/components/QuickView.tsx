@@ -16,7 +16,7 @@ import { pushRecentCard } from "@/lib/recently-viewed";
 import { ColorDots, Delta, PrintingBadge, RarityBadge } from "./ui";
 import { useCountry } from "./CountryProvider";
 import { Icon } from "./Icon";
-import { LineChart } from "./LineChart";
+import { ProductHistoryChart } from "./ProductHistoryChart";
 import { ReportPriceButton } from "./ReportPriceButton";
 import { TcgMarketPrice } from "./TcgMarketPrice";
 import { PriceWatchButton } from "./PriceWatchButton";
@@ -181,9 +181,9 @@ export function QuickView({
                 <CheapestLine>
                   {best ? (
                     <>
-                      <span className="text-xs text-slate-400">Cheapest price</span>
+                      <span className="text-xs text-slate-400">From</span>
                       <span className="num text-xl font-extrabold text-accent">{money(best.priceCents + (best.shippingCents ?? 0), country)}</span>
-                      <span className="text-sm font-semibold text-slate-200">{best.label}</span>
+                      {m.count > 1 ? <span className="text-sm text-slate-400">{m.count} prices in {co.place}</span> : null}
                     </>
                   ) : data.marketUsd != null ? (
                     <>
@@ -248,26 +248,22 @@ export function QuickView({
                 }
               />
               {/* Price history, above the price rows (owner, 2026-12-28): the card
-                  page's own series, last 90 days, US dollars. */}
+                  page's own series, US dollars. */}
               <div className="order-4 px-4 pb-4 lg:mb-4 lg:p-0">
                 <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Price history · 90 days</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Price history</p>
                   <p className="flex items-baseline gap-1.5 text-xs text-slate-400">
                     US$ · 7 days <Delta v={data.change7d} className="text-xs" />
                   </p>
                 </div>
-                <LineChart
+                <ProductHistoryChart
+                  history={{ id: data.id, points: data.history ?? [], recorded: data.recorded ?? {} }}
+                  // The chart is the US's: "Now" only while the US has a live price (an open row or TCGplayer's market price).
+                  country="US"
+                  live={data.marketUsd != null || data.markets.US.count > 0}
                   compact
                   height={140}
                   width={640}
-                  series={[
-                    { label: "TCGplayer market", color: "#e9b73a", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.marketUsd })) },
-                    { label: "Cheapest US listing", color: "#ff6b6b", points: (data.history ?? []).map((p) => ({ x: p.day, y: p.lowUsd })), dashed: true },
-                  ]}
-                  format={(v) => usd(Math.round(v))}
-                  // The chart is the US's: "Now" only while the US has a live price (an open row or TCGplayer's market price).
-                  live={data.marketUsd != null || data.markets.US.count > 0}
-                  empty="Not enough price history yet — the chart draws once there are two days of prices."
                 />
               </div>
 

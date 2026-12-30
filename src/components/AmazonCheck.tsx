@@ -24,7 +24,8 @@ export function AmazonCheck({ country, name, slug, page = "sealed", image = null
   return (
     <li className={`flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5 [&:not(:has([data-amazon-priced]))]:hidden ${PIN_OUTLINE.amazon}`}>
       <span className="w-5 shrink-0" />
-      <div className="min-w-0 flex-1">
+      {/* On a phone the words take the first line and the price and button the next: side by side the name was cut to "A…". */}
+      <div className="min-w-0 basis-[calc(100%-2rem)] sm:flex-1 sm:basis-0">
         <p className="flex flex-wrap items-center gap-2">
           <span className="truncate text-[15px] font-semibold text-white">{a.label}</span>
           <StoreVote url={href} name={a.label} className="text-slate-400" />

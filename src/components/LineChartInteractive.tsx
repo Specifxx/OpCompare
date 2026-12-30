@@ -35,7 +35,10 @@ const longDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString
 // value is history, not a price anyone can buy at: the summary line calls it
 // "Last recorded price" with its day, in the muted colour, never "Now" in the
 // price accent (DECISIONS.md, "Last known price where a card has none").
-export function LineChartInteractive({ data, live = true, compact = false }: { data: ChartData; live?: boolean; compact?: boolean }) {
+//
+// `controls` and `under` (2026-12-30): a product's price history brings its own range buttons (components/ProductHistoryChart.tsx),
+// drawn on phones in the compact chart too, and a line under them.
+export function LineChartInteractive({ data, live = true, compact = false, controls, under }: { data: ChartData; live?: boolean; compact?: boolean; controls?: React.ReactNode; under?: React.ReactNode }) {
   const { xs, series, ranges } = data;
   const [rangeKey, setRangeKey] = useState(ranges[ranges.length - 1].key);
   const [hover, setHover] = useState<number | null>(null);
@@ -141,7 +144,7 @@ export function LineChartInteractive({ data, live = true, compact = false }: { d
         ) : (
           <span />
         )}
-        {ranges.length > 1 ? (
+        {controls ?? (ranges.length > 1 ? (
           <div className={`flex gap-1 ${compact ? "max-sm:hidden" : ""}`} role="group" aria-label="Chart range">
             {ranges.map((r) => (
               <button
@@ -160,8 +163,9 @@ export function LineChartInteractive({ data, live = true, compact = false }: { d
               </button>
             ))}
           </div>
-        ) : null}
+        ) : null)}
       </div>
+      {under}
 
       <div
         ref={wrap}

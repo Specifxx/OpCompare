@@ -5,7 +5,7 @@ import { planPrice, type PlanKey } from "./plans";
  * (RiftCompare's lib/plan-switch-price.ts). The upgrade and downgrade routes
  * keep the subscription's interval, so an ANNUAL Plus member moving to
  * Premium is billed Premium's yearly price, and every button that offers the
- * switch (SubscriptionActions, PlanDialog, the dashboard) quotes that.
+ * switch (SubscriptionActions, the dashboard) quotes that.
  *
  * `targetAnnualLive` mirrors the route's fallback: with no yearly Price for
  * the target tier the route bills the monthly one, so the label says monthly.

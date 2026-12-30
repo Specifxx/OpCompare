@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { formatMoney } from "@/lib/format-currency";
 import { convertUsdCents, USD_TO } from "@/lib/fx";
 import { currencyOf } from "@/lib/country";
-import { outboundRel } from "@/lib/affiliate";
 import { useCountry } from "@/components/CountryProvider";
 import CardQuickLink from "@/components/CardQuickLink";
 import { CardArt } from "@/components/CardTile";
@@ -244,17 +243,10 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
         {offer && (
           <p className="-mt-2 px-5 pb-5 text-xs text-slate-500">
             {usingOffer ? "Filled in with the" : "The"} cheapest in-stock {set.setName} booster box we track:{" "}
-            <a
-              href={offer.href}
-              target="_blank"
-              rel={outboundRel()}
-              data-retailer={offer.retailer}
-              data-page="box_ev"
-              className="font-semibold text-brand-400 hover:underline"
-            >
-              {fmt(offer.priceCents)} at {offer.retailerName} →
-            </a>{" "}
-            · <Link href={`/sealed/${offer.boxSlug}`} className="text-slate-400 hover:underline">compare boxes</Link>
+            <Link href={`/sealed/${offer.boxSlug}`} className="font-semibold text-brand-400 hover:underline">
+              {fmt(offer.priceCents)} →
+            </Link>{" "}
+            · <Link href={`/sealed/${offer.boxSlug}`} className="text-slate-400 hover:underline">every price</Link>
             {usingOffer ? (
               " · type your own price to override it."
             ) : (

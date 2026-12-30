@@ -2,10 +2,8 @@ import type { Country } from "@/lib/country";
 import { getEbayPanel } from "@/lib/data";
 import type { EbayPanelData } from "@/lib/listing-panel";
 import { EbayCardPanelLive } from "./EbayCardPanelLive";
-import { EbayPanelIntro } from "./EbayPanelIntro";
 
-// "Also available on eBay": the last in-column section of a card page, and the
-// Listings tab only on sealed pages. Reads one cached loader (getEbayPanel:
+// eBay's listings at the top right of a sealed page (owner, 2026-12-30), the Listings tab only. Reads one cached loader (getEbayPanel:
 // rows captured by scripts/ebay.ts from the price pass's own search, zero extra
 // Browse calls); a database blip renders the plain search CTA, never an error.
 export async function EbayCardPanel({
@@ -36,10 +34,8 @@ export async function EbayCardPanel({
     data = { listings: [], graded: [] };
   }
   return (
-    <section className="card-surface p-5" aria-label="Also available on eBay">
-      <h2 className="font-bold text-white">Also available on eBay</h2>
-      <EbayPanelIntro graded={!sealed} />
-      <EbayCardPanelLive data={data} country={country} query={query} name={name} card={card} page={page} rawCents={rawCents} showGraded={!sealed} preRelease={preRelease} className="mt-4" />
+    <section aria-label="Listings on eBay">
+      <EbayCardPanelLive data={data} country={country} query={query} name={name} card={card} page={page} rawCents={rawCents} showGraded={!sealed} preRelease={preRelease} />
     </section>
   );
 }

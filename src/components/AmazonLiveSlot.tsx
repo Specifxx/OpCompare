@@ -36,7 +36,7 @@ export function AmazonLiveSlot({ country, slug, label, searchHref, page = "seale
     <>
       <span data-amazon-priced className="hidden" />
       {live ? (
-        <span className="shrink-0 text-right" title={AMAZON_PRICE_DISCLAIMER}>
+        <span className="ml-auto shrink-0 text-right sm:ml-0" title={AMAZON_PRICE_DISCLAIMER}>
           <span className="num block text-base font-bold text-white sm:text-lg">{live.price}</span>
           <span className="block text-[10px] text-slate-500"><span className="text-emerald-400">In stock</span> · as of {when} {live.zoneLabel}*</span>
         </span>

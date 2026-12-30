@@ -14,7 +14,6 @@ import { COUNTRIES, type Country } from "./country";
 import type { OfferRow } from "./data";
 import { fixedShortDate, int, money } from "./format";
 import { SITE_NAME } from "./site";
-import { sourceLabel } from "./stores";
 
 /** How much more the next store may ask before a lone low price is left unsaid (as in lib/answer-lines.ts). */
 const BACKED_UP = 1.2;
@@ -62,14 +61,14 @@ export function halfAtMost(cents: readonly number[]): number | null {
 }
 
 /**
- * "Rocks.D.Xebec OP17-118, one of OP Compare's most searched cards, is US$8.00 at TCGplayer, the lowest of 23 US stores on
+ * "Rocks.D.Xebec OP17-118, one of OP Compare's most searched cards, is US$8.00, the lowest of 23 US stores on
  * 22 Dec 2026. Half of the 6,812 cards in stock cost US$0.35 or less." `prices` are the list's own; without them the line ends at the day.
  */
 export function wantedCardLine(w: WantedCard | null, market: Country, prices: readonly number[] = []): string | null {
   if (!w) return null;
   const half = halfAtMost(prices);
   return (
-    `${w.name}, one of ${SITE_NAME}'s most searched cards, is ${money(w.offer.priceCents, market)} at ${sourceLabel(w.offer.source, market)}, ` +
+    `${w.name}, one of ${SITE_NAME}'s most searched cards, is ${money(w.offer.priceCents, market)}, ` +
     `the lowest of ${w.stores} ${COUNTRIES[market].adjective} stores on ${fixedShortDate(w.offer.updatedAt)}.` +
     (half != null ? ` Half of the ${int(prices.length)} cards in stock cost ${money(half, market)} or less.` : "")
   );

@@ -43,7 +43,7 @@ const nextConfig = {
       // swapping the shell for the redirect threw React error #310 in production
       // (11 of 32 crawl combinations). No session cookie means the page would
       // redirect anyway, so the page's check stays for a stale or invalid cookie.
-      { source: "/watching", missing: [{ type: "cookie", key: "oc_session" }], destination: "/login?next=/watching", permanent: false },
+      // /watching is not here since 2026-12-30 (owner): signed out it explains price alerts and both ways in.
       { source: "/portfolio", missing: [{ type: "cookie", key: "oc_session" }], destination: "/login?next=/portfolio", permanent: false },
       { source: "/portfolio/sets", missing: [{ type: "cookie", key: "oc_session" }], destination: "/login?next=/portfolio/sets", permanent: false },
       { source: "/portfolio/sets/:set", missing: [{ type: "cookie", key: "oc_session" }], destination: "/login?next=/portfolio/sets/:set", permanent: false },

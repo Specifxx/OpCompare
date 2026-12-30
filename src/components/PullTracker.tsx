@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format-currency";
 import { convertUsdCents, toUsdCents } from "@/lib/fx";
 import { currencyOf } from "@/lib/country";
-import { outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/lib/analytics";
 import { useCountry } from "@/components/CountryProvider";
 import { CardArt } from "@/components/CardTile";
@@ -197,16 +196,16 @@ export function PullTracker({ sets, set }: PackSimProps) {
         <div className="card-surface p-4 text-sm text-slate-300">
           {offer ? (
             <>
-              The cheapest in-stock {set.code} box we track is <span className="num font-bold text-white">{formatMoney(offer.priceCents, currency)}</span> at {offer.retailerName}.
-              <a href={offer.href} target="_blank" rel={outboundRel()} data-retailer={offer.retailer} data-page="pull_tracker" className="btn-primary mt-3 block text-center text-sm">
-                Buy at {offer.retailerName} →
-              </a>
+              The cheapest in-stock {set.code} box we track is <span className="num font-bold text-white">{formatMoney(offer.priceCents, currency)}</span>.
+              <Link href={`/sealed/${offer.boxSlug}`} className="btn-primary mt-3 block text-center text-sm">
+              Compare box prices →
+            </Link>
             </>
           ) : (
             <>Compare {set.code} box prices across every store we track before your next one.</>
           )}
           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            <Link href={offer ? `/sealed/${offer.boxSlug}` : "/sealed"} className="text-brand-400 hover:underline">Compare box prices</Link>
+            {offer ? null : <Link href="/sealed" className="text-brand-400 hover:underline">Compare box prices</Link>}
             <Link href={`/tools/pack-sim/${set.slug}`} className="text-brand-400 hover:underline">Open a virtual box</Link>
             <Link href={`/sets/${set.slug}`} className="text-brand-400 hover:underline">Buy the singles</Link>
           </div>

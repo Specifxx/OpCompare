@@ -19,6 +19,9 @@ import { JsonLd } from "@/components/ui";
 import { collectMentions } from "@/components/blog/mentions";
 import { ShareRow } from "@/components/blog/ShareRow";
 import { AUTHOR, POSTS, postHref, postHrefFor } from "@/lib/blog";
+import { revealGallery } from "@/lib/reveal-gallery";
+import { RevealGallery } from "@/components/blog/RevealGallery";
+import { getSetText } from "@/lib/data";
 import { postContext } from "@/lib/blog/context";
 import type { Post } from "@/lib/blog/types";
 import { longDate, shortDate } from "@/lib/format";
@@ -57,6 +60,8 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
   const body = post.build(ctx);
   // A real card photo always (owner, 2026-12-18): the hero cards with art, else the set's or catalogue's (blog/photos.ts).
   const photoCards = postPhotoCards(post, body, ctx.cat);
+  // A set in reveal season: every card so far, full width above the article (2026-12-30).
+  const gallery = post.gallery ? revealGallery(post.gallery, ctx.cat, await getSetText(post.gallery).catch(() => ({}))) : null;
   const base = section === "guide" ? "/guides" : "/blog";
   const url = `${SITE_URL}${base}/${post.slug}`;
   const updated = ctx.cat.pricesAt.slice(0, 10);
@@ -123,7 +128,7 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
         ]}
       />
       <ScrollDepthTracker />
-      <article className="mx-auto max-w-3xl">
+      <article className={gallery ? "mx-auto max-w-6xl [&>*:not(.wide)]:mx-auto [&>*:not(.wide)]:max-w-3xl [&>a:first-child]:block" : "mx-auto max-w-3xl"}>
         <Link href={base} className="text-sm text-slate-400 hover:text-white">
           {section === "guide" ? "← All guides" : "← All posts"}
         </Link>
@@ -159,7 +164,7 @@ export async function ArticleView({ post, section }: { post: Post; section: "blo
           <ShareRow url={url} title={title} />
         </div>
 
-        {photoCards.length ? (
+        {gallery ? <RevealGallery gallery={gallery} /> : photoCards.length ? (
           <div
             className="post-cards mt-6 grid grid-cols-3 gap-3 p-4 sm:gap-6 sm:px-10 sm:py-8"
           >

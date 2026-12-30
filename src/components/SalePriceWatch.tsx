@@ -56,7 +56,7 @@ export async function SalePriceWatch({ market, page, source }: { market: Country
                 </div>
                 <div className="num text-right text-sm">
                   <span className="font-extrabold text-white">{money(r.storeCents, market)}</span>
-                  <span className="block text-[11px] text-slate-500">cheapest store</span>
+                  <span className="block text-[11px] text-slate-500">lowest store price</span>
                 </div>
                 {r.ebay ? (
                   <a href={ebayAffiliateUrl(r.ebay.url, source)} target="_blank" rel={outboundRel()} data-retailer={r.ebay.source} data-page={page} data-card={r.sealed.slug} data-surface="price_watch" className={EBAY_BTN}>

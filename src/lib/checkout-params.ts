@@ -1,20 +1,21 @@
 // The Stripe Checkout Session for a subscription, as a pure function so
 // tests/premium.test.ts and tests/checkout-params.test.ts can pin it. Ported
-// from RiftCompare without its intro-offer branch; the trial came back on 2026-11-19 and went again on 2026-12-03 (TRIAL_DAYS = 0).
+// from RiftCompare without its intro-offer branch; the trial came back on 2026-12-30 (trialFor).
 //
 // Wave 2 (2026-10-03): checkout ATTRIBUTION and the RETURN PATH. `surface` (the
 // wall, nudge or limit that sent the buyer, validated by isPlanClickSurface)
 // and `back` (where they were, sanitizeBackPath) ride on the Session AND the
 // subscription metadata; success lands on /premium/welcome with `back`, and a
 // cancel at Stripe returns to `back` (else /premium).
+import { TRIAL_DAYS } from "./plan-tiers";
 import { PLAN_NAMES, STRIPE_SITE, type Interval, type PlanKey } from "./plans";
 
 /**
- * NO TRIAL since 2026-12-03 (owner: the trial converted badly and the free 3-day pass already gives a taste, so "just get rid of
- * the trial"). It was 14 days, card taken by Stripe Checkout, from 2026-11-19. 0 means checkout charges the plan at once. Trials
- * already running live on their Stripe subscriptions and are untouched (`trialing` still entitles, stripe-entitlement.ts).
+ * The free days a checkout starts with (owner, 2026-12-30: "Let's give people a 7-day trial ... $0 today"; there was none from
+ * 2026-12-03). Card taken by Stripe Checkout, once per person: an account that has been through a checkout before has a Stripe
+ * customer. Never on Diamond.
  */
-export const TRIAL_DAYS = 0;
+export const trialFor = (tier: PlanKey, stripeCustomerId: string | null | undefined): number => (tier === "diamond" || stripeCustomerId ? 0 : TRIAL_DAYS);
 
 export interface CheckoutInput {
   priceId: string;
@@ -57,7 +58,7 @@ export function checkoutParams(i: CheckoutInput) {
     subscription_data: {
       metadata: meta,
       description: `OP Compare ${PLAN_NAMES[i.tier]}`,
-      ...(TRIAL_DAYS > 0 && !i.user.stripeCustomerId ? { trial_period_days: TRIAL_DAYS } : {}),
+      ...(trialFor(i.tier, i.user.stripeCustomerId) ? { trial_period_days: trialFor(i.tier, i.user.stripeCustomerId) } : {}),
     },
     allow_promotion_codes: true,
     success_url: `${i.siteUrl}/premium/welcome?session_id={CHECKOUT_SESSION_ID}${backQ}`,

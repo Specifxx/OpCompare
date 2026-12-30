@@ -233,7 +233,7 @@ test("wiring: every card surface this track owns links through CardQuickLink", (
 test("outbound links on the card page carry affiliate tagging and the click attributes", () => {
   const page = read("src/app/card/[slug]/page.tsx");
   assert.doesNotMatch(page, /href=\{card\.tcgplayerUrl\}/, "the card-details TCGplayer link goes through affiliateUrl");
-  for (const f of ["src/components/TcgMarketPrice.tsx", "src/components/CardTopBuy.tsx", "src/components/CardStickyBuyBar.tsx", "src/components/QuickView.tsx", "src/components/EbayBuyCta.tsx", "src/app/price-guide/GuideBuyLinks.tsx"] ) {
+  for (const f of ["src/components/TcgMarketPrice.tsx", "src/components/CardTopBuy.tsx", "src/components/QuickView.tsx", "src/components/EbayBuyCta.tsx", "src/app/price-guide/GuideBuyLinks.tsx"] ) {
     const src = read(f);
     const anchors = src.match(/<a\s[^>]*target="_blank"[^>]*>/gs) ?? [];
     assert.ok(anchors.length > 0, f);
@@ -248,14 +248,15 @@ test("outbound links on the card page carry affiliate tagging and the click attr
   assert.ok(!fs.existsSync(path.join(process.cwd(), "src/components/TcgplayerBanner.tsx")));
 });
 
-test("quickViewHistory: the last 90 days, no-data days dropped", () => {
+test("quickViewHistory: the free week, no-data days dropped", () => {
   const h = [
     { day: "2026-06-01", marketUsd: 100, lowUsd: 90 },
     { day: "2026-07-05", marketUsd: 110, lowUsd: null },
     { day: "2026-07-06", marketUsd: null, lowUsd: null },
     { day: "2026-10-02", marketUsd: null, lowUsd: 95 },
   ];
-  assert.deepEqual(quickViewHistory(h, "2026-10-03").map((p) => p.day), ["2026-07-05", "2026-10-02"]);
+  assert.deepEqual(quickViewHistory(h, "2026-10-03").map((p) => p.day), ["2026-10-02"]);
+  assert.deepEqual(quickViewHistory(h, "2026-10-03", 90).map((p) => p.day), ["2026-07-05", "2026-10-02"]);
   assert.deepEqual(quickViewHistory(h, "2026-10-03", 1).map((p) => p.day), ["2026-10-02"]);
   assert.deepEqual(quickViewHistory([], "2026-10-03"), []);
 });

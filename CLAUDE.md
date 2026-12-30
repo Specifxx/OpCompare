@@ -192,10 +192,17 @@ both mail secrets exist, and pages decide what to promise from `getEmailStatus()
 `src/lib/email-sign-in.ts` (2026-11-06) joins on the same terms: it verifies an emailed sign-in token (RiftCompare
 mails it and signs it; we check its public key) and signs into or creates that account, called only from
 `/api/auth/email-link`.
+`src/lib/loyalty-server.ts` (2026-12-30) joins on the same terms: the member's own check-ins and claims, called only from
+`/api/loyalty`. Its tables are private and never enter the snapshot. Points are never given for pressing an eBay, Amazon or TCGplayer link.
 Nothing under `src/app` imports `@/lib/db` (`tests/app-no-db-import.test.ts`).
 Admin pages read through uncached `src/lib/admin*.ts`; public forms write
 through `src/lib/inbox.ts`. Share images read only `src/lib/data.ts` loaders
 (see "Share images").
+
+## Item page order (owner, 2026-12-30)
+
+The quick view's order (`components/ItemLayout.tsx`): left photo and name, TCGplayer's listings, the alert; right eBay's listings, price history, then the
+price rows. No best-price box, no jump links; an empty block is not drawn. `tests/item-page-order.test.ts`.
 
 ## Last known prices are display only
 
@@ -229,7 +236,9 @@ taken by one atomic capped upsert on the `Counter` row `launch-promo` in the
 same transaction as the grant, called only from `upsertOAuthUser` for the row it
 just created; `tests/launch-promo.test.ts` pins it), the emailed 3-day pass (`src/lib/premium-gift-pass-server.ts`,
 script-side, owner 2026-11-27: 3 days extend-only just before each send, taken back if the send fails, sends closed
-after 1 Dec 2026 12:00 UTC; `tests/premium-gift-pass.test.ts`), extend-only except an
+after 1 Dec 2026 12:00 UTC; `tests/premium-gift-pass.test.ts`), and the free day earned by checking in
+(`grantEarnedDays`, called only from `src/lib/loyalty-server.ts`; owner 2026-12-30: 28 points, one a Sydney week, never for a
+member on a plan, kept as a pass so it just ends; `tests/loyalty.test.ts`), extend-only except an
 explicit admin revoke, and
 Stripe writes only for subscriptions whose Price or metadata says
 `site=opcompare` (`src/lib/stripe-entitlement.ts`). `past_due`
@@ -361,6 +370,20 @@ or blog we write in the future." A post's pictures (the share image, which is al
 strip) come from `postPhotoCards` (`src/lib/blog/photos.ts`): its hero cards with art, else the dearest cards with art from the
 set it is about, else the catalogue's. Give every new post real `heroCards`; never a drawn text-only cover, a generic illustration
 or AI art as its picture. `tests/post-photos.test.ts`.
+
+## Price history is a Premium feature (owner, 2026-12-30)
+
+Everyone sees 1D and 7D, 7D first; 30D, 3M and All are locked and a press opens a quiet Premium line in place, never by itself
+(`lib/history-access.ts`, `components/HistoryGate.tsx`). Never send more than the free week in a page or the quick view's data. A paid
+range draws the shops' own prices only, never TCGplayer's, eBay's or Amazon's. `tests/history-access.test.ts`. OP's paid series is
+`lib/store-series.ts` (store prices only), never `lib/history.ts` (it holds eBay and TCGplayer).
+
+## No best-price spotlight (owner, 2026-12-30)
+
+"We should not have like an area ... spotlighting the best price, like buy from, like cheapest at this site ... It should be like a non-biased price row where
+you have all the price rows, and we still just have eBay and TCG Play at the very top." No box, sticky bar, button, tile, sentence, title or link picture
+names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
+of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
 
 ## Checks
 

@@ -20,7 +20,7 @@ export interface Me {
   admin: boolean; // the caller's own flag, only to show the menu's "Admin" link
   createdAt: string | null; // the account's creation time (ISO), for the slide-in's 48-hour rule
   // Wave 2 (member track; RiftCompare's /api/me fields):
-  trialing: boolean; // inside a trial — no plan switch offered (OP sells none; false)
+  trialing: boolean; // inside a trial — no plan switch offered (the 7 free days)
   interval: "month" | "year" | null; // a Plus member's own billing interval, for the upgrade quote
   unreadCount: number; // unread in-app notifications (the alerts' delivery while email is off)
   preferredCountry: string | null; // the market the welcome checklist saved

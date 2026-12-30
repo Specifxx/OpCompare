@@ -358,7 +358,7 @@ test("the price-history chart says 'Last recorded price', muted and dated, where
   // Wired per market on the card page (a listing or a TCGplayer price is live), and for the QuickView's US chart.
   const page = stripComments(read("src/app/card/[slug]/page.tsx"));
   assert.match(page, /const liveIn = perMarket\(\(m\) => headlineIn\(m\)\.kind !== "none"\);/);
-  assert.match(page, /<MarketHistory history=\{historyTuples\} live=\{liveIn\} \/>/);
-  assert.match(read("src/components/card/CardMarket.tsx"), /<LineChartInteractive key=\{country\} data=\{data\} live=\{pickMarket\(live, country\)\} \/>/);
+  assert.match(page, /<MarketHistory history=\{shownHistory\} live=\{liveIn\} \/>/);
+  assert.match(read("src/components/card/CardMarket.tsx"), /<ProductHistoryChart history=\{history\} country=\{country\} live=\{pickMarket\(live, country\)\} \/>/);
   assert.match(read("src/components/QuickView.tsx"), /live=\{data\.marketUsd != null \|\| data\.markets\.US\.count > 0\}/);
 });

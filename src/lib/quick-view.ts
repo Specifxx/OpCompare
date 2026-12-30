@@ -8,6 +8,7 @@
 // eBay search) so one cached response serves every visitor and a market switch
 // needs no second request. Links are affiliate-tagged HERE, on the server, so
 // the environment's partner ids apply (the browser never sees those env vars).
+import { FREE_HISTORY_DAYS } from "./history-access";
 import { affiliateUrl, cardEbayQuery, ebaySearchUrl, isPaidLink } from "./affiliate";
 import { compareBoardRows, ebayRetailer, postageLine, retailerSubId } from "./board";
 import { COUNTRIES, MARKETS, type Country } from "./country";
@@ -201,6 +202,8 @@ export interface QuickViewPayload {
   fetch?: FetchRows;
   /** The last QUICKVIEW_HISTORY_DAYS of the card's US price history (the card page's chart series). */
   history: HistoryPoint[];
+  /** Days of shop prices recorded per market (the chart's longer ranges, for members); added by the route. */
+  recorded?: Partial<Record<Country, number>>;
   /**
    * DISPLAY ONLY (lib/last-known.ts): in each market with no open row and no
    * TCGplayer market price, the sold-out row the card page shows as "Last seen"
@@ -219,8 +222,8 @@ export interface QuickViewPayload {
   tcgAds?: QuickTcgAds;
 }
 
-/** Days of price history the popup's chart shows (the card page shows a year). */
-export const QUICKVIEW_HISTORY_DAYS = 90;
+/** Days of price history the popup's data carries: the free week, for everyone (lib/history-access.ts; owner, 2026-12-30). A member's browser asks for the rest. */
+export const QUICKVIEW_HISTORY_DAYS = FREE_HISTORY_DAYS;
 
 /**
  * The tail of a card's history for the popup: points on or after `today` minus

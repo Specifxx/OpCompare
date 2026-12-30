@@ -14,7 +14,7 @@ import type { SealedQvPayload } from "@/lib/sealed-quick-view";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
 import { CartAddButton } from "./cart/CartAddButton";
 import { useCountry } from "./CountryProvider";
-import { LineChart } from "./LineChart";
+import { ProductHistoryChart } from "./ProductHistoryChart";
 import { visitorHistory } from "@/lib/price-history-view";
 import { ReportPriceButton } from "./ReportPriceButton";
 import { SealedWatchButton } from "./SealedWatchButton";
@@ -205,9 +205,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
                       {best ? (
                         <>
-                          <span className="text-xs text-slate-400">Cheapest price</span>
+                          <span className="text-xs text-slate-400">From</span>
                           <span className="num text-xl font-extrabold text-accent">{money(best.priceCents, country as Country)}</span>
-                          <span className="text-sm font-semibold text-slate-200">{best.label}</span>
                         </>
                       ) : (
                         <span className="text-sm font-semibold text-slate-300">No store has this in {cur.place} right now</span>
@@ -247,18 +246,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             />
             {data.history && data.history.length >= 2 ? (
               <div className="order-4 px-4 pb-4 lg:mb-4 lg:p-0">
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title} · 90 days</p>
-                <LineChart
-                  compact
-                  height={140}
-                  width={640}
-                  series={[
-                    { label: `Cheapest ${cur.adjective} listing`, color: "#ff6b6b", points: visitorHistory(data.history, country as Country).low.points },
-                    { label: "TCGplayer market (converted)", color: "#e9b73a", points: visitorHistory(data.history, country as Country).market.points, dashed: true },
-                  ]}
-                  format={(v) => money(Math.round(v), country as Country)}
-                  empty="Not enough price history yet."
-                />
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">{visitorHistory(data.history, country as Country).title}</p>
+                <ProductHistoryChart history={{ id: data.id, points: data.history, recorded: data.recorded ?? {} }} country={country as Country} compact height={140} width={640} />
               </div>
             ) : null}
             <div className="order-5 px-4 pb-4 lg:p-0">

@@ -22,14 +22,13 @@ test("QuickView renders the compact alert with its own placement, after the eBay
   assert.match(qv, /<PriceWatchButton cardId=\{data\.id\} slug=\{data\.slug\} name=\{display\(data\)\} variant="full" limitInline \/>/);
 });
 
-test("the card page puts it under the top buy block, with the site's email status", () => {
+test("the card page puts it under the listings, with the site's email status", () => {
   const page = read("src/app/card/[slug]/page.tsx");
   // The ISR card page draws both through its market islands (components/card/CardMarket.tsx).
-  const top = page.indexOf("<MarketTopBuy");
+  const top = page.indexOf("<QuickTcgListings");
   const at = page.indexOf("<MarketAlertCta");
   assert.ok(top > 0 && at > top);
   const islands = read("src/components/card/CardMarket.tsx");
-  assert.match(islands, /<CardTopBuy best=\{pickMarket\(best, country\)\}/);
   assert.match(islands, /<PriceDropAlertCta \{\.\.\.rest\} unpriced=\{pickMarket\(unpriced, country\)\} \/>/);
   assert.match(page, /emailOn=\{emailOn\}/);
   assert.match(page, /const emailOn = \(await getEmailStatus\(\)\) === "on"/);

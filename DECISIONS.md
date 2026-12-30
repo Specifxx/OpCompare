@@ -7051,3 +7051,144 @@ Bill asked for new-year guides on every site with scroll animations on the posts
 - `lib/story.ts` + `styles/story.css`: a timeline, bars and figures in plain HTML with CSS scroll timelines. No script; every word and number is in the
   page with motion off; reduced motion turns it off. `blog/[slug]/layout.tsx` imports the stylesheet.
 - Its prices are dated figures from our own history files, not live ones, so the before-and-after stays true. No forecast.
+
+## 2026-12-29 · "See what's moving" changes calmly, in place (owner)
+
+"the scoll animation that swaps the tabs from deals to movers etc is way too crazy and shifts way too fast and doesnt look modern." The boards
+slid sideways, tilted and blurred, one every 480 ms, and a fast scroll played every one of them.
+
+- The boards now lie on one stage that stands still while the page scrolls a stretch below it (38% of a screen a board). One fades into the
+  next where it is, over about a second, with a short upward drift; the pictures follow a beat apart. Only opacity and transform move.
+- `components/home/use-moving-stage.ts` (the same file on every site that has the section) decides: at least 0.9 s between two changes, none
+  while the page is only passing through, straight to the board the scroll rests on. The line under the chosen tab fills with the scroll.
+- A tap, an arrow key or a sideways swipe goes straight to a board. Nothing is pinned under reduced motion or where the stage does not fit the
+  window (short phones): plain tabs then. Without scripts every board shows. All rows stay real links in the server's HTML.
+- On a phone the four products are a list, so a whole board is in sight at once. `tests/home-moving.test.ts`.
+
+## 2026-12-29 · The home page shows what the site does while you scroll, and the search box can be tried with a tap (owner)
+
+"when you scroll down, it visually like shows you like what our website does ... like the price rows and everything in a very, very like very cool
+dynamic visual way", and "some suggestions in the search bar for people to click on ... it kind of auto fills it".
+
+- `components/home/PriceStory.tsx`, right after the ads under the hero: one still stage, four steps set by the scroll (`use-moving-stage.ts`). A
+  search is typed, the shops' prices arrive, they fall into order with the cheapest on top, then the price line draws. It answers "is this a shop?"
+  by showing: you buy from the store, never from us.
+- Every figure is real and in the shop's own currency: a product four or more independent shops have in stock today, five of them spread from the
+  cheapest up (none over 1.6 times it, so the gap is not flattering), and its recorded daily prices. No eBay, TCGplayer or Amazon price is in it. No
+  such product in a market: no section.
+- Only opacity and transform move (the line is revealed by a clip). Nothing is pinned under reduced motion or in a window it does not fit: the steps
+  are buttons then. The scene is hidden from screen readers; the four steps and the link to all the prices are words in the HTML.
+- `components/home/SearchTries.tsx`: up to four searches under the hero's box. A tap types one letter by letter, as keys would, so the box's own list
+  opens. It never sends the search. On a phone the box is not focused, because the keyboard would cover the list.
+- Counted as `home_moving` `story:step:N`, `story:open` and `story:try:N`. The shared files are the same on every site; `story-site.tsx` and
+  `HomeStory.tsx` are each site's own. `tests/price-story.test.ts`.
+- "How OP Compare works" on the home pages is replaced by it; its links stay in one line (`SiteLine.tsx`).
+
+## 2026-12-29 · The scroll story sits after the ads and the products (owner)
+
+"the scroll through demo should come after and all the ads and everything should still be the main focus on the homepage"
+
+- `HomeStory` moves from right under the hero to below the ads, the moving prices, the product rows and the guides, just above the page's closing
+  text and questions. This replaces the place given in the entry above. The story itself and the searches under the search box are unchanged.
+- Never put it above an ad, a price row or a product row again. `tests/home-story-place.test.ts`.
+
+## 2026-12-30 · Price charts: 1 and 7 days free, the full history is Premium (owner)
+
+Bill: "for non-premium accounts, they can only see like a 1-day change and a 7-day change. Whereas for premium users, they get the full
+price history data. So the site should default to a 7-day change", and a press on 30 days, 3 months or All should "show like, get premium now".
+
+- Every chart opens on 7 days, for members too. 30D, 3M and All are shown with a small padlock; a press opens one quiet line in place with a
+  link to `/premium?from=price_history`. It never opens by itself. A range the record cannot fill yet is not offered (3M needs more than 91
+  recorded days), and a product with a week or less has nothing locked. Rules: `src/lib/history-access.ts`, `components/HistoryGate.tsx`.
+- Pages and the quick view's data are one CDN copy for everyone, so they carry only the last week and the number of recorded days. A member's
+  browser asks for the rest from its own CDN-cached route. The lock is on the page, like the Gold tools: the record itself is no secret.
+- **The paid ranges draw the shops' own prices only.** TCGplayer's line stays in the free 1 and 7 days: its terms do not let us sell its data.
+  A product with no shop price recorded therefore has no locked range.
+- Market index charts, a member's own collection chart and guide texts are not changed.
+- **Where OP Compare's paid series comes from.** `lib/history.ts` keeps the lowest price of every source, eBay and TCGplayer included, so it draws
+  only the free week. The members' series is the Gold tools' store-only history, cut by `scripts/gold.ts` into `h/<range>.json.gz` on the
+  snapshot branch (`lib/store-series.ts`) and read through `/api/price-history/<id>`. Until the first price run after this merge those files do
+  not exist, and every chart simply shows 1D and 7D with no padlock.
+- **That record now starts on 8 October, not 16 November (sealed) and 25 December (cards).** `data/gold/backfill.json.gz` holds the store prices
+  read from 84 of this repository's own old snapshots with the same rule (`storePrices`): 55,509 sampled points were the same as the published
+  history, none different. `withEarlier` joins it in front once and never changes a recorded day. The Gold tools read the longer record too.
+
+## 2026-12-30 · The item page follows the quick view (owner)
+
+"I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to
+have that there. Yeah, have the same format, please."
+
+- Left: the photo and the name, TCGplayer's listings, the price alert. Right: eBay's live listings, the price history, then the price rows. A
+  block with nothing in it is not drawn. A phone reads one column: product, eBay, TCGplayer, history, alert, rows.
+- The best-price box and the jump links are gone. The one-line answer under the name stays (search and AI assistants quote it), with one link
+  down to the price rows.
+- The listings are the quick view's own blocks and data: no new call to eBay or TCGplayer, never a price row, a rank or "the cheapest".
+- Unchanged: addresses, titles, the h1, JSON-LD, the order of the price rows.
+- The sealed page's big buy button (the winner of its test, read 28 Dec) went with the box: the listings at the top now do that job. Watch paid
+  clicks per sealed visit against its 12.2%.
+- `components/ItemLayout.tsx`. TCGplayer clicks from here carry the sub id `tcgplayer_item`.
+- `tests/item-page-order.test.ts`.
+
+## 2026-12-30 · Premium opens at once, a dashboard anyone can see, and a 7-day trial (owner)
+
+"if I hover over it, it should have the drop down, yes, but if I click on it, it should take me to the page"; "Let's give people a 7-day trial ...
+we can just say like $0 today"; "a premium dashboard that even non-premium users can see ... a really cool scroll animation"; "it just says my
+watches. It doesn't have any details there."
+
+- The header's Premium is a plain link to `/premium` for everyone. A mouse over it still shows the list; a visitor's Silver lines there open that
+  feature on the dashboard, which says what it does and how to get it.
+- `/premium` opens with the trial button, then every feature with its icon, then the scroll show (`components/plans/PremiumShow.tsx`): one feature
+  at a time on a still stage, moved by opacity and transform (soft focus on a computer only), drawn plainly under reduced motion. Its figures are the shops' own prices.
+- The trial is 7 days, card required, one per person, on Silver and Gold (`trialFor`, `lib/checkout-params.ts`): an account that already has a
+  Stripe customer has had it. This replaces "no trial" (3 December). The terms and `/premium/start` say it.
+- The plan dialog is gone: every wall and Premium button goes to `/premium` (`PlanProvider`). Signed-out `/watching` says what alerts do, what is
+  free and both ways in, instead of a bare sign-in page (its redirects in `next.config.js` and the segment layout are gone). One line about Premium sits on the movers page. No new pop-up.
+- `tests/premium-open.test.ts`.
+
+## 2026-12-30: Premium in the phone menu opens the page
+
+The live check after the Premium release found that on sites whose phone header has no Premium link, pressing "Premium" in the phone menu
+still only opened a list. The owner asked for the page ("if I click on it, it should take me to the page"), so the word is now a link to
+`/premium` and only the arrow beside it opens the list (`PremiumMenuList`, `tests/premium-menu-phone.test.ts`).
+
+## 2026-12-30 · A free day of Premium for coming back (owner)
+
+"we need a better loyalty system [...] there should be like a progress bar towards like 1 day of premium, and they can claim it".
+
+- One slim row (`components/plans/DayBar.tsx`) shows the points toward a day of Premium, today's check-in and the claim: on the home pages under
+  the ads, on `/profile` and on `/premium`. 28 points is a day (seven check-ins in a row: 1, 2, 3 ... up to 10 a day), one a Sydney week at most.
+- `DayBar.tsx` and `day-bar.css` are the same file on every site with accounts; `day-bar-adapter.ts` is ours. The rules are RiftCompare's
+  (`lib/loyalty.ts`, `lib/streak.ts`), but OP Compare has its own accounts, so its points are its own and don't add up with the other sites'.
+- Two small private tables, `LoyaltyDay` and `LoyaltyRedemption`; the price import's schema push creates them. Until then `/api/loyalty` answers
+  503 and the row is not drawn for a signed-in member. The unique (userId, slot) makes two presses at once take one day.
+- The day is kept as a pass: it ends, nothing renews, and the member can still buy a pass or a plan. A member on a plan sees their streak
+  instead. Claiming asks Stripe first and grants nothing when it can't be read. This is the one exception to "Premium is bought" (6 December).
+- Nothing opens by itself and nothing is checked in without a press. The page is served with the signed-out row; every state is as tall. The
+  answer is kept in the browser for an hour. A dot on the account picture says today's check-in is waiting.
+- Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
+- Watchdog check `loyalty-checkins`. `tests/loyalty.test.ts`, `tests/day-bar.test.ts`.
+
+## 2026-12-30: A card gallery on the card-list posts of sets in reveal season
+
+The owner asked for galleries of every card shown before the 29 January launches, in Google, for each game. OP Compare is the One Piece
+site Google shows, and `/blog/eb06-card-list` already had the searches, so it was upgraded rather than given a second page.
+
+- A post with `gallery: "<code>"` opens with the launch gallery (`components/launch-gallery/`, the same files as the sister sites), full width.
+  Its cards are the catalogue's, so a card or a picture appears without a release. Under six cards there is no gallery.
+- TCGplayer has no EB06 picture yet and Bandai's own card pages answer 404, so a card with no picture is drawn from its own words and says
+  "Picture to come". Never someone else's scan or a cropped stream frame, and never made-up art.
+- `lib/reveals.ts` holds who showed each card (Bandai's posts on X) and the cards shown but not listed. Public reveals only.
+- `tests/reveal-gallery.test.ts`.
+
+## 2026-12-30 · No page spotlights the best price or the store that has it (owner)
+
+"we should not have like an area saying like just specifically spotlighting the best price, like buy from, like cheapest at this site [...] It should be like
+a non-biased price row where you have all the price rows, and we still just have eBay and TCG Play at the very top [...] I think it should be like global
+standard."
+
+- Gone everywhere: a box, sticky bar, button, tile line, answer sentence, FAQ answer, share text or link picture that names one store as the cheapest.
+- In their place: "From $X · N stores" and a link to the price rows. On a phone the bar at the bottom says "See all prices" and goes to the rows.
+- Kept: the rows themselves with the small Best price tag, paid rows on top, lists of deals on several products, carts and basket plans, price alerts.
+- The big buy button to the cheapest store is gone from the phone bar too.
+- Expect fewer one-tap clicks to stores from the release date: the short cuts to one store are gone. It is not a fault.
+- `tests/no-price-spotlight.test.ts`.
