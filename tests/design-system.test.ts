@@ -98,12 +98,6 @@ test("the ui/ primitives are RiftCompare's, with OP's body flag", () => {
   assert.match(shim, /from "\.\/ui\/Dialog"/);
   assert.match(shim, /export default function Dialog/);
   assert.doesNotMatch(shim, /createPortal|requestAnimationFrame/, "no second overlay implementation");
-  // PlanDialog uses the shared, refcounted hooks instead of its own lock/flag.
-  const plan = readCode("src/components/PlanDialog.tsx");
-  assert.match(plan, /useScrollLock\(true\)/);
-  assert.match(plan, /useModalFlag\(true\)/);
-  assert.match(plan, /useEscapeLayer\(true, onClose\)/);
-  assert.doesNotMatch(plan, /dataset\.ocDialog/);
 });
 
 test("the old ui.tsx EmptyState is gone; every caller uses ui/EmptyState", () => {

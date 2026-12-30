@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { AlertsIntro } from "@/components/plans/AlertsIntro";
 import { Watchlist, LocalSealedSection } from "@/components/Watchlist";
 import { NavIcon } from "@/components/NavIcon";
 import { PremiumNudgeCard } from "@/components/PremiumNudgeCard";
@@ -37,8 +37,8 @@ export const metadata: Metadata = {
 // Recent alerts, which is what the alert run actually delivers.
 export default async function WatchingPage() {
   const user = await getCurrentUser();
-  // A redirect, not a blurred/gated page.
-  if (!user) redirect("/login?next=/watching");
+  // Signed out: what alerts do, what is free and both ways in (owner, 2026-12-30: "it just says my watches ... no details there").
+  if (!user) return <AlertsIntro signInHref="/login?next=/watching&src=alerts_page" emailOn={(await getEmailStatus()) === "on"} />;
 
   const member = isPremium(user);
   const tier = tierOf(user);

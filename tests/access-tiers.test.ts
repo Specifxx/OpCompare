@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PLAN_CENTS, PLAN_FEATURES, PLAN_PITCH, TIER_COMPARISON } from "../src/lib/plans";
-import { DIALOG_BINARY_FEATURES, DIALOG_OMIT_FEATURES } from "../src/components/TierComparisonTable";
 import {
   DECK_WATCH_LIMIT,
   FREE_DEAL_ROWS,
@@ -74,18 +73,6 @@ test("every number in the table is the enforced constant", () => {
   assert.equal(FREE_PORTFOLIO_LIMIT, 50);
 });
 
-test("the dialog drops only rows with no signal, and collapses only rows both paid tiers get in full", () => {
-  for (const f of DIALOG_OMIT_FEATURES) {
-    const r = TIER_COMPARISON.find((x) => x.feature === f)!;
-    assert.ok(r.account === true && r.plus === true && r.premium === true, f);
-  }
-  assert.equal(DIALOG_OMIT_FEATURES.size, 4);
-  for (const f of DIALOG_BINARY_FEATURES) {
-    const r = TIER_COMPARISON.find((x) => x.feature === f)!;
-    assert.equal(r.plus, r.premium, `${f}: both paid tiers get the same thing`);
-  }
-});
-
 test("pricing bullets: four a card, Plus leads with every deal, numbers from the constants, prices unchanged", () => {
   assert.equal(PLAN_FEATURES.plus.length, 4);
   assert.equal(PLAN_FEATURES.premium.length, 4);
@@ -104,7 +91,8 @@ test("no tier is ad-free (owner, 2026-12-01): Plus and Premium see the same ads 
   assert.doesNotMatch(read("src/components/SubscriptionActions.tsx"), /ad-free/);
 });
 
-test("the table renders on /premium (tinted) and compact in the dialog and slide-in", () => {
+test("every wall leads straight to /premium (owner, 2026-12-30): no plan dialog", () => {
   assert.match(read("src/app/premium/page.tsx"), /<PremiumPlans checkoutOpen/);
-  assert.match(read("src/components/PlanDialog.tsx"), /<TierComparisonTable compact \/>/);
+  assert.match(read("src/components/PlanProvider.tsx"), /router\.push\("\/premium"\)/);
+  assert.doesNotMatch(read("src/components/PlanProvider.tsx"), /<PlanDialog[ >]/);
 });

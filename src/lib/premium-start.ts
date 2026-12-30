@@ -4,7 +4,7 @@
 //
 // Sign-in used to be a GATE IN FRONT OF checkout: /login?next=/premium?go=…,
 // sign in, land back on /premium and have the cards start checkout. A wall
-// (the Plan dialog, a gate) lost the page the visitor was reading. Now the
+// (a gate) lost the page the visitor was reading. Now the
 // provider buttons render ON /premium/start: the OAuth round trip returns to
 // it with the same selection, a launcher takes it straight to Stripe, and
 // `back` carries the buyer home afterwards.

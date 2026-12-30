@@ -10,8 +10,8 @@ export function SealedSort() {
   const router = useRouter();
   const params = useSearchParams();
   const current = params.get("sort") ?? "featured";
-  // "Most under TCGplayer market" is Premium's (owner, 2026-12-03): visible with a padlock for everyone else; choosing it opens the
-  // plan dialog on gate:sealed-under-market (upgrade measured per surface). Until /api/me has answered nobody sees a lock.
+  // "Most under TCGplayer market" is Premium's (owner, 2026-12-03): visible with a padlock for everyone else; choosing it goes to
+  // /premium as gate:sealed-under-market (upgrade measured per surface). Until /api/me has answered nobody sees a lock.
   const dialog = usePlanDialog();
   const { me, loaded } = useMe();
   const lockedUi = loaded && !me.tier;

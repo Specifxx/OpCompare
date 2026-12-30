@@ -1,7 +1,7 @@
 // The one-time welcome email to a NEW account — the run half (the template is
 // buildWelcomeEmail in lib/email.ts). RiftCompare's lib/welcome-email.ts,
-// ported in wave 2 (2026-10-03) without the trial variant: OP Compare offers
-// no trial, so every new account gets the one ordinary welcome, whose copy
+// ported in wave 2 (2026-10-03) without the trial variant: the trial starts
+// at checkout, not at sign-up, so every new account gets the one ordinary welcome, whose copy
 // names only features that ship (lib/plans.ts, lib/free-limits.ts).
 //
 // Called hourly by scripts/email-hourly.ts (.github/workflows/email.yml), in
