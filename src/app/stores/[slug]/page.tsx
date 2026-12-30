@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { cache } from "react";
 import { storeProduct } from "@/lib/store-product";
 import type { Metadata } from "next";
@@ -135,6 +136,7 @@ export default async function StorePage({ params }: Props) {
       <p className="mt-2 empty:hidden">
         <StoreCodeChip href={s.base} />
       </p>
+      <TitleAds />
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="In stock" value={st ? int(st.inStock) : "—"} sub={st ? `${int(st.offers)} listings matched` : "nothing matched yet"} />
         <StatTile label="Singles" value={st ? int(st.singlesInStock) : "—"} tone="text-white" />

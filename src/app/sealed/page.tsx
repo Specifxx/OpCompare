@@ -1,5 +1,5 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
-import { InlineAds } from "@/components/InlineAds";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -134,6 +134,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
         </div>
         <BoxFan srcs={shown.filter((x) => x.kind === "Booster Box").map((x) => x.imageUrl)} />
       </header>
+      <TitleAds />
 
       {preorderLinks.length || newest ? (
         <MoreRow>
@@ -214,7 +215,6 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
         <AffiliateDisclosure partner="ebay" />
       </section>
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="sealed-list" className="mt-12" />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { PRUNED_ROBOTS } from "@/lib/pruned";
 import Link from "next/link";
@@ -34,6 +35,7 @@ export default async function KeywordsHub() {
         What each bracketed keyword and timing on a One Piece card means, and every card whose text carries it, priced. Counts are card numbers (all
         printings of a number share their text).
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           The definitions are short summaries of Bandai&apos;s Comprehensive Rules. For a ruling on a particular card, check the rules on the official

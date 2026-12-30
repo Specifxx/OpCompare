@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -168,6 +169,7 @@ export default async function MarketRecordsPage({ searchParams }: { searchParams
               </Link>
             ))}
           </nav>
+          <TitleAds />
         </header>
 
         {gaps.length ? (

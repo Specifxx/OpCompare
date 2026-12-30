@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,6 +68,7 @@ export default async function LeadersPage() {
         One Piece Leader cards
       </h1>
       <HubIntro path="/leaders" lead={line} />
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           {leaders.length} Leaders across six colours and the multicolour

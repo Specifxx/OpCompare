@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -92,6 +93,7 @@ export default async function DeckPage({ searchParams }: { searchParams: { list?
       <JsonLd data={faqLd(FAQS)} />
       <Breadcrumbs trail={[{ href: "/tools", name: "Tools" }, { name: "Deck Price Calculator" }]} />
       <h1 className="mb-3 text-2xl font-extrabold text-white">Deck Price Calculator</h1>
+      <TitleAds />
       <MetaStrip className="mb-3" />
       <DeckBuilder initialList={readList(searchParams)} emailOn={emailOn} />
       {/* The editorial intro sits BELOW the builder: /deck opens on the tool. */}

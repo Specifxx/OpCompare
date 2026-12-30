@@ -417,7 +417,7 @@ export default async function CardPage({ params }: Props) {
       <ItemLayout
         head={
           <div className="pp-info flex items-start gap-4 lg:flex-col" data-mobile-price="">
-          <div className="pp-art w-28 shrink-0 sm:w-40 lg:w-full" style={{ "--dc": COLORS[card.colors[0] as keyof typeof COLORS]?.hex } as React.CSSProperties}>
+          <div className="pp-art w-28 shrink-0 sm:w-40 lg:mx-auto lg:w-[200px]" style={{ "--dc": COLORS[card.colors[0] as keyof typeof COLORS]?.hex } as React.CSSProperties}>
             <CardArt
               id={card.id}
               hasImage={card.hasImage}

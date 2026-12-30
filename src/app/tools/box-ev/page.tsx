@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalog, getSealedCatalog, getSealedDetail } from "@/lib/data";
@@ -173,6 +174,7 @@ export default async function BoxEvPage() {
           <span className="text-slate-300">Box EV Calculator</span>
         </nav>
         <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece Booster Box EV Calculator</h1>
+        <TitleAds />
         <HubIntro path="/tools/box-ev" />
       </div>
 

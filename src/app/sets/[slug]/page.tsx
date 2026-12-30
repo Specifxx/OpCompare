@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { SetFan } from "@/components/SetFan";
 import { ShareButton } from "@/components/ShareButton";
 import type { Metadata } from "next";
@@ -26,7 +27,6 @@ import { preorderPageFor } from "@/lib/preorders";
 import { pageOgOwnImage } from "@/lib/og/meta";
 import { FilterDeck } from "@/components/list/FilterDeck";
 import { tileCard } from "@/lib/tile-card";
-import { InlineAds } from "@/components/InlineAds";
 import { FilterChips } from "@/components/FilterChips";
 import { Pagination } from "@/components/Pagination";
 import { RelatedGuides } from "@/components/RelatedGuides";
@@ -149,6 +149,7 @@ export default async function SetPage({ params, searchParams }: Props) {
       </h1>
       {/* The two prices people ask a set for, first in the page: free AI answers read about 200 characters from the heading on. */}
       {answer ? <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-200">{answer}</p> : null}
+      <TitleAds about={{ id: set.id, name: set.name }} />
       <ShareButton className="mt-3" name={`${set.name} card list & prices`} medium="set" path={`/sets/${set.slug}`} />
       <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         <p>
@@ -243,7 +244,6 @@ export default async function SetPage({ params, searchParams }: Props) {
         </div>
       </section>
       {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
-      <InlineAds page="set" className="mt-10" about={{ id: set.id, name: set.name }} />
 
       {/* About the set: written from its own rows (lib/content/collection-narrative.ts), open, under the grid, as on
           RiftCompare's set pages. It used to sit folded behind "More about" above the grid. */}

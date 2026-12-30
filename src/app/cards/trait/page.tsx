@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { PRUNED_ROBOTS } from "@/lib/pruned";
 import Link from "next/link";
@@ -28,6 +29,7 @@ export default async function TraitsHub() {
         A card&apos;s type is the crew, faction or place printed under its name, such as Straw Hat Crew or Navy. Many Leaders and decks are built around one.
         These {hubs.length} types have enough cards for their own price list; counts are card numbers.
       </p>
+      <TitleAds />
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {hubs.map((h) => (
           <Link key={h.slug} href={`/cards/trait/${h.slug}`} className="card-surface p-4 hover:border-ink-600">

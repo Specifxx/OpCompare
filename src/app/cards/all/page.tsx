@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import CardQuickLink from "@/components/CardQuickLink";
 import { Breadcrumbs } from "@/components/ui";
@@ -46,6 +47,7 @@ export default async function AllCardsPage() {
         Each name opens its standard print, where every other printing is
         listed.
       </p>
+      <TitleAds />
       <nav className="mt-4 flex flex-wrap gap-1" aria-label="Letters">
         {[...letters.keys()].map((L) => (
           <a

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -62,6 +63,7 @@ export async function AnnouncedSetPage({ set: a }: { set: AnnouncedSet }) {
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-200 [font-feature-settings:'lnum'_1]" data-answer-line>
         One Piece {code} {a.name} {days > 0 ? `comes out on ${day}, ${days} ${days === 1 ? "day" : "days"} from now` : `was announced for ${day}`}. Bandai lists the {a.cardsPerPack}-card pack at {usd(a.packUsdCents)}. We have no store prices for it yet.
       </p>
+      <TitleAds />
 
       <h2 className="mt-8 text-xl font-extrabold text-white">What Bandai has confirmed</h2>
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">

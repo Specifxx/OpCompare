@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -90,6 +91,7 @@ export default async function ColorPage({ params, searchParams }: Props) {
         </div>
         <CardFan cards={cards.slice((page - 1) * PER)} />
       </header>
+      <TitleAds />
       <section className="mt-8">
         <SectionHeader
           title={`Every ${k.toLowerCase()} card`}

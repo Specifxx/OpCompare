@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, InShort, SectionHeader } from "@/components/ui";
@@ -80,6 +81,7 @@ export default async function ReleaseDates() {
           </p>
         </div>
       ) : null}
+      <TitleAds />
       {next ? <ReleaseAlertSlot setSlug={next.slug} setName={next.name} releasedOn={next.releasedOn} source="release-dates" className="mt-6 max-w-2xl" /> : null}
       {upcoming.length || announced.length ? (
         <section className="mt-8">

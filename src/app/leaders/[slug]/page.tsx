@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -100,6 +101,7 @@ export default async function LeaderPage({ params }: Props) {
             {base.name} <span className="whitespace-nowrap text-slate-400">{base.number}</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">One Piece Card Game Leader · {cat.setById.get(base.setId)?.name}</p>
+          <TitleAds />
           <div className="mt-3 flex flex-wrap gap-2">
             {base.colors.map((col) => (
               <ColorBadge key={col} color={col} />
