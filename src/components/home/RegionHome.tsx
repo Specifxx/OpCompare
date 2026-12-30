@@ -15,6 +15,7 @@ import { HomeGuides } from "./HomeGuides";
 import { HomeSealedLinks } from "./HomeSealedLinks";
 import { PriceGuideCallout } from "./PriceGuideCallout";
 import { heroHand, loadHomeData } from "./home-data";
+import { DayBar } from "@/components/plans/DayBar";
 
 // RiftCompare's RegionHome: the homepage body for one market (/au, /uk, /ca,
 // /sg, /eu) — the hero and the moving prices locked to that market, its own
@@ -59,6 +60,8 @@ export async function RegionHome({ region }: { region: Exclude<Country, "US"> })
       <BrowseAds />
       {/* Our other flagship card sites, one thin row (owner, 2026-12-17; components/home/FlagshipSisters.tsx). */}
       <FlagshipSisters />
+      {/* The daily check-in and the free day of Premium it earns (owner, 2026-12-30; plans/DayBar.tsx). */}
+      <DayBar place="home" className="pl-daily-home" />
       {/* One section of moving prices, this market's (owner, 2026-12-28). */}
       <HomeMoving dealsByCountry={data.dealsByCountry} lockCountry={region} />
       {/* Guides right after the first product rows on every region home too (owner, 2026-12-20). */}
