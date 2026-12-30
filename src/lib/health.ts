@@ -229,6 +229,13 @@ export const evalFamilyFeedAge = (at: Date | string | null, now: Date): Check =>
 export const evalGoldAge = (at: Date | string | null, now: Date): Check =>
   evalAge({ id: "gold-tools", area: "prices", label: "Gold and Diamond tools", at, warnH: 40, failH: 60, now, what: "Gold data update", missing: "fail", hint: "The paid tools show old prices. Read the Gold tools step of the Import prices workflow (scripts/gold.ts)." });
 
+/** The daily check-in and the free day of Premium it earns (lib/loyalty.ts). Null before anyone has checked in. A quiet day is only a
+ *  warning: OP Compare has few signed-in visitors, so one day without a check-in is not proof that it broke. */
+export function evalCheckins(l: { newest: Date | null; checkins7d: number; members7d: number; claims7d: number }, now: Date): Check {
+  const c = evalAge({ id: "loyalty-checkins", area: "site", label: "Member check-ins", at: l.newest, warnH: 48, failH: 96, now, what: "daily check-in", missing: "ok", hint: "Nobody has checked in for days, so the row or /api/loyalty may be broken. Sign in and press Check in on the home page." });
+  return { ...c, detail: `${c.detail} This week: ${l.checkins7d} by ${l.members7d} members, ${l.claims7d} free Premium days claimed.` };
+}
+
 // ── Stores ───────────────────────────────────────────────────────────────────
 
 export function evalStores(o: { failed: number | null; total: number | null }): Check {

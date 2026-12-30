@@ -38,6 +38,8 @@ export const COPY_ORDER = [
   "DeckWatch",
   "Notification",
   "CollectionCard",
+  "LoyaltyDay",
+  "LoyaltyRedemption",
   "NewsletterSubscriber",
   "SetReleaseAlert",
   "PublishedDeck",

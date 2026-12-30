@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { SignOutButton } from "@/components/PricingCards";
+import { DayBar } from "@/components/plans/DayBar";
 import { WelcomeChecklist } from "@/components/WelcomeChecklist";
 import { touchActivity } from "@/lib/activity";
 import { tierOf } from "@/lib/premium";
@@ -70,6 +71,12 @@ export default async function ProfilePage() {
             <span className="mt-auto pt-1 text-xs text-slate-400">{t.sub}</span>
           </Link>
         ))}
+      </div>
+
+      {/* The daily check-in (lib/loyalty.ts). */}
+      <div id="rewards" className="mt-4 scroll-mt-24">
+        <DayBar place="account" />
+        <p className="mt-2 text-xs text-slate-400">Check in once a day: 1 point on the first day, 2 on the next, up to 10 a day. Miss a day and it starts again at 1. A day of Premium takes 28 points, one a week at most.</p>
       </div>
 
       <WelcomeChecklist />
