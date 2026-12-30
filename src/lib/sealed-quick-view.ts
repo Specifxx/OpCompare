@@ -48,8 +48,10 @@ export interface SealedQvPayload {
   /** The same page, untagged: the cart list's store and line. Absent in a response the CDN kept from before 2026-12-28. */
   tcgUrl?: string;
   markets: Record<Country, SealedQvMarket>;
-  /** The last 90 days of the product's price history (the sealed page's chart series); added by the route, absent in a response the CDN kept from before. */
+  /** The last 7 days of the product's price history (the sealed page's chart series); added by the route, absent in a response the CDN kept from before. */
   history?: HistoryPoint[];
+  /** Days of shop prices recorded per market (the chart's longer ranges, for members); added by the route. */
+  recorded?: Partial<Record<Country, number>>;
   /** The popup's ad blocks (lib/quick-ads.ts): stored eBay listings and TCGplayer listings. Display only; added by the route, absent when none. */
   ebayListings?: PanelListing[];
   tcgAds?: QuickTcgAds;

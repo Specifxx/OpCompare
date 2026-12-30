@@ -362,6 +362,13 @@ strip) come from `postPhotoCards` (`src/lib/blog/photos.ts`): its hero cards wit
 set it is about, else the catalogue's. Give every new post real `heroCards`; never a drawn text-only cover, a generic illustration
 or AI art as its picture. `tests/post-photos.test.ts`.
 
+## Price history is a Premium feature (owner, 2026-12-30)
+
+Everyone sees 1D and 7D, 7D first; 30D, 3M and All are locked and a press opens a quiet Premium line in place, never by itself
+(`lib/history-access.ts`, `components/HistoryGate.tsx`). Never send more than the free week in a page or the quick view's data. A paid
+range draws the shops' own prices only, never TCGplayer's, eBay's or Amazon's. `tests/history-access.test.ts`. OP's paid series is
+`lib/store-series.ts` (store prices only), never `lib/history.ts` (it holds eBay and TCGplayer).
+
 ## Checks
 
 ```

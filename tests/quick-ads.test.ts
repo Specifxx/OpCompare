@@ -42,7 +42,7 @@ test("eBay listings are the stored panel's, eight a market, in the panel's order
 test("both quick views: photo and TCGplayer on the left; eBay, then the history, then the price rows on the right", () => {
   for (const [f, rows] of [["src/components/QuickView.tsx", '<ol className="divide-y divide-ink-800">'], ["src/components/SealedQuickView.tsx", '<ul className="divide-y divide-ink-800">']] as const) {
     const s = code(f);
-    const at = ["data-quickview-fullpage", "<QuickTcgListings", "<QuickEbayListings", "<LineChart", rows].map((x) => s.indexOf(x));
+    const at = ["data-quickview-fullpage", "<QuickTcgListings", "<QuickEbayListings", "<ProductHistoryChart", rows].map((x) => s.indexOf(x));
     assert.ok(at.every((x) => x > 0), `${f} ${at}`);
     assert.deepEqual(at, [...at].sort((a, b) => a - b), f);
     assert.ok(s.indexOf("Cheapest price") < s.indexOf("<QuickTcgListings"), "the cheapest price is beside the name");
