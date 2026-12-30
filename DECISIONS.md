@@ -7158,3 +7158,15 @@ still only opened a list. The owner asked for the page ("if I click on it, it sh
   answer is kept in the browser for an hour. A dot on the account picture says today's check-in is waiting.
 - Points are never given for pressing an eBay, Amazon or TCGplayer link: Amazon's programme bans it and eBay has not approved it.
 - Watchdog check `loyalty-checkins`. `tests/loyalty.test.ts`, `tests/day-bar.test.ts`.
+
+## 2026-12-30: A card gallery on the card-list posts of sets in reveal season
+
+The owner asked for galleries of every card shown before the 29 January launches, in Google, for each game. OP Compare is the One Piece
+site Google shows, and `/blog/eb06-card-list` already had the searches, so it was upgraded rather than given a second page.
+
+- A post with `gallery: "<code>"` opens with the launch gallery (`components/launch-gallery/`, the same files as the sister sites), full width.
+  Its cards are the catalogue's, so a card or a picture appears without a release. Under six cards there is no gallery.
+- TCGplayer has no EB06 picture yet and Bandai's own card pages answer 404, so a card with no picture is drawn from its own words and says
+  "Picture to come". Never someone else's scan or a cropped stream frame, and never made-up art.
+- `lib/reveals.ts` holds who showed each card (Bandai's posts on X) and the cards shown but not listed. Public reveals only.
+- `tests/reveal-gallery.test.ts`.

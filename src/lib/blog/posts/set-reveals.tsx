@@ -569,9 +569,10 @@ const EB06_SET = "/sets/eb06-extra-booster-east-blue";
 
 export const eb06CardList: Post = {
   slug: "eb06-card-list",
-  title: ({ cat }) => (isReleased(setByCode(cat, "EB06")) ? "EB06 East Blue Card List: Every Card & Price" : "EB06 East Blue Card List: Every Revealed Card So Far"),
-  description: "Every One Piece EB06 Extra Booster East Blue card revealed so far, by rarity, with images, Leaders and live prices. Updated as new cards are revealed.",
-  tags: ["eb06", "card list"],
+  title: ({ cat }) => (isReleased(setByCode(cat, "EB06")) ? "EB06 East Blue Card List: Every Card & Price" : "EB06 East Blue Card List & Spoilers: Every Card So Far"),
+  description: "Every One Piece EB06 East Blue card shown so far in one gallery: spoilers and reveals with card text, colour, cost and power, Leaders and prices. Updated daily.",
+  tags: ["eb06", "card list", "spoilers", "card gallery"],
+  gallery: "EB06",
   date: "2026-12-14",
   minutes: 4,
   faq: [
@@ -581,7 +582,15 @@ export const eb06CardList: Post = {
     },
     {
       q: "How many EB06 cards have been revealed?",
-      a: "The count at the top of this page is every EB06 card TCGplayer lists right now, read from our catalogue on each price import.",
+      a: "The count over the gallery is every EB06 card shown in public so far. The set is listed at 67 card types. Bandai's English account shows about one a day, and we add each one as it appears.",
+    },
+    {
+      q: "Where are the EB06 card pictures?",
+      a: "Bandai has shown the cards in posts and on stream but has not put clean card images on its card list yet, so the gallery shows each card's real text, cost and power with a link to where it was shown. The picture takes its place as soon as a clean one is published.",
+    },
+    {
+      q: "Are there EB06 leaks?",
+      a: "Every card here was shown in public, by Bandai or in a preview video, and says where. We do not post cards from private groups or stolen files.",
     },
     {
       q: "Can I pre-order EB06?",
@@ -617,8 +626,8 @@ export const eb06CardList: Post = {
       lede: (
         <>
           <p>
-            Here is every <strong>EB06 Extra Booster East Blue</strong> card{out ? "" : " revealed so far"}, grouped by rarity, with its image and cheapest price
-            where one is listed. It is read from our catalogue on every price import, so new reveals appear as TCGplayer lists them.
+            Here is every <strong>EB06 Extra Booster East Blue</strong> card{out ? "" : " revealed so far"}, grouped by rarity, with its cheapest price
+            where one is listed. The gallery above has each card&apos;s text and where it was shown.
           </p>
           <p>
             <em>
@@ -671,6 +680,7 @@ function preReleaseCardList(o: {
     title: ({ cat }) => (isReleased(setByCode(cat, code)) ? `${code} ${name} Card List: Every Card & Price` : `${code} ${name} Card List: Every Revealed Card So Far`),
     description: `Every One Piece ${code} ${name} card revealed so far, by rarity, with images, Leaders and live prices. Updated as new cards are revealed.`,
     tags: [code.toLowerCase(), "card list"],
+    gallery: code,
     date: o.date,
     minutes: 4,
     faq: [

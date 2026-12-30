@@ -568,6 +568,16 @@ export const getCardText = unstable_cache(
   { tags: [PRICES_TAG], revalidate: TTL },
 );
 
+/** The rules text and types of ONE set's cards, for a card gallery (a set in reveal season has a few dozen cards, so the entry stays small). */
+export const getSetText = unstable_cache(
+  async (codePrefix: string): Promise<Record<string, { effect: string; types: string }>> =>
+    Object.fromEntries(
+      (await snapCardTextRows()).filter((r) => r.number.startsWith(`${codePrefix}-`)).map((r) => [r.number, { effect: r.effect ?? "", types: r.subtypes.join(", ") }]),
+    ),
+  ["set-text-v1"],
+  { tags: [PRICES_TAG], revalidate: TTL },
+);
+
 /** Decoded getCardText(): number → { types, keywords }. */
 export async function getCardTextByNumber(): Promise<Map<string, { types: string[]; keywords: string[] }>> {
   const t = await getCardText();
