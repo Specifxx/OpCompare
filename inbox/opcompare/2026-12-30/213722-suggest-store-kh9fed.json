@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "at": "2026-12-30T21:37:22Z",
+ "site": "opcompare",
+ "kind": "suggest-store",
+ "page": null,
+ "product": null,
+ "store": "Gomu Gomu",
+ "storeUrl": "gomugomu.store",
+ "region": "CA",
+ "shown": null,
+ "actual": null,
+ "issue": null,
+ "note": "I run this store. English One Piece singles and sealed only, in Canadian dollars, with the card number in every title. We built our own site, so it isn't Shopify, but this public feed has prices, stock and links: https://gomugomu.store/feed/google.xml",
+ "key": "suggest-store|gomugomu.store||ca"
+}
