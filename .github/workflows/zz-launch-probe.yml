@@ -1,0 +1,19 @@
+name: launch probe (one-off)
+on:
+  push:
+    branches: [claude/project-thread-v0cgk0]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for u in https://www.onepiece-cardgame.com/images/cardlist/card/EB06-001.png https://www.onepiece-cardgame.com/images/cardlist/card/EB05-001.png https://asia-en.onepiece-cardgame.com/images/cardlist/card/EB06-001.png https://en.onepiece-cardgame.com/images/cardlist/card/EB06-001.png https://en.onepiece-cardgame.com/products/boosters/eb06.php https://www.onepiece-cardgame.com/products/boosters/eb06.php https://www.gundam-gcg.com/jp/images/cards/card/GD07-001.webp https://www.gundam-gcg.com/asia-en/images/cards/card/GD07-001.webp https://www.gundam-gcg.com/en/images/cards/card/GD07-001.webp https://www.gundam-gcg.com/jp/images/cards/card/GD06-001.webp; do echo "$(curl -sL -o /dev/null -m 15 -w '%{http_code} %{size_download} %{content_type}' "$u") $u"; done
+          for u in https://en.onepiece-cardgame.com/products/boosters/eb06.php https://www.gundam-gcg.com/en/products/gd07.html https://www.disneylorcana.com/en-US/product/into-the-inkdark https://www.yugioh-card.com/en/products/imph/ https://starwarsunlimited.com/products/legacy-of-skywalker; do echo "== $u"; curl -sL -m 20 "$u" | grep -oE '(src|href|data-src|content)="[^"]+\.(png|jpe?g|webp)[^"]*"' | sort -u | head -60; done
+      - run: |
+          node -e '
+          (async()=>{const g=async p=>(await (await fetch("https://tcgcsv.com/tcgplayer/"+p,{headers:{"User-Agent":"launch-card-gallery/1.0"}})).json()).results;
+          for(const [c,rx,id] of [[71,/Attack of the Vine|Hyperia/i,24890],[86,/Stardust Trails/i,24826],[2,/Glorious Victors|Maestros/i,24944],[79,/Homeworlds/i,24983],[62,/./,24914],[68,/EB05|Heroines Edition Vol/i,24946]]){
+            const gs=await g(c+"/groups");const s=gs.find(x=>rx.test(x.name));const P=await g(c+"/"+s.groupId+"/products");const n={},r={};for(const p of P){for(const e of p.extendedData)n[e.name]=e.value.slice(0,40);const q=p.extendedData.find(e=>e.name==="Rarity");if(q)r[q.value]=(r[q.value]||0)+1}
+            const now=await g(c+"/"+id+"/products");console.log(c,s.name,P.length,JSON.stringify(n),JSON.stringify(r),"| next set now:",now.length,"cards",now.filter(p=>p.extendedData.some(e=>e.name==="Number")).length,"pictures",now.filter(p=>p.imageCount>0).length);await new Promise(r=>setTimeout(r,300));}
+          })()'
