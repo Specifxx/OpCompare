@@ -7083,6 +7083,27 @@ dynamic visual way", and "some suggestions in the search bar for people to click
   text and questions. This replaces the place given in the entry above. The story itself and the searches under the search box are unchanged.
 - Never put it above an ad, a price row or a product row again. `tests/home-story-place.test.ts`.
 
+## 2026-12-30 · Price charts: 1 and 7 days free, the full history is Premium (owner)
+
+Bill: "for non-premium accounts, they can only see like a 1-day change and a 7-day change. Whereas for premium users, they get the full
+price history data. So the site should default to a 7-day change", and a press on 30 days, 3 months or All should "show like, get premium now".
+
+- Every chart opens on 7 days, for members too. 30D, 3M and All are shown with a small padlock; a press opens one quiet line in place with a
+  link to `/premium?from=price_history`. It never opens by itself. A range the record cannot fill yet is not offered (3M needs more than 91
+  recorded days), and a product with a week or less has nothing locked. Rules: `src/lib/history-access.ts`, `components/HistoryGate.tsx`.
+- Pages and the quick view's data are one CDN copy for everyone, so they carry only the last week and the number of recorded days. A member's
+  browser asks for the rest from its own CDN-cached route. The lock is on the page, like the Gold tools: the record itself is no secret.
+- **The paid ranges draw the shops' own prices only.** TCGplayer's line stays in the free 1 and 7 days: its terms do not let us sell its data.
+  A product with no shop price recorded therefore has no locked range.
+- Market index charts, a member's own collection chart and guide texts are not changed.
+- **Where OP Compare's paid series comes from.** `lib/history.ts` keeps the lowest price of every source, eBay and TCGplayer included, so it draws
+  only the free week. The members' series is the Gold tools' store-only history, cut by `scripts/gold.ts` into `h/<range>.json.gz` on the
+  snapshot branch (`lib/store-series.ts`) and read through `/api/price-history/<id>`. Until the first price run after this merge those files do
+  not exist, and every chart simply shows 1D and 7D with no padlock.
+- **That record now starts on 8 October, not 16 November (sealed) and 25 December (cards).** `data/gold/backfill.json.gz` holds the store prices
+  read from 84 of this repository's own old snapshots with the same rule (`storePrices`): 55,509 sampled points were the same as the published
+  history, none different. `withEarlier` joins it in front once and never changes a recorded day. The Gold tools read the longer record too.
+
 ## 2026-12-30 · The item page follows the quick view (owner)
 
 "I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to

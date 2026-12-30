@@ -34,8 +34,7 @@ import { CardStickyBuyBar } from "../CardStickyBuyBar";
 import { useCountry } from "../CountryProvider";
 import { EbayCardPanelLive } from "../EbayCardPanelLive";
 import { LastKnownPrice } from "../LastKnownPrice";
-import { buildChartData, ChartEmpty } from "../LineChart";
-import { LineChartInteractive } from "../LineChartInteractive";
+import { ProductHistoryChart, type ProductHistory } from "../ProductHistoryChart";
 import { PriceBoardView } from "../PriceBoardView";
 import { PriceDropAlertCta } from "../PriceDropAlertCta";
 import { TcgMarketPrice } from "../TcgMarketPrice";
@@ -147,43 +146,21 @@ export function MarketReference({
   );
 }
 
-/** A day of the card's history: [day, TCGplayer market (USD cents), each market's low in MARKETS order]. */
-export type HistoryTuple = [day: string, marketUsd: number | null, lows: (number | null)[]];
-
 /**
- * The price-history section in the visitor's market and currency
- * (lib/price-history-view.ts). `live`: each market has a live price (a listing or
- * TCGplayer's market price); where it has none the summary line says "Last
- * recorded price", muted, not "Now".
+ * The price-history section in the visitor's market and currency (components/ProductHistoryChart.tsx: the free week, and the longer
+ * ranges for members). `live`: each market has a live price (a listing or TCGplayer's market price); where it has none the summary
+ * line says "Last recorded price", muted, not "Now".
  */
-export function MarketHistory({ history, live }: { history: HistoryTuple[]; live: PerMarket<boolean> }) {
+export function MarketHistory({ history, live }: { history: ProductHistory; live: PerMarket<boolean> }) {
   const country = useMarket();
-  const co = COUNTRIES[country];
-  const points = useMemo(
-    (): HistoryPoint[] => history.map(([day, marketUsd, lows]) => ({ day, marketUsd, lowUsd: lows[0] ?? null, lows })),
-    [history],
-  );
-  const vh = visitorHistory(points, country);
-  const data = buildChartData(
-    [
-      { label: `Cheapest ${co.adjective} listing`, color: "#ff6b6b", points: vh.low.points },
-      { label: "TCGplayer market (converted)", color: "#e9b73a", points: vh.market.points, dashed: true },
-    ],
-    (v) => money(Math.round(v), country),
-  );
+  const vh = visitorHistory(history.points, country);
   return (
     <section className="card-surface p-5">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg text-white">{vh.title}</h2>
-        <p className="text-xs text-slate-400">
-          TCGplayer market shown in {vh.currency} at an indicative rate{vh.lowSince && vh.lowDays < points.length ? `; ${co.place} listing history starts ${longDate(vh.lowSince)}` : ""}
-        </p>
+        <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate</p>
       </div>
-      {data ? (
-        <LineChartInteractive key={country} data={data} live={pickMarket(live, country)} />
-      ) : (
-        <ChartEmpty text={`Price history starts ${points[0] ? longDate(points[0].day) : "with the first import"} — the chart draws once there are two days of prices.`} />
-      )}
+      <ProductHistoryChart history={history} country={country} live={pickMarket(live, country)} />
     </section>
   );
 }

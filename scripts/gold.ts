@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { GOLD_HISTORY, GOLD_PREVIEW, buildGold, foldDay, goldFileName, isStoreHistory, type GoldOffer, type GoldPreview, type GoldProduct, type StoreHistory } from "../src/lib/gold-file";
 import { previewOf } from "../src/lib/gold-tools";
+import { storeSeriesFiles, withEarlier } from "../src/lib/store-series-file";
 import { GOLD_TOOLS } from "../src/lib/plan-tiers";
 import { MARKETS } from "../src/lib/country";
 import { SNAPSHOT_BRANCH, pack, unpack } from "../src/lib/price-snapshot";
@@ -43,6 +44,10 @@ async function keepYesterday(why: string) {
   for (const rel of [GOLD_HISTORY, GOLD_PREVIEW, ...MARKETS.map(goldFileName)]) {
     const b = await published(rel).catch(() => null);
     if (b) fs.writeFileSync(path.join(DIR, rel), b);
+    if (b && rel === GOLD_HISTORY) {
+      const h = unpack<unknown>(b);
+      if (isStoreHistory(h)) writeSeries(h);
+    }
   }
 }
 
@@ -50,7 +55,15 @@ async function history(): Promise<StoreHistory> {
   const bytes = process.env.GOLD_FROM_SEED ? null : await published(GOLD_HISTORY);
   const h = unpack<unknown>(bytes ?? fs.readFileSync(path.join("data", "gold", "seed.json.gz")));
   if (!isStoreHistory(h)) throw new Error("the history could not be read");
-  return h;
+  // The days before this record began, once: read from this repository's own old snapshots on 30 Dec 2026 (every shop price since 8 Oct).
+  const earlier = unpack<unknown>(fs.readFileSync(path.join("data", "gold", "backfill.json.gz")));
+  return isStoreHistory(earlier) ? withEarlier(h, earlier) : h;
+}
+
+/** The members' price charts (lib/store-series.ts): the same history cut into one small file per product-id range. */
+function writeSeries(h: StoreHistory) {
+  fs.mkdirSync(path.join(DIR, "h"), { recursive: true });
+  for (const [rel, f] of storeSeriesFiles(h)) write(rel, f);
 }
 
 type Core = { cards: [id: number, slug: string, name: string, number: string, setId: number, rarity: string | null, variant: string | null, ...rest: unknown[]][]; sets: { id: number; name: string }[] };
@@ -75,6 +88,7 @@ async function main() {
   const h = foldDay(old, Math.floor(Date.now() / 86_400_000), list);
   // First, so a fault further down never loses the day.
   write(GOLD_HISTORY, h);
+  writeSeries(h);
   const files = buildGold(h, list, (s) => sourceLabel(s));
   const preview: GoldPreview = { v: 1, markets: {} };
   for (const f of files) {

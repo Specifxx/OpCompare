@@ -6,7 +6,7 @@ import { ebayJsonLdOffers } from "@/lib/board";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LineChart } from "@/components/LineChart";
+import { ProductHistoryChart } from "@/components/ProductHistoryChart";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForCatalogue, setOwnGuides } from "@/lib/content/catalogue-guides";
 import { CardMarketsTable } from "@/components/CardMarketsTable";
@@ -26,6 +26,7 @@ import { priceGap, shareText } from "@/lib/share-link";
 import { buyRow, marketRows } from "@/lib/quick-view";
 import {
   getCatalog,
+  freeHistory,
   getProductHistory,
   getSealedCatalog,
   getSealedDetail,
@@ -91,6 +92,7 @@ export default async function SealedDetailPage({ params }: Props) {
   ]);
   if (!s) notFound();
   const history = await getProductHistory(s.id);
+  const shown = await freeHistory(s.id, history);
   const vh = visitorHistory(history, country);
   const lite = all.find((x) => x.id === s.id);
   const h = lite
@@ -324,16 +326,9 @@ export default async function SealedDetailPage({ params }: Props) {
           <section id="history" className="card-surface scroll-mt-40 p-5 xl:scroll-mt-36">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg text-white">{vh.title}</h2>
-              <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate{vh.lowSince && vh.lowDays < history.length ? `; ${co.place} listing history starts ${longDate(vh.lowSince)}` : ""}</p>
+              <p className="text-xs text-slate-400">TCGplayer market shown in {vh.currency} at an indicative rate</p>
             </div>
-            <LineChart
-              series={[
-                { label: `Cheapest ${co.adjective} listing`, color: "#ff6b6b", points: vh.low.points },
-                { label: "TCGplayer market (converted)", color: "#e9b73a", points: vh.market.points, dashed: true },
-              ]}
-              format={(v) => money(Math.round(v), country)}
-              empty="The chart draws once there are two days of prices."
-            />
+            <ProductHistoryChart history={shown} country={country} />
           </section>
         }
         rows={
