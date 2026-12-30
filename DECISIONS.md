@@ -7104,6 +7104,22 @@ price history data. So the site should default to a 7-day change", and a press o
   read from 84 of this repository's own old snapshots with the same rule (`storePrices`): 55,509 sampled points were the same as the published
   history, none different. `withEarlier` joins it in front once and never changes a recorded day. The Gold tools read the longer record too.
 
+## 2026-12-30 · The item page follows the quick view (owner)
+
+"I want that structure for our item pages as well. Right now we have the best price on the item page. I don't like that ... We don't need to
+have that there. Yeah, have the same format, please."
+
+- Left: the photo and the name, TCGplayer's listings, the price alert. Right: eBay's live listings, the price history, then the price rows. A
+  block with nothing in it is not drawn. A phone reads one column: product, eBay, TCGplayer, history, alert, rows.
+- The best-price box and the jump links are gone. The one-line answer under the name stays (search and AI assistants quote it), with one link
+  down to the price rows.
+- The listings are the quick view's own blocks and data: no new call to eBay or TCGplayer, never a price row, a rank or "the cheapest".
+- Unchanged: addresses, titles, the h1, JSON-LD, the order of the price rows.
+- The sealed page's big buy button (the winner of its test, read 28 Dec) went with the box: the listings at the top now do that job. Watch paid
+  clicks per sealed visit against its 12.2%.
+- `components/ItemLayout.tsx`. TCGplayer clicks from here carry the sub id `tcgplayer_item`.
+- `tests/item-page-order.test.ts`.
+
 ## 2026-12-30 · Premium opens at once, a dashboard anyone can see, and a 7-day trial (owner)
 
 "if I hover over it, it should have the drop down, yes, but if I click on it, it should take me to the page"; "Let's give people a 7-day trial ...

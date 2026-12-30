@@ -7,15 +7,15 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cardIsThin, movedCardSlug, upcomingSetIds } from "@/lib/card-index";
 import { CardArt, CardTile } from "@/components/CardTile";
 import { EbayBuyCta } from "@/components/EbayBuyCta";
-import { EbayTopButton, type EbayTopListing } from "@/components/EbayTopButton";
+import { ItemLayout } from "@/components/ItemLayout";
+import { QuickTcgListings } from "@/components/QuickAds";
+import { cardTcgAds, ITEM_TCG_TAG } from "@/lib/quick-ads";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { CardViewBeacon } from "@/components/CardViewBeacon";
 import { DecksUsingCard } from "@/components/decks/DecksUsingCard";
 import { ShareButton } from "@/components/ShareButton";
 import { CardConversionCta } from "@/components/CardConversionCta";
 import { marketsTableData } from "@/components/CardMarketsTable";
-import { MarketSectionNav } from "@/components/MarketSectionNav";
-import { EbayPanelIntro } from "@/components/EbayPanelIntro";
 import {
   MarketAlertCta,
   MarketBoard,
@@ -29,7 +29,6 @@ import {
   MarketStickyBuyBar,
   MarketTable,
   MarketTiles,
-  MarketTopBuy,
   type MarketTile,
 } from "@/components/card/CardMarket";
 import { KeywordText } from "@/components/KeywordTooltip";
@@ -65,7 +64,7 @@ import { cardImage } from "@/lib/images";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { headline } from "@/lib/price";
 import { pageOg } from "@/lib/og/meta";
-import { cheapestBuyRow, cheapestPaidRow, isPreRelease, paidAlternativeRow } from "@/lib/quick-view";
+import { cheapestBuyRow, cheapestPaidRow, isPreRelease } from "@/lib/quick-view";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { isStoreSource } from "@/lib/stores";
 import { aliasesFor } from "@/lib/card-aliases";
@@ -254,7 +253,6 @@ export default async function CardPage({ params }: Props) {
   const paidBest = perMarket((m) => cheapestPaidRow(card.offers, m, loc));
   // The share message per market: the real gap between the cheapest and dearest open row (lib/share-link.ts).
   const shareTexts = perMarket((m) => shareText(title, priceGap(marketRows(card.offers, m).map((o) => ({ priceCents: o.priceCents, retailerName: buyRow(o, m, loc).label }))), (c) => money(c, m)));
-  const paidAlt = perMarket((m) => paidAlternativeRow(card.offers, m, loc));
   const unpriced = perMarket((m) => inMarketOf(m).length === 0);
   const noListings = perMarket((m) => {
     const st = stateIn(m);
@@ -356,23 +354,20 @@ export default async function CardPage({ params }: Props) {
   const rarityFacet = card.rarity ? RARITY_FACETS.find((f) => f.key === card.rarity) : undefined;
   const printingFacet = PRINTING_FACETS.find((f) => f.key === card.printing);
   const guides = guidesForCatalogue("card");
+  const tcgAds = cardTcgAds({ id: card.id, setId: card.set.id }, cat.cards, undefined, ITEM_TCG_TAG);
 
   // Structured data states ONE market and its currency: the baseline's, which
   // the cached HTML shows first (offers in the US, in USD).
   const inBaseline = inMarketOf(BASELINE);
   const ebayLd = ebayJsonLdOffers(inBaseline, co.currency, isoCountry(BASELINE));
   // Each market's headline eBay listing (the daily eBay pass's rank-0 row, the
-  // same data as the listings panel and the homepage strip) for the big button,
+  // same data as the homepage strip),
   // and the panel itself (every market's: the island picks).
   let panel: EbayPanelData = { listings: [], graded: [] };
   try {
     panel = await getEbayPanel(card.id);
   } catch {
     /* the button falls back to an eBay search, the panel to its search CTA */
-  }
-  const ebayTop: Partial<Record<string, EbayTopListing>> = {};
-  for (const l of panel.listings) {
-    if (!ebayTop[l.market]) ebayTop[l.market] = { priceCents: l.priceCents, currency: l.currency, url: l.url };
   }
   const rawIn = Object.fromEntries(MARKETS.map((m) => [m, lite?.low[m] ?? null])) as Record<Country, number | null>;
   return (
@@ -419,13 +414,11 @@ export default async function CardPage({ params }: Props) {
         ]}
       />
 
-      {/* Phones: the eBay button first, above the art (the header copy is lg only). */}
-      <EbayTopButton query={ebayQuery} name={card.name} listings={ebayTop} card={card.slug} className="mb-4 lg:hidden" />
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        {/* ── Art + card text ── */}
-        <div className="min-w-0 space-y-4">
-          {/* Phones (design pass 2026-12-16): art at 3/5 width, centred; full width put the name at ~960px and the prices at ~1770px. */}
-          <div className="pp-art mx-auto w-[56%] sm:w-72 lg:w-auto" style={{ "--dc": COLORS[card.colors[0] as keyof typeof COLORS]?.hex } as React.CSSProperties}>
+      {/* The quick view's order (owner, 2026-12-30; components/ItemLayout.tsx). */}
+      <ItemLayout
+        head={
+          <div className="pp-info flex items-start gap-4 lg:flex-col" data-mobile-price="">
+          <div className="pp-art w-28 shrink-0 sm:w-40 lg:w-full" style={{ "--dc": COLORS[card.colors[0] as keyof typeof COLORS]?.hex } as React.CSSProperties}>
             <CardArt
               id={card.id}
               hasImage={card.hasImage}
@@ -433,12 +426,7 @@ export default async function CardPage({ params }: Props) {
               size="large"
             />
           </div>
-          {cardText ? <div className="hidden lg:block">{cardText}</div> : null}
-        </div>
-
-        {/* ── Header, stats, board ── */}
-        <div className="min-w-0 space-y-6">
-          <div className="pp-info">
+          <div className="min-w-0 flex-1 lg:w-full">
             <div className="flex flex-wrap items-center gap-2">
               {card.colors.map((c) => (
                 <ColorBadge key={c} color={c} />
@@ -451,9 +439,7 @@ export default async function CardPage({ params }: Props) {
               ) : null}
               <PrintingBadge printing={card.printing} variant={card.variant} />
             </div>
-            <div className="mt-2 flex flex-wrap items-start justify-between gap-3 sm:mt-3">
-              <div className="min-w-0 flex-[1_1_12rem]">
-                <h1 className="text-white">
+                <h1 className="mt-2 text-white">
                   {card.name}
                   {card.variant ? (
                     <span className="mt-1 block text-lg font-bold tracking-normal text-slate-300 sm:text-xl">
@@ -475,17 +461,21 @@ export default async function CardPage({ params }: Props) {
                     </>
                   ) : null}
                 </p>
-              </div>
-              {/* Right after the heading in the HTML, drawn under the buttons at full width: beside them it ran to many short lines on a phone. */}
-              {answerLine ? <p data-answer className="order-last basis-full text-sm leading-relaxed text-slate-300">{answerLine}</p> : null}
-              <div className="flex shrink-0 items-start gap-2">
-                <PriceWatchButton cardId={card.id} slug={card.slug} name={title} variant="responsive" />
-                <ShareButton responsive name={title} texts={shareTexts} medium="card" />
-              </div>
-            </div>
+            {answerLine ? <p data-answer className="mt-2 text-sm leading-relaxed text-slate-300">{answerLine}</p> : null}
             {aliasesFor(card.slug).length ? <p className="mt-2 text-sm text-slate-400">Also known as {aliasesFor(card.slug).map((a) => `“${a}”`).join(", ")}</p> : null}
-            <EbayTopButton query={ebayQuery} name={card.name} listings={ebayTop} card={card.slug} className="mt-4 hidden lg:block" />
-            <MarketTopBuy best={best} alt={paidAlt} page="card" slug={card.slug} />
+            <a href="#price-comparison" className="mt-1 inline-flex min-h-8 items-center text-sm font-semibold text-slate-200 underline decoration-ink-700 underline-offset-2 hover:text-white">
+              See every store&rsquo;s price <span aria-hidden="true">&nbsp;↓</span>
+            </a>
+            <div className="mt-2 flex items-start gap-2">
+              <PriceWatchButton cardId={card.id} slug={card.slug} name={title} variant="responsive" />
+              <ShareButton responsive name={title} texts={shareTexts} medium="card" />
+            </div>
+          </div>
+          </div>
+        }
+        tcg={<QuickTcgListings ads={tcgAds} page="card" />}
+        actions={
+          <>
             <MarketAlertCta
               cardId={card.id}
               slug={card.slug}
@@ -496,7 +486,7 @@ export default async function CardPage({ params }: Props) {
               preorder={preRelease}
               emailOn={emailOn}
             />
-            <div className="pp-facts mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="pp-facts mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
               <MarketTiles tiles={tiles} now={now} />
               {stats.slice(0, 2).map((s) => (
                 <div key={s.label}>
@@ -509,8 +499,22 @@ export default async function CardPage({ params }: Props) {
                 </div>
               ))}
             </div>
+          </>
+        }
+        ebay={
+          preRelease || noListingAnywhere ? null : (
+            <section aria-label="Listings on eBay">
+              <MarketEbayPanel data={panel} raw={rawIn} query={ebayQuery} name={title} card={card.slug} preRelease={preRelease} />
+            </section>
+          )
+        }
+        history={
+          <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
+            <MarketHistory history={shownHistory} live={liveIn} />
           </div>
-
+        }
+        rows={
+          <div className="space-y-6">
           {/* A card from an unreleased set, or one no market stocks: eBay's
               search is the way to buy it (RiftCompare's EbayBuyCta). */}
           {preRelease || noListingAnywhere ? (
@@ -527,16 +531,6 @@ export default async function CardPage({ params }: Props) {
 
           <ReleaseAlertSlot setSlug={card.set.slug} setName={card.set.name} releasedOn={card.set.releasedOn} source="card" cardId={card.id} cardName={title} unreleasedOnly />
 
-          <p className="text-right text-xs text-slate-400">
-            Cheapest first by item price; postage is added at each store&apos;s
-            checkout.{" "}
-            <Link href="/methodology" className="text-brand-400 hover:underline">
-              How we compare prices →
-            </Link>
-          </p>
-
-          {/* Jump links (owner, 2026-11-23 UX review, P1 13: long product pages). Plain anchors; no request reads. */}
-          <MarketSectionNav sections={[{ id: "price-comparison", label: "Prices" }, { id: "history", label: "History" }, { id: "faq", label: "Questions" }, { id: "printings", label: "Printings" }]} />
           <MarketNoListings states={noListings} cardId={card.id} name={title} slug={card.slug} setName={card.set.name} setSlug={card.set.slug} preRelease={preRelease} inStockPrintings={inStockPrintings} />
 
           <MarketBoard
@@ -556,6 +550,14 @@ export default async function CardPage({ params }: Props) {
               reference with its affiliate button, then the card's eBay banner
               and TCGplayer's (ads: kept for every plan). */}
           <MarketReference marketUsd={card.marketUsd} tcgHref={tcgHref} page="card" card={card.slug} />
+          <p className="text-right text-xs text-slate-400">
+            Cheapest first by item price; postage is added at each store&apos;s
+            checkout.{" "}
+            <Link href="/methodology" className="text-brand-400 hover:underline">
+              How we compare prices →
+            </Link>
+          </p>
+
           {/* The smart ad test (lib/smart-ads.ts, owner 2026-12-11): an empty, height-reserved slot; the visitor's arm draws in the browser. */}
           <SmartAds
             ctx={{
@@ -568,11 +570,12 @@ export default async function CardPage({ params }: Props) {
                   : null,
             }}
           />
-          {cardText ? <div className="lg:hidden">{cardText}</div> : null}
-
-          <div id="history" className="scroll-mt-40 xl:scroll-mt-36">
-            <MarketHistory history={shownHistory} live={liveIn} />
           </div>
+        }
+      />
+
+      <div className="mt-8 space-y-6">
+          {cardText}
           {/* The page's one ad block, right after the prices and their history (2026-12-27: it sat at the very end, where few got to). */}
           <InlineAds page="card" about={{ id: card.set.id, name: card.set.name }} />
 
@@ -710,13 +713,6 @@ export default async function CardPage({ params }: Props) {
             </p>
           </section>
 
-          {/* The last in-column section: captured eBay listings and slabs. */}
-          <section className="card-surface p-5" aria-label="Also available on eBay">
-            <h2 className="font-bold text-white">Also available on eBay</h2>
-            <EbayPanelIntro />
-            <MarketEbayPanel data={panel} raw={rawIn} query={ebayQuery} name={title} card={card.slug} preRelease={preRelease} />
-          </section>
-        </div>
       </div>
 
       {siblings.length ? (

@@ -73,7 +73,7 @@ test("metadata and JSON-LD state the baseline market the cached HTML is rendered
 
 test("every market-dependent part is drawn by an island from all markets' data", () => {
   const src = stripComments(read(PAGE));
-  for (const island of ["MarketTiles", "MarketTopBuy", "MarketAlertCta", "MarketNoListings", "MarketBoard", "MarketReference", "MarketHistory", "MarketParagraphs", "MarketFaq", "MarketTable", "MarketEbayPanel", "MarketStickyBuyBar", "MarketPlace"]) {
+  for (const island of ["MarketTiles", "MarketAlertCta", "MarketNoListings", "MarketBoard", "MarketReference", "MarketHistory", "MarketParagraphs", "MarketFaq", "MarketTable", "MarketEbayPanel", "MarketStickyBuyBar", "MarketPlace"]) {
     assert.match(src, new RegExp(`<${island}\\b`), island);
   }
   // The server-side, single-market versions are gone from the page.
