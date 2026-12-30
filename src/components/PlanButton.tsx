@@ -6,7 +6,7 @@ import { firePlanClick } from "@/lib/nudge-surface";
 import { useMe } from "@/lib/use-me";
 import { usePlanDialog } from "./PlanProvider";
 
-// Opens the Silver dialog from a wall (RiftCompare's PremiumButton): Silver is the lowest plan sold and unlocks every wall outside
+// Leads from a wall to /premium (RiftCompare's PremiumButton): Silver is the lowest plan sold and unlocks every wall outside
 // the Gold tools (owner, 2026-12-25).
 //   surface  WHERE the button sits ("gate:deck-watch", "nudge:movers" …,
 //            lib/nudge-surface.ts), recorded by the premium-interest beacon.

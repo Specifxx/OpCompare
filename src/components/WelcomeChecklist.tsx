@@ -31,8 +31,8 @@ const ELIGIBLE_MS = 7 * 24 * 60 * 60 * 1000;
 // /api/account/country), watch a card (CardSearch onPick → useWatchlist), add
 // a card you own (/api/collection, the collection-alerts track's; until it
 // exists the step is "Open Deal Finder's free top 3", so the count is still
-// three). After a watch, a non-counted ✦ step offers Plus/Premium — no trial
-// copy (OP Compare sells none).
+// three). After a watch, a non-counted ✦ step offers Silver, never as a trial
+// (the 7 free days are explained on /premium).
 export function WelcomeChecklist() {
   const { me, loaded } = useMe();
   const user = me.user;

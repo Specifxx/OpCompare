@@ -7119,3 +7119,19 @@ have that there. Yeah, have the same format, please."
   clicks per sealed visit against its 12.2%.
 - `components/ItemLayout.tsx`. TCGplayer clicks from here carry the sub id `tcgplayer_item`.
 - `tests/item-page-order.test.ts`.
+
+## 2026-12-30 · Premium opens at once, a dashboard anyone can see, and a 7-day trial (owner)
+
+"if I hover over it, it should have the drop down, yes, but if I click on it, it should take me to the page"; "Let's give people a 7-day trial ...
+we can just say like $0 today"; "a premium dashboard that even non-premium users can see ... a really cool scroll animation"; "it just says my
+watches. It doesn't have any details there."
+
+- The header's Premium is a plain link to `/premium` for everyone. A mouse over it still shows the list; a visitor's Silver lines there open that
+  feature on the dashboard, which says what it does and how to get it.
+- `/premium` opens with the trial button, then every feature with its icon, then the scroll show (`components/plans/PremiumShow.tsx`): one feature
+  at a time on a still stage, moved by opacity and transform (soft focus on a computer only), drawn plainly under reduced motion. Its figures are the shops' own prices.
+- The trial is 7 days, card required, one per person, on Silver and Gold (`trialFor`, `lib/checkout-params.ts`): an account that already has a
+  Stripe customer has had it. This replaces "no trial" (3 December). The terms and `/premium/start` say it.
+- The plan dialog is gone: every wall and Premium button goes to `/premium` (`PlanProvider`). Signed-out `/watching` says what alerts do, what is
+  free and both ways in, instead of a bare sign-in page (its redirects in `next.config.js` and the segment layout are gone). One line about Premium sits on the movers page. No new pop-up.
+- `tests/premium-open.test.ts`.

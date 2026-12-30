@@ -7,7 +7,7 @@ export const PLAN_SITE = {
   key: "opcompare",
   name: "OP Compare",
   headline: "Know when to buy, and when to wait",
-  subline: "Daily price tools, alerts and buying plans for the One Piece Card Game, built from the real prices of independent stores.",
+  subline: "Price alerts, full price history and buying plans for the One Piece Card Game, built from the real prices of independent stores.",
   plansHref: "/premium",
   toolHref: (id: string, _region?: string) => `/premium/${id}`,
   dataUrl: (market: string) => `/api/gold/${market}`,
@@ -15,6 +15,7 @@ export const PLAN_SITE = {
   itemHref: (href: string, _region?: string) => href,
   kinds: ["single", "sealed"] as const,
   silver: [
+    { name: "Full Price History", line: "Every price we have on record, not just the last 7 days", icon: "chart", href: "" },
     { name: "Deal Finder", line: `Every deal below market, not just the top ${FREE_DEAL_ROWS}`, icon: "tag", href: "/tools/deal-finder" },
     { name: "Best Basket", line: "The cheapest delivered order for a whole list", icon: "basket", href: "/tools/best-basket" },
     { name: "Price Alerts", line: "Told when a card or box hits your price", icon: "bell", href: "/watching" },
@@ -24,7 +25,7 @@ export const PLAN_SITE = {
   ] satisfies PlanFeature[] as PlanFeature[],
   bullets: {
     bronze: ["Compare prices at every store", `Watch ${FREE_WATCHLIST_LIMIT} cards for new lows`, `Track ${FREE_PORTFOLIO_LIMIT} cards in your binder`, "Top rows of every Premium tool"],
-    silver: ["Unlimited price and restock alerts", "Best Basket: the cheapest delivered order", "Every deal and rising card in full", "No binder or watchlist limit", "No pop-up ads"],
+    silver: ["Full price history on every card", "Unlimited price and restock alerts", "Best Basket: the cheapest delivered order", "Every deal and rising card in full", "No binder or watchlist limit", "No pop-up ads"],
     gold: ["Everything in Silver", "Every price move, by day, week or month", "What is selling out, and what is at its lowest", "Stores priced well below the rest", "CSV download of every list"],
     diamond: ["Everything in Gold", "Your prices ranked against every rival", "Stock Gaps: what you should be selling", "Refreshed after every price import"],
   },
@@ -33,6 +34,7 @@ export const PLAN_SITE = {
       title: "Prices and alerts",
       rows: [
         { name: "Compare prices at every store", cells: [true, true, true, true] },
+        { name: "Price history", cells: ["7 days", "Full", "Full", "Full"] },
         { name: "Watchlist with new-low alerts", cells: [`${FREE_WATCHLIST_LIMIT} cards`, "Unlimited", "Unlimited", "Unlimited"] },
         { name: "Alerts at your own price", cells: [false, "Unlimited", "Unlimited", "Unlimited"] },
         { name: "Sealed restock alerts", cells: [false, "Unlimited", "Unlimited", "Unlimited"] },

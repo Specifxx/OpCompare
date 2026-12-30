@@ -202,7 +202,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             PremiumProvider + PremiumDialogProvider). checkoutOpen is an
             environment read (is Stripe configured?), not a session read: who
             the visitor is comes from /api/me, client-side. */}
-        <PlanProvider checkoutOpen={stripeEnabled()} providers={enabledProviders()}>
+        <PlanProvider checkoutOpen={stripeEnabled()}>
         <CountryProvider initial={DEFAULT_COUNTRY}>
           {/* Card QuickView (CardQuickLink): a client island; reads no session. */}
           <QuickViewProvider providers={enabledProviders()}>

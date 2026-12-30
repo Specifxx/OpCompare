@@ -9,7 +9,7 @@
 //                      ends, and re-checked when it fires.
 //   • useSessionViews  distinct page views this visit (tab), reloads not counted.
 //
-// "A dialog is open" = body[data-oc-dialog="1"] (PlanDialog sets it) or any
+// "A dialog is open" = body[data-oc-dialog="1"] (a dialog of ours sets it) or any
 // [aria-modal="true"] element on the page (the phone menu, QuickView …), so a
 // new modal is respected without having to know about this file.
 

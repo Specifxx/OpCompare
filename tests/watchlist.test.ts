@@ -25,7 +25,7 @@ test("no next.config.js redirect shadows /watching, /dashboard or /profile for a
 
 test("signed-out visits to the streamed member pages are a real 307, decided before the loading shell", () => {
   const cfg = read("next.config.js");
-  for (const p of ["/watching", "/portfolio", "/portfolio/sets", "/portfolio/sets/:set"]) {
+  for (const p of ["/portfolio", "/portfolio/sets", "/portfolio/sets/:set"]) {
     const l = cfg.split("\n").find((x) => x.includes(`source: "${p}"`));
     assert.ok(l, p);
     assert.match(l!, /missing: \[\{ type: "cookie", key: "oc_session" \}\]/);
@@ -33,7 +33,10 @@ test("signed-out visits to the streamed member pages are a real 307, decided bef
   }
   // An expired or invalid cookie is not "missing": the segment's LAYOUT (outside
   // loading.tsx's Suspense boundary) makes that redirect a real 307 too.
-  for (const dir of ["watching", "portfolio"]) {
+  // /watching is a page a signed-out visitor may read (owner, 2026-12-30): neither the config nor a layout may send them away.
+  assert.doesNotMatch(cfg, /source: "\/watching"/);
+  assert.ok(!existsSync(join(process.cwd(), "src/app/watching/layout.tsx")));
+  for (const dir of ["portfolio"]) {
     assert.ok(existsSync(join(process.cwd(), `src/app/${dir}/loading.tsx`)));
     const layout = code(`src/app/${dir}/layout.tsx`);
     assert.match(layout, /getCurrentUser\(\)/, dir);
@@ -54,7 +57,8 @@ test("personal pages are noindex and sign-in only; robots.txt no longer disallow
   for (const p of ["src/app/watching/page.tsx", "src/app/dashboard/page.tsx", "src/app/profile/page.tsx"]) {
     const src = code(p);
     assert.match(src, /robots: \{ index: false/, p);
-    assert.match(src, /redirect\("\/login\?next=\//, p);
+    // Signed out, /watching explains alerts and offers both ways in (owner, 2026-12-30) instead of redirecting.
+    assert.match(src, p.includes("/watching/") ? /if \(!user\) return <AlertsIntro/ : /redirect\("\/login\?next=\//, p);
     assert.match(src, /force-dynamic/, p);
   }
   const robots = code("src/app/robots.ts");

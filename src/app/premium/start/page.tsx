@@ -8,6 +8,7 @@ import { enabledProviders } from "@/lib/oauth";
 import { isPremium } from "@/lib/premium";
 import { PLAN_NAMES, planPrice } from "@/lib/plans";
 import { parseCheckoutSelection, parseStartSrc, planInterval, sanitizeBackPath, PREMIUM_START_PATH } from "@/lib/premium-start";
+import { trialFor } from "@/lib/checkout-params";
 import { stripeEnabled } from "@/lib/stripe";
 import { SITE_NAME } from "@/lib/site";
 
@@ -46,7 +47,9 @@ export default async function PremiumStartPage({ searchParams }: { searchParams:
 
   const tierName = PLAN_NAMES[tier];
   const iv = planInterval(plan);
-  const priceLine = iv === "year" ? `${planPrice(tier, "year")}/year` : `${planPrice(tier, "month")}/month`;
+  const price = iv === "year" ? `${planPrice(tier, "year")}/year` : `${planPrice(tier, "month")}/month`;
+  const free = trialFor(tier, user?.stripeCustomerId);
+  const priceLine = free ? `$0 today, then ${price} after ${free} days` : price;
 
   if (user) {
     return (

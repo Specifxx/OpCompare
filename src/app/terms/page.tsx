@@ -41,6 +41,11 @@ export default function Terms() {
           Stripe, at the price shown on the pricing page when you subscribe.
         </li>
         <li>
+          Your first Silver or Gold plan starts with a free trial of 7 days. We
+          ask for a card and charge nothing until the trial ends. Cancel before
+          then and you pay nothing. One trial per person.
+        </li>
+        <li>
           A subscription renews automatically at the end of each period until
           you cancel it.
         </li>
