@@ -5,6 +5,7 @@ import { PRINTINGS } from "../../constants";
 import { COUNTRIES, type Country } from "../../country";
 import type { CardLite, Catalog, SealedLite, SetLite } from "../../data";
 import { longDate, money } from "../../format";
+import { notListedYet } from "../../reveal-gallery";
 import { preorderRouteOf } from "../../preorders";
 import { byMarketDesc, plural } from "../util";
 
@@ -138,6 +139,14 @@ export function priceBit(c: CardLite, country: Country): string {
 export function listedSoFar(code: string, set: SetLite, cards: CardLite[]): ReactNode {
   const standard = cards.filter((c) => c.printing === "standard").length;
   const out = isReleased(set);
+  const waiting = out ? 0 : notListedYet(code, cards).length;
+  if (waiting)
+    return (
+      <>
+        <strong>{standard + waiting} {code} cards</strong> have been shown so far, {standard} of them already listed on TCGplayer
+        {set.releasedOn ? `; the set comes out on ${longDate(set.releasedOn)}` : ""}.
+      </>
+    );
   return (
     <>
       <strong>{cards.length ? plural(cards.length, `${code} printing`) : `No ${code} card`}</strong> {cards.length > 1 ? "are" : "is"} listed on TCGplayer{" "}

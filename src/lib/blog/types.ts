@@ -43,6 +43,8 @@ export interface Post {
   category?: "blog" | "guide";
   /** Visible FAQ and FAQPage JSON-LD from one array (ArticleFaq). */
   faq?: { q: string; a: string }[];
+  /** A set in reveal season: its cards as a full-width gallery above the article (components/blog/RevealGallery.tsx). The set's code, "EB06". */
+  gallery?: string;
   /** Show the live per-market store counts (ArticleMarketData) after the lede: where-to-buy and cheaper-abroad. */
   marketData?: boolean;
   minutes: number;
