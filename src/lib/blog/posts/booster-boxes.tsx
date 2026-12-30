@@ -33,6 +33,7 @@ export const boosterBoxes: Post = {
   related: [
     { href: "/sealed", label: "Sealed products" },
     { href: "/tools/box-ev", label: "Box EV calculator" },
+    { href: "/blog/one-piece-pre-order-or-wait-2027", label: "Pre-order or wait in 2027?" },
     { href: "/release-dates", label: "Release dates" },
   ],
   build: ({ cat, sealed, country }) => {
