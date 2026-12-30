@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@/lib/format-currency";
 import { convertUsdCents, toUsdCents } from "@/lib/fx";
 import { currencyOf } from "@/lib/country";
-import { outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/lib/analytics";
 import { useCountry } from "@/components/CountryProvider";
 import { CardArt } from "@/components/CardTile";
@@ -269,7 +268,7 @@ export function PackSim({ sets, set }: PackSimProps) {
           {offer ? (
             <>
               Want to open a real one? The cheapest in-stock {set.code} booster box we track is{" "}
-              <span className="num font-bold text-white">{formatMoney(offer.priceCents, currency)}</span> at {offer.retailerName}.
+              <span className="num font-bold text-white">{formatMoney(offer.priceCents, currency)}</span>.
             </>
           ) : (
             <>Want to open a real one? Compare {set.code} booster box prices across every store we track.</>
@@ -277,11 +276,11 @@ export function PackSim({ sets, set }: PackSimProps) {
         </div>
         <div className="flex flex-wrap gap-2">
           {offer && (
-            <a href={offer.href} target="_blank" rel={outboundRel()} data-retailer={offer.retailer} data-page="pack_sim" className="btn-primary text-sm">
-              Buy at {offer.retailerName} →
-            </a>
+            <Link href={`/sealed/${offer.boxSlug}`} className="btn-primary text-sm">
+              Compare box prices →
+            </Link>
           )}
-          <Link href={offer ? `/sealed/${offer.boxSlug}` : "/sealed"} className="btn-ghost text-sm">Compare box prices</Link>
+          {offer ? null : <Link href="/sealed" className="btn-ghost text-sm">Compare box prices</Link>}
           <Link href={`/sets/${set.slug}`} className="btn-ghost text-sm">Buy the singles</Link>
         </div>
       </div>

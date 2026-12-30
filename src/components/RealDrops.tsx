@@ -67,7 +67,7 @@ export async function RealDrops({ sealed, market, page, source }: { sealed: read
             <b className="tabular-nums text-lg">{fmt(r.buy.priceCents)}</b>
             <span className="flex shrink-0 gap-2">
               <a href={r.buy.href} target="_blank" rel={outboundRel()} data-retailer={r.buy.retailer} data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} bg-brand-500 text-white hover:bg-brand-400`}>
-                Buy at {r.buy.label}
+                View deal
               </a>
               <a href={ebaySearchUrl(market, `One Piece ${r.name}`, `${source}-drops`)} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} bg-[#0064d2]/15 text-[#8ec5ff] hover:bg-[#0064d2]/30`}>
                 eBay

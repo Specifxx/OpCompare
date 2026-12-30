@@ -204,7 +204,7 @@ test("preorderAnswer: price, store, country, the day we read it and our name, in
   const now = Date.parse("2026-12-22T03:00:00Z");
   assert.equal(
     preorderAnswer({ label: "EB06", country: "US", summary, now }),
-    "As of 21 December 2026, the cheapest EB06 booster box pre-order in the United States is US$329.99 at The Castle Games. OP Compare checks 45 US stores; 14 take EB06 pre-orders.",
+    "As of 21 December 2026, the cheapest EB06 booster box pre-order in the United States is US$329.99. OP Compare checks 45 US stores; 14 take EB06 pre-orders.",
   );
   // No store box open: say so, and never name a price or a marketplace in its place.
   assert.equal(
@@ -365,7 +365,7 @@ test("the product block: Marketplaces pinned first and outside the ranking, then
   // Only the store ranking is numbered and badged, and it reads the stores alone.
   assert.match(card, /const shown = board\.stores\.slice\(0, VISIBLE\)/);
   assert.match(card, /const more = board\.stores\.slice\(VISIBLE\)/);
-  assert.equal((card.match(/>Cheapest store</g) ?? []).length, 1, "the badge, on the store ranking only");
+  assert.equal((card.match(/>Best price</g) ?? []).length, 1, "the badge, on the store ranking only");
   assert.equal((card.match(/\{i \+ 1\}/g) ?? []).length, 1, "one numbered list: the stores");
   // The headline is still the cheapest open offer from anyone.
   assert.match(card, /const lowest = board\.rows\[0\] \?\? null/);
@@ -387,7 +387,7 @@ test("the summary strip: data only, under the intro, stores never counted with e
   const strip = page.indexOf("pre-orders at a glance");
   const products = page.indexOf("<PreorderProduct key={s.id}");
   assert.ok(intro > 0 && intro < strip && strip < products, "under the intro, above the products");
-  for (const label of ["Stores checked", "Taking pre-orders", "Cheapest box at a store", "Release"]) assert.ok(page.includes(`>${label}</dt>`), label);
+  for (const label of ["Stores checked", "Taking pre-orders", "Booster box from", "Release"]) assert.ok(page.includes(`>${label}</dt>`), label);
   assert.match(page, /Across all six markets: \{summary\.all\.listing\}/);
   assert.match(page, /TCGplayer and eBay are not counted as stores\./);
 });

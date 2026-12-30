@@ -233,7 +233,7 @@ test("wiring: every card surface this track owns links through CardQuickLink", (
 test("outbound links on the card page carry affiliate tagging and the click attributes", () => {
   const page = read("src/app/card/[slug]/page.tsx");
   assert.doesNotMatch(page, /href=\{card\.tcgplayerUrl\}/, "the card-details TCGplayer link goes through affiliateUrl");
-  for (const f of ["src/components/TcgMarketPrice.tsx", "src/components/CardTopBuy.tsx", "src/components/CardStickyBuyBar.tsx", "src/components/QuickView.tsx", "src/components/EbayBuyCta.tsx", "src/app/price-guide/GuideBuyLinks.tsx"] ) {
+  for (const f of ["src/components/TcgMarketPrice.tsx", "src/components/CardTopBuy.tsx", "src/components/QuickView.tsx", "src/components/EbayBuyCta.tsx", "src/app/price-guide/GuideBuyLinks.tsx"] ) {
     const src = read(f);
     const anchors = src.match(/<a\s[^>]*target="_blank"[^>]*>/gs) ?? [];
     assert.ok(anchors.length > 0, f);

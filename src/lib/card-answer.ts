@@ -11,7 +11,6 @@
 import { COUNTRIES, type Country } from "./country";
 import { endStop, fixedShortDate, money } from "./format";
 import { SITE_NAME } from "./site";
-import { sourceLabel } from "./stores";
 import type { OfferRow } from "./data";
 
 export const isAdSource = (source: string) => source.startsWith("ebay") || source.startsWith("amazon");
@@ -31,7 +30,7 @@ export function cardAnswer(offers: readonly OfferRow[], market: Country, name: s
   // The price before the name (2026-12-22): the name, its printing and its set stand right above, and said again first they pushed the
   // price past the 200 characters or so an assistant's index keeps, on 1,514 of 7,438 cards.
   return (
-    `${day ? `As of ${day}: ` : ""}${money(best.priceCents, market)} at ${sourceLabel(best.source, market)} is the cheapest in-stock price in ` +
+    `${day ? `As of ${day}: ` : ""}${money(best.priceCents, market)} is the cheapest in-stock price in ` +
     `${COUNTRIES[market].adjective} stores for ${endStop(name)} ` +
     `${n} ${n === 1 ? "store" : "stores"} ${SITE_NAME} tracks ${n === 1 ? "has" : "have"} it in stock.`
   );

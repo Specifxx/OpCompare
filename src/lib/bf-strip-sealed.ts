@@ -8,7 +8,7 @@ import { money } from "./format";
 import { affiliateUrl } from "./affiliate";
 import { saleStrip } from "./holiday-strip";
 import { marketRows } from "./quick-view";
-import { isEbaySource, sourceLabel, storeForSource } from "./stores";
+import { isEbaySource, storeForSource } from "./stores";
 
 export function bfStripFor(opts: {
   offers: OfferRow[];
@@ -42,7 +42,7 @@ export function bfStripFor(opts: {
   const cue = lowCue(opts.history.map((p) => ({ day: p.x, cents: p.y })), opts.currentCents, today);
   const out: BlackFridayStripData = {
     label: sale.name,
-    cheapest: best ? `${fmt(best.priceCents)} at ${sourceLabel(best.source, opts.country)}` : null,
+    cheapest: best ? `from ${fmt(best.priceCents)}` : null,
     shipping,
     checked: best?.updatedAt ?? null,
     now,

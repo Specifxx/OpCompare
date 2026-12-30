@@ -17,7 +17,7 @@ test("the line says the box, the country, the day, the price and the store", () 
   assert.equal(spokenName("The Dominance of God Booster Box", "OP18"), "OP18 The Dominance of God Booster Box");
   assert.equal(
     wantedAnswer(box, row("store:some-shop", 17499), "US"),
-    "Cheapest EB04 One Piece Heroines Edition Vol.2 Booster Box in US stores on 22 Dec 2026: US$174.99 at some-shop.",
+    "Cheapest EB04 One Piece Heroines Edition Vol.2 Booster Box in US stores on 22 Dec 2026: US$174.99.",
   );
 });
 
@@ -40,13 +40,13 @@ test("a sale page opens with its deals; a shop's own full stop ends a sentence o
   ];
   assert.equal(
     dealsAnswer(deals, "US"),
-    "Top deals in US stores on 21 December 2026: OP18 The Dominance of God Booster Box, US$144.99 at a, 6% under TCGplayer's market price; OP17 The World's Strongest Warriors Booster Box, US$199.99 at b, 8% under TCGplayer's market price.",
+    "Top deals in US stores on 21 December 2026: OP18 The Dominance of God Booster Box, US$144.99, 6% under TCGplayer's market price; OP17 The World's Strongest Warriors Booster Box, US$199.99, 8% under TCGplayer's market price.",
   );
   assert.match(dealsAnswer(deals.slice(0, 1), "US") ?? "", /^Top deal in US stores/);
   assert.equal(dealsAnswer([], "US"), null);
-  assert.match(wantedAnswer("X", row("store:yumecards", 100, { market: "CA", currency: "CAD" }), "CA"), /at Yume Cards Inc\.$/);
+  assert.match(wantedAnswer("X", row("store:yumecards", 100, { market: "CA", currency: "CAD" }), "CA"), /: C\$1\.00\.$/);
   const summary = { checked: 9, taking: 2, box: { priceCents: 100, label: "Yume Cards Inc.", readAt: "2026-12-22T01:00:00.000Z" }, all: { listing: 2, taking: 2, markets: 1 } };
-  assert.match(preorderAnswer({ label: "OP19", country: "CA", summary }), /at Yume Cards Inc\. OP Compare checks/);
+  assert.match(preorderAnswer({ label: "OP19", country: "CA", summary }), /C\$1\.00\. OP Compare checks/);
 });
 
 const said = (offers: OfferRow[], over: { name?: string; presale?: boolean; country?: "US" | "CA" } = {}) => {
@@ -58,13 +58,13 @@ test("a sealed page's line gives the day, the price and the store before the pro
   const stores = [row("store:a", 399), row("store:b", 450), row("store:b", 460), row("store:c", 300, { inStock: false }), row("store:d", 300, { stale: true }), row("ebay", 100), row("amazon", 90)];
   assert.equal(
     said(stores),
-    "As of 22 December 2026: US$3.99 at a is the cheapest price in US stores for OP18 The Dominance of God Booster Pack (OP-18 The Dominance of God), in stock at 2 stores OP Compare tracks.",
+    "As of 22 December 2026: US$3.99 is the cheapest price in US stores for OP18 The Dominance of God Booster Pack (OP-18 The Dominance of God), in stock at 2 stores OP Compare tracks.",
   );
-  assert.equal(said([row("store:a", 14999)], { name: "OP19 Box", presale: true }), "As of 22 December 2026: US$149.99 at a is the cheapest pre-order price in US stores for OP19 Box, open for pre-order at 1 store OP Compare tracks.");
+  assert.equal(said([row("store:a", 14999)], { name: "OP19 Box", presale: true }), "As of 22 December 2026: US$149.99 is the cheapest pre-order price in US stores for OP19 Box, open for pre-order at 1 store OP Compare tracks.");
 });
 
 test("TCGplayer's price stands beside the store's when it is lower, and answers when no store has the product", () => {
-  assert.match(said([row("store:a", 399), row("tcgplayer", 350)], { name: "X" })!, /US\$3\.99 at a is the cheapest price in US stores \(US\$3\.50 on TCGplayer\) for X, in stock at 1 store /);
+  assert.match(said([row("store:a", 399), row("tcgplayer", 350)], { name: "X" })!, /US\$3\.99 is the cheapest price in US stores \(US\$3\.50 on TCGplayer\) for X, in stock at 1 store /);
   assert.doesNotMatch(said([row("store:a", 399), row("tcgplayer", 420)], { name: "X" })!, /TCGplayer/);
   assert.equal(said([row("tcgplayer", 350, { updatedAt: "2026-12-21T20:01:00.000Z" }), row("store:a", 300, { inStock: false })], { name: "X" }), "As of 21 December 2026: US$3.50 on TCGplayer for X. No US store OP Compare tracks has it in stock.");
   assert.match(said([row("tcgplayer", 350)], { name: "X", presale: true })!, /No US store OP Compare tracks is taking pre-orders\.$/);

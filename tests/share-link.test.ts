@@ -5,7 +5,7 @@ import { dropText, priceGap, shareText, shareUrl } from "../src/lib/share-link";
 
 test("dropText: the cheapest store's real price and name, or nothing", () => {
   const fmt = (c: number) => `C$${(c / 100).toFixed(2)}`;
-  assert.equal(dropText("OP-14 Booster Box", { priceCents: 15999, retailerName: "Shop" }, "Canada", fmt), "OP-14 Booster Box for C$159.99 at Shop, the cheapest store price we found in Canada. Every store compared on OP Compare:");
+  assert.equal(dropText("OP-14 Booster Box", { priceCents: 15999, retailerName: "Shop" }, "Canada", fmt), "OP-14 Booster Box from C$159.99, the lowest store price we found in Canada. Every store compared on OP Compare:");
   assert.equal(dropText("X", null, "Canada", fmt), null);
   assert.equal(shareUrl("https://opcompare.app", "/sealed/x", "drop"), "https://opcompare.app/sealed/x?utm_source=share&utm_medium=drop");
 });
@@ -22,7 +22,7 @@ test("the price gap needs two sellers and a real spread", () => {
   assert.equal(g.low.retailerName, "Store");
   assert.equal(priceGap([{ priceCents: 400, retailerName: "A" }, { priceCents: 900, retailerName: "A" }]), null);
   assert.equal(priceGap([{ priceCents: 400, retailerName: "A" }]), null);
-  assert.match(shareText("Luffy", g, (c) => `$${c / 100}`), /\$4 at Store, up to \$10 elsewhere \(60% less\)/);
+  assert.match(shareText("Luffy", g, (c) => `$${c / 100}`), /\$4 to \$10 at 2 sellers \(60% less\)/);
 });
 
 test("share buttons, the arrival counter and the robots allow are wired in", () => {

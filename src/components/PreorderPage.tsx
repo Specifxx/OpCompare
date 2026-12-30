@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
 import { HubFaq } from "@/components/HubFaq";
-import { UsBoxBuy } from "./UsBoxBuy";
 import { PreorderProduct } from "@/components/PreorderProduct";
 import { ReleaseAlertSlot } from "@/components/ReleaseAlertSlot";
 import { RelatedGuides } from "@/components/RelatedGuides";
@@ -10,7 +9,7 @@ import { SealedTile } from "@/components/SealedTile";
 import { setOwnGuides } from "@/lib/content/catalogue-guides";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { cheapestStoreOffer, isRealStore, searchCode } from "@/lib/set-wording";
-import { sourceLabel, storesIn } from "@/lib/stores";
+import { storesIn } from "@/lib/stores";
 import { getCatalog, getEbayPanel, getSealedCatalog, getSealedDetail, type SealedLite, type SetLite } from "@/lib/data";
 import { getCountry } from "@/lib/get-country";
 import { faqPage, ldJson, webPage } from "@/lib/jsonld";
@@ -151,13 +150,13 @@ export async function preorderMetadata(cfg: PreorderConfig): Promise<Metadata> {
 const hy = (code: string) => searchCode(code)?.hyphen ?? code;
 
 /** A released set's cheapest in-stock STORE box and pack, from the products the page lists (never eBay, TCGplayer or Amazon). */
-async function cheapestBoxAndPack(products: SealedLite[], market: Country): Promise<{ box: { cents: number; where: string; readAt: string } | null; pack: { cents: number; where: string; readAt: string } | null; stores: number }> {
+async function cheapestBoxAndPack(products: SealedLite[], market: Country): Promise<{ box: { cents: number; readAt: string } | null; pack: { cents: number; readAt: string } | null; stores: number }> {
   const pick = async (kind: string) => {
     const p = products.find((x) => x.kind === kind);
     const d = p ? await getSealedDetail(p.slug).catch(() => null) : null;
     const o = d ? cheapestStoreOffer(d.offers, market) : null;
     const stores = d ? new Set(d.offers.filter((x) => x.market === market && x.inStock && !x.stale && isRealStore(x.source)).map((x) => x.source)).size : 0;
-    return { hit: o ? { cents: o.priceCents, where: sourceLabel(o.source, market), readAt: o.updatedAt } : null, stores };
+    return { hit: o ? { cents: o.priceCents, readAt: o.updatedAt } : null, stores };
   };
   const [box, pack] = await Promise.all([pick("Booster Box"), pick("Booster Pack")]);
   return { box: box.hit, pack: pack.hit, stores: Math.max(box.stores, pack.stores) };
@@ -201,7 +200,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   // Released: the set's own sealed products with their live prices (2026-11-20), so the
   // page its "Now Out" title promises is a price list, not a link to /sealed.
   const outProducts = released ? releasedSetProducts(sealed, set?.id) : [];
-  // The dated one-line answer once the set is out (2026-12-15): cheapest in-stock store box and pack here, and where.
+  // The dated one-line answer once the set is out (2026-12-15): cheapest in-stock store box and pack here.
   const answer = outProducts.length ? await cheapestBoxAndPack(outProducts, country) : null;
 
   // The set-launch reveal block (2026-12-19): every card TCGplayer lists for the set, while it is upcoming.
@@ -212,8 +211,6 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
   const priced = mainBoards.filter((b) => b.board.rows.length);
   // The summary strip: computed from the same products the page draws below.
   const summary = mainBoards.length ? preorderSummary(mainBoards, country, now) : null;
-  // The US buy-row A/B (components/UsBoxBuy.tsx): the same store row the box tile names, US market only.
-  const usBox = country === "US" ? mainBoards.find((x) => x.s.kind === "Booster Box")?.board.stores[0] ?? null : null;
 
   const faqs = [
     {
@@ -306,13 +303,13 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
           As of {longDate([answer.box?.readAt, answer.pack?.readAt].filter(Boolean).sort()[0])} in {info.place}:{" "}
           {answer.box ? (
             <>
-              the cheapest {L} booster box in stock is <strong className="text-white">{money(answer.box.cents, country)}</strong> at {answer.box.where}
+              the cheapest {L} booster box in stock is <strong className="text-white">{money(answer.box.cents, country)}</strong>
             </>
           ) : null}
           {answer.box && answer.pack ? "; " : ""}
           {answer.pack ? (
             <>
-              {answer.box ? "a" : "the cheapest"} booster pack is <strong className="text-white">{money(answer.pack.cents, country)}</strong> at {answer.pack.where}
+              {answer.box ? "a" : "the cheapest"} booster pack is <strong className="text-white">{money(answer.pack.cents, country)}</strong>
             </>
           ) : null}
           . {SITE_NAME} checks {storesIn(country).length} {info.adjective} stores. {releaseIso ? `Released ${longDateOf(releaseIso)}.` : ""}
@@ -344,12 +341,11 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
               <dd className="text-xs text-slate-400">{summary.taking === 1 ? "store" : "stores"} with an open {L} pre-order</dd>
             </div>
             <div className="card-surface min-w-0 p-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Cheapest box at a store</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Booster box from</dt>
               {summary.box ? (
                 <>
                   <dd className="num mt-1 text-xl font-extrabold text-accent">{money(summary.box.priceCents, country)}</dd>
-                  <dd className="break-words text-xs text-slate-400">{summary.box.label}</dd>
-                  {usBox ? <UsBoxBuy href={usBox.href} retailer={usBox.retailer} label={usBox.label} page={PAGE} /> : null}
+                  <dd className="text-xs text-slate-400">the lowest store price; every price is below</dd>
                 </>
               ) : (
                 <>

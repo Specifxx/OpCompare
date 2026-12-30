@@ -162,7 +162,7 @@ export function PreorderProduct({
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="min-w-0 break-words text-[15px] font-semibold text-white">{r.label}</span>
-          {bt === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-400">Cheapest store</span> : null}
+          {bt === "loud" ? <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-400">Best price</span> : null}
           {bt === "plain" ? <BestPriceTag /> : null}
         </p>
         {bt === "plain" ? <BestPriceNote has={{ ebay: true, tcgplayer: true }} className="mt-0.5" /> : null}
