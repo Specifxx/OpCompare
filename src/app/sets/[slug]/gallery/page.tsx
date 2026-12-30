@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,6 +60,7 @@ export default async function SetGalleryPage({ params }: Props) {
         </Link>
         .
       </p>
+      <TitleAds />
       {cards.length ? (
         <FilterableCardGallery cards={cards} country={country} setCode={set.code} initialCount={60} />
       ) : (

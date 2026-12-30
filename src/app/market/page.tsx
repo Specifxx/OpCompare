@@ -1,4 +1,4 @@
-import { InlineAds } from "@/components/InlineAds";
+import { TitleAds } from "@/components/TitleAds";
 import { AdSlot } from "@/components/AdSlot";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
@@ -101,6 +101,7 @@ export default async function MarketPage() {
       {/* Where the market is today, then what the index is (AI answers, 2026-12-23). */}
       {sentence ? <p className="mt-3 max-w-3xl text-[15px] font-semibold text-white">{sentence}</p> : null}
       <p className="mt-1 text-xs text-slate-500">US$ · TCGplayer market</p>
+      <TitleAds />
       <HubIntro path="/market" />
       <div className="mt-4">
         <MarketSectionNav sections={sections} />
@@ -236,7 +237,6 @@ export default async function MarketPage() {
       </section>
       <RelatedGuides guides={guides} className="card-surface mt-6 p-5" />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="market" className="mt-12" />
     </div>
   );
 }

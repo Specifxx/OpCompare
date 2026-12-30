@@ -9,10 +9,8 @@ import type { Country } from "@/lib/country";
 import { useCountry } from "./CountryProvider";
 import { railTiles, TCG_SEARCH, type Tile } from "./PhoneDockAds";
 import { GUTTER_ADS_ON, GUTTER_MIN, loadSealed } from "./GutterAds";
-import { PHONE_TOP_ON } from "./PhoneTopAd";
 import { adPriceUsd, AD_USD_NOTE } from "@/lib/fx";
 import type { RailSealed } from "@/lib/rail-sealed";
-import { CORE_QUIET } from "@/lib/core-quiet";
 
 // The two big ad banners (owner, 2026-11-14: "separate big ad banners for TCGplayer and eBay", replacing the one mixed block of
 // 2026-11-13): one banner for eBay and one for TCGplayer, side by side from lg and stacked below it, each with its own "Ad" label, a
@@ -179,9 +177,8 @@ export const ABOUT_MIN = 3;
 export function phoneTcgHeadline(items: readonly RailSealed[], about?: AdAbout | null): string {
   return about && items.slice(0, PHONE_TCG_MAX).filter((s) => s.set === about.id).length >= ABOUT_MIN ? about.name : "Popular sealed";
 }
-/** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave
- *  way to both, so phones and wide windows had no in-page ad at all (found 2026-12-27). Literals, so Tailwind's scanner sees the classes. */
-export const phoneTcgHide = (): string => [PHONE_TOP_ON && !CORE_QUIET ? "max-md:hidden" : "", GUTTER_ADS_ON ? "min-[1880px]:hidden" : ""].filter(Boolean).join(" ");
+/** Hidden only where the side rails really show (GUTTER_MIN). A literal, so Tailwind's scanner sees the class. */
+export const phoneTcgHide = (): string => (GUTTER_ADS_ON ? "min-[1640px]:hidden" : "");
 
 function PhoneTcgAds({ page, className = "", about }: { page: string; className?: string; about?: AdAbout | null }) {
   const { country } = useCountry();

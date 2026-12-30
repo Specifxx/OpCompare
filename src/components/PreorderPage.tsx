@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -326,6 +327,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
             : `${setName} is out, so its products are priced alongside every other set. Live prices are on the sealed page.`
           : `${L} is "${setName}", ${cfg.kindLine}${releaseIso ? `, out ${longDateOf(releaseIso)}` : ""}. Nothing has shipped yet, so every seller sets its own opening price. Each product below shows eBay's and TCGplayer's cheapest listing first, then every ${info.adjective} store taking pre-orders, cheapest first, in ${info.currency}.`}
       </p>
+      <TitleAds />
 
       {summary && stillUpcoming && !released ? (
         <section aria-label={`${L} pre-orders at a glance`} className="mt-4">

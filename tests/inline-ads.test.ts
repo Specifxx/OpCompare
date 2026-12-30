@@ -57,8 +57,9 @@ test("the side rails and the small strips are gone; the phone dock stays", () =>
 
 test("one block per page, in the right place, never on an article", async () => {
   const once = (f: string) => assert.equal(code(f).match(/<InlineAds\b/g)?.length, 1, f);
+  for (const f of ["src/app/page.tsx", "src/app/card/[slug]/page.tsx", "src/app/sealed/[slug]/page.tsx"]) once(f);
+  // The lists carry it under their title since 2026-12-30 (TitleAds; tests/phone-tcg-ads.test.ts).
   for (const f of ["src/app/page.tsx", "src/app/card/[slug]/page.tsx", "src/app/sealed/[slug]/page.tsx", "src/app/sealed/page.tsx", "src/app/sets/page.tsx", "src/app/sets/[slug]/page.tsx", "src/app/browse/page.tsx", "src/app/price-guide/page.tsx", "src/app/movers/page.tsx", "src/app/market/page.tsx"]) {
-    once(f);
     assert.doesNotMatch(code(f), /<(EbayChase|EbayPicks|MiniChaseAds)\b/, `${f}: the old strips are replaced`);
   }
   assert.doesNotMatch(code("src/components/blog/ArticleView.tsx"), /<InlineAds\b/, "no new block on articles");

@@ -37,7 +37,6 @@ import QuickViewProvider from "@/components/QuickViewProvider";
 import { SealedQuickViewProvider } from "@/components/SealedQuickView";
 import { PhoneDockAds } from "@/components/PhoneDockAds";
 import { GutterAds } from "@/components/GutterAds";
-import { PhoneTopAd } from "@/components/PhoneTopAd";
 import { PlanProvider } from "@/components/PlanProvider";
 import { CommandLauncherProvider } from "@/components/CommandLauncher";
 import { MegaMenuProvider } from "@/components/MegaMenuProvider";
@@ -226,15 +225,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* Black Friday, then Cyber Monday (lib/holiday-strip.ts): one server-rendered line above the content. */}
                   <HolidayStrip />
                   <main id="main-content" className="container-app min-h-[100svh] min-w-0 py-6">
-                    {/* Phones: the TCGplayer strip at the top, in the first screen (owner, 2026-12-10; components/PhoneTopAd.tsx). */}
-                    <PhoneTopAd />
                     {children}
                     {/* The one ad block sits below the page's own content, never above it (2026-11-19, core-update quality pass). */}
                     <FooterAds />
                     {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
                     <SponsorAds site="op" sealedIsProduct />
                   </main>
-                  {/* The gutter column (owner, 2026-11-25): a labelled TCGplayer column in the empty right side of a wide window (1880px+). */}
+                  {/* The gutter column (owner, 2026-11-25): TCGplayer tiles in the empty sides of a wide window (1640px+). */}
                   <GutterAds />
                 </div>
                 {/* No Premium slider (owner, 2026-11-03, on RiftCompare: "get rid of all

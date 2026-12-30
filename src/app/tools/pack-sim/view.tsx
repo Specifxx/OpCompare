@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { faqLd } from "@/lib/jsonld";
@@ -72,6 +73,7 @@ export function PackSimView({ sets, set, path }: { sets: SimSet[]; set: SimSetDa
             </>
           )}
         </p>
+        <TitleAds />
       </div>
 
       <PackSim sets={sets} set={set} />

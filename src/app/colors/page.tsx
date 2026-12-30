@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,6 +24,7 @@ export default async function ColorsPage() {
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
         One Piece cards by colour
       </h1>
+      <TitleAds />
       <HubIntro path="/colors" />
       <div className="mt-6">
         <InShort>

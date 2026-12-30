@@ -1501,12 +1501,12 @@ html[data-adlook="b"] [data-leave-nudge]::before {
 }
 
 /* The side rails (components/GutterAds.tsx, owner 2026-12-06): two TCGplayer tiles either side of a wide window, blending into the page.
-   Sized to the empty space beside the 1352px content inside its padding, after the menu (--sidenav-w): at most 160px, at least 14px
-   clear of the content, the menu and the window. Mounted only from 1880px (GUTTER_MIN); absolutely placed in the layout's content
+   Sized to the empty space beside the 1352px content inside its padding, after the menu (--sidenav-w): at most 160px, at least 22px
+   clear of the content, the menu and the window. Mounted only from 1640px (GUTTER_MIN); absolutely placed in the layout's content
    wrapper (relative, padded by the menu), so the page column never gives up width and nothing shifts. */
 .gutter-ads {
   --g: calc((100% - var(--sidenav-w) - 1352px) / 2);
-  --gw: min(160px, calc(var(--g) - 28px));
+  --gw: min(160px, calc(var(--g) - 44px));
   position: absolute;
   top: 96px;
   width: var(--gw);

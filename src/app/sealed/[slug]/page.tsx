@@ -222,13 +222,13 @@ export default async function SealedDetailPage({ params }: Props) {
       <ItemLayout
         head={
           <div className="pp-info flex items-start gap-4 lg:flex-col">
-          <div className="pp-plate w-28 shrink-0 p-2 sm:w-40 sm:p-4 lg:w-full lg:p-6">
+          <div className="pp-plate w-28 shrink-0 p-2 sm:w-40 sm:p-4 lg:w-full lg:p-4">
             {s.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={s.imageUrl}
                 alt={`${s.name} — One Piece Card Game sealed product`}
-                className="mx-auto aspect-square w-full object-contain"
+                className="mx-auto aspect-square w-full object-contain lg:h-[220px] lg:w-auto"
               />
             ) : (
               <div className="grid aspect-square place-items-center text-sm text-[#52525b]">No image yet</div>

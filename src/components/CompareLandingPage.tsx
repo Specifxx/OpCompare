@@ -6,6 +6,7 @@
 // ranked cheapest first by delivered total (item + postage where known), and the
 // "Popular now" list is the site's own most-looked-up cards (or, while search
 // data is thin, the newest set's most valuable printings, labelled as such).
+import { TitleAds } from "@/components/TitleAds";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
 import { Breadcrumbs, Faq, JsonLd, SectionHeader, StatTile } from "@/components/ui";
@@ -95,6 +96,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
         {int(singles.length)} One Piece Card Game printings compared across {int(market.stores)} {info.adjective} {market.stores === 1 ? "store" : "stores"}
         {country === "US" ? " and TCGplayer" : ""}, cheapest delivered total first. Prices are imported twice a day.
       </p>
+      <TitleAds />
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Printings listed" value={int(singles.length)} sub="Every printing has its own row" />

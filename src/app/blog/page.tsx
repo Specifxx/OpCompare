@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -30,6 +31,7 @@ export default async function BlogIndex() {
     <div>
       <Breadcrumbs trail={[{ name: "Blog" }]} />
       <h1 className="text-2xl font-extrabold text-white">Blog</h1>
+      <TitleAds />
       <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         <p>
           Market analysis, buying guides and set reviews for the One Piece Card

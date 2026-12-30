@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheapestOnEbay } from "@/components/CheapestOnEbay";
@@ -184,6 +185,7 @@ export default async function DealFinderPage({ searchParams }: { searchParams: D
           One Piece cards you can buy for less than they usually go for. Each list sets the cheapest in-stock copy we track in {info.place}{" "}
           against a reference — TCGplayer&apos;s market price, or the cheapest eBay listing — and links straight to that listing.
         </p>
+        <TitleAds />
 
         <ViewTabs params={params} />
 

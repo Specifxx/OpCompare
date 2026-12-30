@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -67,6 +68,7 @@ export default async function ShouldIGradePage() {
         {rows.length} One Piece cards have a live PSA 10 on eBay in the US today. Pick yours, set your odds and your grading cost, and
         see whether the slab is worth more than the raw card. Prices are in US dollars.
       </p>
+      <TitleAds />
       <div className="mt-5">
         <GradeCalculator rows={rows} />
       </div>

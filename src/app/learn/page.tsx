@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HubFaq } from "@/components/HubFaq";
@@ -49,6 +50,7 @@ export default async function LearnPage() {
       <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-slate-300">
         The basics in a few minutes: what is in a deck, what the Leader does, how DON!! and Life work, and what a turn looks like, then the starter decks to begin with and what they cost in your market. For anything more precise, Bandai&apos;s comprehensive rules are the authority.
       </p>
+      <TitleAds />
 
       <section className="mt-8 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         <h2 className="text-xl text-white">The deck and the Leader</h2>

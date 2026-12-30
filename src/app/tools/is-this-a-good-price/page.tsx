@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
@@ -66,6 +67,7 @@ export default function IsThisAGoodPricePage() {
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
           Paste the link to a One Piece single or sealed product at any store and see how its price compares with the cheapest and the typical in-stock price at every other store we read.
         </p>
+        <TitleAds />
       </div>
 
       <LinkChecker />

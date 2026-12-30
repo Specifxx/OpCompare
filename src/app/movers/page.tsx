@@ -1,5 +1,5 @@
+import { TitleAds } from "@/components/TitleAds";
 import { PremiumLine } from "@/components/plans/PremiumLine";
-import { InlineAds } from "@/components/InlineAds";
 import { AdSlot } from "@/components/AdSlot";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
@@ -80,6 +80,7 @@ export default async function MoversPage() {
         One Piece price movers — this week
       </h1>
       {answer ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>{answer}</p> : null}
+      <TitleAds />
       <ShareButton className="mt-3" name="One Piece price movers this week" medium="movers" path="/movers" />
       {/* Shop the top risers (boardroom 2026-11-20), in the first screen: MoversBuy.tsx. */}
       <RisersShop
@@ -197,7 +198,6 @@ export default async function MoversPage() {
       <RelatedGuides guides={guidesForCatalogue("movers")} className="card-surface mt-6 p-5" />
       <InlineSignupPrompt className="mt-6" surface="movers" title="See which cards are cheap right now, free" body="A free account shows Deal Finder's three biggest savings in your market: real store listings under TCGplayer's market price." />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="movers" className="mt-12" />
     </div>
   );
 }

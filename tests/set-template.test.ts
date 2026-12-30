@@ -11,8 +11,8 @@ const at = (needle: string) => {
   return i;
 };
 
-test("the set page runs hero, grid, its one ad block (right after the cards since 2026-12-27), read-out, then the eBay panel", () => {
-  const order = ["<h1", '<section id="cards"', "<InlineAds", "data-set-intro", "<SetPriceGuide", 'id="set-read-h"', "<RelatedGuides", "Other One Piece sets", "<EbaySearchPanel"];
+test("the set page runs hero with its one ad strip (under the title since 2026-12-30), grid, read-out, then the eBay panel", () => {
+  const order = ["<h1", "<TitleAds", '<section id="cards"', "data-set-intro", "<SetPriceGuide", 'id="set-read-h"', "<RelatedGuides", "Other One Piece sets", "<EbaySearchPanel"];
   const idx = order.map(at);
   for (let i = 1; i < idx.length; i++) assert.ok(idx[i] > idx[i - 1], `${order[i]} after ${order[i - 1]}`);
   assert.doesNotMatch(PAGE, /<ReadMore\b/, "the set's own prose is open, not folded");

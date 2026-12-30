@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -41,6 +42,7 @@ export default async function RarityHub() {
         </Link>{" "}
         too.
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>Medians are TCGplayer market prices in US dollars across every printing of that rarity, so they read the same in every market.</InShort>
       </div>

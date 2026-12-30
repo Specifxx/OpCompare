@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -42,6 +43,7 @@ export default async function DecksPage() {
     <div>
       <Breadcrumbs trail={[{ name: "Decks" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece decks</h1>
+      <TitleAds />
       <HubIntro path="/decks" />
       <MetaStrip className="mt-4" />
 

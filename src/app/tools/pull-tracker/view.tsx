@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
 import { faqLd } from "@/lib/jsonld";
@@ -54,6 +55,7 @@ export function PullTrackerView({ sets, set, path }: { sets: SimSet[]; set: SimS
           what you paid. Free, no account, and nothing leaves your browser unless you share it.
           {hub && <> Starts on <strong className="text-slate-200">{set.code} {set.name}</strong>, the newest set.</>}
         </p>
+        <TitleAds />
       </div>
       <PullTracker sets={sets} set={set} />
       <div className="mx-auto mt-10 max-w-3xl space-y-8">

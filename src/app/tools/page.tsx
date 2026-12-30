@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/site";
@@ -209,6 +210,7 @@ export default function ToolsHubPage() {
         {FREE_WATCHLIST_LIMIT} cards, a portfolio of up to {FREE_PORTFOLIO_LIMIT} and the top rows of each deal list;{" "}
         <span className="text-gold">Silver</span> lifts those limits, shows every deal and works out the cheapest way to buy a whole want-list.
       </p>
+      <TitleAds />
       <HubIntro path="/tools" />
 
       {GROUPS.map((group) => (

@@ -1,4 +1,4 @@
-import { InlineAds } from "@/components/InlineAds";
+import { TitleAds } from "@/components/TitleAds";
 import { FamilySearch } from "@/components/FamilySearch";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -136,6 +136,7 @@ export default async function BrowsePage({
         </div>
         {filtered || page > 1 ? null : <CardFan cards={items} />}
       </header>
+      <TitleAds />
       <FilterDeck q={q} sets={cat.sets} country={country} />
       <div>
         <div className="min-w-0">
@@ -343,7 +344,6 @@ export default async function BrowsePage({
         </div>
       </div>
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="browse" className="mt-12" />
     </div>
   );
 }
