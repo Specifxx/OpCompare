@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -61,6 +62,7 @@ export default async function SinglesPage() {
         </Link>
         , or start from a set, a colour, a rarity or a printing below.
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           Building a deck? Paste the list into the{" "}

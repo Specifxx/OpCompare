@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -261,6 +262,7 @@ export default async function RisingPage({ searchParams }: { searchParams: { sco
             </div>
           )}
         </div>
+        <TitleAds />
         {/* The four signals and their cadence, above the access split so a
             signed-out visitor and a crawler get them (2026-09-26, "Blog and
             tools, joined up"): lib/content/hub-intros.ts, in place of a

@@ -1,4 +1,4 @@
-import { InlineAds } from "@/components/InlineAds";
+import { TitleAds } from "@/components/TitleAds";
 import { HubIntro } from "@/components/HubIntro";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -146,6 +146,7 @@ export default async function SetsPage() {
           </InShort>
         </div>
       </header>
+      <TitleAds />
 
       {upcoming.length ? (
         <section className="mt-10">
@@ -189,7 +190,6 @@ export default async function SetsPage() {
         </section>
       ))}
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds page="sets" className="mt-12" />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -176,6 +177,7 @@ export default async function DemandFinderPage({ searchParams }: { searchParams:
             </div>
           )}
         </div>
+        <TitleAds />
         {/* What is counted, how, and over which window (2026-09-26, "Blog and
             tools, joined up"): lib/content/hub-intros.ts, in place of a
             one-paragraph lede. Above the Silver split, for every visitor. */}

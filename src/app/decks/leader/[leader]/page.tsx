@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -48,6 +49,7 @@ export default async function LeaderDecksPage({ params }: { params: { leader: st
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
         Every published deck built around {name}, priced in your market: each card at its cheapest in-stock store, before postage.
       </p>
+      <TitleAds />
       <div className="mt-5">
         <DeckLibrary decks={rows} leaders={[]} colors={colors} />
       </div>

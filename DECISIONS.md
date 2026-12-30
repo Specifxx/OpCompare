@@ -7202,3 +7202,18 @@ Every feature was told twice before the plans, and the plans started more than s
 - The scroll show keeps the list of its features in view and changes only what is inside one still card. One feature leaves before the next arrives, and each
   takes about half a screen of scroll. A screen under 620px high, no scripts or reduced motion: plain cards one under the other.
 - `PremiumShow.tsx` and `show.css` are the same files on every site (OP Compare's import differs). `tests/premium-open.test.ts` pins the order.
+
+## 2026-12-30 · TCGplayer's listings lead every page: down the sides on computers, under the title elsewhere (owner)
+
+"Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides." And: "for pages like the homepage where we
+already have the ads we should probably put it on the sides."
+
+- **Why they were at the bottom:** on 21 December the side rails and the top banner went off ("too much of us, repels people"), which left only the block
+  under each page's content. This entry reverses the rails half of that day; the banner above the title stays gone, and its code with it.
+- **Computers with room beside the page: both side rails** are on again, on every page. They stand still (never follow the scroll). On a home page
+  they start under the hero and its two shop ads, which already carry the listings there (`lib/use-rail-top.ts`).
+- **Narrower (phones, tablets, small laptops): one compact strip right under the page's title** (`TitleAds.tsx`), and no second block below that page's
+  content. A set page's strip leads with the set's own products.
+- **Item pages on computers:** a smaller photo, so TCGplayer's own listings under it are in the first screen.
+- Watch: people leaving after one page, and TCGplayer clicks per 100 visits, against 21-30 December. Undo: `GUTTER_ADS_ON` and `TITLE_ADS_ON`.
+- `tests/phone-tcg-ads.test.ts`.

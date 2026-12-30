@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -35,6 +36,7 @@ export default async function PreordersHub() {
         {line ? <><span className="text-slate-200">{line}</span> </> : null}
         Every set still to come has its own page with each store&apos;s pre-order price for its boxes, cases and packs, in your currency. A set's prices appear as soon as TCGplayer lists it, and it leaves this page on its release day.
       </p>
+      <TitleAds />
       {links.length ? (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {links.map((l) => {

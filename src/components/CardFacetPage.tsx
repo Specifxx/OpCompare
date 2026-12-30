@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import Link from "next/link";
 import { CardLinkGrid } from "./CardLinkGrid";
 import { CardFan } from "./list/CardFan";
@@ -82,6 +83,7 @@ export function CardFacetPage({
         </div>
         <CardFan cards={slice} />
       </header>
+      <TitleAds />
       <section className="mt-8">
         <SectionHeader title={`Every ${facet.label.toLowerCase()} printing`} sub={pages > 1 ? `page ${page} of ${pages}` : undefined} action={<WallView />} />
         {slice.length ? <CardLinkGrid cards={slice} cat={cat} country={country} /> : <p className="text-slate-400">No cards yet.</p>}

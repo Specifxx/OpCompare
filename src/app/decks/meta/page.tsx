@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
@@ -50,6 +51,7 @@ export default async function MetaDecksPage() {
         cheapest store in your market today. Each one opens as a full TCGplayer cart in one click, or card by card on its own page. Updated every
         Monday{rows.length ? `; last updated ${weekOf(rows)}` : ""}.
       </p>
+      <TitleAds />
 
       {rows.length === 0 ? (
         <section className="card-surface mt-6 p-8 text-center">

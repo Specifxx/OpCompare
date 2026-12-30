@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { prunedRobots } from "@/lib/pruned";
 import Link from "next/link";
@@ -53,6 +54,7 @@ export default async function KeywordPage({ params, searchParams }: Props) {
       <Breadcrumbs trail={[{ href: "/keywords", name: "Keywords" }, { name: k.name }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">[{k.name}]</h1>
       <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-200">{k.summary}</p>
+      <TitleAds />
       <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         {k.body.map((p, i) => (
           <p key={i}>{p}</p>

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui";
 import Link from "next/link";
@@ -83,6 +84,7 @@ export default function SellingFeesPage() {
       <Breadcrumbs trail={[{ href: "/tools", name: "Tools" }, { name: "Selling Fee Calculator" }]} />
       <div className="mb-5">
         <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece Selling Fee Calculator</h1>
+        <TitleAds />
         <HubIntro path="/tools/selling-fees" />
       </div>
 

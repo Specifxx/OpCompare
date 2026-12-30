@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { AD_USD_NOTE, adPriceUsd } from "../src/lib/fx";
 import { sealedRailTiles } from "../src/components/GutterAds";
 import { phoneTcgTiles } from "../src/components/InlineAds";
-import { phoneTopTiles } from "../src/components/PhoneTopAd";
+import { titleTiles } from "../src/components/TitleAds";
 
 const s = { id: 1, slug: "a", name: "A", imageUrl: "https://img/a.jpg", marketUsd: 10000, tcgplayerUrl: "https://www.tcgplayer.com/product/1" };
 
@@ -16,7 +16,7 @@ test("TCGplayer's ad price is US$ in every market, never converted", () => {
   for (const c of ["US", "AU", "UK", "CA", "EU", "SG"] as const) {
     assert.equal(sealedRailTiles([s], c)[0].price, "US$100.00", c);
     assert.equal(phoneTcgTiles([s, { ...s, id: 2 }], c)[0].price, "US$100.00", c);
-    assert.equal(phoneTopTiles([s, { ...s, id: 2 }], c)[0].price, "US$100.00", c);
+    assert.equal(titleTiles([s, { ...s, id: 2 }], c)[0].price, "US$100.00", c);
   }
   assert.match(AD_USD_NOTE, /US\$/);
 });

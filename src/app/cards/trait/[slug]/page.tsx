@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { prunedRobots } from "@/lib/pruned";
 import Link from "next/link";
@@ -61,6 +62,7 @@ export default async function TraitPage({ params, searchParams }: Props) {
         {colors.length ? `, most of them ${colors.slice(0, 2).map((x) => COLORS[x.k].label).join(" and ")}` : ""}. Each tile is the card&apos;s standard print with the cheapest
         in-stock listing in {COUNTRIES[country].place}; open it for every printing and store.
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           The median {hub.name} card&apos;s TCGplayer market price is {money(med, "US")}.

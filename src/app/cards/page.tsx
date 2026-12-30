@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, InShort, SectionHeader } from "@/components/ui";
@@ -64,6 +65,7 @@ export default async function CardsHub() {
         Rarity is printed on the card; printing is which version of it you have,
         and it decides the price far more.
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           Medians below are TCGplayer market prices in US dollars across every

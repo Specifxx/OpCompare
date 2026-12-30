@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, InShort } from "@/components/ui";
@@ -34,6 +35,7 @@ export default async function StoresPage() {
         SP…). A listing we cannot place with certainty is left out rather than
         guessed. TCGplayer&apos;s cheapest listing is added in the US.
       </p>
+      <TitleAds />
       <div className="mt-6">
         <InShort>
           Want your store listed? Stores on Shopify or ShadowPOS with card

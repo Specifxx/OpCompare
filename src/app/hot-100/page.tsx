@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CardQuickLink from "@/components/CardQuickLink";
@@ -73,6 +74,7 @@ export default async function Hot100Page() {
       <Breadcrumbs trail={[{ name: n ? hotName(n) : "Hot 100" }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">{name}</h1>
       <p className="mt-1 text-sm text-slate-300">The cards whose price rose most in {day ? `the week to ${fixedShortDate(day)}` : "the last seven days"}, worth US$3 or more.</p>
+      <TitleAds />
       {n ? (
         <>
           <Rows cards={rows.slice(0, BEFORE_EMAIL)} from={0} setCode={setCode} />

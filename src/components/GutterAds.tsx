@@ -4,7 +4,7 @@ import { ADS_ON } from "@/lib/traffic-gate";
 // blending into the background, the Ad label in extremely small fine print"). TCGplayer tiles on the left and the right of a wide
 // window: SEALED products, most popular first at the top of both sides (owner, 2026-12-08: "all be sealed products instead of cards"),
 // from /api/rail-sealed (lib/rail-sealed.ts; one CDN-held request a page view).
-// The left rail sits in the gap between the menu (SideNav) and the page, never over the menu.
+// On a home page they start under the hero and its two shop ads (lib/use-rail-top.ts). They stand still, never following the scroll.
 //
 //   • Only where it fits: from GUTTER_MIN px wide, sized to the empty space either side of the page (globals.css `.gutter-ads`), never
 //     over the page, the menu, the header or the footer. Absolutely placed in the layout's content wrapper, so nothing moves when it
@@ -16,12 +16,15 @@ import { ADS_ON } from "@/lib/traffic-gate";
 import { useEffect, useState } from "react";
 import { affiliateUrl, outboundRel } from "@/lib/affiliate";
 import { adPriceUsd, AD_USD_NOTE } from "@/lib/fx";
+import { usePathname } from "next/navigation";
+import { useRailTop } from "@/lib/use-rail-top";
 import { useCountry } from "./CountryProvider";
 import type { RailSealed } from "@/lib/rail-sealed";
 import type { Tile } from "./PhoneDockAds";
 
-/** The narrowest window the rails are mounted at: the menu, two rails of about 110px and the 1400px page with its 14px clear gaps. */
-export const GUTTER_MIN = 1880;
+/** The narrowest window the rails are mounted at: two rails of about 92px beside the 1352px content, with 22px clear gaps (1880 while
+ *  the page had a side menu). Under it the strip below the title (TitleAds.tsx) shows instead. */
+export const GUTTER_MIN = 1640;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
@@ -59,9 +62,9 @@ export function loadSealed(set = 0): Promise<RailSealed[] | null> {
   return hit;
 }
 
-/** ON since 2026-12-06 (owner Bill: the two-and-two side rails on the empty wide-screen sides). Off again only by the owner's word. */
-// Side rails OFF (owner, 2026-12-21: "too much of us, repels people"; 6-20 Dec they earned A$128 tagged). Flip to true to restore.
-export const GUTTER_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+/** ON again since 2026-12-30 (owner: the listings "should be higher up or on the sides", homes too), after being off from 21 December
+ *  (6-20 Dec they earned A$128 tagged). Off again only by the owner's word. */
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds() {
   if (!GUTTER_ADS_ON) return null;
@@ -88,21 +91,22 @@ function GutterAdsOn() {
       live = false;
     };
   }, [wide]);
-  if (!wide || !items) return null;
+  const top = useRailTop(wide, usePathname());
+  if (!wide || !items || top === null) return null;
   const tcg = sealedRailTiles(items, country);
   const { left, right } = splitSides(tcg);
   if (left.length < 1 || right.length < 1) return null;
   return (
     <>
-      <Rail side="left" tiles={left} note={country !== "US" ? AD_USD_NOTE : undefined} />
-      <Rail side="right" tiles={right} note={country !== "US" ? AD_USD_NOTE : undefined} />
+      <Rail side="left" tiles={left} note={country !== "US" ? AD_USD_NOTE : undefined} top={top} />
+      <Rail side="right" tiles={right} note={country !== "US" ? AD_USD_NOTE : undefined} top={top} />
     </>
   );
 }
 
-function Rail({ side, tiles, note }: { side: "left" | "right"; tiles: Tile[]; note?: string }) {
+function Rail({ side, tiles, note, top }: { side: "left" | "right"; tiles: Tile[]; note?: string; top: number }) {
   return (
-    <div className={`gutter-ads gutter-ads-${side}`} data-ad-placement="gutter-ads" >
+    <div className={`gutter-ads gutter-ads-${side}`} data-ad-placement="gutter-ads" style={top ? { top } : undefined}>
       <p className="gutter-ad-label" title={note}>Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => (

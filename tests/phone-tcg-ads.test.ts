@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,27 +37,6 @@ test("it shows only where the rails do not, is TCGplayer only, labelled, sponsor
   assert.match(s, /if \(!INLINE_ADS_ON\) return PHONE_TCG_ON \? <PhoneTcgAds/);
 });
 
-test("phones see the strip at the top, in the first screen, not below the content (owner, 2026-12-10)", async () => {
-  const s = code("src/components/PhoneTopAd.tsx");
-  assert.match(s, /PHONE_TOP_ON: boolean = false && ADS_ON;/, "the top banner ad is gone for good (owner, 2026-12-21)");
-  assert.match(s, /md:hidden/, "phones only; the lower strip takes over from md");
-  assert.match(s, /height: PHONE_TOP_H/, "height reserved (CLS 0)");
-  assert.match(s, /loadSealed\(\)/);
-  assert.match(s, />Ad<\/span>/);
-  assert.match(s, /rel=\{outboundRel\(\)\}/);
-  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
-  const strip = code("src/components/InlineAds.tsx");
-  assert.match(strip, /PHONE_TOP_ON && !CORE_QUIET \? "max-md:hidden"/, "the lower strip leaves phones to the top one only while that is on");
-  const layout = code("src/app/layout.tsx");
-  assert.ok(layout.indexOf("<PhoneTopAd />") > -1 && layout.indexOf("<PhoneTopAd />") < layout.indexOf("{children}"), "above the page");
-  const { phoneTopTiles } = await import("../src/components/PhoneTopAd");
-  const item = (i: number) => ({ id: `i${i}`, slug: `s${i}`, name: `Box ${i}`, imageUrl: i === 2 ? "" : `https://img/${i}.jpg`, marketUsd: 10 * i, tcgplayerUrl: `https://www.tcgplayer.com/product/${i}` });
-  const t = phoneTopTiles([1, 2, 3, 4].map(item) as never);
-  assert.deepEqual(t.map((x) => x.name), ["Box 1", "Box 3", "Box 4"]);
-  assert.match(t[1].href, /product%2F3|product\/3/);
-  assert.match(t[1].href, /tcg_phone_top/);
-});
-
 test("a set's own page leads with that set's products and says so only when three or more are from it (owner, 2026-12-27)", async () => {
   const { phoneTcgHeadline } = await import("../src/components/InlineAds");
   const about = { id: 7, name: "Set Seven" };
@@ -67,10 +47,46 @@ test("a set's own page leads with that set's products and says so only when thre
   assert.match(code("src/app/api/rail-sealed/route.ts"), /railSealedS0\(all, undefined, set\)/);
 });
 
-test("it hides only where another TCGplayer block really shows: with the rails and the top strip off, every width has it (2026-12-27)", async () => {
+// Owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides."
+const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
+const pages = () => execSync("git ls-files -co --exclude-standard src/app src/components", { cwd: ROOT, encoding: "utf8" }).split("\n").filter((f) => f.endsWith(".tsx") && existsSync(join(ROOT, f)));
+
+test("the listings stand down both sides of a wide window and still never follow the scroll", async () => {
+  const { GUTTER_ADS_ON, GUTTER_MIN } = await import("../src/components/GutterAds");
   const { phoneTcgHide } = await import("../src/components/InlineAds");
-  const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");
-  assert.equal(Boolean(GUTTER_ADS_ON), false);
-  assert.equal(phoneTcgHide(), "");
+  assert.equal(GUTTER_ADS_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
+  if (GUTTER_ADS_ON) assert.equal(phoneTcgHide(), `min-[${GUTTER_MIN}px]:hidden`);
+  const g = code("src/components/GutterAds.tsx");
+  assert.match(g, /useRailTop\(wide, usePathname\(\)\)/, "a home page's rails start under its hero and shop ads");
+  assert.match(g, /top === null\) return null/, "nothing drawn until the start is known (no jump)");
+  const css = read("src/app/globals.css").match(/\.gutter-ads \{[^}]*\}/)?.[0] ?? "";
+  assert.match(css, /position: absolute/);
+  assert.doesNotMatch(css, /sticky|fixed/);
+  // At least 80px a tile in the narrowest window they show in, with a 15px scrollbar.
+  assert.ok((GUTTER_MIN - 15 - 1352) / 2 - 44 >= 80);
 });
 
+test("narrower windows get one strip right under the title, and no second block below the content", async () => {
+  const { TITLE_ADS_ON, TITLE_ADS_H, titleTiles } = await import("../src/components/TitleAds");
+  assert.equal(TITLE_ADS_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
+  assert.ok(TITLE_ADS_H <= 170, "compact: the page's own content still starts in the first screen");
+  const s = code("src/components/TitleAds.tsx");
+  assert.match(s, /height: TITLE_ADS_H/, "height reserved (CLS 0)");
+  assert.match(s, />Ad<\/span>/);
+  assert.match(s, /rel=\{outboundRel\(\)\}/);
+  assert.doesNotMatch(s, /amazon|ebay|\bfixed\b|sticky/i);
+  assert.match(code("src/components/FooterMiniChase.tsx"), /data-title-ads/);
+  assert.doesNotMatch(code("src/app/layout.tsx"), /PhoneTopAd|<TitleAds/, "never above a title (owner, 2026-12-21)");
+  const t = titleTiles([1, 2, 3, 4].map((i) => ({ ...item(i), imageUrl: i === 2 ? "" : `https://img/${i}.jpg` })) as never);
+  assert.deepEqual(t.map((x) => x.name), ["Box 1", "Box 3", "Box 4"]);
+  assert.match(t[1].href, /product%2F3|product\/3/);
+  assert.match(t[1].href, /tcg_phone_top/);
+  const withStrip = pages().filter((f) => f !== "src/components/TitleAds.tsx" && code(f).includes("<TitleAds"));
+  assert.ok(withStrip.length >= 40, `${withStrip.length} pages carry it`);
+  for (const f of withStrip) {
+    const c = code(f);
+    assert.ok(c.indexOf("<TitleAds") > c.indexOf("<h1"), `${f}: under the title, never above it`);
+    assert.ok(!c.includes("<InlineAds"), `${f}: one block a page`);
+  }
+  for (const f of ["sealed", "browse", "sets", "sets/[slug]", "price-guide", "movers", "market"]) assert.ok(withStrip.includes(`src/app/${f}/page.tsx`), f);
+});

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
@@ -44,6 +45,7 @@ export default async function GradedGuidePage() {
         {rows.length ? `All ${int(rows.length)} cards we found graded on eBay are in the table` : "The cheapest live eBay listing of each grade"}, beside
         TCGplayer&apos;s price for a raw copy. These are <strong className="text-slate-200">asking prices</strong>, not sales, before postage.
       </p>
+      <TitleAds />
       <AffiliateDisclosure partner="ebay" />
 
       {rows.length === 0 ? (
