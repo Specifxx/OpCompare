@@ -3,6 +3,7 @@
 // listings under the photo on the left. "if they don't have TCG Player or eBay, that's fine. Just don't put it there": an empty block
 // draws nothing, not even a heading. Display only: never a price row, a rank or "the cheapest". The data is the quick-view routes'
 // (lib/quick-ads.ts): stored listings and market prices, no call to eBay or TCGplayer.
+// Each tile ends in a solid "View on eBay" button (owner, 2026-12-30: "get more eBay ads more attention").
 import type { ReactNode } from "react";
 import { ebayAffiliateUrl, outboundRel } from "@/lib/affiliate";
 import { COUNTRIES, type Country } from "@/lib/country";
@@ -59,7 +60,7 @@ export function QuickEbayListings({
               data-surface="ebay_carousel"
               className="flex h-full flex-col rounded-lg border border-ink-700 bg-ink-900 p-2 transition-colors hover:border-ink-600 hover:bg-ink-800"
             >
-              <span className="block aspect-square w-full overflow-hidden rounded bg-ink-950">
+              <span className="block aspect-[5/4] w-full overflow-hidden rounded bg-ink-950">
                 {l.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={l.imageUrl} alt="Live eBay listing" loading="lazy" decoding="async" className="h-full w-full object-contain" />
@@ -70,6 +71,7 @@ export function QuickEbayListings({
               <span className="block min-h-4 text-xs leading-4 text-slate-400">
                 {l.shippingCents === 0 ? "Free postage" : l.shippingCents != null ? `+ ${money(l.shippingCents, country)} postage` : ""}
               </span>
+              <span className="mt-1.5 flex h-8 items-center justify-center whitespace-nowrap rounded-md bg-[#0064d2] text-xs font-bold text-[#ffffff]">View on eBay</span>
             </a>
           </li>
         ))}
