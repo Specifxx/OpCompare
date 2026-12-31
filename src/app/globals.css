@@ -2726,6 +2726,17 @@ html[data-wall="list"] .wall .pc-row { grid-column: 2; grid-row: 1 / span 3; mar
 .ps { --ps-ink: var(--c-white); --ps-muted: var(--c-slate-400); --ps-surface: var(--c-ink-900); --ps-line: var(--c-ink-700); --ps-brand: var(--c-brand-400); --ps-good: var(--c-up); }
 .tries { --tries-ink: var(--c-white); --tries-muted: var(--c-slate-400); --tries-surface: var(--c-ink-900); --tries-brand: var(--c-brand-400); }
 
+/* The pack opener and Edit values (components/rip) in our colours, both themes. */
+.rip {
+  --rip-panel: rgb(var(--c-ink-900));
+  --rip-ink: rgb(var(--c-white));
+  --rip-mut: rgb(var(--c-slate-400));
+  --rip-line: rgb(var(--c-ink-700));
+  --rip-soft: rgb(var(--c-ink-850));
+  --rip-acc: #d92b33;
+  --rip-acc-ink: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cine-item { opacity: 1 !important; transform: none !important; transition: none !important; }
   *, *::before, *::after {

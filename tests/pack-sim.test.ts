@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { derivedRates, type PoolKey } from "../src/lib/box-ev";
+import { computeEv, derivedRates, poolStatsFromPools, type PoolKey } from "../src/lib/box-ev";
 import { CARDS_PER_PACK, PACKS_PER_BOX } from "../src/lib/pack-composition";
-import { bestPull, canDeal, dealPack, packValueUsdCents, seededRng, simPools, simRates, type SimPools } from "../src/lib/pack-sim";
+import { canDeal, packSlots, simPools, simRates, type SimPools } from "../src/lib/pack-sim";
+import { deal, packValue, rng as seededRng } from "../src/components/rip/kit";
+import { opSource } from "../src/lib/rip-source";
 
 // The pack simulator deals the Box EV calculator's pack at the Box EV
 // calculator's rates (lib/pack-sim.ts), so the two never disagree about a set.
@@ -33,6 +35,8 @@ const fullSet = () =>
     ...cards("don", null, 5, 999),
   ]);
 
+const source = (pools: SimPools) => opSource({ code: "OP-09", name: "Test", packs: PACKS_PER_BOX, pools, priceCents: 10_000, currency: "USD" });
+
 test("promos and DON!! are not pack pulls; chase printings get their own pools", () => {
   const pools = fullSet();
   assert.equal(pools.Common?.length, 40);
@@ -42,15 +46,15 @@ test("promos and DON!! are not pack pulls; chase printings get their own pools",
 });
 
 test("a pack is 12 cards: 7 C, 3 UC, the extra slot, then the rare slot last, with no card twice", () => {
-  const pools = fullSet();
+  const src = source(fullSet());
   for (let seed = 1; seed <= 200; seed++) {
-    const pack = dealPack(pools, PACKS_PER_BOX, seededRng(seed));
+    const pack = deal(src, src.slots, seededRng(seed));
     assert.equal(pack.length, CARDS_PER_PACK);
     assert.deepEqual(pack.slice(0, 7).map((c) => c.pool), Array(7).fill("Common"));
     assert.deepEqual(pack.slice(7, 10).map((c) => c.pool), Array(3).fill("Uncommon"));
     assert.ok(["Common", "Leader", "Parallel", "SP", "Treasure", "Manga"].includes(pack[10]!.pool), pack[10]!.pool);
     assert.ok(["Rare", "SuperRare", "SecretRare"].includes(pack[11]!.pool), pack[11]!.pool);
-    assert.equal(new Set(pack.map((c) => c.id)).size, pack.length, "no duplicates in one pack");
+    assert.equal(new Set(pack.map((c) => c.card.id)).size, pack.length, "no duplicates in one pack");
   }
 });
 
@@ -62,10 +66,11 @@ test("the simulator's per-pack rates are the Box EV calculator's", () => {
 
 test("over many packs, hits land near the community-estimate rates", () => {
   const pools = fullSet();
+  const src = source(pools);
   const rng = seededRng(42);
   const N = 24 * 2000;
   const seen = new Map<PoolKey, number>();
-  for (let i = 0; i < N; i++) for (const c of dealPack(pools, PACKS_PER_BOX, rng)) seen.set(c.pool, (seen.get(c.pool) ?? 0) + 1);
+  for (let i = 0; i < N; i++) for (const c of deal(src, src.slots, rng)) seen.set(c.pool as PoolKey, (seen.get(c.pool as PoolKey) ?? 0) + 1);
   const rates = simRates(pools, PACKS_PER_BOX);
   for (const k of ["SuperRare", "Leader", "Parallel"] as PoolKey[]) {
     const got = (seen.get(k) ?? 0) / N;
@@ -77,14 +82,17 @@ test("over many packs, hits land near the community-estimate rates", () => {
 test("a set that cannot fill a pack deals nothing", () => {
   const thin: SimPools = simPools([...cards("standard", "C", 3), ...cards("standard", "UC", 3), ...cards("standard", "R", 1)]);
   assert.equal(canDeal(thin), false);
-  assert.deepEqual(dealPack(thin, PACKS_PER_BOX, seededRng(1)), []);
 });
 
-test("an unpriced card is worth nothing; the best pull is the priciest priced card", () => {
-  const pack = [...cards("standard", "C", 2, null), ...cards("standard", "R", 1, 300), ...cards("standard", "SR", 1, 700)];
-  assert.equal(packValueUsdCents(pack), 1000);
-  assert.equal(bestPull(pack)?.usdCents, 700);
-  assert.equal(bestPull(cards("standard", "C", 2, null)), null);
+test("the simulator's average box is the Box EV calculator's, and every slot is one card", () => {
+  const pools = fullSet();
+  const src = source(pools);
+  for (const s of src.slots) assert.ok(Math.abs(s.picks.reduce((a, p) => a + p.w, 0) - 1) < 1e-12);
+  const rates = simRates(pools, PACKS_PER_BOX);
+  assert.equal(packSlots(rates).length, CARDS_PER_PACK);
+  const stats = poolStatsFromPools(Object.entries(pools).map(([k, v]) => ({ pool: k as PoolKey, avgUsdCents: v!.reduce((a, c) => a + (c.usdCents ?? 0), 0) / v!.length, topUsdCents: 0, priced: v!.length, total: v!.length })));
+  const ev = computeEv({ stats, rates, packs: PACKS_PER_BOX, boxPriceCents: 0 });
+  assert.ok(Math.abs(packValue(src, src.slots, src.floor) * PACKS_PER_BOX - ev.evBoxCents) <= 1);
 });
 
 test("the set pages are CDN-cached, never ISR or prewarmed, and the hub is ISR like /tools/box-ev", () => {

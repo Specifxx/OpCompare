@@ -7292,6 +7292,18 @@ those items."
 - A page is in by what it is and its release date, never by today's stock or price: a page that flips in and out loses what it earned.
 - Undo: `GOOGLE_CORE_ONLY = false`. Read 24 January and mid-February 2027. `tests/google-core.test.ts`.
 
+## 2026-12-31: Edit values, and a pack that opens like a pack (owner: "a little button where it says like edit values ... adjust the calculators based on people's own odds"; "make it feel like a real pack opening experience")
+
+- `components/rip/` is ONE kit, the same files on every site with a simulator (first copy: `compare-empire/ripthebox`; change it there first). The site's own part is
+  `lib/rip-source.ts` (cards, slots, price) and the colours on `.rip` in `globals.css`.
+- `/tools/pack-sim`: a box of packs, a foil pack you tear by swiping, cards turned one by one, chase cards kept face down until pressed. Sound, Fast and Motion are
+  switches; reduced motion turns the 3D off. The pack is our own drawing: never Bandai's art or logo.
+- **Edit values** (simulator and `/tools/box-ev`): odds of each rarity, packs, price paid, smallest card worth counting, what cards sell for. Our estimates stay the
+  defaults, sit beside every changed value, and come back with one press. Kept in the visitor's browser per set and shared by both pages. The commonest rarity
+  fills what is left, so a slot always sums to 1. Defaults did not change: the calculator and the simulator now read the same slots.
+- The calculator opens on the newest set whose cards are mostly priced (it opened on an unreleased one at US$0.00).
+- Events: `pack_sim_*` as before. `tests/rip-kit.test.ts`, `tests/pack-sim.test.ts`, `tests/box-ev.test.ts`.
+
 ## 2026-12-31 · The collection opens as a binder (owner)
 
 Bill: "for the collection as well, I kind of want it to like, feel like a binder ... You can kind of like click on a button and it opens it as a

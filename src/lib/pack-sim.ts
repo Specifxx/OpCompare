@@ -1,6 +1,9 @@
 // Pack opening simulator — RiftCompare's /games/pack-sim, for One Piece. The
 // dealing, with no React and no data loading, so it can be unit-tested.
 //
+// Since 2026-12-31 the pack is described here as SLOTS (simSlots) and dealt by
+// the shared opener (components/rip/kit.ts), which puts a visitor's own odds in.
+//
 // THE PACK IS THE BOX EV CALCULATOR'S PACK (lib/pack-composition.ts), and the
 // odds are the SAME per-pack rates lib/box-ev.ts derivedRates() gives, so the
 // simulator and the calculator never disagree about a set:
@@ -15,6 +18,7 @@
 
 import { derivedRates, poolOf, type PoolCard, type PoolKey } from "./box-ev";
 import { PACK_SLOTS } from "./pack-composition";
+import type { RipSlot } from "@/components/rip/kit";
 
 /** A card as the simulator ships it to the browser: the few fields a revealed card shows. */
 export interface SimCard {
@@ -28,10 +32,6 @@ export interface SimCard {
 }
 
 export type SimPools = Partial<Record<PoolKey, SimCard[]>>;
-
-export interface DealtCard extends SimCard {
-  pool: PoolKey;
-}
 
 /** Group a set's cards into pull pools (promos, reprints, foils and DON!! are not pack pulls). */
 export function simPools<T extends PoolCard & SimCard>(cards: readonly T[]): SimPools {
@@ -61,68 +61,28 @@ export function simRates(pools: SimPools, packs: number): Record<PoolKey, number
   return derivedRates({ counts, packs });
 }
 
-/** A small seeded generator (mulberry32), so a test can pin a deal. */
-export function seededRng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function pick(pool: SimCard[] | undefined, taken: Set<number>, rng: () => number): SimCard | null {
-  if (!pool?.length) return null;
-  const free = pool.filter((c) => !taken.has(c.id));
-  const from = free.length ? free : pool;
-  const card = from[Math.floor(rng() * from.length)] ?? from[0]!;
-  taken.add(card.id);
-  return card;
-}
-
-/** Pick a pool by cumulative per-pack rate; null when the roll lands past every one. */
-function roll(order: PoolKey[], rates: Record<PoolKey, number>, pools: SimPools, rng: () => number): PoolKey | null {
-  const r = rng();
-  let acc = 0;
-  for (const k of order) {
-    if (!pools[k]?.length) continue;
-    acc += Math.max(0, rates[k] ?? 0);
-    if (r < acc) return k;
-  }
-  return null;
-}
+const cap = (left: number, w: number) => Math.min(left, Math.max(0, w));
 
 /**
- * One pack, in reveal order: commons, uncommons, the extra slot, then the rare
- * slot last (the card a pack is opened for). Returns [] if the set cannot fill
- * a pack yet (see canDeal).
+ * One pack as slots, in reveal order: commons, uncommons, the extra slot, then
+ * the rare slot last (the card a pack is opened for). `rates` are derivedRates'
+ * per-pack rates; each slot's own fallback (Common, Rare) takes what they leave,
+ * so every slot is exactly one card.
  */
-export function dealPack(pools: SimPools, packs: number, rng: () => number = Math.random): DealtCard[] {
-  if (!canDeal(pools)) return [];
-  const rates = simRates(pools, packs);
-  const taken = new Set<number>();
-  const out: DealtCard[] = [];
-  const add = (pool: PoolKey) => {
-    const c = pick(pools[pool], taken, rng);
-    if (c) out.push({ ...c, pool });
+export function packSlots(rates: Record<PoolKey, number>): RipSlot[] {
+  const one = (label: string, chase: PoolKey[], rest: PoolKey): RipSlot => {
+    let left = 1;
+    const picks = chase.flatMap((pool) => {
+      const w = cap(left, rates[pool] ?? 0);
+      left -= w;
+      return w > 0 ? [{ pool, w }] : [];
+    });
+    return { label, picks: [...picks, { pool: rest, w: left }] };
   };
-  for (let i = 0; i < slot("common"); i++) add("Common");
-  for (let i = 0; i < slot("uncommon"); i++) add("Uncommon");
-  add(roll(EXTRA_ORDER, rates, pools, rng) ?? "Common");
-  add(roll(["SecretRare", "SuperRare"], rates, pools, rng) ?? "Rare");
-  return out;
-}
-
-/** The pack's value in USD cents; an unpriced card counts as nothing, as in the Box EV calculator. */
-export function packValueUsdCents(cards: readonly SimCard[]): number {
-  return cards.reduce((a, c) => a + (c.usdCents ?? 0), 0);
-}
-
-/** The pulls worth calling out: the pack's most valuable card, if it has a price. */
-export function bestPull<T extends SimCard>(cards: readonly T[]): T | null {
-  let best: T | null = null;
-  for (const c of cards) if ((c.usdCents ?? 0) > (best?.usdCents ?? 0)) best = c;
-  return best;
+  return [
+    ...Array.from({ length: slot("common") }, () => one("Common", [], "Common")),
+    ...Array.from({ length: slot("uncommon") }, () => one("Uncommon", [], "Uncommon")),
+    one("Extra card", EXTRA_ORDER, "Common"),
+    one("Rare or better", ["SecretRare", "SuperRare"], "Rare"),
+  ];
 }

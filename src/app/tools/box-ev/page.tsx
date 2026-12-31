@@ -103,10 +103,11 @@ export default async function BoxEvPage() {
           const cell = pools.get(pool)!;
           return {
             pool,
-            avgUsdCents: cell.total > 0 ? Math.round(cell.sum / cell.total) : 0,
+            avgUsdCents: cell.total > 0 ? cell.sum / cell.total : 0,
             topUsdCents: cell.top,
             priced: cell.priced,
             total: cell.total,
+            cents: cell.cards.map((c) => c.usdCents ?? 0),
             // Most valuable first — the grid answers "what am I actually chasing".
             top: [...cell.cards].sort((a, b) => (b.usdCents ?? 0) - (a.usdCents ?? 0)).slice(0, GRID_PER_POOL),
           };
