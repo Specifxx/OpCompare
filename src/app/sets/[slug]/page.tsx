@@ -1,3 +1,5 @@
+import { CaseShelf } from "@/components/CaseBuy";
+import { caseBuysOf } from "@/lib/case-buy";
 import { TitleAds } from "@/components/TitleAds";
 import { SetFan } from "@/components/SetFan";
 import { ShareButton } from "@/components/ShareButton";
@@ -18,7 +20,7 @@ import { Breadcrumbs, SectionHeader, StatTile } from "@/components/ui";
 import { RARITIES, SET_KINDS } from "@/lib/constants";
 import { setPageLine } from "@/lib/answer-lines";
 import { COUNTRIES } from "@/lib/country";
-import { getCatalog, getSealedCatalog } from "@/lib/data";
+import { getCatalog, getSealedCatalog, getSealedEbayTops } from "@/lib/data";
 import { int, longDate, money } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { withArticle } from "@/lib/filter-chips";
@@ -114,6 +116,8 @@ export default async function SetPage({ params, searchParams }: Props) {
   const setSealed = sealed
     .filter((s) => s.setId === set.id)
     .sort((a, b) => (b.marketUsd ?? 0) - (a.marketUsd ?? 0));
+  // The set's own sealed cases, with their buy buttons (owner, 2026-12-31; lib/case-buy.ts).
+  const caseShelf = caseBuysOf(setSealed, setSealed.some((x) => x.kind.endsWith("Case")) ? await getSealedEbayTops().catch(() => ({})) : {}, 2);
   const marketTotal = cards.reduce((a, x) => a + (x.marketUsd ?? 0), 0);
   const kind = SET_KINDS[set.kind]?.label ?? "Set";
   const today = new Date().toISOString().slice(0, 10);
@@ -312,6 +316,7 @@ export default async function SetPage({ params, searchParams }: Props) {
       {setSealed.length ? (
         <section className="mt-10">
           <SectionHeader title={`${set.code} sealed products`} />
+          <CaseShelf title={`Buy ${set.code} by the case`} cases={caseShelf} country={country} page="set" className="mb-6" />
           <div className="wall grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             {setSealed.slice(0, 6).map((s) => (
               <SealedTile

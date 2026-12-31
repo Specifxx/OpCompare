@@ -4,22 +4,24 @@
 // own currency or "See price". Tagged ads (data-ad / data-tier); never "the cheapest", a store row, JSON-LD or the feed.
 import Link from "next/link";
 import { affiliateUrl, ebayAffiliateUrl, ebaySearchUrl, onePieceEbayQuery, outboundRel } from "@/lib/affiliate";
-import type { CaseBuyData } from "@/lib/case-buy";
+import type { CaseBuyData, CasePage } from "@/lib/case-buy";
 import type { Country } from "@/lib/country";
 import { formatMoney } from "@/lib/format-currency";
 import { adPriceUsd } from "@/lib/fx";
 
 const BTN = "flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-lg px-3 py-1 text-xs font-semibold leading-4 sm:flex-none sm:min-w-[7.5rem]";
 
-export function CaseBuy({ data, country, page, className = "" }: { data: CaseBuyData; country: Country; page: "item" | "quickview"; className?: string }) {
+export function CaseBuy({ data, country, page, className = "" }: { data: CaseBuyData; country: Country; page: CasePage; className?: string }) {
+  const shelf = page === "cases" || page === "set";
   const top = data.ebay[country];
   const href = top ? ebayAffiliateUrl(top.url, `${page}-case`) : ebaySearchUrl(country, onePieceEbayQuery(data.name), `${page}-case`);
   const price = top ? formatMoney(top.priceCents, top.currency) : null;
   const link = { target: "_blank", rel: outboundRel(), "data-page": "sealed", "data-card": data.slug, "data-surface": "case_buy" };
   return (
     <div data-ad="case-buy" data-tier="case" role="group" aria-label={`Ad: ${data.name}`} className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-ink-700 bg-ink-850 p-3 ${className}`}>
-      <div className="min-w-0 flex-1 basis-52">
-        <p className="text-xs text-slate-400">Ad · Buying several? Get the sealed case</p>
+      {shelf && data.img ? <img src={data.img.replace("_in_1000x1000", "_200w")} alt={data.name} width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-md bg-[#ffffff] object-contain p-1" /> : null}
+      <div className={`min-w-0 flex-1 ${shelf ? "basis-40" : "basis-52"}`}>
+        <p className="text-xs text-slate-400">{shelf ? "Ad" : "Ad · Buying several? Get the sealed case"}</p>
         <Link href={`/sealed/${data.slug}`} prefetch={false} data-case-link="" className="line-clamp-2 text-sm font-semibold leading-5 text-white underline-offset-2 hover:underline">
           {data.name}
         </Link>
@@ -38,5 +40,20 @@ export function CaseBuy({ data, country, page, className = "" }: { data: CaseBuy
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Cases with their buy buttons at the top of a cases list or a set page (lib/case-buy.ts pickCases). Nothing to sell: nothing drawn. */
+export function CaseShelf({ title, cases, country, page, className = "" }: { title: string; cases: readonly CaseBuyData[]; country: Country; page: "cases" | "set"; className?: string }) {
+  if (!cases.length) return null;
+  return (
+    <section aria-label={title} data-case-shelf="" className={className}>
+      <h2 className="mb-3 text-lg font-bold text-white">{title}</h2>
+      <div className={`grid gap-3 ${cases.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        {cases.map((c) => (
+          <CaseBuy key={c.slug} data={c} country={country} page={page} />
+        ))}
+      </div>
+    </section>
   );
 }

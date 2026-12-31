@@ -2,6 +2,7 @@
 // boards of real products. Pure: the page hands in the Gold tools' first rows (getHomePeek), its cached top deals and the sealed
 // catalogue, and nothing here reads a file. What a visitor without a plan reads is what it was: two rows of a Gold tool (PremiumPeek),
 // every price drop and climb; the savings list stays behind its server gate, so only its real count is here.
+import { pickCases } from "./case-buy";
 import type { SealedLite } from "./data";
 import type { Country } from "./country";
 import { money } from "./format";
@@ -14,7 +15,7 @@ export const MOVING_ROWS = 4;
 /** A board with fewer real products than this is not drawn. */
 export const MOVING_MIN = 3;
 
-export type MovingId = "boxes" | "movers" | "vanishing-stock" | "price-gaps" | "floor-finder" | "savings" | "drops" | "climbs";
+export type MovingId = "cases" | "boxes" | "movers" | "vanishing-stock" | "price-gaps" | "floor-finder" | "savings" | "drops" | "climbs";
 export interface MovingRow {
   key: string;
   title: string;
@@ -25,7 +26,7 @@ export interface MovingRow {
   price: string;
   /** What moved, in two or three words: "+34%", "8 → 5 stores", "43% under typical". */
   badge: string;
-  tone: "up" | "down" | "warn" | "good";
+  tone: "up" | "down" | "warn" | "good" | "plain";
 }
 export interface MovingBoard {
   id: MovingId;
@@ -96,8 +97,20 @@ export function movingBoxes(sealed: readonly SealedLite[], country: Country): Mo
     });
 }
 
+/** Sealed cases to buy (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases"), the US$600 ones first. */
+export function movingCases(sealed: readonly SealedLite[], country: Country): MovingRow[] {
+  return pickCases(sealed.filter((s) => s.imageUrl && headline(s, country).cents != null), MOVING_ROWS).map((s) => {
+    const h = headline(s, country), n = s.stores[country];
+    return {
+      key: s.slug, title: s.name, sub: s.kind, href: `/sealed/${s.slug}`, img: s.imageUrl!.replace("_in_1000x1000", "_400w"),
+      price: `${h.kind === "reference" ? "≈ " : ""}${money(h.cents!, country)}`, badge: n > 0 ? `${n} ${n === 1 ? "store" : "stores"}` : "On TCGplayer", tone: "plain",
+    };
+  });
+}
+
 export function movingBoards(gold: { id: ToolId; view: ToolView }[] | undefined, deals: TopDeals | undefined, sealed: readonly SealedLite[], country: Country): MovingBoard[] {
   const out: MovingBoard[] = [
+    { id: "cases", label: "Cases", line: "Sealed cases, and how many stores have them", plan: null, free: Infinity, all: { href: "/sealed?kind=Booster+Case", text: "All booster cases" }, rows: movingCases(sealed, country) },
     { id: "boxes", label: "Boxes", line: "Boxes and cases: TCGplayer's price over 7 days", plan: null, free: Infinity, all: { href: "/sealed?kind=Booster+Box", text: "All booster boxes" }, rows: movingBoxes(sealed, country) },
   ];
   for (const id of GOLD_ORDER) {

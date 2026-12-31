@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { caseBuyFor } from "../src/lib/case-buy";
+import { caseBuyFor, pickCases } from "../src/lib/case-buy";
 import type { SealedLite } from "../src/lib/data";
 
 // "Buy the case" (owner, 2026-12-31) above a booster box's price rows, on its page and in its quick view.
@@ -36,4 +36,17 @@ test("on the page and in the quick view, under the history and above the rows; e
   assert.match(block, /rel: outboundRel\(\)/);
   assert.ok(block.indexOf("<span>eBay") < block.indexOf("<span>TCGplayer"));
   assert.doesNotMatch(block, /bx-only|amazon|className="[^"]*fixed/i);
+});
+
+test("the cases to push: sealed cases with a price, the US$600+ ones first, then what most stores have; none past US$4,000", () => {
+  const c = (id: number, kind: string, marketUsd: number | null, stores: number, setId = 1) => ({ ...s(id, `C${id}`, kind, setId, marketUsd), stores: { US: stores } }) as unknown as SealedLite;
+  const all = [c(1, "Booster Case", 40000, 9), c(2, "Booster Case", 90000, 1), c(3, "Display Case", 64000, 5), c(4, "Booster Case", 900000, 9), c(5, "Booster Case", null, 3), c(6, "Booster Box", 70000, 9), c(7, "Booster Case", 70000, 3, 2)];
+  assert.deepEqual(pickCases(all, 9).map((x) => x.id), [3, 7, 2, 1]);
+  assert.deepEqual(pickCases(all, 1, 2).map((x) => x.id), [7]);
+});
+
+test("the cases list and the set pages open with a shelf of cases", () => {
+  const list = readFileSync("src/app/sealed/page.tsx", "utf8"), set = readFileSync("src/app/sets/[slug]/page.tsx", "utf8");
+  assert.ok(list.indexOf("<CaseShelf ") > 0 && list.indexOf("<CaseShelf ") < list.indexOf("shown.map("));
+  assert.match(set, /sealed products`\} \/>\s*<CaseShelf /);
 });

@@ -1,3 +1,5 @@
+import { CaseShelf } from "@/components/CaseBuy";
+import { caseBuysOf } from "@/lib/case-buy";
 import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { HubIntro } from "@/components/HubIntro";
@@ -18,7 +20,7 @@ import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
 import { itemListLd } from "@/lib/jsonld";
 import { filterSealed, isSealedFiltered, parseSealedQuery, sortSealed, type SealedCtx } from "@/lib/sealed-query";
 import { COUNTRIES, type Country } from "@/lib/country";
-import { getCatalog, getSealedCatalog, getSealedSoldOut, getSiteStats } from "@/lib/data";
+import { getCatalog, getSealedCatalog, getSealedEbayTops, getSealedSoldOut, getSiteStats } from "@/lib/data";
 import { int, longDate, money } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
 import { longDateOf, preorderGroups, preorderRouteOf } from "@/lib/preorders";
@@ -77,6 +79,8 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
   const types = SEALED_KINDS.filter((k) => made(k) > 0);
   const mainTypes = types.filter((k) => k !== "Promo Pack").sort((a, b) => Number(b === "Booster Box") - Number(a === "Booster Box") || made(b) - made(a)).slice(0, 7);
   const shown = rows.slice(0, 120);
+  // The cases list opens with cases to buy (owner, 2026-12-31: "a big push for big ticket items worth $600+ like cases").
+  const caseShelf = query.kinds.length > 0 && query.kinds.every((k) => k.endsWith("Case")) ? caseBuysOf(rows, await getSealedEbayTops().catch(() => ({})), 8) : [];
   const inStockHere = sealed.filter((s) => s.stores[country] > 0 && s.kind !== "Promo Pack").length;
   // The first line's price and day (AI answers often have only the title and the first 200 characters; DECISIONS.md, 2026-12-22).
   const boxFrom = sealed.reduce<number | null>((min, s) => (s.kind === "Booster Box" && s.stores[country] > 0 && s.low[country] != null && (min == null || s.low[country]! < min) ? s.low[country] : min), null);
@@ -169,6 +173,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
               <SealedSort />
             </div>
           </div>
+          <CaseShelf title="Popular cases to buy today" cases={caseShelf} country={country} page="cases" className="mb-6" />
           {query.q ? <SearchOutcome query={query.q} fixedTo={null} results={rows.length} template="sealed" /> : null}
           {rows.length ? (
             <div className="wall grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
