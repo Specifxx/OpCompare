@@ -75,7 +75,9 @@ const ALL = new Map<PoolKey, number>([
 
 test("rates: Common and Uncommon per pack; the rest per box over the box's packs; Rare + SR + SEC fill the one rare slot", () => {
   const r = derivedRates({ counts: ALL, packs: 24 });
-  assert.equal(r.Common, 7);
+  // Seven commons, and the extra slot whenever no Leader, Parallel or chase card fills it.
+  assert.ok(Math.abs(r.Common + r.Leader + r.Parallel + r.SP + r.Treasure + r.Manga - 8) < 1e-12);
+  assert.ok(Math.abs(Object.values(r).reduce((a, b) => a + b, 0) - CARDS_PER_PACK) < 1e-12, "the rates describe one 12-card pack");
   assert.equal(r.Uncommon, 3);
   assert.equal(r.Leader, 5 / 24);
   assert.equal(r.SuperRare, 7 / 24);

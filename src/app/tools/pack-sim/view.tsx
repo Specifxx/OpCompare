@@ -28,6 +28,10 @@ function faqs(set: SimSetData) {
       a: "Bandai publishes no pull rates for the English game, so nobody has the real ones. The simulator uses community estimates from box and case openings, the same ones as our Box EV calculator, and takes the lower figure wherever the sources disagree. The table on this page lists every rate.",
     },
     {
+      q: "Can I use my own pull rates?",
+      a: "Yes. Press Edit values above the box and set how often each rarity shows up, the packs in the box, what you pay and which cards are worth counting. The packs and the average follow your numbers, the Box EV calculator opens with the same ones, and one press brings ours back.",
+    },
+    {
       q: "Are the prices on the cards real?",
       a: "Yes. Each card shows its TCGplayer US market price, converted into your currency. A card with no market price counts as bulk and adds nothing to the total, the same rule the Box EV calculator uses.",
     },
@@ -66,7 +70,7 @@ export function PackSimView({ sets, set, path }: { sets: SimSet[]; set: SimSetDa
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
           Open free virtual One Piece Card Game booster packs, or a whole {set.packs}-pack box. Every pack is dealt from the
           real {set.code} card list, and every card carries its live market price, so the total is what that pack would
-          really be worth.
+          really be worth. Tear the packs open one by one, and press Edit values to use your own pull rates.
           {path === "/tools/pack-sim" && (
             <>
               {" "}Starts on <strong className="text-slate-200">{set.code} {set.name}</strong>, the newest set; pick any other below.

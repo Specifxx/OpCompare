@@ -10,27 +10,31 @@ import CardQuickLink from "@/components/CardQuickLink";
 import { CardArt } from "@/components/CardTile";
 import {
   computeEv,
-  derivedRates,
   isChasePool,
   oneInPacks,
   poolStatsFromPools,
   verdictFor,
   DEFAULT_PACKS,
   POOL_LABEL,
-  POOL_RATE_KEY,
   type PoolKey,
 } from "@/lib/box-ev";
+import { applied, change, copies, worth } from "@/components/rip/kit";
+import { EditValues } from "@/components/rip/EditValues";
+import { useEdits } from "@/components/rip/use-edits";
+import { opSource } from "@/lib/rip-source";
+import { trackEvent } from "@/lib/analytics";
 import { PACK_SLOTS, PULL_RATES } from "@/lib/pack-composition";
 
 // The provenance note quotes the numbers the defaults are built from, never a
 // typed copy of them (lib/pack-composition.ts).
 const slots = (key: string) => PACK_SLOTS.find((s) => s.key === key)?.count ?? 0;
-const isEstimatedPool = (p: PoolKey) => POOL_RATE_KEY[p] != null || p === "Common" || p === "Uncommon" || p === "Rare";
 
 // Box EV explorer (RiftCompare's BoxEvCalculator, for One Piece). OP Compare
 // supplies the half nobody else has — a real market price for every card in the
 // set, including the chase prints — and the player tunes the pull rates, which
 // are COMMUNITY ESTIMATES: Bandai publishes no pull rates (lib/pack-composition.ts).
+// The odds, packs, price and bulk rule a visitor sets are kept in their browser and
+// shared with the pack simulator (components/rip, lib/rip-source.ts).
 //
 // EVERYTHING ARRIVES IN USD and is converted once, here, for display. The server
 // render is country-agnostic (that is what lets the page be ISR-cached), and
@@ -52,6 +56,8 @@ export interface BoxEvPool {
   topUsdCents: number;
   priced: number;
   total: number;
+  /** Every card's price in US cents (0 when unpriced), so a visitor's own bulk rule can be applied. */
+  cents: number[];
   top: PullCard[];
 }
 
@@ -77,31 +83,41 @@ export interface BoxEvOffer {
 /** setCode → market → offer. Only sets and markets with an open box offer appear. */
 export type BoxEvOffers = Record<string, Partial<Record<string, BoxEvOffer>>>;
 
+const SOURCE = "Ours are community estimates, set low: Bandai publishes no pull rates.";
+/** The calculator opens on the newest set whose cards are mostly priced: a set not out yet would read "US$0.00". */
+const mostlyPriced = (s: BoxEvSet) => s.pools.reduce((t, p) => t + p.priced, 0) * 2 >= s.pools.reduce((t, p) => t + p.total, 0);
+/** Stands in until there is a set to read. */
+const EMPTY = opSource({ code: "none", name: "", packs: DEFAULT_PACKS, pools: {}, priceCents: null, currency: "USD" });
+
 export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offers?: BoxEvOffers }) {
   const { country } = useCountry();
   const currency = currencyOf(country);
-  const [setCode, setSetCode] = useState(sets[0]?.setCode ?? "");
+  const [setCode, setSetCode] = useState((sets.find(mostlyPriced) ?? sets[0])?.setCode ?? "");
   // A link from a sealed box page's "Is this box worth it?" card names its set (?set=OP-09). Read after mount, so the
   // ISR page needs no searchParams and no Suspense boundary.
   useEffect(() => {
     const want = new URLSearchParams(window.location.search).get("set");
     if (want && sets.some((s) => s.setCode === want)) setSetCode(want);
   }, [sets]);
-  const firstPacks = sets[0]?.packs ?? DEFAULT_PACKS;
-  const [packs, setPacks] = useState(firstPacks);
-  // null = "use the cheapest box we track" (see `offer` below); a string is what
-  // the visitor typed, which wins until they switch set.
-  const [typedPrice, setTypedPrice] = useState<string | null>(null);
-  const [overrides, setOverrides] = useState<Partial<Record<PoolKey, number>>>({});
-  const [showRates, setShowRates] = useState(false);
+  // What the visitor is typing in the price box; null shows their saved price, else the lowest box price we track.
+  const [typed, setTyped] = useState<string | null>(null);
 
   const set = sets.find((s) => s.setCode === setCode) ?? sets[0];
 
   // The price field starts at the cheapest in-stock Booster Box for this set in
   // the visitor's market, from /sealed's own data, in the market's currency.
   const offer = set ? offers[set.setCode]?.[country] ?? null : null;
-  const boxPrice = typedPrice ?? (offer ? (offer.priceCents / 100).toFixed(2) : "");
-  const usingOffer = typedPrice == null && offer != null;
+  const src = useMemo(
+    () => (set ?? null) && opSource({ code: set!.setCode, name: set!.setName, packs: set!.packs, pools: Object.fromEntries(set!.pools.map((p) => [p.pool, p.cents.map((usdCents) => ({ usdCents }))])), priceCents: offer?.priceCents ?? null, currency }),
+    [set, offer, currency],
+  );
+  const [edits, setEdits] = useEdits(src ?? EMPTY);
+  const now = applied(src ?? EMPTY, edits);
+  const packs = now.products[0]!.packs;
+  const mine = edits?.price?.box;
+  const boxPrice = typed ?? (now.products[0]!.price != null ? (now.products[0]!.price / 100).toFixed(2) : "");
+  const usingOffer = typed == null && mine == null && offer != null;
+  const save = (e: typeof edits) => { setTyped(null); setEdits(e); };
 
   // Local display helpers. `fx` is the multiplier actually applied, printed in
   // the disclosure so the conversion is auditable rather than a black box.
@@ -112,16 +128,16 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
 
   const calc = useMemo(() => {
     if (!set) return null;
-    const stats = poolStatsFromPools(set.pools);
-    const counts = new Map<PoolKey, number>(set.pools.map((p) => [p.pool, p.total]));
-    const base = derivedRates({ counts, packs });
-    const rates = { ...base, ...overrides };
+    const a = applied(src ?? EMPTY, edits);
+    // Our numbers unless the visitor changed what counts: a smallest card, or the share of market they would sell for.
+    const stats = poolStatsFromPools(set.pools.map((p) => ({ ...p, avgUsdCents: p.total > 0 ? p.cents.reduce((t, c) => t + worth(c * fx, a.floor, a.sell), 0) / fx / p.total : 0 })));
+    const rates = copies(a.slots) as Record<PoolKey, number>;
     const priceCents = Math.round((parseFloat(boxPrice) || 0) * 100);
     // The box price is typed in the DISPLAY currency; the model works in USD, so
     // convert back rather than comparing two different currencies.
     const priceUsdCents = fx > 0 ? Math.round(priceCents / fx) : 0;
-    return { ...computeEv({ stats, rates, packs, boxPriceCents: priceUsdCents }), rates, base };
-  }, [set, packs, overrides, boxPrice, fx]);
+    return { ...computeEv({ stats, rates, packs, boxPriceCents: priceUsdCents }), rates };
+  }, [set, src, edits, packs, boxPrice, fx]);
 
   if (!set || !calc) return null;
 
@@ -146,6 +162,10 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
               <div className="mt-1 text-xs text-slate-500">
                 {currency !== "USD" && <>≈ {usd(calc.evBoxCents)} · </>}
                 {money(calc.evPackCents)} per pack · {packs} packs
+              </div>
+              <div className="rip mt-3 flex flex-wrap items-center gap-3">
+                <EditValues src={src!} edits={edits} onChange={save} money={fmt} sign={fmt(0).replace(/[\d.,]+/, "")} source={SOURCE} onOpen={() => trackEvent("box_ev_edit", { set_id: set.setCode })} />
+                <span className="text-xs text-slate-400">{now.mine ? "Using your values" : "Set your own odds, price and bulk rule"}</span>
               </div>
             </div>
 
@@ -206,15 +226,8 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
             <span className="mb-1 block text-xs font-medium text-slate-400">Set</span>
             <select
               value={setCode}
-              // A price typed for one set's box is not a price for another's:
-              // switching set goes back to that set's cheapest tracked box, and
-              // to that box's own pack count.
-              onChange={(e) => {
-                const next = sets.find((s) => s.setCode === e.target.value);
-                setSetCode(e.target.value);
-                setTypedPrice(null);
-                if (next) setPacks(next.packs);
-              }}
+              // Each set keeps its own numbers, the visitor's or ours.
+              onChange={(e) => { setSetCode(e.target.value); setTyped(null); }}
               className="input"
             >
               {sets.map((s) => (
@@ -226,7 +239,7 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
             <span className="mb-1 block text-xs font-medium text-slate-400">Packs per box</span>
             <input
               type="number" min={1} max={100} value={packs}
-              onChange={(e) => setPacks(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
+              onChange={(e) => { const n = Math.max(1, Math.min(100, Math.round(Number(e.target.value)) || 1)); setEdits(change(edits, "packs", "box", n === set.packs ? null : n)); }}
               className="input"
             />
           </label>
@@ -234,7 +247,7 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
             <span className="mb-1 block text-xs font-medium text-slate-400">Box price ({currency})</span>
             <input
               type="number" min="0" step="0.01" value={boxPrice}
-              onChange={(e) => setTypedPrice(e.target.value)}
+              onChange={(e) => { setTyped(e.target.value); const n = Math.round(parseFloat(e.target.value) * 100); setEdits(change(edits, "price", "box", n > 0 ? n : null)); }}
               placeholder="what you'd pay"
               className="input"
             />
@@ -242,17 +255,16 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
         </div>
         {offer && (
           <p className="-mt-2 px-5 pb-5 text-xs text-slate-500">
-            {usingOffer ? "Filled in with the" : "The"} cheapest in-stock {set.setName} booster box we track:{" "}
+            {set.setName} booster boxes start from{" "}
             <Link href={`/sealed/${offer.boxSlug}`} className="font-semibold text-brand-400 hover:underline">
-              {fmt(offer.priceCents)} →
-            </Link>{" "}
-            · <Link href={`/sealed/${offer.boxSlug}`} className="text-slate-400 hover:underline">every price</Link>
+              {fmt(offer.priceCents)}: every price
+            </Link>
             {usingOffer ? (
               " · type your own price to override it."
             ) : (
               <>
                 {" · "}
-                <button type="button" onClick={() => setTypedPrice(null)} className="text-slate-400 hover:underline">
+                <button type="button" onClick={() => save(change(edits, "price", "box", null))} className="text-slate-400 hover:underline">
                   use this price
                 </button>
               </>
@@ -326,81 +338,34 @@ export function BoxEvCalculator({ sets, offers = {} }: { sets: BoxEvSet[]; offer
       </div>
 
       {/* ── Pull rates ──────────────────────────────────────────────────────
-          Collapsed by default. Bandai publishes nothing, so this is the
-          assumption panel, and it says so plainly. */}
-      <div className="card-surface p-5">
-        <button
-          type="button"
-          onClick={() => setShowRates((v) => !v)}
-          aria-expanded={showRates}
-          className="flex w-full items-center justify-between gap-3 text-left"
-        >
-          <span>
-            <span className="font-bold text-white">Pull rates</span>
-            <span className="ml-2 text-xs text-slate-500">community estimates, set low · tune the assumptions</span>
-          </span>
-          <span className={`shrink-0 text-slate-500 transition-transform ${showRates ? "rotate-180" : ""}`} aria-hidden>▾</span>
-        </button>
-
-        {showRates && (
-          <div className="mt-4 border-t border-ink-800 pt-4">
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              <strong className="text-gold">Bandai publishes no pull rates</strong> for the English One Piece Card
-              Game, so every rate here is a community estimate from box and case openings. A pack is{" "}
-              {slots("common")} common, {slots("uncommon")} uncommon and {slots("rare")} rare-or-better card plus one
-              more, and the per-box figures are the <strong className="text-gold">low end</strong> of what the
-              sources report — they are set low on purpose, so the expected value errs below what a box is likely
-              to return rather than above it. Every rate is editable; the sources are listed below.
-            </p>
-
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {calc.lines.map((l) => (
-                <label key={l.pool} className="block">
-                  <span className="mb-1 block text-[11px] font-medium text-slate-400">
-                    {POOL_LABEL[l.pool]}
-                    {isEstimatedPool(l.pool) && <span className="ml-1 text-brand-400">*</span>}
-                  </span>
-                  <input
-                    type="number" min="0" step="0.0001"
-                    value={Number((calc.rates[l.pool] ?? 0).toFixed(5))}
-                    onChange={(e) =>
-                      setOverrides((cur) => ({ ...cur, [l.pool]: Math.max(0, Number(e.target.value) || 0) }))
-                    }
-                    className="input py-1.5 text-sm"
-                  />
-                  <span className="mt-0.5 block text-[10px] text-slate-600">
-                    {oneInPacks(calc.rates[l.pool] ?? 0) ?? "per pack"}
-                  </span>
-                </label>
+          Bandai publishes nothing, so our assumptions and their sources sit here
+          in a closed row; the editor is the "Edit values" sheet above. */}
+      <details className="card-surface p-5">
+        <summary className="cursor-pointer font-bold text-white">
+          Where our pull rates come from <span className="ml-1 text-xs font-normal text-slate-500">community estimates, set low</span>
+        </summary>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">
+          <strong className="text-gold">Bandai publishes no pull rates</strong> for the English One Piece Card
+          Game, so every rate here is a community estimate from box and case openings. A pack is{" "}
+          {slots("common")} common, {slots("uncommon")} uncommon and {slots("rare")} rare-or-better card plus one
+          more, and the per-box figures are the <strong className="text-gold">low end</strong> of what the
+          sources report. They are set low on purpose, so the expected value errs below what a box is likely
+          to return rather than above it. Edit values changes any of them.
+        </p>
+        <ul className="mt-4 space-y-1.5 text-xs leading-relaxed text-slate-500">
+          {PULL_RATES.map((r) => (
+            <li key={r.key}>
+              <strong className="text-slate-400">{r.label}:</strong> {r.frequency} by default (sources: {r.range}).{" "}
+              {r.note}{" "}
+              {r.sources.map((u, i) => (
+                <a key={u} href={u} target="_blank" rel="noopener noreferrer nofollow" className="text-brand-400 hover:underline">
+                  [{i + 1}]
+                </a>
               ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => { setOverrides({}); setPacks(set.packs); }}
-              className="mt-3 text-[11px] text-brand-400 hover:underline"
-            >
-              reset to defaults
-            </button>
-            <p className="mt-2 text-[10px] text-slate-600">
-              <span className="text-brand-400">*</span> community estimate — Bandai has not published a rate.
-            </p>
-
-            <ul className="mt-4 space-y-1.5 text-[11px] leading-relaxed text-slate-500">
-              {PULL_RATES.map((r) => (
-                <li key={r.key}>
-                  <strong className="text-slate-400">{r.label}:</strong> {r.frequency} by default (sources: {r.range}).{" "}
-                  {r.note}{" "}
-                  {r.sources.map((u, i) => (
-                    <a key={u} href={u} target="_blank" rel="noopener noreferrer nofollow" className="text-brand-400 hover:underline">
-                      [{i + 1}]
-                    </a>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       {/* ── What you're actually chasing ────────────────────────────────────
           The point of a box. Real cards, real prices, ordered by value. */}
