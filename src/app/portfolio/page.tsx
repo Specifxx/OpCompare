@@ -10,6 +10,8 @@ import { money } from "@/lib/format";
 import { CONDITION_MULTIPLIER } from "@/lib/collection-conditions";
 import { LineChart } from "@/components/LineChart";
 import { MyCollection } from "@/components/MyCollection";
+import { PortfolioBinder } from "@/components/binder/PortfolioBinder";
+import type { BinderItem } from "@/lib/binder";
 import { CollectionShare } from "@/components/CollectionShare";
 import { HoldingsGrid } from "@/components/HoldingsGrid";
 import { PortfolioReplacementCost } from "@/components/PortfolioReplacementCost";
@@ -142,6 +144,20 @@ export default async function PortfolioPage() {
   // (PremiumNudgeCard, surface "nudge:portfolio"); it arrives with the member
   // and tools tracks' premium-nudge and Rising Cards ports.
 
+  const binder: BinderItem[] = portfolio.holdings.map((h) => ({
+    id: `${h.cardId}-${h.condition}-${h.isFoil}`,
+    name: h.name,
+    sub: [h.number, h.setName, h.condition].filter(Boolean).join(" · "),
+    image: h.img,
+    group: h.setName || h.setCode || "Cards",
+    kind: "card",
+    qty: h.quantity,
+    foil: h.isFoil,
+    value: h.unitCents != null ? money(h.unitCents, country) : null,
+    cents: h.unitCents,
+    links: [{ label: "See prices", href: `/card/${h.slug}` }],
+  }));
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -169,6 +185,9 @@ export default async function PortfolioPage() {
           )}
         </div>
       </div>
+
+      {/* The cards as a binder with pages that turn (owner, 2026-12-31), above the numbers. */}
+      <PortfolioBinder items={binder} total={portfolio.totalCents > 0 ? money(portfolio.totalCents, country) : null} site="OP Compare" />
 
       {/* Headline value — always shown, even before the first card is added,
           so a brand-new free account has a reason to come back. */}
