@@ -7239,6 +7239,23 @@ Google counts a keyword-rich, followed link handed out inside a widget as link s
 OP Compare"). The line under each widget now names only OP Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
 longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
 
+## 2026-12-31 · A fast scroll speeds the home page's scroll animations up and skips none (owner)
+
+"if I scroll relatively or moderately fast then it skips a lot of the animations which sucks - it should just speed it up but not skip them".
+Measured: even a steady 500 pixels a second showed step 1 and then nothing until the scroll rested, because a passing scroll was kept from
+changing anything (2026-12-29) and then went straight to the last. That rule is gone.
+
+- `components/home/use-moving-stage.ts` (the same file on every site): the steps follow the scroll one after another, up or down, none left out.
+  When the scroll is quicker than they are, every animation on the stage runs quicker (its playback rate, at most 6 times, no step under 240 ms)
+  and is back at its calm pace once it has caught up. A tap still goes straight there; reduced motion is unchanged.
+- The stage stands still a little longer (56% of a screen for a step of the story, was 42; 44% for a board of moving prices where there is one,
+  was 38), so that a quick scroll has room for all of them.
+- The story's search results had been there before the search was typed (the CSS variable they wait for was out of their reach). They now arrive as
+  it is typed, and the typing is a fifth quicker.
+- Checked at 500 to 5,000 pixels a second, with thumb flicks on a slowed phone and with a wheel: every step shows up to about 1,500 a second and
+  on repeated flicks. A single sweep of three or more screens a second can carry the stage off the screen before its last step.
+  `tests/price-story.test.ts`.
+
 ## 2026-12-31 · Cases first, and a push for items at US$600 and up (owner)
 
 "More booster boxes and cases need buy click links pls. We need to advertise those. Cases first as well. Big ticket items. One case purchase can reach
