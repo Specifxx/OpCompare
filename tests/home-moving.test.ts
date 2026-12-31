@@ -50,13 +50,11 @@ test("the savings list is Silver's: the public page has its count, never a board
   assert.equal(savingsBoard([1, 2, 3].map(deal), "US")?.rows.length, 3);
 });
 
-test("the boards change calmly on one still stage: in place, one change at a time, none played on a fast flick (owner, 2026-12-29)", () => {
+test("the boards change calmly on one still stage: in place, one change at a time, a fast scroll plays them quicker and skips none (owner, 2026-12-29 and 31)", () => {
   const stage = read("src/components/home/use-moving-stage.ts");
   assert.deepEqual([-1, 0, 0.2, 0.5, 0.99, 3].map((p) => boardAt(p, 6)), [0, 0, 1, 3, 5, 5]);
   assert.match(boards, /useMovingStage\(count, /);
   assert.doesNotMatch(boards + stage, /setInterval|scrollIntoView|preventDefault\(\);\s*scroll/);
-  assert.match(stage, /const GAP_MS = 900;/, "a board stays long enough to be seen");
-  assert.match(stage, /set\(want\)/, "straight to the board the scroll rests on, never through the ones between");
   assert.match(stage, /prefers-reduced-motion: reduce/, "plain tabs, nothing pinned");
   assert.ok(block.length > 500);
   assert.match(block, /\.mv-pin\[data-pin="on"\] > \.mv-stage \{ position: sticky/);
