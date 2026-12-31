@@ -392,6 +392,7 @@ export interface Holding {
   number: string | null;
   printing: string;
   setCode: string;
+  setName: string;
   img: string | null;
   quantity: number;
   condition: string;
@@ -466,6 +467,7 @@ export async function getPortfolio(userId: string, country: Country): Promise<Po
         number: r.card.number,
         printing: r.card.printing,
         setCode: cat.setById.get(r.card.setId)?.code ?? "",
+        setName: cat.setById.get(r.card.setId)?.name ?? "",
         img: r.card.hasImage ? cardImage.thumb(r.card.id) : null,
         quantity: r.quantity,
         condition: r.condition,
