@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { freeHistory, getCatalog, getEbayPanel, getProductHistory, getSealedCatalog, getSealedDetail } from "@/lib/data";
+import { freeHistory, getCatalog, getEbayPanel, getProductHistory, getSealedCatalog, getSealedDetail, getSealedEbayTops } from "@/lib/data";
+import { caseBuyFor } from "@/lib/case-buy";
 import { quickEbayListings, sealedTcgAds } from "@/lib/quick-ads";
 import { sealedQuickViewPayload } from "@/lib/sealed-quick-view";
 
@@ -21,9 +22,11 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   const { points: history, recorded } = await freeHistory(s.id, await getProductHistory(s.id).catch(() => []));
   // The popup's two ad blocks (owner, 2026-12-28): the listings the eBay pass stored, and this product then its set's on TCGplayer.
   const ebayListings = quickEbayListings((await getEbayPanel(s.id).catch(() => null))?.listings ?? []);
-  const tcgAds = sealedTcgAds(s, await getSealedCatalog().catch(() => []));
+  const all = await getSealedCatalog().catch(() => []);
+  const tcgAds = sealedTcgAds(s, all);
+  const kase = caseBuyFor(s, all, s.kind === "Booster Box" ? await getSealedEbayTops().catch(() => ({})) : {});
   const payload = sealedQuickViewPayload(s, set ? { code: set.code, name: set.name, slug: set.slug } : null);
-  return NextResponse.json({ ...payload, history, recorded, ...(ebayListings.length ? { ebayListings } : {}), ...(tcgAds ? { tcgAds } : {}) }, {
+  return NextResponse.json({ ...payload, history, recorded, ...(ebayListings.length ? { ebayListings } : {}), ...(tcgAds ? { tcgAds } : {}), ...(kase ? { kase } : {}) }, {
     headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" },
   });
 }

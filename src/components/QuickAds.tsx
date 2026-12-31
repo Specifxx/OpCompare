@@ -10,6 +10,7 @@ import { COUNTRIES, type Country } from "@/lib/country";
 import { money } from "@/lib/format";
 import { panelTitle, type PanelListing } from "@/lib/listing-panel";
 import type { QuickTcgAds } from "@/lib/quick-ads";
+import { CaseTag } from "./CaseTag";
 import { EbayWordmark } from "./AffiliateAds";
 
 const LABEL = "text-xs font-semibold uppercase tracking-wide text-slate-400";
@@ -60,11 +61,12 @@ export function QuickEbayListings({
               data-surface="ebay_carousel"
               className="flex h-full flex-col rounded-lg border border-ink-700 bg-ink-900 p-2 transition-colors hover:border-ink-600 hover:bg-ink-800"
             >
-              <span className="block aspect-[5/4] w-full overflow-hidden rounded bg-ink-950">
+              <span className="relative block aspect-[5/4] w-full overflow-hidden rounded bg-ink-950">
                 {l.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={l.imageUrl} alt="Live eBay listing" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                 ) : null}
+                <CaseTag name={l.title} />
               </span>
               <span className="mt-1.5 line-clamp-2 min-h-8 text-xs leading-4 text-slate-300">{panelTitle(l.title, 80)}</span>
               <span className="num mt-1 block text-base font-extrabold leading-5 text-white">{money(l.priceCents, country)}</span>
@@ -110,9 +112,10 @@ export function QuickTcgListings({ ads, page, className = "" }: { ads: QuickTcgA
               data-surface="tcg_quickview"
               className="flex h-full items-center gap-2.5 rounded-lg border border-ink-700 bg-ink-900 p-1.5 pr-2.5 transition-colors hover:border-ink-600 hover:bg-ink-800"
             >
-              <span className="block h-14 w-12 shrink-0 overflow-hidden rounded bg-ink-950">
+              <span className="relative block h-14 w-12 shrink-0 overflow-hidden rounded bg-ink-950">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={t.imageUrl} alt={`${t.name} on TCGplayer`} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                <CaseTag name={t.name} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-xs leading-4 text-slate-300">{t.name}</span>

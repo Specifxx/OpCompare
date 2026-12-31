@@ -4,6 +4,7 @@
 // Links are affiliate-tagged HERE, on the server. Pure; tests/sealed-offers.test.ts.
 import { affiliateUrl, ebaySearchUrl, onePieceEbayQuery } from "./affiliate";
 import { retailerSubId } from "./board";
+import type { CaseBuyData } from "./case-buy";
 import { COUNTRIES, MARKETS, type Country } from "./country";
 import type { HistoryPoint, SealedDetail } from "./data";
 import type { PanelListing } from "./listing-panel";
@@ -55,6 +56,8 @@ export interface SealedQvPayload {
   /** The popup's ad blocks (lib/quick-ads.ts): stored eBay listings and TCGplayer listings. Display only; added by the route, absent when none. */
   ebayListings?: PanelListing[];
   tcgAds?: QuickTcgAds;
+  /** The same set's sealed case, on a booster box (lib/case-buy.ts); added by the route. */
+  kase?: CaseBuyData;
 }
 
 export function sealedQuickViewPayload(

@@ -1,3 +1,5 @@
+import { CaseBuy } from "@/components/CaseBuy";
+import { caseBuyFor } from "@/lib/case-buy";
 import { PageStage } from "@/components/PageStage";
 import { tierName } from "@/lib/sealed-rank";
 import { SmartAds } from "@/components/SmartAds";
@@ -30,6 +32,7 @@ import {
   getProductHistory,
   getSealedCatalog,
   getSealedDetail,
+  getSealedEbayTops,
 } from "@/lib/data";
 import { longDate, money, shortDate, usd } from "@/lib/format";
 import { getCountry } from "@/lib/get-country";
@@ -91,6 +94,7 @@ export default async function SealedDetailPage({ params }: Props) {
   ]);
   if (!s) notFound();
   const history = await getProductHistory(s.id);
+  const kase = caseBuyFor(s, all, s.kind === "Booster Box" ? await getSealedEbayTops().catch(() => ({})) : {});
   const shown = await freeHistory(s.id, history);
   const vh = visitorHistory(history, country);
   const lite = all.find((x) => x.id === s.id);
@@ -332,6 +336,8 @@ export default async function SealedDetailPage({ params }: Props) {
         }
         rows={
           <div className="space-y-6">
+          {/* The same set's sealed case, right above the rows (owner, 2026-12-31). */}
+          {kase ? <CaseBuy data={kase} country={country} page="item" /> : null}
           {bf && <BlackFridayStrip {...bf} />}
           {newestCheck && shortDate(newestCheck) && (
             <p className="mb-2 text-xs text-slate-400" data-prices-checked="">
