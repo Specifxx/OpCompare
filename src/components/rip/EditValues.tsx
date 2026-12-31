@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { applied, change, copies, edited, editable, mostCopies, packValue, rateText, trim, type Edits, type RipSource } from "./kit";
+import { applied, change, copies, edited, editable, mostCopies, packValue, poolMean, rateText, trim, type Edits, type RipSource } from "./kit";
 import "./rip.css";
 
 const SPAN = Math.log(20); // the slider runs from 20 times rarer to 20 times more common
+const MANY = 14, FEW = 8;
 const FLOORS = [0, 100, 200, 500];
 
 /** A number box that lets you finish typing before it is read. */
@@ -129,6 +130,14 @@ function Panel({ src, product, edits, onChange, money, sign, source, title, clos
   const p = now.products.find((x) => x.key === p0.key)!;
   const base = useMemo(() => copies(src.slots), [src]);
   const keys = useMemo(() => editable(src.slots), [src]);
+  // A Collector Booster has forty kinds of card: the ones that carry the value first, the rest a tap away.
+  const [every, setEvery] = useState(false);
+  const top = useMemo(() => {
+    if (keys.length <= MANY) return null;
+    const v = (k: string) => base[k] * poolMean(src.pools[k], ours.floor);
+    return new Set([...keys].sort((a, b) => v(b) - v(a)).slice(0, FEW));
+  }, [keys, base, src, ours]);
+  const some = keys.some((k) => edits?.odds?.[k] == null); // "Double" changes them all: no reason to list them all
   const have = useMemo(() => copies(now.slots), [now]);
   const avgOurs = packValue(src, ours.slots, ours.floor, 1) * p0.packs;
   const avg = packValue(src, now.slots, now.floor, now.sell) * p.packs;
@@ -170,12 +179,13 @@ function Panel({ src, product, edits, onChange, money, sign, source, title, clos
             </div>
           </div>
           <ul className="rp-rates">
-            {keys.map((k) => (
+            {keys.filter((k) => !top || every || top.has(k) || (some && edits?.odds?.[k] != null)).map((k) => (
               <Rate key={k} label={src.pools[k]?.label ?? k} base={base[k]} now={edits?.odds?.[k] ?? base[k]} most={mostCopies(src.slots, k)} perBox={p.packs} unit={p.unit} onChange={(v) => put("odds", k, v)} />
             ))}
           </ul>
+          {top && !every && <button type="button" className="rp-btn rp-all" onClick={() => setEvery(true)}>Show all {keys.length} odds</button>}
           {short && <p className="rp-note">Together these ask for more hits than a pack has room for, so we scaled them down to fit.</p>}
-          <p className="rp-note">Common cards fill whatever is left.{source ? ` ${source}` : ""}</p>
+          <p className="rp-note">The card a slot holds most often fills whatever is left.{source ? ` ${source}` : ""}</p>
         </section>
         <section>
           <div className="rp-h"><h3>The {p.unit}</h3></div>

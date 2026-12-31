@@ -15,6 +15,8 @@ export interface RipPool {
   /** What a reader calls it: "Epic", "Illustration Rare". */
   label: string;
   foil?: boolean;
+  /** Rare to pull but nothing to look at (a showcase common): only its price can make it a hit. */
+  plain?: boolean;
   cards: RipCard[];
 }
 /** `w`: the chance this slot holds a card of `pool`. A slot is one card, so its picks add up to 1. */
@@ -82,11 +84,12 @@ export function change(e: Edits | null, k: "odds" | "packs" | "price", key: stri
 /** The pick a slot falls back to: its most common one. It takes whatever the others leave, so it is never typed in. */
 export const fillerOf = (s: RipSlot): string => s.picks.reduce((a, b) => (b.w > a.w ? b : a), s.picks[0]).pool;
 
-/** The pools a visitor may change, rarest first: the ones that are never a slot's fallback. */
+/** The pools a visitor may change, rarest first: the ones that are never a slot's fallback. A pool whose key starts with "-"
+ *  (cards nobody can price) is never one of them. */
 export function editable(slots: RipSlot[]): string[] {
   const fill = new Set(slots.map(fillerOf));
   const c = copies(slots);
-  return Object.keys(c).filter((k) => !fill.has(k) && c[k] > 0).sort((a, b) => c[a] - c[b]);
+  return Object.keys(c).filter((k) => !k.startsWith("-") && !fill.has(k) && c[k] > 0).sort((a, b) => c[a] - c[b]);
 }
 
 /** The most copies per pack a pool can have: every slot it can sit in holds it. */
