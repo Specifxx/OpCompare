@@ -2,6 +2,8 @@
 // owner, 2026-12-28. Pure, for the tests. Sealed product only. TCGplayer's half is its own US market price, always US$. eBay's half is
 // ONLY listings the daily pass already stored for the visitor's own market and that are still fresh (lib/listing-panel.ts), with the
 // price that seller asks: no eBay call, and a product with no stored listing is left out rather than guessed at.
+// Cases first, a box between each (owner, 2026-12-31: "Cases first … Big ticket items"; lib/case-first.ts).
+import { casesFirst, isCaseName, leadCase } from "./case-first";
 import type { SealedLite } from "./data";
 import { PICKS_MAX_AGE_HOURS } from "./listing-panel";
 import { railSealedS0, type RailSealed } from "./rail-sealed";
@@ -59,15 +61,18 @@ export function homePicks(items: readonly SealedLite[], tops: SealedEbayTops, ma
   };
 }
 
-/** Boxes and bundles before cases: nobody is met by a US$1,500 case first. */
-export const boxesFirst = (rows: readonly HomePick[]) => [...rows.filter((p) => !p.isCase), ...rows.filter((p) => p.isCase)];
+const nameOf = (p: HomePick) => p.name;
+const centsOf = (p: HomePick) => p.priceCents;
 
 /** `hero`: one product per shop, never the same one twice. `browse`: a row per shop that opens with other products than the hero's. */
 export function homeAdTiles(picks: HomePicks): { hero: { tcg: HomePick | null; ebay: HomePick | null }; browse: HomePicks } {
-  const tcg = boxesFirst(picks.tcg);
-  const ebay = boxesFirst(picks.ebay);
-  const heroTcg = tcg[0] ?? null;
-  const heroEbay = ebay.find((p) => p.key !== heroTcg?.key) ?? ebay[0] ?? null;
+  const tcg = casesFirst(picks.tcg, nameOf, centsOf);
+  const ebay = casesFirst(picks.ebay, nameOf, centsOf);
+  // One shop shows a case, the other a box: eBay's case where we hold a listing of one, else TCGplayer's.
+  const box = (rows: HomePick[], not?: HomePick | null) => rows.find((p) => !isCaseName(p.name) && p.key !== not?.key) ?? rows.find((p) => p.key !== not?.key) ?? rows[0] ?? null;
+  const ebayCase = leadCase(ebay, nameOf, centsOf);
+  const heroTcg = ebayCase ? box(tcg, ebayCase) : (leadCase(tcg, nameOf, centsOf) ?? tcg[0] ?? null);
+  const heroEbay = ebayCase ?? box(ebay, heroTcg);
   const row = (rows: HomePick[], used: HomePick | null) => {
     const rest = rows.filter((p) => p.key !== used?.key);
     const out = (rest.length >= 3 ? rest : rows).slice(0, BROWSE_MAX);

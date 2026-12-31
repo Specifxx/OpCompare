@@ -10,16 +10,16 @@ const src = read("src/components/HomeAds.tsx");
 const H = 3_600_000;
 const NOW = Date.parse("2026-12-28T00:00:00Z");
 
-const pick = (key: string): HomePick => ({ key, name: key, imageUrl: "i", url: `https://x.test/${key}`, priceCents: 9999, currency: "USD", isCase: key.endsWith("case"), set: null });
+const pick = (key: string): HomePick => ({ key, name: key.replace("-", " "), imageUrl: "i", url: `https://x.test/${key}`, priceCents: 9999, currency: "USD", isCase: key.endsWith("case"), set: null });
 const sealed = (id: number, kind: string): SealedLite =>
   ({ id, slug: `s${id}`, name: `Set ${id} ${kind}`, setId: 18, kind, packCount: 24, imageUrl: "https://x.test/1_in_1000x1000.jpg", releasedOn: "2026-01-01", presale: false, marketUsd: 10000, low: {}, stores: {}, change7d: null, tcgplayerUrl: `https://t.test/${id}` }) as unknown as SealedLite;
 
-test("boxes before cases, never the same product in both cases of the hero, a short row not drawn", () => {
+test("a case in one shop and a box in the other (owner, 2026-12-31: cases first), never the same product twice in the hero, a short row not drawn", () => {
   const t = homeAdTiles({ tcg: ["a-case", "a-box", "b-box", "c-box", "d-box", "e-box", "f-box", "g-box"].map(pick), ebay: ["a-box", "b-box"].map(pick) });
-  assert.equal(t.hero.tcg?.key, "a-box");
-  assert.equal(t.hero.ebay?.key, "b-box");
+  assert.equal(t.hero.tcg?.key, "a-case");
+  assert.equal(t.hero.ebay?.key, "a-box");
   assert.equal(t.browse.tcg.length, BROWSE_MAX);
-  assert.ok(!t.browse.tcg.some((p) => p.key === "a-box" || p.key === "a-case"));
+  assert.ok(!t.browse.tcg.some((p) => p.key === "a-case"));
   assert.deepEqual(t.browse.ebay, []);
   assert.equal(homeAdTiles({ tcg: [], ebay: [] }).hero.tcg, null);
 });

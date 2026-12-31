@@ -12,6 +12,7 @@ import { ago, money } from "@/lib/format";
 import { headlineOffer, isStaleMarketplaceRow, offerStock, offerStockLabel, rankOffers, staleMarketplaceFallbacks } from "@/lib/sealed-offers";
 import type { SealedQvPayload } from "@/lib/sealed-quick-view";
 import { AffiliateDisclosure } from "./AffiliateDisclosure";
+import { CaseBuy } from "./CaseBuy";
 import { CartAddButton } from "./cart/CartAddButton";
 import { useCountry } from "./CountryProvider";
 import { ProductHistoryChart } from "./ProductHistoryChart";
@@ -251,6 +252,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
               </div>
             ) : null}
             <div className="order-5 px-4 pb-4 lg:p-0">
+            {/* The same set's sealed case, right above the rows (owner, 2026-12-31). */}
+            {data.kase ? <CaseBuy data={data.kase} country={country as Country} page="quickview" className="mb-3" /> : null}
             <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
             {listings.length === 0 && fallbacks.length === 0 ? (
               <div className="p-4 text-center text-sm text-slate-400">

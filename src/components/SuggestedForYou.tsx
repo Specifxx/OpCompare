@@ -6,6 +6,7 @@
 import { usePathname } from "next/navigation";
 import { affiliateUrl, ebayAffiliateUrl, outboundRel } from "@/lib/affiliate";
 import { trackEvent } from "@/lib/analytics";
+import { casesFirst } from "@/lib/case-first";
 import { adPriceUsd } from "@/lib/fx";
 import type { HomePick } from "@/lib/home-ads";
 import { loadHomePicks } from "@/lib/home-picks-client";
@@ -31,11 +32,10 @@ function Suggested() {
       claim={() => claimPromptSlot("suggest")}
       load={async () => {
         const d = await loadHomePicks(country);
-        // Boxes and bundles first, cases after them: whoever looks at a US$100 box is not shown a US$1,500 case first.
+        // Cases first, a box between each (owner, 2026-12-31; lib/case-first.ts), the sets this visitor opened leading both.
         const order = (rows: HomePick[]) => {
-          const pool = withoutThisPage(rows.map((p) => ({ ...p, slug: p.key })), path);
-          const boxes = suggestOrder(pool.filter((p) => !p.isCase), s.seen);
-          return { personal: boxes.personal, items: [...boxes.items, ...suggestOrder(pool.filter((p) => p.isCase), s.seen).items] };
+          const o = suggestOrder(withoutThisPage(rows.map((p) => ({ ...p, slug: p.key })), path), s.seen);
+          return { personal: o.personal, items: casesFirst(o.items, (p) => p.name, (p) => p.priceCents) };
         };
         const tcg = order(d.tcg);
         const ebay = order(d.ebay);
