@@ -100,11 +100,13 @@ export interface RipProps {
   /** Our buy link for the real product. */
   boxLink?: (product: string) => Attrs | null;
   onEvent?: (name: "rip" | "share" | "edit", props: Record<string, string>) => void;
+  /** More words for a shared link's address (a preview picture with the total). The page's own #part always stays on it. */
+  shareWith?: (cents: number) => Record<string, string>;
   /** Open this one pack and nothing else (a daily pack): our odds, no box, no totals. */
   fixed?: { pack: Pull[]; onDone: () => void };
 }
 
-export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEvent, fixed }: RipProps) {
+export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEvent, shareWith, fixed }: RipProps) {
   const [mineEdits, setEdits] = useEdits(src);
   const [shared, setShared] = useState<Edits | null>(null);
   const [replay, setReplay] = useState(false);
@@ -296,8 +298,8 @@ export function Rip({ src, money, sign, source, product, cardLink, boxLink, onEv
 
   async function share() {
     const own = edits?.odds;
-    const q = new URLSearchParams({ r: String(seed), ...(pk > 0 ? { b: String(pk) } : {}), ...(own ? { o: JSON.stringify(own) } : {}), utm_source: "share", utm_medium: "replay" });
-    const url = `${window.location.origin}${window.location.pathname}?${q}`;
+    const q = new URLSearchParams({ ...shareWith?.(Math.round(real)), r: String(seed), ...(pk > 0 ? { b: String(pk) } : {}), ...(own ? { o: JSON.stringify(own) } : {}), utm_source: "share", utm_medium: "replay" });
+    const url = `${window.location.origin}${window.location.pathname}?${q}${window.location.hash}`;
     const text = `I pulled ${money(Math.round(real))} from a virtual ${src.set} ${unit}${own ? " with my own pull odds" : ""}${price != null ? `. A real one costs ${money(price)}` : ""}. Your turn:`;
     try {
       if (navigator.share) { await navigator.share({ text, url }); say("share"); return; }
