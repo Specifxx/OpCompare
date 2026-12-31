@@ -112,7 +112,7 @@ export function poolStats(cards: readonly (PoolCard & { valueCents: number | nul
     acc.set(pool, cell);
   }
   const out = new Map<PoolKey, PoolStat>();
-  for (const [pool, { sum, priced, total, top }] of acc) out.set(pool, { avgCents: total > 0 ? Math.round(sum / total) : 0, priced, total, topCents: top });
+  for (const [pool, { sum, priced, total, top }] of acc) out.set(pool, { avgCents: total > 0 ? sum / total : 0, priced, total, topCents: top });
   return out;
 }
 
@@ -127,7 +127,8 @@ export function poolStatsFromPools(pools: readonly { pool: PoolKey; avgUsdCents:
 // they sum to, which is why the UI can expose them as free numbers. The UI
 // shows the implied cards per pack as a sanity check.
 //
-// Common and Uncommon are per-PACK slot counts. Every other pool is a per-BOX
+// Common and Uncommon are per-PACK slot counts (Common also takes the extra slot
+// when no chase card fills it). Every other pool is a per-BOX
 // estimate (PULL_RATES) divided by the box's packs, so a 20-pack box gets the
 // same hits per box. Rare is the rare slot less the Super and Secret Rares that
 // replace it: rare + SR + SEC = one rare-or-better card per pack (RiftCompare's
@@ -167,10 +168,12 @@ export function derivedRates(opts: { counts: Map<PoolKey, number>; packs: number
   const perPack = Math.max(1, packs);
   const has = (p: PoolKey) => (counts.get(p) ?? 0) > 0;
   const rates = {} as Record<PoolKey, number>;
-  rates.Common = has("Common") ? slotCount("common") : 0;
   rates.Uncommon = has("Uncommon") ? slotCount("uncommon") : 0;
   for (const p of Object.keys(PER_BOX_DEFAULTS) as (keyof typeof PER_BOX_DEFAULTS)[]) rates[p] = has(p) ? PER_BOX_DEFAULTS[p] / perPack : 0;
   rates.Rare = has("Rare") ? Math.max(0, slotCount("rare") - rates.SuperRare - rates.SecretRare) : 0;
+  // The extra slot holds a common whenever none of its chase cards lands there, so the rates describe the whole 12-card pack.
+  const extra = rates.Leader + rates.Parallel + rates.SP + rates.Treasure + rates.Manga;
+  rates.Common = has("Common") ? slotCount("common") + Math.max(0, slotCount("extra") - extra) : 0;
   return rates;
 }
 
