@@ -211,6 +211,7 @@
 .rp-rate input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--rip-acc) var(--at),var(--rip-line) var(--at))}
 .rp-rate input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 2px 6px #0004}
 .rp-rate input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 2px 6px #0004}
+.rp-all{margin-top:10px;width:100%;justify-content:center}
 .rp-note{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--rip-mut)}
 .rp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rp-two>div>span:first-child{display:block;font-size:13px;color:var(--rip-mut);margin-bottom:4px}
 .rp-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:5px 0;font-size:15px}
