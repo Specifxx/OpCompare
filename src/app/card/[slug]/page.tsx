@@ -82,6 +82,7 @@ import { buyRow, marketRows } from "@/lib/quick-view";
 import { MARKETS } from "@/lib/country";
 import { facetBySlug, PRINTING_FACETS, RARITY_FACETS, TYPE_FACETS, leaderSlug } from "@/lib/facets";
 import { COLORS } from "@/lib/constants";
+import { cardInGoogleCore, googleOnly } from "@/lib/google-core";
 
 type Props = { params: { slug: string } };
 
@@ -147,6 +148,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: `/card/${c.slug}` },
+    ...googleOnly(cardInGoogleCore(c.slug, lite ? cat.setById.get(lite.setId) : null)),
     // A thin printing (lib/card-index.ts) stays linked but asks not to be indexed.
     ...(lite && cardIsThin(lite, cat.cards, upcomingSetIds(cat.sets)) ? { robots: { index: false, follow: true } } : {}),
     // The card's own scan on TCGplayer's CDN: nothing is generated here (a drawn share

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageOg } from "@/lib/og/meta";
 import { simSetData, simSets } from "../load";
 import { PackSimView, packSimDescription, packSimTitle } from "../view";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // /tools/pack-sim/<set> — one page per released booster set. Cached by Vercel's
 // CDN, like /card/[slug] (next.config.js CDN_PAGES), never ISR and never
@@ -20,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: packSimTitle(s) },
     description: packSimDescription(s),
     alternates: { canonical: path },
+    ...googleOnly(pathInGoogleCore(path)),
     openGraph: pageOg(path, { title: `${s.code} Pack Opening Simulator`, description: packSimDescription(s) }),
   };
 }

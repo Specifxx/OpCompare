@@ -97,6 +97,6 @@ test("related-guide links resolve to a post's real href", () => {
 test("authors are a file with unique slugs; the sitemap, feeds and llms.txt follow postHref", () => {
   assert.equal(new Set(AUTHORS.map((a) => a.slug)).size, AUTHORS.length);
   const root = path.resolve(__dirname, "..");
-  for (const f of ["src/app/sitemap.ts", "src/app/feed.xml/route.ts", "src/app/feed.json/route.ts", "src/app/llms.txt/route.ts"]) assert.match(fs.readFileSync(path.join(root, f), "utf8"), /postHref/, f);
+  for (const f of ["src/lib/all-pages.ts", "src/app/feed.xml/route.ts", "src/app/feed.json/route.ts", "src/app/llms.txt/route.ts"]) assert.match(fs.readFileSync(path.join(root, f), "utf8"), /postHref/, f);
   assert.match(fs.readFileSync(path.join(root, "src/app/robots.ts"), "utf8"), /news-sitemap\.xml/);
 });

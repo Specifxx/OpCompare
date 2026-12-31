@@ -17,6 +17,7 @@ import { guidesForTool } from "@/lib/content/tool-guides";
 import { money } from "@/lib/format";
 import { pageOgOwnImage } from "@/lib/og/meta";
 import { SITE_URL } from "@/lib/site";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // A published deck (RiftCompare's /decks/[slug]). ISR, an hour; nothing is
 // prerendered at build (an EMPTY generateStaticParams, the card page's device:
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title: { absolute: title },
     description,
     alternates: { canonical: `/decks/${deck.slug}` },
+    ...googleOnly(pathInGoogleCore(`/decks/${deck.slug}`)),
     openGraph: pageOgOwnImage(`/decks/${deck.slug}`, { title, description }),
     twitter: { card: "summary_large_image", title, description },
   };

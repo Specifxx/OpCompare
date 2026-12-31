@@ -160,7 +160,7 @@ test("deck pages: ISR, no build-time prewarming, SEO title, JSON-LD, noindex whe
   assert.match(page, /deck — \$\{cost \? `\$\{cost\} to build` : deck\.title\} \| OP Compare/);
   assert.match(page, /"@type": "CreativeWork"/);
   assert.match(read("src/app/decks/page.tsx"), /robots|noindex/i, "an empty library is noindexed");
-  assert.match(read("src/app/sitemap.ts"), /\/decks\/\$\{d\.slug\}/);
+  assert.match(read("src/lib/all-pages.ts"), /\/decks\/\$\{d\.slug\}/);
 });
 
 test("/deck opens on the tool: the builder comes before the explanatory text", () => {

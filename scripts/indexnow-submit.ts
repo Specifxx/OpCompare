@@ -38,10 +38,10 @@ async function main() {
     console.log("SITE_URL or INDEXNOW_KEY not set — skipping IndexNow.");
     return;
   }
-  const xml = await get(`${site}/sitemap.xml`);
+  const xml = await get(`${site}/all-pages.xml`);
   const plan = submissionPlan([...xml.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g)].map((m) => m[1]!.replace(/&amp;/g, "&")));
   if (!plan || !plan.urls.length) {
-    console.error(`IndexNow: ${site}/sitemap.xml listed no URLs — nothing submitted.`);
+    console.error(`IndexNow: ${site}/all-pages.xml listed no URLs — nothing submitted.`);
     process.exitCode = 1;
     return;
   }

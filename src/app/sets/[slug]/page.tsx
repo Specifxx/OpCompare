@@ -40,6 +40,7 @@ import { guidesForSet } from "@/lib/content/catalogue-guides";
 import { buildCollectionNarrative } from "@/lib/content/collection-narrative";
 import { setGuideFacts, setPriceGuideRows } from "@/lib/set-price-guide";
 import { SITE_URL } from "@/lib/site";
+import { googleOnly, setInGoogleCore } from "@/lib/google-core";
 
 type Props = { params: { slug: string }; searchParams: SearchParams };
 
@@ -76,6 +77,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     // list: noindex, follow (SEO audit, 2026-11-07).
     alternates: { canonical: `/sets/${s.slug}${suffix}` },
     openGraph: pageOgOwnImage(`/sets/${s.slug}${suffix}`),
+    ...googleOnly(setInGoogleCore(s)),
     ...(Object.keys(searchParams).length && !cleanPageNumber(searchParams) ? { robots: { index: false, follow: true } } : {}),
   };
 }
