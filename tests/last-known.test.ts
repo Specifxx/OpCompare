@@ -247,7 +247,7 @@ test("only the display surfaces name the field: no sort, ranking, alert, basket,
   assert.deepEqual(naming.filter((f) => !ALLOWED.has(f)), [], "a new reader of the last known price");
   for (const f of ALLOWED) assert.ok(naming.includes(f), `${f} is listed but no longer names it (trim the list)`);
   // The private-data and public-data readers of the snapshot never see it: the seed, the alerts' rows, the admin.
-  for (const f of ["src/lib/pub-seed.ts", "src/lib/public-data.ts", "src/lib/public-db.ts", "src/lib/price-snapshot-read.ts", "src/lib/price.ts", "src/lib/jsonld.ts", "src/lib/card-seo.ts", "src/app/sitemap.ts"]) {
+  for (const f of ["src/lib/pub-seed.ts", "src/lib/public-data.ts", "src/lib/public-db.ts", "src/lib/price-snapshot-read.ts", "src/lib/price.ts", "src/lib/jsonld.ts", "src/lib/card-seo.ts", "src/lib/all-pages.ts"]) {
     assert.ok(fs.existsSync(path.join(ROOT, f)), f);
     assert.doesNotMatch(read(f), /lastKnown|LastKnown/, f);
   }

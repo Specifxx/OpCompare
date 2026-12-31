@@ -8,6 +8,7 @@ import { DeckLibrary } from "@/components/decks/DeckLibrary";
 import { getLibraryDecks } from "@/lib/data";
 import { libraryRows } from "@/lib/deck-library";
 import { pageOg } from "@/lib/og/meta";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // Decks filed under one Leader (RiftCompare's /decks/legend/[legend]). ISR an
 // hour with an EMPTY generateStaticParams (no build-time database load);
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: { params: { leader: string } 
     description: `One Piece Card Game ${name} decks published by players, each priced card by card at the cheapest store in your market.`,
     alternates: { canonical: `/decks/leader/${params.leader}` },
     openGraph: pageOg(`/decks/leader/${params.leader}`),
+    ...googleOnly(pathInGoogleCore(`/decks/leader/${params.leader}`)),
     ...(decks!.length < 2 ? { robots: { index: false, follow: true } } : {}),
   };
 }

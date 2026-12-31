@@ -5,6 +5,7 @@ import { getCatalog } from "@/lib/data";
 import { facetBySlug, pageSuffix, TYPE_FACETS } from "@/lib/facets";
 import { getCountry } from "@/lib/get-country";
 import { pageOg } from "@/lib/og/meta";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // /cards/type/[type] — one One Piece card type, from the cached catalogue
 // (RiftCompare's facet pages). No generateStaticParams: rendered on demand.
@@ -17,6 +18,7 @@ export function generateMetadata({ params, searchParams }: Props): Metadata {
     title: `One Piece ${f.title} — Prices & Full List`,
     description: `${f.intro} Every One Piece ${f.label} printing with live prices compared across stores in six markets.`,
     alternates: { canonical: `/cards/type/${f.slug}${pageSuffix(searchParams.page)}` },
+    ...googleOnly(pathInGoogleCore(`/cards/type/${f.slug}`)),
     openGraph: pageOg(`/cards/type/${f.slug}${pageSuffix(searchParams.page)}`),
   };
 }

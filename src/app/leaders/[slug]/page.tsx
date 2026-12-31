@@ -21,6 +21,7 @@ import { pageOg } from "@/lib/og/meta";
 import { headline } from "@/lib/price";
 import { DATA_TABLE } from "@/components/prose";
 import { phoneTable } from "@/lib/phone-table";
+import { googleOnly, leaderInGoogleCore } from "@/lib/google-core";
 
 const PRINTINGS_ON_PHONE = phoneTable(["Printing", "Set", "Cheapest", "TCGplayer market"], 3);
 
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : `${l.base.name} (${l.base.number}), a ${l.base.colors.join("/")} One Piece Leader: every printing priced across stores, its life and power, and the cards that share its types.`,
     alternates: { canonical: `/leaders/${slug}` },
     openGraph: pageOg(`/leaders/${slug}`),
+    ...googleOnly(leaderInGoogleCore(guidesForLeader(l.base.number).length > 0)),
   };
 }
 

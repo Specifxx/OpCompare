@@ -69,5 +69,5 @@ test("both sale pages are the one component, six hours; Cyber Monday is in the s
   const comp = readFileSync("src/components/HolidaySalePage.tsx", "utf8");
   assert.doesNotMatch(comp, /ends soon|limited time|countdown/i);
   assert.match(comp, /<SalePriceWatch /);
-  assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /"\/cyber-monday"/);
+  assert.match(readFileSync("src/lib/all-pages.ts", "utf8"), /"\/cyber-monday"/);
 });

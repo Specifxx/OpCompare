@@ -9,6 +9,7 @@ import { FORUM_SITE } from "@/lib/forum/site";
 import { readForum } from "@/lib/forum/store";
 import { pageOg } from "@/lib/og/meta";
 import { SITE_URL } from "@/lib/site";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 export const revalidate = 21600;
 // Drawn on first visit, never at build.
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: { params: { thread: string } 
     description: threadDescription(t),
     alternates: { canonical: threadPath(FORUM_SITE, t) },
     openGraph: pageOg(threadPath(FORUM_SITE, t)),
+    ...googleOnly(pathInGoogleCore(threadPath(FORUM_SITE, t))),
     ...(threadIndexable(t) ? {} : { robots: { index: false, follow: true } }),
   };
 }

@@ -148,7 +148,7 @@ test("no admin file reads a token from the environment, a query string or a body
 
 test("indexing: robots disallows /admin, the sitemap never lists it, headers say noindex", () => {
   assert.match(read("src/app/robots.ts"), /"\/admin"/);
-  assert.doesNotMatch(read("src/app/sitemap.ts"), /"\/admin/);
+  assert.doesNotMatch(read("src/lib/all-pages.ts"), /"\/admin/);
   const cfg = read("next.config.js");
   assert.match(cfg, /source: "\/admin\/:path\*"[\s\S]*?X-Robots-Tag/);
   assert.match(cfg, /source: "\/admin"[\s\S]*?X-Robots-Tag/);
