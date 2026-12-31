@@ -27,7 +27,7 @@ test("stocked store pages are in the sitemap again (2026-11-20), the stores inde
   const { readFileSync } = await import("node:fs");
   const { SITEMAP_STORE_PAGES } = await import("../src/lib/sitemap-core");
   assert.equal(SITEMAP_STORE_PAGES, true);
-  const src = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../src/lib/all-pages.ts", import.meta.url), "utf8");
   assert.match(src, /SITEMAP_STORE_PAGES \? STORES\.filter/, "individual store pages sit behind the switch");
   assert.match(src, /"\/stores",/, "the stores index stays listed");
 });

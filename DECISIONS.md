@@ -7277,3 +7277,17 @@ those items."
 - **Round two, the same day (owner: "the big push for this shouldn't just be for TCG prices, but for all of our TCG websites"):** "Cases" is a way in under
   the home search and, where three real cases can be bought, the first board of "See what's moving"; the cases list and a set's page open with sealed cases, each
   with its own eBay and TCGplayer button and tag. US$600 and up first, then what most stores have; none past US$4,000; with none to buy, nothing is drawn.
+
+## 2026-12-31 · Less is more: Google is asked to read a short list (owner)
+
+"lets cut down on stuff to make our SEO better - less is more."
+
+- Search Console, 90 days to 31 December: we listed 1,241 addresses; 138 had ten showings or more and 40 a click. Since 20 November Google shows
+  little but the home page. Shop pages (397 listed), cards (309), Leaders without a guide and decks took most of the list and earned almost nothing.
+- **`lib/google-core.ts` is the one rule** for the page's robots tag and `/sitemap.xml`: home (and Canada's, the UK's, Australia's), guides, main
+  sets and the last year's starter decks, boxes, cases, packs and starter decks of the last two years, Leaders with a guide, tools, hubs, a coming
+  main set's card reveals until six months after release, and the few pages with a click (`EARNED`, frozen).
+- Everything else stays live and linked and says noindex to **Google by name only**. Bing, ChatGPT and the rest keep every page, and IndexNow sends
+  them `/all-pages.xml`. Nothing redirects and nothing is deleted.
+- A page is in by what it is and its release date, never by today's stock or price: a page that flips in and out loses what it earned.
+- Undo: `GOOGLE_CORE_ONLY = false`. Read 24 January and mid-February 2027. `tests/google-core.test.ts`.

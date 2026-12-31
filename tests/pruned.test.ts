@@ -16,11 +16,11 @@ test("pruned templates are noindex,follow", () => {
 test("a pruned page Google already showed people is indexable and in the sitemap (2026-12-23)", () => {
   assert.equal(PRUNE_KEPT.length, 4);
   for (const p of PRUNE_KEPT) assert.deepEqual(prunedRobots(p), {}, p);
-  assert.match(fs.readFileSync("src/app/sitemap.ts", "utf8"), /PRUNE_KEPT\.map/);
+  assert.match(fs.readFileSync("src/lib/all-pages.ts", "utf8"), /PRUNE_KEPT\.map/);
 });
 
 test("pruned templates and utility pages stay out of the sitemap", () => {
-  const s = fs.readFileSync("src/app/sitemap.ts", "utf8");
+  const s = fs.readFileSync("src/lib/all-pages.ts", "utf8");
   for (const bad of ["/cards/trait", "/keywords/${", "/cards/printing/"]) assert.ok(!s.includes(bad), bad);
   assert.match(s, /filter\(\(p\) => !UNLISTED_UTILITY\.has\(p\)\)/);
 });

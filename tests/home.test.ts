@@ -174,7 +174,7 @@ test("region homes carry reciprocal hreflang with / as x-default", () => {
   assert.ok(map["en-GB"].endsWith("/uk") && map["en-AU"].endsWith("/au") && map["en-IE"].endsWith("/eu"));
   const meta = read("src/lib/home-metadata.ts");
   assert.match(meta, /languages: regionHomeHreflang\(\)/);
-  assert.match(read("src/app/sitemap.ts"), /\["\/au", "\/uk", "\/ca", "\/sg", "\/eu"\]/);
+  assert.match(read("src/lib/all-pages.ts"), /\["\/au", "\/uk", "\/ca", "\/sg", "\/eu"\]/);
 });
 
 test("every editorial pick resolves to a real post", () => {

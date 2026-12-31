@@ -16,6 +16,7 @@ import {
   regionHomeHreflang,
   regionHomeTitle,
 } from "./seo";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // The homepage's and region homes' <title>, description, Open Graph and
 // hreflang (RiftCompare's lib/home-metadata.ts). "/" has its own share image
@@ -52,6 +53,7 @@ export async function regionMetadata(region: Exclude<Country, "US">): Promise<Me
     title: { absolute: title },
     description,
     alternates: { canonical: path, languages: regionHomeHreflang() },
+    ...googleOnly(pathInGoogleCore(path)),
     openGraph: pageOg(path, { title, description }),
   };
 }
@@ -66,6 +68,7 @@ export async function compareMetadata(country: Country): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: path, languages: compareHreflang() },
+    ...googleOnly(pathInGoogleCore(path)),
     openGraph: pageOg(path, { title, description }),
   };
 }

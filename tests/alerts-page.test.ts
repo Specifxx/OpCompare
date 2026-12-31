@@ -64,7 +64,7 @@ test("the page reads the recorded status, is static (revalidate a day) and quote
   assert.match(page, /One Piece Card Game Price Alerts & Watchlists \| OP Compare/);
   assert.doesNotMatch(page, /ad-free/);
   assert.doesNotMatch(page, /cookies\(|getCurrentUser|prisma/, "a static page reads no session and no database");
-  assert.match(code("src/app/sitemap.ts"), /\/alerts/);
+  assert.match(code("src/lib/all-pages.ts"), /\/alerts/);
 });
 
 test("the signup CTA points at the free account, attributed", () => {

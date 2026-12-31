@@ -7,6 +7,7 @@ import { DEFAULT_COUNTRY } from "@/lib/country";
 import { getCatalog } from "@/lib/data";
 import { int } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 export const metadata: Metadata = {
   title: "Every One Piece Card A–Z — Full Card Index",
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
     "An A–Z index of every One Piece Card Game card name, each linking to its printings and live prices.",
   alternates: { canonical: "/cards/all" },
   openGraph: pageOg("/cards/all"),
+  ...googleOnly(pathInGoogleCore("/cards/all")),
 };
 
 // One line per card NAME (not per printing) — the index a crawler and a

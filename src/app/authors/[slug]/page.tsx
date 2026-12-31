@@ -9,6 +9,7 @@ import { pageOg } from "@/lib/og/meta";
 import { DEFAULT_COUNTRY } from "@/lib/country";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/ui";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 type Props = { params: { slug: string } };
 
@@ -26,6 +27,7 @@ export function generateMetadata({ params }: Props): Metadata {
     title: `${a.name}: Author at ${SITE_NAME}`,
     description: `${a.name}, ${a.role}. Posts and guides written for ${SITE_NAME}, every figure drawn from its own price database.`,
     alternates: { canonical: `/authors/${a.slug}` },
+    ...googleOnly(pathInGoogleCore(`/authors/${a.slug}`)),
     openGraph: pageOg(`/authors/${a.slug}`),
   };
 }

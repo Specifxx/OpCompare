@@ -17,6 +17,7 @@ import { getCatalog, getSealedCatalog, getStoreListings, getStoreStats, type Cat
 import { int, money } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
 import { STORE_BY_KEY, STORES, type StoreInfo } from "@/lib/stores";
+import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
 
 // /stores/[slug] — one tracked store (RiftCompare's per-store pages): what it
 // stocks in One Piece, how often it is the cheapest listing in its market, and
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/stores/${s.key}` },
     openGraph: pageOg(`/stores/${s.key}`),
     // Thin or empty (nothing matched yet): not indexed, and not in the sitemap.
+    ...googleOnly(pathInGoogleCore(`/stores/${s.key}`)),
     ...(!st || st.inStock < THIN ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -57,6 +57,7 @@ import { convertUsdCents } from "@/lib/fx";
 import { PACKS_PER_BOX } from "@/lib/pack-composition";
 import { sealedLine } from "@/lib/answer-lines";
 import { cheapestStoreOffer, sealedHeading, sealedTitle, searchCode } from "@/lib/set-wording";
+import { googleOnly, sealedInGoogleCore } from "@/lib/google-core";
 
 type Props = { params: { slug: string } };
 
@@ -73,6 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: sealedTitle(s.name, setCode) },
     description: `${lead}: ${best ? `from ${usd(best.priceCents)} in stock` : "live prices"}, compared across stores in the US, Australia, the UK, Singapore, Canada and the EU${s.marketUsd ? `. TCGplayer market price ${usd(s.marketUsd)}` : ""}.`,
     alternates: { canonical: `/sealed/${s.slug}` },
+    ...googleOnly(sealedInGoogleCore(s, s.setId ? cat?.setById.get(s.setId) : null)),
     // A product with no offer in any market (and no pre-sale) is an empty page: noindex, still linked (growth report item 7, 2026-11-17).
     ...(s.offers.length === 0 && !s.presale ? { robots: { index: false, follow: true } } : {}),
     // The product shot on TCGplayer's CDN: nothing is generated here. No art: the site default.
