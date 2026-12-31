@@ -142,6 +142,12 @@ item except feedback and ratings is emailed to the owner by the hourly outbox
 - The mail keys appear only in `email.ts` and the `email*`, `import-prices` and
   `watchdog` workflows; the eBay keys never in `health.ts`.
 
+## Google reads a short list (owner, 2026-12-31: "less is more")
+
+`lib/google-core.ts` decides which pages Google is asked to read, for the page's robots tag (`googleOnly`) and `/sitemap.xml` alike. The rest say
+noindex to Google by name only and stay in `/all-pages.xml` (IndexNow). A new page type gets a line there. The rule never reads stock or price.
+Off switch `GOOGLE_CORE_ONLY`. `tests/google-core.test.ts`.
+
 ## Egress
 
 Pages and API routes read only the loaders in `src/lib/data.ts`. Never import

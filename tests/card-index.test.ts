@@ -44,8 +44,8 @@ test("a moved card URL redirects only to a sure printing", () => {
 
 test("the card page and the sitemap both apply the rule; galleries point at their set", () => {
   assert.match(readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /cardIsThin\(/);
-  assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /thinCardIds\(/);
-  assert.doesNotMatch(readFileSync("src/app/sitemap.ts", "utf8"), /\/gallery`/);
+  assert.match(readFileSync("src/lib/all-pages.ts", "utf8"), /thinCardIds\(/);
+  assert.doesNotMatch(readFileSync("src/lib/all-pages.ts", "utf8"), /\/gallery`/);
   assert.match(readFileSync("src/app/sets/[slug]/gallery/page.tsx", "utf8"), /canonical: `\/sets\/\$\{s\.slug\}` \}/);
 });
 

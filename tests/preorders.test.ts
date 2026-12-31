@@ -265,7 +265,7 @@ test("the pages: pre-order availability, no private data, linked from /sealed an
     assert.match(page, new RegExp(`code: "${code}"`), route);
     assert.match(page, new RegExp(`path: "${route}"`), route);
     assert.doesNotMatch(page, /generateStaticParams|@\/lib\/db["']/, route);
-    assert.ok(read("src/app/sitemap.ts").includes(`"${route}"`), `${route} in the sitemap`);
+    assert.ok(read("src/lib/all-pages.ts").includes(`"${route}"`), `${route} in the sitemap`);
   }
   // /sealed links every page (dedicated or automatic) through the same helper.
   assert.match(read("src/app/sealed/page.tsx"), /preorderRouteOf/);
@@ -424,7 +424,7 @@ test("the automatic route and hub: the shared page, no database, its own share i
   assert.match(read("src/app/preorders/[code]/opengraph-image.tsx"), /autoPreorderOg/);
   assert.match(read("src/app/preorders/page.tsx"), /upcomingPreorderPages/);
   assert.match(read("src/components/nav-groups.ts"), /href: "\/preorders"/);
-  const sitemap = read("src/app/sitemap.ts");
+  const sitemap = read("src/lib/all-pages.ts");
   assert.ok(sitemap.includes('"/preorders"'));
   assert.match(sitemap, /upcomingPreorderPages/);
 });

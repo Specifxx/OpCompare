@@ -56,7 +56,7 @@ test("compare hreflang is reciprocal: every market, x-default on the head page",
 });
 
 test("the sitemap lists all six compare pages", () => {
-  const src = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../src/lib/all-pages.ts", import.meta.url), "utf8");
   for (const p of ALL_PATHS) assert.ok(src.includes(`"${p}"`), `sitemap.ts does not list ${p}`);
 });
 
