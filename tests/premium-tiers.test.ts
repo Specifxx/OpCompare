@@ -88,9 +88,9 @@ test("a plan switch quotes the price the route will charge, in the subscriber's 
     assert.equal(planSwitchPriceLabel("premium", "year", false), "$5.99/mo", "no yearly Price: the route bills monthly");
     assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo");
     Date.now = () => PREMIUM_RISE_CUTOVER_MS;
-    assert.equal(planSwitchPriceLabel("premium", "month"), "$6.99/mo");
-    assert.equal(planSwitchPriceLabel("premium", "year"), "$59.99/yr");
-    assert.equal(planSwitchPriceLabel("premium", "year", false), "$6.99/mo");
+    assert.equal(planSwitchPriceLabel("premium", "month"), "$7.79/mo");
+    assert.equal(planSwitchPriceLabel("premium", "year"), "$64.99/yr");
+    assert.equal(planSwitchPriceLabel("premium", "year", false), "$7.79/mo");
     assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo", "Plus did not rise");
   } finally {
     Date.now = now;

@@ -153,22 +153,22 @@ test("the proof line and the proof route agree on the count's key", () => {
   assert.match(line, /\.deals \?\? o\.dealCount/);
 });
 
-test("the Premium rise (owner, 2027-01-01): new Premium subscribers pay $6.99 / $59.99 from 1 March 2027 00:00 Sydney, Plus unchanged", async () => {
+test("the Premium rise (owner, 2027-01-01): new Premium subscribers pay $7.79 / $64.99 from 1 March 2027 00:00 Sydney, Plus unchanged", async () => {
   const { PREMIUM_RISE_CUTOVER_MS, PLAN_CENTS_RISE, planCents, lookupKey: lk, premiumRiseAnnounced } = await import("../src/lib/plans");
   assert.equal(PREMIUM_RISE_CUTOVER_MS, Date.UTC(2027, 1, 28, 13));
-  assert.deepEqual(PLAN_CENTS_RISE.premium, { month: 699, year: 5999 });
+  assert.deepEqual(PLAN_CENTS_RISE.premium, { month: 779, year: 6499 });
   const before = PREMIUM_RISE_CUTOVER_MS - 1;
   const after = PREMIUM_RISE_CUTOVER_MS;
   assert.equal(planCents("premium", "month", before), 599);
   assert.equal(planCents("premium", "year", before), 4999);
-  assert.equal(planCents("premium", "month", after), 699);
-  assert.equal(planCents("premium", "year", after), 5999);
+  assert.equal(planCents("premium", "month", after), 779);
+  assert.equal(planCents("premium", "year", after), 6499);
   assert.equal(planCents("plus", "month", after), 299);
   assert.equal(lk("premium", "month", before), "opcompare_premium_month_2027");
-  assert.equal(lk("premium", "month", after), "opcompare_premium_month_2027_03");
-  assert.equal(lk("premium", "year", after), "opcompare_premium_year_2027_03");
+  assert.equal(lk("premium", "month", after), "opcompare_premium_month_779_2027_03");
+  assert.equal(lk("premium", "year", after), "opcompare_premium_year_6499_2027_03");
   assert.equal(lk("plus", "year", after), "opcompare_plus_year");
   assert.equal(premiumRiseAnnounced(before), true);
-  assert.equal(premiumRiseAnnounced(Date.UTC(2027, 0, 31, 13) - 1), false, "said through February only");
+  assert.equal(premiumRiseAnnounced(Date.UTC(2026, 11, 31, 13) - 1), false, "said from the day it was decided");
   assert.equal(premiumRiseAnnounced(after), false);
 });
