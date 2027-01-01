@@ -4,7 +4,7 @@
 // Prices are RiftCompare's (Plus $2.99/mo or $23.99/yr, Premium $4.99/mo or
 // $39.99/yr). scripts/stripe-setup.ts creates the Stripe Prices FROM this table,
 // with lookup keys, so what the page says and what Stripe charges cannot drift.
-// The 1 Jan 2027 Premium rise is PLAN_CENTS_RISE below. To change a price: edit PLAN_CENTS and re-run the "Stripe setup" workflow; it
+// The next Silver rise is PLAN_CENTS_RISE below. To change a price: edit PLAN_CENTS and re-run the "Stripe setup" workflow; it
 // creates new Prices and moves the lookup keys onto them. Subscribers already
 // on the old Price keep it (its metadata still names its tier).
 import {
@@ -19,6 +19,7 @@ import {
   SEALED_WATCH_LIMIT_PLUS,
   SET_GAP_CHUNK,
 } from "./tier-limits";
+import { RISE_AT, riseNoteOn } from "./plan-tiers";
 
 export type Tier = "plus" | "premium";
 export type Interval = "month" | "year";
@@ -40,10 +41,12 @@ export const TIER_NAMES: Record<Tier, string> = { plus: "Plus", premium: "Silver
 export const TIER_RANK: Record<Tier, number> = { plus: 1, premium: 2 };
 
 export const PLAN_CURRENCY = "usd";
-/** The prices sold before the rise (and kept by everyone who subscribes before it). */
+/** What Silver cost until 1 January 2027 and what its first members still pay: the Price under the plain lookup key. */
+export const PREMIUM_FIRST_CENTS: Record<Interval, number> = { month: 499, year: 3999 };
+/** The prices sold until the next rise (and kept by everyone who subscribes before it). */
 export const PLAN_CENTS: Record<Tier, Record<Interval, number>> = {
   plus: { month: 299, year: 2399 },
-  premium: { month: 499, year: 3999 },
+  premium: { month: 599, year: 4999 },
 };
 
 export const UPPER_CENTS: Record<"gold" | "diamond", Record<Interval, number>> = {
@@ -51,32 +54,32 @@ export const UPPER_CENTS: Record<"gold" | "diamond", Record<Interval, number>> =
   diamond: { month: 7999, year: 79999 },
 };
 
-// THE PREMIUM PRICE RISE (owner, 2026-12-12: "Yes, same rise on OP", RiftCompare's of 2026-12-08). From 1 Jan 2027 00:00
-// Sydney NEW Premium subscribers pay US$5.99/month or US$49.99/year. Plus is unchanged. Existing subscribers stay on
-// their own Stripe Price: nothing re-prices a subscription. The risen Prices have their OWN lookup keys
-// (opcompare_premium_<interval>_2027), created beside the old ones by scripts/stripe-setup.ts, so the switch happens
-// at the cutover with no Stripe or Vercel step on the day; until they exist checkout keeps selling the old Price.
-export const PREMIUM_RISE_CUTOVER_MS = Date.UTC(2026, 11, 31, 13, 0); // 2027-01-01 00:00 AEDT
+// SILVER'S PRICE RISES, each for NEW members only; nothing re-prices a subscription. 1 January 2027 (owner, 2026-12-12: "Yes, same rise on
+// OP"): US$4.99 / 39.99 to 5.99 / 49.99. 1 March 2027, 00:00 Sydney (owner, 2027-01-01: "schedule the next price increase for March
+// 2027"): to US$6.99 / 59.99, with RiftCompare's. Each has its OWN lookup keys beside the old ones (scripts/stripe-setup.ts), so the switch
+// happens by the clock with no Stripe or Vercel step on the day; until a Price exists checkout keeps selling the one before it.
+export const PREMIUM_RISE_CUTOVER_MS = RISE_AT; // lib/plan-tiers.ts
 export const PLAN_CENTS_RISE: Record<Tier, Record<Interval, number>> = {
   plus: PLAN_CENTS.plus,
-  premium: { month: 599, year: 4999 },
+  premium: { month: 699, year: 5999 },
 };
 export const premiumRisen = (now = Date.now()) => now >= PREMIUM_RISE_CUTOVER_MS;
-/** The note "Price increasing soon" shows only before the cutover. */
-export const premiumRiseAnnounced = (now = Date.now()) => !premiumRisen(now);
+/** The note "Price increasing soon" shows from 1 February until the cutover. */
+export const premiumRiseAnnounced = (now = Date.now()) => riseNoteOn(now);
 /** What a NEW subscriber pays now. Read per call, so a long-lived server instance switches at the cutover. */
 export const planCents = (plan: PlanKey, interval: Interval, now = Date.now()) =>
   plan === "gold" || plan === "diamond" ? UPPER_CENTS[plan][interval] : (premiumRisen(now) ? PLAN_CENTS_RISE : PLAN_CENTS)[plan][interval];
 
 /** Stripe metadata every OP Compare Price and subscription carries. */
 export const STRIPE_SITE = "opcompare";
-/** The lookup key of the Price sold before the rise (Plus: always). */
+/** The lookup key of a plan's first Price (every plan but Silver is still sold at it). */
 export const baseLookupKey = (tier: PlanKey, interval: Interval) => `opcompare_${tier}_${interval}`;
-/** The lookup key of the risen Premium Price. */
-export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027`;
+/** The lookup keys of Silver's Prices since 1 January 2027 and from 1 March 2027. */
+export const nowLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027`;
+export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027_03`;
 /** The lookup key a NEW subscriber is sold now. */
 export const lookupKey = (tier: PlanKey, interval: Interval, now = Date.now()) =>
-  tier === "premium" && premiumRisen(now) ? riseLookupKey(interval) : baseLookupKey(tier, interval);
+  tier !== "premium" ? baseLookupKey(tier, interval) : premiumRisen(now) ? riseLookupKey(interval) : nowLookupKey(interval);
 
 export function isTier(v: unknown): v is Tier {
   return v === "plus" || v === "premium";
