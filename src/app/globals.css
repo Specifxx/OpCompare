@@ -1530,15 +1530,14 @@ html[data-adlook="b"] [data-leave-nudge]::before {
 
 /* ── The phone's home page, tidied (owner, 2026-11-26: "there's just too much going on, especially for mobile phone"). On a phone
    the page is one path: the headline, a row of trending cards, the popular cards, the giveaway, the sealed row, the deals, six sets,
-   the account card, the questions and the guides. What the header and the bottom bar already offer (the search, the market in its own
-   chooser, the price guide) and what repeats (the sale strip is the page's one promo, so the creators and gift pills go while it
+   the account card, the questions and the guides. What the header and the bottom bar already offer (the search, the price
+   guide; the region row is back on phones since 2027-01-01, owner) and what repeats (the sale strip is the page's one promo, so the creators and gift pills go while it
    shows; the sub-lines, the counts, the four steps) is hidden below 640px; the guides row shows on phones since 2026-12-20 (owner). The same HTML at every width:
    nothing leaves the page for a crawler or a desktop, no URL, heading or JSON-LD changes, and no ad moves. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639px) {
   body:has([data-holiday-strip]:not([style*="none"])) #op-hero .xmas-pill-row,
   body:has([data-holiday-strip]:not([style*="none"])) #op-hero .xmas-banner-row,
   #op-hero .hero-sub,
-  #op-hero [data-region-control="hero"],
   #op-hero .hero-meta,
   .home-flow .shelf-note,
   .home-flow > section[aria-labelledby="price-guide-callout-h"],
