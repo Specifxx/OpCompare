@@ -7315,3 +7315,11 @@ pockets or four box pockets a page, set tabs, and a card that comes out of its p
 - It never opens by itself. Motion is transforms only, no blur or mask (they lag phones), and off for reduced motion. The phone's Back button closes it.
 - A sheet's `z-index` is React's: a drag must put its own value back, never "", or a sheet let go half way drops under the pile.
 - Event `binder_open` (items). `tests/binder.test.ts`.
+
+## 2027-01-01 · A guide for EB06's Leader, before the set (owner)
+
+Owner: "every time a new set comes out, we can create guides and blog posts that can give us a lot more like traffic ... can we fix the other ones".
+What won OP18's searches was one page: the Green Luffy Leader deck guide (31 of its 60 Google clicks), up weeks before the set. EB06 had a card list
+and no Leader guide. `/guides/east-blue-luffy-leader-guide-eb06` is that page, from the same generator, its pool live from the catalogue; linked from
+the Leader's page, the set page, the pre-order board and the card list. For OP19 (5 March): one guide per Leader that gets real interest, as soon as
+its text is in our catalogue, never a guessed decklist.

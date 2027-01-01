@@ -49,6 +49,7 @@ export type CatalogueGuideRoute = keyof typeof CATALOGUE_GUIDES;
  */
 export const SET_GUIDES: Record<string, readonly Ref[]> = {
   OP16: [{ slug: "op16-booster-box-price", reason: "What an OP16 booster box costs in each market, and the cards behind its price" }],
+  EB06: [{ slug: "east-blue-luffy-leader-guide-eb06", reason: "The Red/Black Luffy Leader: how five different Straw Hats turn it on, and every card that counts" }],
   OP19: [{ slug: "op19-booster-box-price", reason: "What an OP19 booster box costs to pre-order in each market" }],
   OP17: [{ slug: "op17-booster-box-price", reason: "What an OP17 booster box costs in each market, and the cards behind its price" }],
   OP18: [
@@ -73,6 +74,8 @@ export const LEADER_GUIDES: Record<string, Ref> = {
   "OP18-021": { slug: "franky-leader-guide-op18", reason: "How Stages become counters and free plays, the OP18 ships it wants, and what they cost" },
   "OP18-041": { slug: "ms-all-sunday-leader-guide-op18", reason: "How a K.O.'d Baroque Works Character draws you a card and costs your opponent one, priced" },
   "OP18-079": { slug: "spandam-leader-guide-op18", reason: "How trashing a CP card adds Life, and every Black or Yellow CP card, priced" },
+  // 2027-01-01: EB06's Leader, four weeks before the set (29 January 2027).
+  "EB06-001": { slug: "east-blue-luffy-leader-guide-eb06", reason: "How five different Straw Hats turn the effect on, and every Red or Black card that counts" },
   // 2026-12-13: Starter Decks 37 and 38 (out 18 December 2026).
   "ST37-001": { slug: "alabasta-luffy-leader-guide-st37", reason: "The Alabasta-only deck rule, the draw-two attack, every Alabasta card it can use, and the starter deck's price" },
   "ST38-001": { slug: "crocodile-leader-guide-st38", reason: "How K.O.ing your own Baroque Works Characters draws cards, the On K.O. cards it feeds, and the starter deck's price" },

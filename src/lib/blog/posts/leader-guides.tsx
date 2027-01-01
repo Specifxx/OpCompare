@@ -747,10 +747,79 @@ export const crocodileSt38 = leaderGuide({
   ],
 });
 
+// EB06's only Leader shown so far (2027-01-01). The OP18 Green Luffy guide, up five weeks before its set, was the page that brought most of OP18's
+// Google clicks; EB06 had a card list and no Leader guide. Effect: TCGplayer's text, as our catalogue held it on 1 January 2027.
+const EB06_READ_ON = "1 January 2027";
+
+export const eastBlueLuffyEb06 = leaderGuide({
+  slug: "east-blue-luffy-leader-guide-eb06",
+  number: "EB06-001",
+  name: "Monkey.D.Luffy",
+  short: "Red/Black East Blue Luffy",
+  setName: "EB06 Extra Booster East Blue",
+  title: "EB06 Luffy Leader (EB06-001): Effect, Deck Plan & Cards",
+  description: "The Red/Black East Blue Luffy Leader from One Piece EB06 (EB06-001): how five different Straw Hats turn it on, the cards that fit, and prices today.",
+  effect: [
+    "[Activate: Main] You may rest 1 of your DON!! cards: If you have 5 Characters with both the {East Blue} and {Straw Hat Crew} types and different card names, all of your Characters' base power becomes the same as your opponent's Leader's power during this turn.",
+  ],
+  plain: () => (
+    <>
+      <p>
+        <strong>It turns five small Straw Hats into five real attackers.</strong> Rest one DON!! and, for the turn, every Character you have takes your opponent&apos;s Leader&apos;s
+        power as its base power. Against a 5000-power Leader, a 1000-power Character attacks as a 5000.
+      </p>
+      <p>
+        <strong>The catch is the five.</strong> They need to be on the field together, each needs both types, and each needs a different name, so two copies of Nami count once. The boost
+        then reaches all of your Characters, including ones without those types.
+      </p>
+      <p>
+        <strong>It copies the Leader&apos;s power, not a fixed number.</strong> If your opponent&apos;s Leader has 6000 power, your Characters become 6000 too. DON!! you give a Character still adds
+        1000 each on top.
+      </p>
+    </>
+  ),
+  pool: {
+    label: "Red or Black Characters with both the East Blue and Straw Hat Crew types",
+    test: (c, types) => c.cardType === "Character" && isColour(c, ["Red", "Black"]) && types.includes("East Blue") && types.includes("Straw Hat Crew"),
+  },
+  building: () => (
+    <>
+      <p>
+        <strong>Most of its deck has not been shown yet.</strong> On 1 January only two Characters fitted: Nami and Roronoa Zoro, both from EB06. The older East Blue Straw Hats are Green,
+        Blue or Yellow, which this Leader cannot use. The effect needs five names, so the rest have to come from EB06 itself. Bandai has also shown a Red Sanji (EB06-002) and a Black
+        Luffy (EB06-047); their types are not in our catalogue yet.
+      </p>
+      <p>
+        <strong>Nami (EB06-045) is the card that gets you to five.</strong> When you play her under a Straw Hat Crew Leader she can play up to two other 1000-power Characters from your trash, so one
+        card can fill three places. Zoro (EB06-009) helps load the trash: discard two Characters of 2000 power or less when you play him and you draw four cards.
+      </p>
+      <Callout title="No decklist yet">
+        A list printed today would be a guess. The table above fills in by itself as cards are listed, and every card shown so far is in <Link href="/blog/eb06-card-list">the EB06 card list</Link>.
+      </Callout>
+    </>
+  ),
+  readOn: EB06_READ_ON,
+  date: "2027-01-01",
+  tags: ["eb06"],
+  faq: [
+    { q: "What colour is the EB06 Luffy Leader?", a: "Red and Black, with 4 Life and 5000 power. Its types are East Blue and Straw Hat Crew." },
+    { q: "Do two copies of the same Character count towards the five?", a: "No. The five Characters need different card names, so a second Nami or Zoro adds nothing to the count." },
+    { q: "Do Alvida, Buggy or Arlong count?", a: "No. Each of the five must have the Straw Hat Crew type as well as East Blue. They are East Blue pirates from other crews." },
+    { q: "When does the EB06 Luffy Leader come out?", a: "With EB06 East Blue, which TCGplayer lists for 29 January 2027. Box and pack prices are on the EB06 set page, linked below." },
+  ],
+  related: [
+    { href: "/blog/eb06-card-list", label: "EB06 card list and spoilers" },
+    { href: "/sets/eb06-extra-booster-east-blue", label: "EB06 box and pack prices" },
+    { href: "/guides/op18-green-luffy-leader-deck-guide", label: "OP18 Green Luffy leader guide" },
+  ],
+});
+
 /** Starter Decks 37 and 38 (2026-12-13). */
 export const ST3738_LEADER_POSTS = [alabastaLuffySt37, crocodileSt38];
 /** The OP18 release-day guides (2026-11-20), newest in the blog list. */
 export const OP18_LEADER_POSTS = [frankyOp18, allSundayOp18, spandamOp18];
 /** The first round (2026-11-10). */
 export const RELEASED_LEADER_POSTS = [sanjiOp12, rosinanteOp12, eggheadLuffySt29, yamatoOp16, moriaOp06];
-export const LEADER_GUIDE_POSTS = [...ST3738_LEADER_POSTS, ...OP18_LEADER_POSTS, ...RELEASED_LEADER_POSTS];
+/** Extra Booster 06 (2027-01-01). */
+export const EB06_LEADER_POSTS = [eastBlueLuffyEb06];
+export const LEADER_GUIDE_POSTS = [...EB06_LEADER_POSTS, ...ST3738_LEADER_POSTS, ...OP18_LEADER_POSTS, ...RELEASED_LEADER_POSTS];
