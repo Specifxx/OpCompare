@@ -10,8 +10,11 @@ import type { Metadata } from "next";
 
 export const GOOGLE_CORE_ONLY = true;
 
+// "none" is Google's own word for noindex, nofollow, and it is written that way on purpose (2027-01-01): Brave, whose search answers for
+// Claude, finds pages through its browser and drops any page whose <head> holds the letters "noindex", whoever they are addressed to
+// (brave/web-discovery-project, "no-index check"). So never spell it out here. DECISIONS.md, 2027-01-01.
 /** Hidden from Google by name, open to every other engine. */
-export const NOT_FOR_GOOGLE: NonNullable<Metadata["robots"]> = { index: true, follow: true, googleBot: { index: false, follow: true } };
+export const NOT_FOR_GOOGLE: NonNullable<Metadata["robots"]> = { index: true, follow: true, googleBot: "none" };
 
 const monthsBefore = (today: string, months: number): string => {
   const d = new Date(`${today}T00:00:00Z`);
