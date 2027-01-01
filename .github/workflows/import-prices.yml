@@ -1,6 +1,6 @@
 name: Import prices
 
-# The twice-daily One Piece price import (scripts/import.ts):
+# The One Piece price import (scripts/import.ts), four times a day (01:07 and 14:37 UTC added 2027-01-01):
 #   07:00 UTC — before the 08:00 production release, so it builds on fresh prices
 #   19:00 UTC — after TCGCSV's daily TCGplayer refresh (~20:00 UTC the day before
 #               is already in; this run picks up the stores' afternoon changes)
@@ -12,6 +12,10 @@ on:
   schedule:
     - cron: "7 7 * * *"
     - cron: "7 19 * * *"
+    # Four times a day since 2027-01-01 (owner: "update our price that are not ebay prices twice as frequently"): two more reads of the
+    # stores and TCGplayer, clear of the eBay pass (12:37). No alerts after them: watches are still checked twice a day.
+    - cron: "7 1 * * *"
+    - cron: "37 14 * * *"
   workflow_dispatch:
     inputs:
       stores:
@@ -111,7 +115,7 @@ jobs:
             mkdir -p .data && cd .data && git init --quiet -b data && git remote add origin "$REMOTE"
             # Vercel must never try to build this branch.
             printf '{\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
-            printf '# OP Compare price history\n\nWritten twice a day by the Import prices workflow on main. See src/lib/history.ts there for the format.\n' > README.md
+            printf '# OP Compare price history\n\nWritten by the Import prices workflow on main. See src/lib/history.ts there for the format.\n' > README.md
           fi
       - name: Import
         id: import
@@ -225,7 +229,7 @@ jobs:
           ALERT_DAILY_BUDGET: ${{ vars.ALERT_DAILY_BUDGET }}
         run: npx tsx scripts/alerts.ts --mode=free
       - name: Paid price alerts (targets, below-market, deck, sealed and release alerts)
-        if: ${{ !cancelled() && steps.import.outcome == 'success' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.alerts == 'free')) }}
+        if: ${{ !cancelled() && steps.import.outcome == 'success' && (github.event.schedule == '7 7 * * *' || github.event.schedule == '7 19 * * *' || (github.event_name == 'workflow_dispatch' && inputs.alerts == 'free')) }}
         env:
           # The alerts read prices from the snapshot this run just built (no CDN lag; the offers are not in Neon).
           SNAPSHOT_LOCAL_DIR: .snapshot-out
