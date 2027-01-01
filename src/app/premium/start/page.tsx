@@ -6,7 +6,8 @@ import { AuthForm } from "@/components/AuthForm";
 import { CheckoutLauncher } from "@/components/CheckoutLauncher";
 import { enabledProviders } from "@/lib/oauth";
 import { isPremium } from "@/lib/premium";
-import { PLAN_NAMES, planPrice } from "@/lib/plans";
+import { PLAN_NAMES, planCents, planPrice, usd } from "@/lib/plans";
+import { SALE, saleOn, salePrice } from "@/lib/premium-sale";
 import { parseCheckoutSelection, parseStartSrc, planInterval, sanitizeBackPath, PREMIUM_START_PATH } from "@/lib/premium-start";
 import { trialFor } from "@/lib/checkout-params";
 import { stripeEnabled } from "@/lib/stripe";
@@ -47,9 +48,12 @@ export default async function PremiumStartPage({ searchParams }: { searchParams:
 
   const tierName = PLAN_NAMES[tier];
   const iv = planInterval(plan);
-  const price = iv === "year" ? `${planPrice(tier, "year")}/year` : `${planPrice(tier, "month")}/month`;
+  const full = iv === "year" ? `${planPrice(tier, "year")}/year` : `${planPrice(tier, "month")}/month`;
+  // The New Year offer (lib/premium-sale.ts), as checkout will charge it.
+  const first = usd(Math.round(salePrice(planCents(tier, iv) / 100) * 100));
+  const price = saleOn() ? `${first}${iv === "year" ? "" : "/month"} for your first year, then ${full} (${SALE.name})` : full;
   const free = trialFor(tier, user?.stripeCustomerId);
-  const priceLine = free ? `$0 today, then ${price} after ${free} days` : price;
+  const priceLine = free ? `$0 today and for ${free} days, then ${price}` : price;
 
   if (user) {
     return (

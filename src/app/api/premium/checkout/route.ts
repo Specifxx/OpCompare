@@ -9,6 +9,8 @@ import { isPremium, levelOf } from "@/lib/premium";
 import { giftPassMayCheckout } from "@/lib/premium-gift-pass-access";
 import { passMayCheckout } from "@/lib/premium-pass-server";
 import { planInterval, sanitizeBackPath } from "@/lib/premium-start";
+import { saleHonoured } from "@/lib/premium-sale";
+import { ensureSaleCoupon } from "@/lib/sale-coupon";
 import { SITE_URL } from "@/lib/site";
 import { priceIdFor, stripe, stripeEnabled } from "@/lib/stripe";
 
@@ -42,7 +44,9 @@ export async function POST(req: Request) {
   try {
     const priceId = await priceIdFor(tier, interval);
     if (!priceId) return NextResponse.json({ error: "Subscriptions aren't open yet." }, { status: 503 });
-    const session = await stripe().checkout.sessions.create(checkoutParams({ priceId, tier, interval, user, siteUrl: SITE_URL, surface, back, store }));
+    // The New Year offer (lib/premium-sale.ts). If its coupon cannot be had this fails, never at full price.
+    const sale = tier !== "diamond" && saleHonoured() ? await ensureSaleCoupon(stripe()) : null;
+    const session = await stripe().checkout.sessions.create(checkoutParams({ priceId, tier, interval, user, siteUrl: SITE_URL, surface, back, store, sale }));
     await recordCheckoutStart(surface, tier, user.id).catch(() => {});
     return NextResponse.json({ url: session.url });
   } catch (e) {

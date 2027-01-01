@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { isFreeRange, rangesFor, type HistoryRange } from "@/lib/history-access";
 import { firePlanClick } from "@/lib/nudge-surface";
 import { planCents, usd } from "@/lib/plans";
+import { SaleTail } from "@/components/plans/sale";
 import { useMe } from "@/lib/use-me";
 
 // The price chart's Premium half (owner, 2026-12-30): 30D, 3M and All carry a padlock for a visitor without a plan. Pressing one says
@@ -82,7 +83,7 @@ export function HistoryOffer({ since, onClose }: { since: string | null; onClose
       <span className="min-w-0 flex-1 basis-56">
         <strong className="font-semibold text-white">See the full price history{since ? ` since ${since}` : ""}.</strong>{" "}
         <span className="text-slate-400">
-          Part of Premium: 7 days free, then US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.
+          Part of Premium: 7 days free, then US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.<SaleTail />
         </span>
       </span>
       <span className="flex items-center gap-3">

@@ -49,3 +49,16 @@ test("7 free days on a first Silver or Gold plan, once per person, never on Diam
   assert.equal(days("diamond", null), undefined);
   assert.equal(days("premium", "cus_1"), undefined);
 });
+
+test("the New Year offer: its coupon replaces the code box on Silver and Gold, never on Diamond", async () => {
+  const { SALE } = await import("../src/lib/premium-sale");
+  const i = { priceId: "p", interval: "month" as const, user: { id: "u", email: "a@example.com", stripeCustomerId: null }, siteUrl: "https://x.test", sale: SALE.coupon };
+  const p = checkoutParams({ ...i, tier: "premium" }) as Record<string, unknown>;
+  assert.deepEqual(p.discounts, [{ coupon: SALE.coupon }]);
+  assert.equal(p.allow_promotion_codes, undefined);
+  const d = checkoutParams({ ...i, tier: "diamond" }) as Record<string, unknown>;
+  assert.equal(d.discounts, undefined);
+  assert.equal(d.allow_promotion_codes, true);
+  const none = checkoutParams({ ...i, tier: "gold", sale: null }) as Record<string, unknown>;
+  assert.equal(none.discounts, undefined);
+});
