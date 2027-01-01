@@ -79,18 +79,18 @@ test("the dashboard never calls a Plus member Premium, and is sign-in only and n
 });
 
 test("a plan switch quotes the price the route will charge, in the subscriber's own interval", () => {
-  // The label reads the clock, as checkout does (the price rise of 1 Jan 2027, Sydney), so the clock is set on both sides of it.
+  // The label reads the clock, as checkout does (the price rise of 1 March 2027, Sydney), so the clock is set on both sides of it.
   const now = Date.now;
   try {
     Date.now = () => PREMIUM_RISE_CUTOVER_MS - 1;
-    assert.equal(planSwitchPriceLabel("premium", "month"), "$4.99/mo");
-    assert.equal(planSwitchPriceLabel("premium", "year"), "$39.99/yr");
-    assert.equal(planSwitchPriceLabel("premium", "year", false), "$4.99/mo", "no yearly Price: the route bills monthly");
-    assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo");
-    Date.now = () => PREMIUM_RISE_CUTOVER_MS;
     assert.equal(planSwitchPriceLabel("premium", "month"), "$5.99/mo");
     assert.equal(planSwitchPriceLabel("premium", "year"), "$49.99/yr");
-    assert.equal(planSwitchPriceLabel("premium", "year", false), "$5.99/mo");
+    assert.equal(planSwitchPriceLabel("premium", "year", false), "$5.99/mo", "no yearly Price: the route bills monthly");
+    assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo");
+    Date.now = () => PREMIUM_RISE_CUTOVER_MS;
+    assert.equal(planSwitchPriceLabel("premium", "month"), "$6.99/mo");
+    assert.equal(planSwitchPriceLabel("premium", "year"), "$59.99/yr");
+    assert.equal(planSwitchPriceLabel("premium", "year", false), "$6.99/mo");
     assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo", "Plus did not rise");
   } finally {
     Date.now = now;
