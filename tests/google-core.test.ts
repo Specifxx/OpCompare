@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -37,7 +38,7 @@ test("cards: a coming main set's reveals, for six months after release, and the 
 });
 
 test("hidden from Google by name only: every other engine keeps the page", () => {
-  assert.deepEqual(NOT_FOR_GOOGLE, { index: true, follow: true, googleBot: { index: false, follow: true } });
+  assert.deepEqual(NOT_FOR_GOOGLE, { index: true, follow: true, googleBot: "none" });
   assert.deepEqual(googleOnly(true), {});
   assert.deepEqual(googleOnly(false), { robots: NOT_FOR_GOOGLE });
 });
@@ -49,4 +50,13 @@ test("the pages, Google's sitemap and IndexNow's list all read the one rule", ()
   assert.match(read("src/app/sitemap.ts"), /allPages\(true\)/);
   assert.match(read("src/app/all-pages.xml/route.ts"), /allPages\(\)/);
   assert.match(read("scripts/indexnow-submit.ts"), /\/all-pages\.xml/);
+});
+
+test("the Google-only tag never spells out noindex: Brave (Claude's search) drops a page whose <head> holds the word", () => {
+  const files = ["src/lib/google-core.ts"];
+  for (const f of files) {
+    const code = readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
+    assert.match(code, /googleBot: "none"/, f);
+    assert.doesNotMatch(code, /googleBot: \{ index: false|name="googlebot" content="noindex/, f);
+  }
 });
