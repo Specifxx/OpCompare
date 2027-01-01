@@ -7364,3 +7364,17 @@ Owner: "can we update our price that are not ebay prices twice as frequently as 
 - The pages' own words about how often prices are read stay as they are (they promise less than this) until a week of runs shows what GitHub's
   late scheduler really delivers.
 - Undo: delete the two cron lines.
+
+## 2027-01-01: Silver's next price rise is 1 March 2027, and product pages say what Premium does (owner)
+
+Owner: "lets get more people to pay for premium. Also the prices should have increased by now. Can we schedule the next price increase for
+March 2027 please?" He set the month; the figures and the day are ours, and the 1 January rise (to US$5.99 / 49.99) did happen on time.
+
+- From 1 March 2027, 00:00 Sydney, a NEW Silver member pays US$6.99 a month or US$59.99 a year, and a Month Pass is US$7.99 (it must cost more
+  than a month of the plan). Gold, Diamond and the other passes stay. Nobody already paying is re-priced.
+- It happens by the clock, with no release that day: `lib/plan-tiers.ts`, `lib/plans.ts` (the Stripe Prices by lookup key `opcompare_premium_*_2027_03`).
+- The note about it shows from 1 to 28 February only. Two months of "going up soon" is noise, and January already has the New Year offer.
+- Why so few paid: the plan page sells, but hardly anyone saw it (RiftCompare 42, MTG Compare 33, DexCompare 28 visitors in two weeks). Most
+  visitors only see a product page, so one quiet line sits under its price rows (`PremiumLine at="item"`). Never above a price, no pop-up, gone
+  for a member.
+- Read two weeks after it goes live: presses, visits to /premium, checkouts. No presses on the line, and it goes. `tests/premium-item-line.test.ts`.

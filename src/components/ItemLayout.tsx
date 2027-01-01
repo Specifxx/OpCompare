@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import type { ReactNode } from "react";
 
 /**
@@ -17,7 +18,10 @@ export function ItemLayout({ head, tcg, actions, ebay, history, rows }: { head: 
       <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
         <div data-item="ebay" className="order-2 min-w-0 empty:hidden lg:order-1">{ebay}</div>
         <div data-item="history" className="order-4 min-w-0 scroll-mt-40 xl:scroll-mt-36 empty:hidden lg:order-2">{history}</div>
-        <div data-item="rows" className="order-6 min-w-0">{rows}</div>
+        <div data-item="rows" className="order-6 min-w-0">
+          {rows}
+          <PremiumLine at="item" />
+        </div>
       </div>
     </div>
   );

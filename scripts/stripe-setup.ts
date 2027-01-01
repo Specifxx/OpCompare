@@ -10,7 +10,7 @@
 // The webhook endpoint is made in the Dashboard (its signing secret must go to
 // Vercel), and this script reports whether it exists.
 import Stripe from "stripe";
-import { INTERVALS, PLAN_CENTS, PLAN_CENTS_RISE, PLAN_CURRENCY, PLAN_KEYS, PLAN_NAMES, STRIPE_SITE, UPPER_CENTS, baseLookupKey, riseLookupKey, type PlanKey } from "../src/lib/plans";
+import { INTERVALS, PLAN_CENTS, PLAN_CENTS_RISE, PLAN_CURRENCY, PLAN_KEYS, PLAN_NAMES, PREMIUM_FIRST_CENTS, STRIPE_SITE, UPPER_CENTS, baseLookupKey, nowLookupKey, riseLookupKey, type PlanKey } from "../src/lib/plans";
 
 const SITE = (process.env.SITE_URL || "https://opcompare.app").replace(/\/+$/, "");
 const EVENTS = [
@@ -54,12 +54,14 @@ async function main() {
       console.log(`Created product ${product.id} (${product.name})`);
     } else console.log(`Product ${product.id} (${product.name}) exists`);
     const prices: string[] = [];
-    // The 1 Jan 2027 Premium rise: its Prices sit beside the current ones under their own lookup keys, and the site
-    // switches to them at PREMIUM_RISE_CUTOVER_MS. Only the current Prices go in the portal (no subscriber is offered
-    // the higher Price there).
-    const wanted = INTERVALS.map((interval) => ({ interval, lk: baseLookupKey(tier, interval), amount: (tier === "gold" || tier === "diamond" ? UPPER_CENTS[tier] : PLAN_CENTS[tier])[interval], portal: true }));
-    if (tier === "premium") for (const interval of INTERVALS) wanted.push({ interval, lk: riseLookupKey(interval), amount: PLAN_CENTS_RISE.premium[interval], portal: false });
-    for (const { interval, lk, amount, portal } of wanted) {
+    // Silver's rises (lib/plans.ts): each has its own lookup keys beside the first Prices, and the site switches by the clock. Only the
+    // first Prices go in the portal (no subscriber is offered a higher Price there).
+    const wanted = INTERVALS.map((interval) => ({ interval, lk: baseLookupKey(tier, interval), amount: (tier === "gold" || tier === "diamond" ? UPPER_CENTS[tier] : tier === "premium" ? PREMIUM_FIRST_CENTS : PLAN_CENTS[tier])[interval], portal: true, from: "" }));
+    if (tier === "premium") for (const interval of INTERVALS) {
+      wanted.push({ interval, lk: nowLookupKey(interval), amount: PLAN_CENTS.premium[interval], portal: false, from: "1 Jan 2027" });
+      wanted.push({ interval, lk: riseLookupKey(interval), amount: PLAN_CENTS_RISE.premium[interval], portal: false, from: "1 Mar 2027" });
+    }
+    for (const { interval, lk, amount, portal, from } of wanted) {
       const found = (await stripe.prices.list({ lookup_keys: [lk], limit: 1 })).data[0];
       if (found && found.active && found.unit_amount === amount && found.currency === PLAN_CURRENCY && found.recurring?.interval === interval && found.product === product.id) {
         console.log(`  ${lk}: ${found.id} ($${(amount / 100).toFixed(2)}/${interval}) exists`);
@@ -73,7 +75,7 @@ async function main() {
         recurring: { interval },
         lookup_key: lk,
         transfer_lookup_key: true,
-        nickname: `${PLAN_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}${portal ? "" : " (from 1 Jan 2027)"}`,
+        nickname: `${PLAN_NAMES[tier]} ${interval === "month" ? "monthly" : "yearly"}${from ? ` (from ${from})` : ""}`,
         metadata: { site: STRIPE_SITE, tier, interval },
       });
       console.log(`  ${lk}: created ${price.id} ($${(amount / 100).toFixed(2)}/${interval})${found ? ` — replaces ${found.id}` : ""}`);

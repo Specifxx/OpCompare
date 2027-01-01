@@ -82,7 +82,7 @@ test("pricing bullets: four a card, Plus leads with every deal, numbers from the
   assert.ok(PLAN_FEATURES.premium.includes(`Deck price watch on up to ${DECK_WATCH_LIMIT} lists`));
   assert.equal(PLAN_FEATURES.premium[0], "Every deal, no limits, target-price and sealed alerts");
   assert.equal(PLAN_PITCH.plus, "Price watches and an unlimited binder");
-  assert.deepEqual(PLAN_CENTS, { plus: { month: 299, year: 2399 }, premium: { month: 499, year: 3999 } });
+  assert.deepEqual(PLAN_CENTS, { plus: { month: 299, year: 2399 }, premium: { month: 599, year: 4999 } });
 });
 
 test("no tier is ad-free (owner, 2026-12-01): Plus and Premium see the same ads as everyone", () => {

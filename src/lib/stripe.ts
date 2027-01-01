@@ -26,12 +26,13 @@ let priceCache: { at: number; ids: Map<string, string> } | null = null;
 
 export async function priceIdFor(tier: PlanKey, interval: Interval): Promise<string | null> {
   if (!priceCache || Date.now() - priceCache.at > 10 * 60 * 1000) {
-    const keys = [...new Set(PLAN_KEYS.flatMap((t) => INTERVALS.flatMap((i) => [baseLookupKey(t, i), lookupKey(t, i, Number.MAX_SAFE_INTEGER)])))];
-    const res = await stripe().prices.list({ lookup_keys: keys, active: true, limit: keys.length });
-    priceCache = { at: Date.now(), ids: new Map(res.data.filter((p) => p.lookup_key).map((p) => [p.lookup_key!, p.id])) };
+    const keys = [...new Set(PLAN_KEYS.flatMap((t) => INTERVALS.flatMap((i) => [baseLookupKey(t, i), lookupKey(t, i, 0), lookupKey(t, i, Number.MAX_SAFE_INTEGER)])))];
+    // Stripe takes ten lookup keys a call.
+    const found = (await Promise.all([keys.slice(0, 10), keys.slice(10)].filter((k) => k.length).map((k) => stripe().prices.list({ lookup_keys: k, active: true, limit: 10 })))).flatMap((r) => r.data);
+    priceCache = { at: Date.now(), ids: new Map(found.filter((p) => p.lookup_key).map((p) => [p.lookup_key!, p.id])) };
   }
-  // After the Premium rise the risen Price; if it was never created, the old one rather than no checkout at all.
-  return priceCache.ids.get(lookupKey(tier, interval)) ?? priceCache.ids.get(baseLookupKey(tier, interval)) ?? null;
+  // After a Silver rise the risen Price; if it was never created, the one before it rather than no checkout at all.
+  return priceCache.ids.get(lookupKey(tier, interval)) ?? priceCache.ids.get(lookupKey(tier, interval, 0)) ?? priceCache.ids.get(baseLookupKey(tier, interval)) ?? null;
 }
 
 // The Customer Portal configuration scripts/stripe-setup.ts creates (metadata
