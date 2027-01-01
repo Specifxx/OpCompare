@@ -29,6 +29,8 @@ export interface CheckoutInput {
   back?: string | null;
   /** Diamond only: the store it is for, so we can point its reports at the right shop. */
   store?: { name: string; url: string } | null;
+  /** The New Year offer's coupon id (lib/premium-sale.ts), or null. Never on Diamond. */
+  sale?: string | null;
 }
 
 /** A store's name and website as typed on the Diamond card, or null when either is not usable. */
@@ -48,6 +50,8 @@ export function checkoutParams(i: CheckoutInput) {
   if (i.surface) meta.surface = i.surface;
   if (i.back) meta.back = i.back;
   if (i.store) Object.assign(meta, { storeName: i.store.name, storeUrl: i.store.url });
+  const sale = i.tier === "diamond" ? null : i.sale;
+  if (sale) meta.sale = sale;
   const backQ = i.back ? `&back=${encodeURIComponent(i.back)}` : "";
   return {
     mode: "subscription" as const,
@@ -60,7 +64,8 @@ export function checkoutParams(i: CheckoutInput) {
       description: `OP Compare ${PLAN_NAMES[i.tier]}`,
       ...(trialFor(i.tier, i.user.stripeCustomerId) ? { trial_period_days: trialFor(i.tier, i.user.stripeCustomerId) } : {}),
     },
-    allow_promotion_codes: true,
+    // Stripe takes one or the other, so a checkout with the offer has no box for a second code.
+    ...(sale ? { discounts: [{ coupon: sale }] } : { allow_promotion_codes: true }),
     success_url: `${i.siteUrl}/premium/welcome?session_id={CHECKOUT_SESSION_ID}${backQ}`,
     cancel_url: `${i.siteUrl}${i.back ?? "/premium"}`,
   };

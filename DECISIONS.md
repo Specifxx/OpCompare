@@ -7340,3 +7340,15 @@ Owner: "On mobile phone we should include the region switcher on the home page t
 
 - The hero's row of six flags was hidden below 640px on 26 November to cut clutter. It is back: one line under the search, all six regions
   in view. The header keeps its own region menu. Nothing changes at 640px and up. `tests/phone-region-row.test.ts`.
+
+## 2027-01-01: 20% off the first year of Premium until 10 January (owner)
+
+Owner: "lets give a new year discount for premium".
+
+- 20% off the first 12 months of a new Silver or Gold plan, monthly or yearly, after the free trial. Silver US$4.79 a month or US$39.99 a
+  year, Gold US$7.99 or US$63.99, then the normal price. Not Diamond, not passes, not a member's change of plan.
+- It ends at midnight US Pacific after 10 January 2027 and switches itself off (`lib/premium-sale.ts`, the same file on every site). Pages
+  are stored for hours, so the browser reads the clock (`components/plans/sale.tsx`).
+- Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
+- Stripe takes it off through one coupon, `newyear-2027-20off-12mo` (`lib/sale-coupon.ts`), made on first use. If Stripe cannot give it, the
+  checkout fails with a message: it never opens at full price for someone who was shown the offer. `tests/checkout-params.test.ts`.
