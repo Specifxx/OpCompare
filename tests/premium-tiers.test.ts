@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DASHBOARD_TOOLS, dashboardToolOpens } from "../src/lib/dashboard-tools";
-import { TIER_COMPARISON } from "../src/lib/plans";
+import { PREMIUM_RISE_CUTOVER_MS, TIER_COMPARISON } from "../src/lib/plans";
 import { planSwitchPriceLabel } from "../src/lib/plan-switch-price";
 import { billingStateFor, forgetBillingState } from "../src/lib/billing-state";
 
@@ -79,10 +79,22 @@ test("the dashboard never calls a Plus member Premium, and is sign-in only and n
 });
 
 test("a plan switch quotes the price the route will charge, in the subscriber's own interval", () => {
-  assert.equal(planSwitchPriceLabel("premium", "month"), "$4.99/mo");
-  assert.equal(planSwitchPriceLabel("premium", "year"), "$39.99/yr");
-  assert.equal(planSwitchPriceLabel("premium", "year", false), "$4.99/mo", "no yearly Price: the route bills monthly");
-  assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo");
+  // The label reads the clock, as checkout does (the price rise of 1 Jan 2027, Sydney), so the clock is set on both sides of it.
+  const now = Date.now;
+  try {
+    Date.now = () => PREMIUM_RISE_CUTOVER_MS - 1;
+    assert.equal(planSwitchPriceLabel("premium", "month"), "$4.99/mo");
+    assert.equal(planSwitchPriceLabel("premium", "year"), "$39.99/yr");
+    assert.equal(planSwitchPriceLabel("premium", "year", false), "$4.99/mo", "no yearly Price: the route bills monthly");
+    assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo");
+    Date.now = () => PREMIUM_RISE_CUTOVER_MS;
+    assert.equal(planSwitchPriceLabel("premium", "month"), "$5.99/mo");
+    assert.equal(planSwitchPriceLabel("premium", "year"), "$49.99/yr");
+    assert.equal(planSwitchPriceLabel("premium", "year", false), "$5.99/mo");
+    assert.equal(planSwitchPriceLabel("plus", null), "$2.99/mo", "Plus did not rise");
+  } finally {
+    Date.now = now;
+  }
 });
 
 test("billingStateFor reads Stripe once per paying customer, and never for anyone else", async () => {
