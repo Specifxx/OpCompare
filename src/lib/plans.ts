@@ -56,15 +56,15 @@ export const UPPER_CENTS: Record<"gold" | "diamond", Record<Interval, number>> =
 
 // SILVER'S PRICE RISES, each for NEW members only; nothing re-prices a subscription. 1 January 2027 (owner, 2026-12-12: "Yes, same rise on
 // OP"): US$4.99 / 39.99 to 5.99 / 49.99. 1 March 2027, 00:00 Sydney (owner, 2027-01-01: "schedule the next price increase for March
-// 2027"): to US$6.99 / 59.99, with RiftCompare's. Each has its OWN lookup keys beside the old ones (scripts/stripe-setup.ts), so the switch
+// 2027"): to US$7.79 / 64.99 ("like a 30% price rise"), with RiftCompare's. Each has its OWN lookup keys beside the old ones (scripts/stripe-setup.ts), so the switch
 // happens by the clock with no Stripe or Vercel step on the day; until a Price exists checkout keeps selling the one before it.
 export const PREMIUM_RISE_CUTOVER_MS = RISE_AT; // lib/plan-tiers.ts
 export const PLAN_CENTS_RISE: Record<Tier, Record<Interval, number>> = {
   plus: PLAN_CENTS.plus,
-  premium: { month: 699, year: 5999 },
+  premium: { month: 779, year: 6499 },
 };
 export const premiumRisen = (now = Date.now()) => now >= PREMIUM_RISE_CUTOVER_MS;
-/** The note "Price increasing soon" shows from 1 February until the cutover. */
+/** The note about it shows until the cutover. */
 export const premiumRiseAnnounced = (now = Date.now()) => riseNoteOn(now);
 /** What a NEW subscriber pays now. Read per call, so a long-lived server instance switches at the cutover. */
 export const planCents = (plan: PlanKey, interval: Interval, now = Date.now()) =>
@@ -76,7 +76,7 @@ export const STRIPE_SITE = "opcompare";
 export const baseLookupKey = (tier: PlanKey, interval: Interval) => `opcompare_${tier}_${interval}`;
 /** The lookup keys of Silver's Prices since 1 January 2027 and from 1 March 2027. */
 export const nowLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027`;
-export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_2027_03`;
+export const riseLookupKey = (interval: Interval) => `opcompare_premium_${interval}_${PLAN_CENTS_RISE.premium[interval]}_2027_03`;
 /** The lookup key a NEW subscriber is sold now. */
 export const lookupKey = (tier: PlanKey, interval: Interval, now = Date.now()) =>
   tier !== "premium" ? baseLookupKey(tier, interval) : premiumRisen(now) ? riseLookupKey(interval) : nowLookupKey(interval);

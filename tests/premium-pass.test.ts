@@ -10,8 +10,8 @@ import { passSessionParams } from "../src/lib/premium-pass-server";
 const DAY = 86_400_000;
 const now = Date.UTC(2026, 11, 12);
 
-test("Day US$0.99, Week US$2.99, Month US$6.99 ($7.99 from 1 March 2027), fixed in code, each dearer per day than the plan", () => {
-  assert.deepEqual(OPEN_PASSES.map((k) => [PASSES[k].cents, PASSES[k].days]), [[99, 1], [299, 7], [silverRisen() ? 799 : 699, 30]]);
+test("Day US$0.99, Week US$2.99, Month US$6.99 ($8.99 from 1 March 2027), fixed in code, each dearer per day than the plan", () => {
+  assert.deepEqual(OPEN_PASSES.map((k) => [PASSES[k].cents, PASSES[k].days]), [[99, 1], [299, 7], [silverRisen() ? 899 : 699, 30]]);
   for (const k of OPEN_PASSES) assert.ok(PASSES[k].cents / PASSES[k].days > planCents("premium", "month") / 30, k);
   for (const f of ["src/lib/premium-pass.ts", "src/lib/premium-pass-server.ts"]) assert.ok(!readFileSync(f, "utf8").includes("process.env"), f);
   assert.equal(parsePassKind("founder"), null);

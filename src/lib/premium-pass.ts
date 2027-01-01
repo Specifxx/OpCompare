@@ -3,7 +3,7 @@
 // passes and prices as RiftCompare's shared Premium (TCGEmpire lib/premium-pass.ts), on OP Compare's own accounts and Stripe.
 //
 // Every signed-in member who is not on a subscription may buy, as often as they like, a Day Pass (US$0.99, 24 hours), a Week
-// Pass (US$2.99, 7 days) or a Month Pass (US$6.99, 30 days; US$7.99 from 1 March 2027): Premium (the top tier) for that time, charged once, never
+// Pass (US$2.99, 7 days) or a Month Pass (US$6.99, 30 days; US$8.99 from 1 March 2027): Premium (the top tier) for that time, charged once, never
 // renewed, nothing to cancel. Buying again adds the time to the end of what is left (extend-only). Per day each costs more
 // than the plan on purpose. Hard constants, never env; Stripe charges them through inline price_data in a one-off
 // ("payment") Checkout, so there is no Price object to create and no owner step. Access ends when premiumUntil passes:
@@ -29,7 +29,7 @@ export interface PassInfo {
 export const PASSES: Record<PassKind, PassInfo> = {
   day: { cents: 99, label: "US$0.99", name: "OP Compare Premium Day Pass", title: "Day Pass", line: "Everything in Silver for 24 hours. Charged once, never renews.", cta: "Get a Day Pass", days: 1 },
   week: { cents: 299, label: "US$2.99", name: "OP Compare Premium Week Pass", title: "Week Pass", line: "Everything in Silver for 7 days. Charged once, never renews.", cta: "Get a Week Pass", days: 7 },
-  month: { get cents() { return silverRisen() ? 799 : 699; }, get label() { return silverRisen() ? "US$7.99" : "US$6.99"; }, name: "OP Compare Premium Month Pass", title: "Month Pass", line: "Everything in Silver for 30 days. Charged once, never renews.", cta: "Get a Month Pass", days: 30 },
+  month: { get cents() { return silverRisen() ? 899 : 699; }, get label() { return silverRisen() ? "US$8.99" : "US$6.99"; }, name: "OP Compare Premium Month Pass", title: "Month Pass", line: "Everything in Silver for 30 days. Charged once, never renews.", cta: "Get a Month Pass", days: 30 },
 };
 
 export function parsePassKind(v: unknown): PassKind | null {
