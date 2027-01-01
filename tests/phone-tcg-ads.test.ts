@@ -51,11 +51,11 @@ test("a set's own page leads with that set's products and says so only when thre
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const pages = () => execSync("git ls-files -co --exclude-standard src/app src/components", { cwd: ROOT, encoding: "utf8" }).split("\n").filter((f) => f.endsWith(".tsx") && existsSync(join(ROOT, f)));
 
-test("the listings stand down both sides of a wide window and still never follow the scroll", async () => {
+test("the side rails are off; were they ever on again, they would not follow the scroll", async () => {
   const { GUTTER_ADS_ON, GUTTER_MIN } = await import("../src/components/GutterAds");
   const { phoneTcgHide } = await import("../src/components/InlineAds");
-  assert.equal(GUTTER_ADS_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
-  if (GUTTER_ADS_ON) assert.equal(phoneTcgHide(), `min-[${GUTTER_MIN}px]:hidden`);
+  assert.equal(GUTTER_ADS_ON, false, "no side rails (owner, 2027-01-01: \"if not we can get rid of them\")");
+  assert.equal(phoneTcgHide(), "", "so the strip shows at every width");
   const g = code("src/components/GutterAds.tsx");
   assert.match(g, /useRailTop\(wide, usePathname\(\)\)/, "a home page's rails start under its hero and shop ads");
   assert.match(g, /top === null\) return null/, "nothing drawn until the start is known (no jump)");

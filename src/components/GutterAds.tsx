@@ -68,7 +68,7 @@ export function loadSealed(set = 0): Promise<RailSealed[] | null> {
 
 /** ON again since 2026-12-30 (owner: the listings "should be higher up or on the sides", homes too), after being off from 21 December
  *  (6-20 Dec they earned A$128 tagged). Off again only by the owner's word. */
-export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+export const GUTTER_ADS_ON = (false) && ADS_ON; // off (owner, 1 Jan 2027: 4 clicks of ~720 on five sites); traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds() {
   if (!GUTTER_ADS_ON) return null;
