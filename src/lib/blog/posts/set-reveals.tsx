@@ -599,6 +599,7 @@ export const eb06CardList: Post = {
   ],
   related: [
     { href: EB06_SET, label: "EB06 set page" },
+    { href: "/guides/east-blue-luffy-leader-guide-eb06", label: "EB06 Luffy leader guide" },
     { href: "/blog/op19-card-list", label: "OP19 card list (next main set)" },
     { href: EB05_LIST, label: "EB05 card list" },
     { href: OP18_LIST, label: "OP18 card list" },
@@ -640,7 +641,9 @@ export const eb06CardList: Post = {
         {
           id: "leaders",
           title: "EB06 Leaders",
-          body: leaders.length ? (
+          body: (
+            <>
+              {leaders.length ? (
             <SimpleTable
               head={["Leader", "No.", "Colours", "Price"]}
               align={["l", "l", "l", "l"]}
@@ -648,6 +651,11 @@ export const eb06CardList: Post = {
             />
           ) : (
             <p>No EB06 Leader is listed yet.</p>
+          )}
+              <p>
+                How it plays, and every card that turns it on: <Link href="/guides/east-blue-luffy-leader-guide-eb06">the EB06 Luffy leader guide</Link>.
+              </p>
+            </>
           ),
         },
         { id: "list", title: "The EB06 card list by rarity", body: cards.length ? <ListByRarity cards={cards} cat={cat} country={country} /> : <p>No card is listed yet.</p> },
