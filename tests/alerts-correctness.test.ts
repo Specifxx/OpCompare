@@ -119,7 +119,7 @@ test("the confirmation names the cards, their market and today's price, and stat
   assert.match(uk.text, /at least £0\.50\)/);
 });
 
-test("alert runs follow a SUCCESSFUL import: free once a day after 07:07, paid after both, baselines on request", () => {
+test("alert runs follow a SUCCESSFUL import: free once a day after 07:07, paid after the 07:07 and 19:07 runs only (two more runs read prices since 2027-01-01), baselines on request", () => {
   const wf = read(".github/workflows/import-prices.yml");
   // The import step is addressable, and every alert step gates on it: a failed
   // import leaves Offer half-rewritten.
@@ -133,7 +133,7 @@ test("alert runs follow a SUCCESSFUL import: free once a day after 07:07, paid a
   assert.match(freeStep, /if: \$\{\{ !cancelled\(\) && steps\.import\.outcome == 'success' && \(github\.event\.schedule == '7 7 \* \* \*' \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.alerts == 'free'\)\) \}\}/);
   assert.match(freeStep, /scripts\/alerts\.ts --mode=free/);
   const paidStep = wf.slice(paid, baseline);
-  assert.match(paidStep, /if: \$\{\{ !cancelled\(\) && steps\.import\.outcome == 'success' && \(github\.event_name == 'schedule' \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.alerts == 'free'\)\) \}\}/);
+  assert.match(paidStep, /if: \$\{\{ !cancelled\(\) && steps\.import\.outcome == 'success' && \(github\.event\.schedule == '7 7 \* \* \*' \|\| github\.event\.schedule == '7 19 \* \* \*' \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.alerts == 'free'\)\) \}\}/);
   assert.match(paidStep, /scripts\/alerts\.ts --mode=paid/);
   const baseStep = wf.slice(baseline);
   assert.match(baseStep, /if: \$\{\{ !cancelled\(\) && steps\.import\.outcome == 'success' && github\.event_name == 'workflow_dispatch' && inputs\.alerts == 'baseline' \}\}/);

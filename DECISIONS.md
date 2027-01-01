@@ -7352,3 +7352,15 @@ Owner: "lets give a new year discount for premium".
 - Why 20%: it brings back last year's yearly price without going under what members who joined before 1 January pay.
 - Stripe takes it off through one coupon, `newyear-2027-20off-12mo` (`lib/sale-coupon.ts`), made on first use. If Stripe cannot give it, the
   checkout fails with a message: it never opens at full price for someone who was shown the offer. `tests/checkout-params.test.ts`.
+
+## 2027-01-01: Shops and TCGplayer are read four times a day, not two
+
+Owner: "can we update our price that are not ebay prices twice as frequently as currently pls? expecially tcgplayer".
+
+- `import-prices.yml` gains runs at 01:07 and 14:37 UTC. They publish the snapshot like the others, with no build and no eBay call (that
+  job's budget and its 12:37 run are untouched).
+- No alert email follows them: watches stay on 07:07 and 19:07, which is what the alert copy says.
+- TCGplayer's prices here come from TCGCSV, which changes once a day, so two of the four runs freshen shops only.
+- The pages' own words about how often prices are read stay as they are (they promise less than this) until a week of runs shows what GitHub's
+  late scheduler really delivers.
+- Undo: delete the two cron lines.
