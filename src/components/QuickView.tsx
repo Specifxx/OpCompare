@@ -208,12 +208,12 @@ export function QuickView({
               </a>
             </div>
           </div>
-          <QuickTcgListings ads={data?.tcgAds} page={PAGE} className="order-3 px-4 pb-4 lg:mt-4 lg:p-0" />
+          <QuickTcgListings ads={data?.tcgAds} page={PAGE} className="order-2 px-4 pb-4 lg:mt-4 lg:p-0" />
         </div>
 
         <div className="qv-main contents lg:block lg:min-w-0 lg:p-5">
           {failed ? (
-            <div className="order-2 mx-4 mb-4 rounded-lg border border-ink-700 bg-ink-950/50 p-4 text-sm text-slate-300 lg:mx-0 lg:mt-10">
+            <div className="order-3 mx-4 mb-4 rounded-lg border border-ink-700 bg-ink-950/50 p-4 text-sm text-slate-300 lg:mx-0 lg:mt-10">
               <p>We couldn&apos;t load this card&apos;s prices just now.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => setAttempt((a) => a + 1)} className="btn-ghost min-h-10 text-xs">
@@ -225,7 +225,7 @@ export function QuickView({
               </div>
             </div>
           ) : !data || !m ? (
-            <div className="order-2 min-h-[44rem] px-4 pb-4 lg:p-0" aria-busy="true" aria-live="polite">
+            <div className="order-3 min-h-[44rem] px-4 pb-4 lg:p-0" aria-busy="true" aria-live="polite">
               <QuickEbayShimmer />
               <div aria-hidden className="mt-4 h-48 animate-pulse rounded-lg bg-ink-800/70" />
               <p className="mt-4 flex items-center gap-2 text-sm text-slate-400">
@@ -240,7 +240,7 @@ export function QuickView({
                 country={country}
                 page={PAGE}
                 card={data.slug}
-                className="order-2 px-4 pb-4 lg:mb-4 lg:p-0"
+                className="order-3 px-4 pb-4 lg:mb-4 lg:p-0"
                 search={
                   <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={PAGE} data-card={data.slug} data-surface="ebay_more" className={QUICK_SEARCH_LINK}>
                     Search eBay →
@@ -273,7 +273,7 @@ export function QuickView({
                 {!m.rows.length && !fetchHere.length && !tcgExtra ? (
                   <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
                 ) : null}
-                {/* Paid rows on top (owner, 2026-12-05): eBay, then TCGplayer, then the stores, all in this one list, styled as
+                {/* Paid rows on top (owner, 2026-12-05): TCGplayer, then eBay (owner, 2027-01-02), then the stores, all in this one list, styled as
                     store rows. A live row keeps its place; with none, the eBay search (or the last known price) and TCGplayer's
                     converted or last known row stand in at the top. The stores keep their price order. */}
                 <ol className="divide-y divide-ink-800">
@@ -416,7 +416,7 @@ export function QuickView({
                     const fetchEnd = FETCH_PINNED ? [] : fetchHere.filter((f) => !m.rows.some((x, j) => j >= pinnedN && x.priceCents > f.priceCents)).map(fetchLi);
                     // f1 (lib/fold-test.ts): the paid rows and the first store always show; in the fold arm the rest waits behind
                     // "Compare N more stores". The cheapest store is the first unpinned row (m.rows keeps the stores in price order).
-                    const paidHead = [ebaySlot, tcgSlot, ...(FETCH_PINNED ? fetchHere.map(fetchLi) : [])].filter(Boolean);
+                    const paidHead = [tcgSlot, ebaySlot, ...(FETCH_PINNED ? fetchHere.map(fetchLi) : [])].filter(Boolean);
                     const storeNodes = [...m.rows.flatMap((r, i) => [...fetchAt(i), i < pinnedN ? null : renderRow(r, i)]), ...fetchEnd].filter(Boolean);
                     return (
                       <F1FoldRows

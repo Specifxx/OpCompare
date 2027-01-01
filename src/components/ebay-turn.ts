@@ -9,12 +9,12 @@ import { fmt } from "./PhoneDockAds";
 
 export type TurnTile = { key: number; card: string; href: string; image: string; name: string; price: string | null; retailer: string };
 
-/** The tiles in the order they are dealt, eBay first in every pair: where only the second of a pair has a stored listing, eBay takes that one, so
- *  its tile carries a price instead of a search. No other tile moves. Pure. */
+/** The tiles in the order they are dealt, TCGplayer first in every pair (owner, 2027-01-02): where only the first of a pair has a stored eBay
+ *  listing, the two swap, so eBay's tile carries a price instead of a search. No other tile moves. Pure. */
 export function dealPairs(items: readonly RailSealed[], held: readonly HomePick[]): RailSealed[] {
   const has = new Set(held.map((p) => p.key));
   const out = [...items];
-  for (let i = 0; i + 1 < out.length; i += 2) if (!has.has(out[i].slug) && has.has(out[i + 1].slug)) [out[i], out[i + 1]] = [out[i + 1], out[i]];
+  for (let i = 0; i + 1 < out.length; i += 2) if (has.has(out[i].slug) && !has.has(out[i + 1].slug)) [out[i], out[i + 1]] = [out[i + 1], out[i]];
   return out;
 }
 

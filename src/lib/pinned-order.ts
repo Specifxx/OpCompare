@@ -1,10 +1,10 @@
 // No imports on purpose: PriceBoardView is client code (tests/card-isr.test.ts).
 /**
- * The pinned marketplace rows in display order (owner, 2026-11-17, final): eBay first, then TCGplayer, then Amazon's "Check" row
+ * The pinned marketplace rows in display order (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay, and then number 3 would be Amazon"): TCGplayer first, then eBay, then Amazon's "Check" row
  * (`thirdRow`), which follows the last of them.
  */
 export function pinnedOrder<T extends { priceCents: number }>(ebay: T | null, tcgplayer: T | null): T[] {
-  return [ebay, tcgplayer].filter((o): o is T => o != null);
+  return [tcgplayer, ebay].filter((o): o is T => o != null);
 }
 
 /** The rows' marks. Since 2026-11-12 (owner: "too many colors … all the colored rows") the pinned eBay, Fetch and Amazon rows

@@ -14,7 +14,7 @@ import type { OfferRow } from "../src/lib/data";
 (globalThis as unknown as { React: typeof React }).React = React;
 
 // TCGplayer for visitors outside the US (owner, 2026-12-28: "TCG Player does ship to Australia ... It should be in the price rows"): a US$
-// row right after eBay's on both pages and in both quick views, with "check shipping at checkout", and never more than a row.
+// row above eBay's on both pages and in both quick views, with "check shipping at checkout", and never more than a row.
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const offer = (source: string, priceCents: number, currency = "AUD", market: Country = "AU"): OfferRow =>
@@ -33,11 +33,11 @@ const order = (html: string, ...xs: string[]) => {
   assert.deepEqual(at, [...at].sort((a, b) => a - b), `${xs} at ${at}`);
 };
 
-test("the board: eBay, then TCGplayer in US$, then the third row, then the stores", () => {
+test("the board: TCGplayer in US$, then eBay, then the third row, then the stores", () => {
   const live = board([offer("ebay", 20000), offer("store:a", 15000), offer("store:b", 16000)]);
-  order(live, "Buy on eBay", "US$ market price · check shipping at checkout", "US$1.00", "Buy on TCGplayer", "THIRD", "View deal");
+  order(live, "US$ market price · check shipping at checkout", "US$1.00", "Buy on TCGplayer", "Buy on eBay", "THIRD", "View deal");
   const none = board([offer("store:a", 15000)]);
-  order(none, "Search eBay", "check shipping at checkout", "THIRD", "View deal");
+  order(none, "check shipping at checkout", "Search eBay", "THIRD", "View deal");
   for (const h of [live, none]) assert.equal(h.split("THIRD").length, 2, "the third row is drawn once");
 });
 
@@ -56,7 +56,7 @@ test("every surface passes the price, and only for display", () => {
   assert.match(read("src/components/QuickView.tsx"), /US\$ market price · check shipping at checkout/);
   const s = read("src/components/SealedQuickView.tsx");
   assert.match(s, /US\$ market price · check shipping at checkout/);
-  assert.match(s, /l === pinEbay \? \[row, tcgExtraRow\] : \[row\]/, "right after eBay's row");
+  assert.match(s, /rows=\{\[tcgExtraRow, \.\.\.listings\.flatMap/, "the first row");
   assert.match(s, /const best = headlineOffer\(listings\)/, "the best price reads the listings only");
   assert.doesNotMatch(read("src/lib/board-model.ts"), /tcgRef/);
 });

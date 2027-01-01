@@ -123,7 +123,7 @@ export function QuickTcgListings({ ads, page, className = "" }: { ads: QuickTcgA
                   <span className="num text-sm font-extrabold text-white">{money(t.marketUsd, "US")}</span> market price
                 </span>
               </span>
-              <span aria-hidden className="shrink-0 text-xs font-semibold text-brand-400">
+              <span aria-hidden className="shrink-0 rounded-md bg-[#1f6fe5] px-3 py-1.5 text-xs font-bold text-[#ffffff]">
                 View
               </span>
             </a>

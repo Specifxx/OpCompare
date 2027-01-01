@@ -1,7 +1,7 @@
 // The pre-order pages' logic (RiftCompare's /radiance-preorders, for One Piece):
 // which sealed products are not out yet, grouped by release date, and each
 // product's rows in the visitor's market, in two groups (owner, 2026-10-16):
-//   - the MARKETPLACES, eBay then TCGplayer: each one's cheapest listing here,
+//   - the MARKETPLACES, TCGplayer then eBay: each one's cheapest listing here,
 //     pinned above the stores in their own labelled block, never numbered,
 //     never counted as a store, never given the "Cheapest" badge;
 //   - the STORES: every open store pre-order, ranked by ITEM price like every

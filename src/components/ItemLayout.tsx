@@ -12,11 +12,11 @@ export function ItemLayout({ head, tcg, actions, ebay, history, rows }: { head: 
     <div data-item-page="" className="flex flex-col gap-5 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
         <div data-item="head" className="order-1 min-w-0">{head}</div>
-        <div data-item="tcg" className="order-3 min-w-0 empty:hidden">{tcg}</div>
+        <div data-item="tcg" className="order-2 min-w-0 empty:hidden">{tcg}</div>
         <div data-item="actions" className="order-5 min-w-0 empty:hidden">{actions}</div>
       </div>
       <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-        <div data-item="ebay" className="order-2 min-w-0 empty:hidden lg:order-1">{ebay}</div>
+        <div data-item="ebay" className="order-3 min-w-0 empty:hidden lg:order-1">{ebay}</div>
         <div data-item="history" className="order-4 min-w-0 scroll-mt-40 xl:scroll-mt-36 empty:hidden lg:order-2">{history}</div>
         <div data-item="rows" className="order-6 min-w-0">
           {rows}
