@@ -7315,3 +7315,13 @@ pockets or four box pockets a page, set tabs, and a card that comes out of its p
 - It never opens by itself. Motion is transforms only, no blur or mask (they lag phones), and off for reduced motion. The phone's Back button closes it.
 - A sheet's `z-index` is React's: a drag must put its own value back, never "", or a sheet let go half way drops under the pile.
 - Event `binder_open` (items). `tests/binder.test.ts`.
+
+## 2027-01-01: the side ads are off; the listings lead from under the title (owner)
+
+Owner: "are the ads on the sides doing anything? if not we can get rid of them".
+- They were not. From their return on 30 December to 1 January (under two days, over New Year) the side rails took 4 of about 720 computer buy
+  clicks on DexCompare, MTG Compare, RiftCompare, OP Compare and TCG Prices together. In two weeks of December they made A$128 on five orders, A$117
+  of it one order.
+- `GUTTER_ADS_ON` is false on every card site (`components/GutterAds.tsx`). The strip under a page's title (`TitleAds`), eBay and TCGplayer taking
+  turns, now shows at every width, where wide windows used to hide it. Home pages keep their hero and browse ads.
+- The rail's code stays, unused, so the switch can go back. `tests/phone-tcg-ads.test.ts` pins it off.
