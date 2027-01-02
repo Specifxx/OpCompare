@@ -2,10 +2,11 @@
 // The right-hand part of the sealed page's Amazon row: on load it asks /api/amazon/sealed/<slug>?c=<market> (CDN-cached
 // six hours) for Amazon's own price of this product. With one, the row shows the price with the time it was fetched and
 // Amazon's disclaimer, as its licence requires, and the button opens Amazon's own item page; without one (no API access
-// for this store yet, no match, or a price older than 24 hours) it keeps "See price" and the tagged search. The price is
+// for this store yet, no match, or a price older than 24 hours) its button is the tagged search, "Check on Amazon" (owner, 2027-01-02). The price is
 // drawn here alone: never a board row, the cheapest, a deal, an alert or a basket.
 import { useEffect, useState } from "react";
 import { AMAZON_REL } from "@/lib/amazon";
+import { DEAL_LABEL, checkButtonLabel } from "@/lib/buy-button";
 import { CartAddButton } from "./cart/CartAddButton";
 
 const MAX_AGE_MS = 24 * 3600_000;
@@ -31,10 +32,8 @@ export function AmazonLiveSlot({ country, slug, label, searchHref, page = "seale
   const href = live?.url ?? searchHref;
   const when = live?.at ? new Date(live.at).toLocaleString("en-GB", { timeZone: live.timeZone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
   const data = { "data-retailer": `amazon_${country.toLowerCase()}`, "data-page": page, "data-card": slug, "data-surface": live ? "amazon_live" : "amazon_check" };
-  if (!live) return null;
   return (
     <>
-      <span data-amazon-priced className="hidden" />
       {live ? (
         <span className="ml-auto shrink-0 text-right sm:ml-0" title={AMAZON_PRICE_DISCLAIMER}>
           <span className="num block text-base font-bold text-white sm:text-lg">{live.price}</span>
@@ -45,11 +44,8 @@ export function AmazonLiveSlot({ country, slug, label, searchHref, page = "seale
       {live?.url && live.priceCents && live.currency && cart ? (
         <CartAddButton href={live.url} productUrl={live.url} storeName={label} title={cart.title} priceCents={live.priceCents} currency={live.currency} image={cart.image ?? null} className="text-slate-300" />
       ) : null}
-      <a href={href} target="_blank" rel={AMAZON_REL} {...data} className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
-        View on Amazon →
-      </a>
-      <a href={href} target="_blank" rel={AMAZON_REL} {...data} className="btn-ghost shrink-0 px-3 sm:hidden" aria-label={`${live ? "View on" : "Check price on"} ${label}`}>
-        →
+      <a href={href} target="_blank" rel={AMAZON_REL} {...data} className="btn-buy ml-auto shrink-0 whitespace-nowrap px-3 max-sm:flex-1 sm:ml-0 sm:w-48">
+        {live ? DEAL_LABEL : checkButtonLabel("amazon")}
       </a>
       {live ? <p className="basis-full text-[10px] leading-4 text-slate-500">* {AMAZON_PRICE_DISCLAIMER}</p> : null}
     </>

@@ -6,7 +6,7 @@ import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { sendCardView } from "@/lib/card-views";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { isPaidLink, outboundRel } from "@/lib/affiliate";
+import { ebayLabel, isPaidLink, outboundRel } from "@/lib/affiliate";
 import { COUNTRIES, type Country } from "@/lib/country";
 import { ago, money } from "@/lib/format";
 import { headlineOffer, isStaleMarketplaceRow, offerStock, offerStockLabel, rankOffers, staleMarketplaceFallbacks } from "@/lib/sealed-offers";
@@ -22,7 +22,10 @@ import { SealedWatchButton } from "./SealedWatchButton";
 import { Dialog, QUICK_VIEW_SHEET } from "./ui/Dialog";
 import { StoreCodeChip } from "./StoreCodeChip";
 import { F1FoldRows } from "./F1Fold";
-import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor } from "./QuickAds";
+import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor, ebaySearchTiles } from "./QuickAds";
+import { MarketCheckRow } from "./MarketCheckRow";
+import { amazonFor, amazonSearchUrl } from "@/lib/amazon";
+import { DEAL_LABEL, buyButtonClass } from "@/lib/buy-button";
 import { useLinkQuickView } from "./useLinkQuickView";
 
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
@@ -161,8 +164,8 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
       </div>
       <div className="num text-right text-sm font-bold text-white">{money(data.marketUsd, "US")}</div>
       <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl ?? data.tcgHref} storeName="TCGplayer" title={data.name} priceCents={data.marketUsd} currency="USD" image={data.imageUrl} className="text-slate-300" />
-      <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="sealed" data-card={data.slug} data-surface="quickview_pinned" className="btn-primary px-3 py-1.5 text-xs">
-        TCGplayer →
+      <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page="sealed" data-card={data.slug} data-surface="quickview_pinned" className="btn-buy px-3 py-1.5 text-xs">
+        {DEAL_LABEL}
       </a>
     </li>
   ) : null;
@@ -235,6 +238,7 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
           <>
             <QuickEbayListings
               listings={ebayListings}
+              searches={ebaySearchTiles({ name: data.name, image: data.imageUrl, more: data.tcgAds?.tiles })}
               country={country as Country}
               page="sealed"
               card={data.slug}
@@ -255,23 +259,11 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             {/* The same set's sealed case, right above the rows (owner, 2026-12-31). */}
             {data.kase ? <CaseBuy data={data.kase} country={country as Country} page="quickview" className="mb-3" /> : null}
             <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
-            {listings.length === 0 && fallbacks.length === 0 ? (
-              <div className="p-4 text-center text-sm text-slate-400">
-                <p>No store is listing this in {cur.place} right now.</p>
-                {tcgExtraRow ? <ul className="mt-3 border-t border-ink-800 text-left">{tcgExtraRow}</ul> : null}
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                  <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName="eBay" title={data.name} detail="Search results" priceCents={0} currency={cur.currency} image={data.imageUrl} className="text-slate-300" />
-                  <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-card={data.slug} data-surface="ebay_search" className="btn-primary inline-flex text-xs">
-                    Search eBay →
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <>
-              <ul className="divide-y divide-ink-800">
-                {/* f1 (lib/fold-test.ts): the pinned paid rows and the first store (the cheapest open one: listings rank stock,
-                    then price) always show; in the fold arm the rest waits behind "Compare N more stores". */}
-                <F1FoldRows keep={pins.length + (tcgExtraRow ? 1 : 0) + 1} others={Math.max(0, open.filter((l) => !pins.includes(l)).length - 1)} rows={[tcgExtraRow, ...listings.flatMap((l) => {
+            {/* TCGplayer, eBay and Amazon open the list, always (owner, 2027-01-02): a live row, else the last known price, else a tagged
+                search whose button says "Check on …". Then the stores, by stock and price. */}
+            {listings.length === 0 && fallbacks.length === 0 ? <p className="py-2 text-sm text-slate-400">No store is listing this in {cur.place} right now.</p> : null}
+            {(() => {
+              const liveRow = (l: (typeof listings)[number]) => {
                   const state = offerStock(l);
                   const isOpen = state === "open";
                   const isBest = l === best;
@@ -306,21 +298,16 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                         data-page="sealed"
                         data-card={data.slug}
                         data-surface={pins.includes(l) ? "quickview_pinned" : "sealed_quickview"}
-                        className={isOpen ? `${big ? "px-4 py-2 text-sm" : "px-3 py-1.5 text-xs"} btn-primary` : "px-3 py-1.5 text-xs text-slate-500 underline-offset-2 hover:underline"}
+                        className={isOpen ? `${big ? "px-4 py-2 text-sm" : "px-3 py-1.5 text-xs"} whitespace-nowrap ${buyButtonClass(l.ebay ? "ebay" : l.source)}` : "px-3 py-1.5 text-xs text-slate-500 underline-offset-2 hover:underline"}
                       >
-                        {l.source === "tcgplayer" ? "TCGplayer →" : l.ebay ? "eBay →" : "View →"}
+                        {DEAL_LABEL}
                       </a>
                     </li>
                   );
-                  return [row];
-                })]} />
-              </ul>
-              {/* Stale marketplace fallbacks (owner, 2026-12-02): the last price with its last-checked time, never the
-                  best price. The price is not struck through and the row is not dimmed: it is the best information we
-                  have, not a dead listing. */}
-              {fallbacks.length ? (
-                <ul className="divide-y divide-ink-800 border-t border-ink-800">
-                  {fallbacks.map((l) => (
+                  return row;
+              };
+              // The last price with its last-checked time (owner, 2026-12-02), never the best price: not struck through, not dimmed.
+              const staleRow = (l: (typeof listings)[number]) => (
                     <li key={`stale-${l.source}`} data-stock="unknown" data-price-row="" className="flex items-center gap-3 py-2.5">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -342,16 +329,31 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
                         data-page="sealed"
                         data-card={data.slug}
                         data-surface="sealed_stale"
-                        className="btn-primary px-3 py-1.5 text-xs"
+                        className={`${buyButtonClass(l.ebay ? "ebay" : l.source)} whitespace-nowrap px-3 py-1.5 text-xs`}
                       >
-                        {l.source === "tcgplayer" ? "TCGplayer →" : l.ebay ? "eBay →" : "View →"}
+                        {DEAL_LABEL}
                       </a>
                     </li>
-                  ))}
+              );
+              const check = { country: country as Country, title: data.name, image: data.imageUrl, page: "sealed", card: data.slug } as const;
+              const amazon = amazonFor(country as Country);
+              const amazonHref = amazonSearchUrl(country as Country, data.name, "sealed-quickview-amazon");
+              const staleTcg = fallbacks.find((l) => l.source === "tcgplayer");
+              const staleEbay = fallbacks.find((l) => l.ebay);
+              const head = [
+                pinTcg ? liveRow(pinTcg) : tcgExtraRow ?? (staleTcg ? staleRow(staleTcg) : <MarketCheckRow key="tcg-check" {...check} shop="tcgplayer" label="TCGplayer" note="No TCGplayer price on file. See its listings." href={data.tcgHref} productUrl={data.tcgUrl ?? undefined} retailer="tcgplayer" surface="tcg_fallback" />),
+                pinEbay ? liveRow(pinEbay) : staleEbay ? staleRow(staleEbay) : <MarketCheckRow key="ebay-check" {...check} shop="ebay" label={ebayLabel(country as Country)} note="See what eBay sellers ask now." href={m.ebaySearch} retailer="ebay_sealed_search" surface="ebay_fallback" />,
+                amazon && amazonHref ? <MarketCheckRow key="amazon-check" {...check} shop="amazon" label={amazon.label} note="See what Amazon has for this." href={amazonHref} retailer={`amazon_${country.toLowerCase()}`} surface="amazon_check" /> : null,
+              ].filter(Boolean);
+              const rest = [...listings.filter((l) => !pins.includes(l)).map(liveRow), ...fallbacks.filter((l) => l !== staleTcg && l !== staleEbay).map(staleRow)];
+              return (
+                <ul className="divide-y divide-ink-800">
+                  {/* f1 (lib/fold-test.ts): the three marketplaces and the first store (the cheapest open one: listings rank stock, then
+                      price) always show; in the fold arm the rest waits behind "Compare N more stores". */}
+                  <F1FoldRows keep={head.length + 1} others={Math.max(0, open.filter((l) => !pins.includes(l)).length - 1)} rows={[...head, ...rest]} />
                 </ul>
-              ) : null}
-              </>
-            )}
+              );
+            })()}
             {listings.length > 0 && !ebayListings.length ? (
               <p className="mt-2 border-t border-ink-800 pt-2 text-right text-xs">
                 <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_sealed_search" data-page="sealed" data-card={data.slug} data-surface="ebay_search" className="font-semibold text-brand-400 hover:underline">

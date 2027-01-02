@@ -1,7 +1,7 @@
 "use client";
 // "Buy the case" (owner, 2026-12-31; lib/case-buy.ts): one slim band between a box's price history and its price rows, on its page and in
 // its quick view, for everyone. Its name opens our case page, where every store is listed; TCGplayer then eBay (owner, 2027-01-02), each its own price in its
-// own currency or "See price". Tagged ads (data-ad / data-tier); never "the cheapest", a store row, JSON-LD or the feed.
+// own currency, or "Check on eBay" (owner, 2027-01-02). Tagged ads (data-ad / data-tier); never "the cheapest", a store row, JSON-LD or the feed.
 import Link from "next/link";
 import { affiliateUrl, ebayAffiliateUrl, ebaySearchUrl, onePieceEbayQuery, outboundRel } from "@/lib/affiliate";
 import type { CaseBuyData, CasePage } from "@/lib/case-buy";
@@ -29,14 +29,20 @@ export function CaseBuy({ data, country, page, className = "" }: { data: CaseBuy
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {data.tcg ? (
-          <a {...link} href={affiliateUrl(data.tcg.url, `tcg_case_${page}`, `/sealed/${data.slug}`)} data-retailer="tcgplayer" className={`${BTN} bg-[#1f6fe5] text-[#ffffff] hover:brightness-110`} aria-label={`${data.name} on TCGplayer, market price ${adPriceUsd(data.tcg.cents)}`}>
+          <a {...link} href={affiliateUrl(data.tcg.url, `tcg_case_${page}`, `/sealed/${data.slug}`)} data-retailer="tcgplayer" className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on TCGplayer, market price ${adPriceUsd(data.tcg.cents)}`}>
             <span>TCGplayer</span>
             <b className="num text-sm">{adPriceUsd(data.tcg.cents)}</b>
           </a>
         ) : null}
-        <a {...link} href={href} data-retailer={top ? "ebay_case" : "ebay_sealed_search"} className={`${BTN} border border-ink-700 text-white hover:border-[#0064d2]`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
-          <span>eBay</span>
-          <b className="num text-sm">{price ?? "See price"}</b>
+        <a {...link} href={href} data-retailer={top ? "ebay_case" : "ebay_sealed_search"} className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`} aria-label={`${data.name} on eBay${price ? `, ${price}` : ""}`}>
+          {price ? (
+            <>
+              <span>eBay</span>
+              <b className="num text-sm">{price}</b>
+            </>
+          ) : (
+            <span>Check on eBay</span>
+          )}
         </a>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { buyButtonClass } from "@/lib/buy-button";
 import { outboundRel } from "@/lib/affiliate";
 import type { Country } from "@/lib/country";
 import { money } from "@/lib/format";
@@ -54,7 +55,7 @@ export function SealedBuyHero({
         data-rank={1}
         data-gap={0}
         data-paid={bestIsTcg ? 1 : 0}
-        className={`${bestIsTcg ? "btn-tcg" : "btn-primary"} min-w-0 flex-[1_1_16rem] justify-between px-4 py-3 text-sm sm:px-5 sm:text-base`}
+        className={`${buyButtonClass(best.ebay ? "ebay" : best.source)} min-w-0 flex-[1_1_16rem] justify-between px-4 py-3 text-sm sm:px-5 sm:text-base`}
       >
         <span className="min-w-0 truncate">
           {verb} {bestIsTcg ? "on" : "at"} {best.label}
@@ -72,7 +73,7 @@ export function SealedBuyHero({
           data-surface="sealed_hero_paid"
           data-gap={paid.pctMore}
           data-paid={1}
-          className={`${paid.row.ebay ? "btn-ebay" : "btn-tcg"} min-w-0 flex-[1_1_12rem] justify-between px-4 py-3`}
+          className={`btn-buy min-w-0 flex-[1_1_12rem] justify-between px-4 py-3`}
         >
           <span className="min-w-0 truncate">
             {paidName(paid.row)}

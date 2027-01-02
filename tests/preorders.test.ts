@@ -286,18 +286,18 @@ test("the product card: every outbound link is tagged and rel-marked", () => {
   assert.match(card, /outboundRel/);
 });
 
-test("marketplace buttons wear the stores' shared red (owner, 2026-11-01: blend in)", () => {
+test("marketplace buttons are green and a store's is grey (owner, 2027-01-02)", () => {
   const card = read("src/components/PreorderProduct.tsx");
   // The Marketplaces block: eBay's listing or search, TCGplayer's listing or link.
-  assert.equal((card.match(/surface: "preorder_marketplace_ebay",\s*btn: "btn-primary"/g) ?? []).length, 2, "eBay listing and eBay search");
-  assert.equal((card.match(/surface: "preorder_marketplace_tcgplayer",\s*btn: "btn-primary"/g) ?? []).length, 2, "TCGplayer listing and TCGplayer link");
-  // The store ranking: the shared red, its own surface.
-  assert.match(card, /data-surface="preorder_row"\s*className="btn-primary/);
+  assert.equal((card.match(/surface: "preorder_marketplace_ebay",\s*btn: "btn-buy/g) ?? []).length, 2, "eBay listing and eBay search");
+  assert.equal((card.match(/surface: "preorder_marketplace_tcgplayer",\s*btn: "btn-buy/g) ?? []).length, 2, "TCGplayer listing and TCGplayer link");
+  // The store ranking: grey, its own surface.
+  assert.match(card, /data-surface="preorder_row"\s*className=\{`\$\{buyButtonClass\(/);
   // The old bottom bar is gone: the marketplace links live in the block at the top.
   assert.doesNotMatch(card, /data-surface="preorder_(ebay|tcgplayer)"/);
   const css = read("src/app/globals.css");
   // Fixed fill, white ink in both themes (the themed `text-white` goes dark in light).
-  assert.match(css, /\.btn-tcg \{\s*@apply btn bg-\[#6d3fd9\] text-\[#ffffff\]/);
+  assert.match(css, /\.btn-buy \{\s*@apply btn bg-\[#15803d\] text-\[#ffffff\]/);
 });
 
 test("eBay pass: a forced run can be narrowed to products by name", () => {

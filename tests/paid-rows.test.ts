@@ -6,11 +6,11 @@ import { readFileSync } from "node:fs";
 
 const read = (f: string) => readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
 
-test("Amazon draws a row only with a real price", () => {
-  assert.match(read("AmazonLiveSlot.tsx"), /if \(!live\) return null;/);
-  assert.match(read("AmazonCheck.tsx"), /:not\(:has\(\[data-amazon-priced\]\)\)\]:hidden/);
+test("Amazon always has its row: a price only from its API, else \"Check on Amazon\" (owner, 2027-01-02)", () => {
+  assert.match(read("AmazonLiveSlot.tsx"), /checkButtonLabel\("amazon"\)/);
+  assert.doesNotMatch(read("AmazonCheck.tsx"), /:hidden/);
   assert.doesNotMatch(read("AmazonLiveSlot.tsx"), /Check Amazon|Also check on Amazon/);
-  assert.doesNotMatch(read("SealedQuickView.tsx"), /data-amazon-row/);
+  assert.match(read("SealedQuickView.tsx"), /amazon/);
 });
 
 test("Fetch TCG is a paid row (owner, 2026-12-14), not pinned since 2027-01-02 (FETCH_PINNED): Ad tag, referral link, never Cheapest", () => {
@@ -24,6 +24,6 @@ test("Fetch TCG is a paid row (owner, 2026-12-14), not pinned since 2027-01-02 (
   assert.match(s, /o === pins\[pins\.length - 1\] \? fetchLis : \[\]/);
   assert.match(s, /fetchBefore\.get\(at\)/);
   const q = read("QuickView.tsx");
-  assert.match(q, /ebaySlot, \.\.\.\(FETCH_PINNED \? fetchHere\.map\(fetchLi\)/);
+  assert.match(q, /ebaySlot, amazonRow, \.\.\.\(FETCH_PINNED \? fetchHere\.map\(fetchLi\)/);
   assert.match(q, /affiliateUrl\(r\.url, "fetchtcg"/);
 });

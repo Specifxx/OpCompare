@@ -7473,3 +7473,14 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
 - `/release-dates` shows what is coming as one timeline by month, the catalogue's sets and Bandai's announced ones together.
 - `/sets/<set>/checklist.csv`: the set to tick off in a spreadsheet, from the cached catalogue, kept a day by the CDN. It holds no prices.
 - The market page, movers and set value these sites are known for were already here.
+
+## 2027-01-02: TCGplayer, eBay and Amazon always lead, one "View deal" button
+
+Owner: "where did all our ebay prices go ... even if there isnt any ebay price there should be a link - check on ebay"; "ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE
+EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "even if the price is under the ebay barrier, we should still have some ebay ads and the ebay price row - just not using the API".
+
+- Cause: cards under the eBay search floor are never looked up, and an empty eBay block was not drawn since 30 December. Nothing was deleted.
+- Every price table and quick view opens with TCGplayer, eBay, Amazon (`components/MarketCheckRow.tsx` where there is no price: a tagged search, "Check on eBay", no number).
+  The quick view's eBay block shows tagged searches when no listing is stored (`ebaySearchTiles`, `components/QuickAds.tsx`). No API call was added.
+- One wording and two colours (`lib/buy-button.ts`): "View deal", green (`.btn-buy`) for the three, grey (`.btn-store`) for every other store, Fetch TCG included.
+- Amazon's row shows a number only when Amazon's API gives one. Singapore has no Amazon programme, so no row there.
