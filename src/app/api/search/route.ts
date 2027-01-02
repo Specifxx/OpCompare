@@ -4,9 +4,9 @@ import { getCountry } from "@/lib/get-country";
 import { headline } from "@/lib/price";
 import { money } from "@/lib/format";
 import { cardImage } from "@/lib/images";
-import { norm, searchCards, suggestNames } from "@/lib/search";
+import { norm, searchCards, splitNumber, suggestNames } from "@/lib/search";
 import { searchSealed, wantsSealed } from "@/lib/sealed-query";
-import { boxFirst } from "@/lib/search-box-first";
+import { boxFirst, setOfQuery } from "@/lib/search-box-first";
 
 export const dynamic = "force-dynamic";
 
@@ -66,8 +66,11 @@ export async function GET(req: Request) {
       };
     });
   const suggest = all.length || sealedHits.length ? [] : suggestNames(cat.cards.map((c) => c.name), q);
+  // The set itself when the words name one and no card number ("OP13", "romance dawn"): its page lists every card (2027-01-02).
+  const named = splitNumber(q).number ? null : setOfQuery(q, cat.sets);
+  const namedSet = named != null ? cat.setById.get(named) : undefined;
   return NextResponse.json(
-    { hits: [...cards, ...sealedHits], total: all.length, sealedTotal: sealedAll.length, sealedFirst: sealedHits.length > 0 && (wantsSealed(q) || all.length === 0 || boxed.lead > 0), sealedLead: boxed.lead, suggest },
+    { ...(namedSet ? { set: { code: namedSet.code, name: namedSet.name, href: `/sets/${namedSet.slug}` } } : {}), hits: [...cards, ...sealedHits], total: all.length, sealedTotal: sealedAll.length, sealedFirst: sealedHits.length > 0 && (wantsSealed(q) || all.length === 0 || boxed.lead > 0), sealedLead: boxed.lead, suggest },
     { headers: { "Cache-Control": "private, max-age=60" } },
   );
 }
