@@ -35,6 +35,7 @@ import { pageOgOwnImage } from "@/lib/og/meta";
 import { GuideBuyLinks } from "./GuideBuyLinks";
 import { DATA_TABLE } from "@/components/prose";
 import { phoneTable } from "@/lib/phone-table";
+import { RegionLine } from "@/components/RegionLine";
 
 // On a phone: the set beside its median price, its dearest card and how many cards are priced under them.
 const SETS_ON_PHONE = phoneTable(["Set", "Priced", "Median", "Dearest"], 3);
@@ -92,6 +93,7 @@ export default async function PriceGuidePage({ searchParams }: { searchParams: S
       <Breadcrumbs trail={[{ name: "Price guide" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white">One Piece Price Guide</h1>
       <HubIntro path="/price-guide" lead={lead} />
+      <RegionLine />
       <TitleAds />
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

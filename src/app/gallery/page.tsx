@@ -8,6 +8,7 @@ import { galleryDescription, galleryTitle } from "@/lib/gallery-seo";
 import { int, longDate } from "@/lib/format";
 import { breadcrumbLd, itemListLd } from "@/lib/jsonld";
 import { pageOg } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 // The gallery hub: every set with cards, newest first, each linking to its own
 // gallery (/sets/[slug]/gallery). Reads the cached catalogue only.
@@ -41,6 +42,7 @@ export default async function GalleryHub() {
         </Link>{" "}
         lists every card in one table.
       </p>
+      <RegionLine />
       <TitleAds />
       {kinds.map(([kind, info]) => {
         const group = sets.filter((s) => s.kind === kind);

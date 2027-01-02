@@ -8,6 +8,7 @@ import { getCatalog } from "@/lib/data";
 import { int } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
 import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
+import { RegionLine } from "@/components/RegionLine";
 
 export const metadata: Metadata = {
   title: "Every One Piece Card A–Z — Full Card Index",
@@ -49,6 +50,7 @@ export default async function AllCardsPage() {
         Each name opens its standard print, where every other printing is
         listed.
       </p>
+      <RegionLine />
       <TitleAds />
       <nav className="mt-4 flex flex-wrap gap-1" aria-label="Letters">
         {[...letters.keys()].map((L) => (

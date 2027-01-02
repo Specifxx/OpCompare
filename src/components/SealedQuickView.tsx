@@ -30,6 +30,7 @@ import { useLinkQuickView } from "./useLinkQuickView";
 
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
 import { visitStep } from "@/lib/visit-signals";
+import { RegionSelect } from "./RegionLine";
 const SEALED_PATH = /^\/sealed\/([^/?#]+)\/?$/;
 
 // Quick-view popup for sealed products (RiftCompare's SealedQuickView): a plain
@@ -258,7 +259,10 @@ function SealedQuickViewModal({ slug, thumb, label, onClose, onLeave }: { slug: 
             <div className="order-5 px-4 pb-4 lg:p-0">
             {/* The same set's sealed case, right above the rows (owner, 2026-12-31). */}
             {data.kase ? <CaseBuy data={data.kase} country={country as Country} page="quickview" className="mb-3" /> : null}
-            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Price comparison</div>
+              <RegionSelect place="quickview" />
+            </div>
             {/* TCGplayer, eBay and Amazon open the list, always (owner, 2027-01-02): a live row, else the last known price, else a tagged
                 search whose button says "Check on …". Then the stores, by stock and price. */}
             {listings.length === 0 && fallbacks.length === 0 ? <p className="py-2 text-sm text-slate-400">No store is listing this in {cur.place} right now.</p> : null}

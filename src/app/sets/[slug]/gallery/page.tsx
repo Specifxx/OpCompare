@@ -10,6 +10,7 @@ import { getCountry } from "@/lib/get-country";
 import { setGalleryDescription, setGalleryTitle } from "@/lib/gallery-seo";
 import { breadcrumbLd } from "@/lib/jsonld";
 import { pageOg } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 type Props = { params: { slug: string } };
 
@@ -60,6 +61,7 @@ export default async function SetGalleryPage({ params }: Props) {
         </Link>
         .
       </p>
+      <RegionLine />
       <TitleAds />
       {cards.length ? (
         <FilterableCardGallery cards={cards} country={country} setCode={set.code} initialCount={60} />

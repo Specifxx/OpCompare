@@ -21,6 +21,7 @@ import { COMPARE_PATH } from "@/lib/seo";
 import { boosterBoxes, median, mostValuable, releasedSets } from "@/lib/selectors";
 import { getTopDeals } from "@/lib/top-deals";
 import { phoneTable } from "@/lib/phone-table";
+import { RegionLine } from "@/components/RegionLine";
 
 const PHONE = phoneTable(["Set", "Priced", "Median", "Dearest"], 3);
 
@@ -96,6 +97,7 @@ export async function CompareLandingPage({ country }: { country: Country }) {
         {int(singles.length)} One Piece Card Game printings compared across {int(market.stores)} {info.adjective} {market.stores === 1 ? "store" : "stores"}
         {country === "US" ? " and TCGplayer" : ""}, cheapest delivered total first. Prices are imported twice a day.
       </p>
+      <RegionLine />
       <TitleAds />
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -17,6 +17,7 @@ import { faqLd } from "@/lib/jsonld";
 import { pageOg } from "@/lib/og/meta";
 import { median } from "@/lib/selectors";
 import { traitHubs } from "@/lib/traits";
+import { RegionLine } from "@/components/RegionLine";
 
 // /cards/trait/[slug] — one card type ("Straw Hat Crew"): every card number
 // that carries it, its base printing, most valuable first (lib/traits.ts, the
@@ -62,6 +63,7 @@ export default async function TraitPage({ params, searchParams }: Props) {
         {colors.length ? `, most of them ${colors.slice(0, 2).map((x) => COLORS[x.k].label).join(" and ")}` : ""}. Each tile is the card&apos;s standard print with the cheapest
         in-stock listing in {COUNTRIES[country].place}; open it for every printing and store.
       </p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-6">
         <InShort>

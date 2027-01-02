@@ -22,6 +22,7 @@ import { headline } from "@/lib/price";
 import { DATA_TABLE } from "@/components/prose";
 import { phoneTable } from "@/lib/phone-table";
 import { googleOnly, leaderInGoogleCore } from "@/lib/google-core";
+import { RegionLine } from "@/components/RegionLine";
 
 const PRINTINGS_ON_PHONE = phoneTable(["Printing", "Set", "Cheapest", "TCGplayer market"], 3);
 
@@ -103,6 +104,7 @@ export default async function LeaderPage({ params }: Props) {
             {base.name} <span className="whitespace-nowrap text-slate-400">{base.number}</span>
           </h1>
           <p className="mt-1 text-sm text-slate-400">One Piece Card Game Leader · {cat.setById.get(base.setId)?.name}</p>
+          <RegionLine />
           <TitleAds />
           <div className="mt-3 flex flex-wrap gap-2">
             {base.colors.map((col) => (

@@ -16,6 +16,7 @@ import { sealedWatchCount, watchedSealedIds } from "@/lib/sealed-watch";
 import { SealedWatchList, type SealedWatchName } from "@/components/SealedWatchList";
 import PlanButton from "@/components/PlanButton";
 import { SITE_NAME } from "@/lib/site";
+import { RegionLine } from "@/components/RegionLine";
 
 // getCurrentUser() reads cookies(), so this route can never be cached.
 export const dynamic = "force-dynamic";
@@ -94,6 +95,7 @@ export default async function WatchingPage() {
         </ul>
       </div>
 
+      <RegionLine />
       <TitleAds className="mb-5" />
       <Watchlist />
 

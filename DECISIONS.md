@@ -7518,3 +7518,13 @@ Only the idea is taken (feature tiles whose pictures move as you scroll): no cod
   alert on a real box, a collection filling up, the same box in each country at its own price. Every picture and price is today's data.
 - The pictures follow the scroll (CSS view timelines, transform and opacity only), so a fast scroll plays them faster and skips none. Without support for that, or
   under reduced motion, every tile simply stands finished. No words are ever hidden. `tests/moving-tiles.test.ts`.
+
+## 2027-01-02: small region switches where prices are read
+
+Bill: "there should be some more small areas that helps the users switch regions in our websites". The header and the home page had the switch; someone who
+landed on a list, an item or a quick view had to scroll back up for it. `src/components/RegionLine.tsx` is one line, a flag and the region's name with the browser's own
+menu behind it, and it now stands on lists, by the price rows, in the quick view and in the footer wherever one was missing. It is 36 files here.
+
+- The choices are the site's own `COUNTRY_LIST`: a region added or closed changes every switch with no edit.
+- It uses the header's own way of switching, so the pick is remembered and the page reprices or moves to the same page in that region.
+- Never a pop-up, a banner or a heading, and no price is converted. 32px to the eye, 44px to a finger.

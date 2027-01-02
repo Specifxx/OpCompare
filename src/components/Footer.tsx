@@ -4,6 +4,7 @@ import { FooterNav } from "./FooterNav";
 import { ShareRow } from "./ShareRow";
 import { FeedbackAsk } from "@/components/FeedbackAsk";
 import { DiscordCta } from "@/components/DiscordCta";
+import { RegionLine } from "@/components/RegionLine";
 
 // The site footer — RiftCompare's footer markup (inline in its layout.tsx),
 // moved into one component. The rail reservation sits on the <footer> itself
@@ -25,6 +26,7 @@ export function Footer({ newsletter = null }: { newsletter?: React.ReactNode }) 
         {newsletter}
         <DiscordCta className="mx-auto mb-6 max-w-2xl" />
         <FooterNav />
+        <RegionLine place="footer" className="mb-5 justify-center" />
         <div className="mb-5 flex flex-col items-center gap-2 border-y border-ink-800/70 py-4">
           <span className="text-xs text-slate-400">Find OP Compare useful? Send it to someone who plays One Piece.</span>
           <ShareRow source="footer" size="sm" className="justify-center" />

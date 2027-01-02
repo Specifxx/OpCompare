@@ -28,6 +28,7 @@ import { PriceDropAlertCta } from "./PriceDropAlertCta";
 import { AddToCollectionButton } from "./AddToCollectionButton";
 import { LastKnownPrice } from "./LastKnownPrice";
 import { F1FoldRows } from "./F1Fold";
+import { RegionSelect } from "./RegionLine";
 
 // The QuickView panel, in the owner's order (2026-12-28, the owner's sketch): on the left the photo, the name with the cheapest price, and
 // TCGplayer's listings; on the right eBay's live listings at the very top, the price history, then the price rows; everything else under
@@ -273,7 +274,10 @@ export function QuickView({
 
               <div className="order-5 px-4 pb-4 lg:p-0">
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Price comparison</p>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Price comparison</p>
+                  <RegionSelect place="quickview" />
+                </div>
                 {!m.rows.length && !fetchHere.length && !tcgExtra ? (
                   <p className="py-3 text-sm text-slate-400">No {co.adjective} store we track has this in stock right now.</p>
                 ) : null}

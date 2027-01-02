@@ -12,6 +12,7 @@ import { fixedShortDate } from "@/lib/format";
 import { hotCards, hotName } from "@/lib/hot100";
 import { cardImage } from "@/lib/images";
 import { pageOgOwnImage } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 // /hot-100: the weekly Hot 100 (lib/hot100.ts; owner, 2026-11-18), the one URL a week's post links. Reads only the cached
 // catalogue every /movers visit already reads; nothing per card. A visitor comes for the list, so on a phone the first card is on
@@ -74,6 +75,7 @@ export default async function Hot100Page() {
       <Breadcrumbs trail={[{ name: n ? hotName(n) : "Hot 100" }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">{name}</h1>
       <p className="mt-1 text-sm text-slate-300">The cards whose price rose most in {day ? `the week to ${fixedShortDate(day)}` : "the last seven days"}, worth US$3 or more.</p>
+      <RegionLine />
       <TitleAds />
       {n ? (
         <>

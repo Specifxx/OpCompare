@@ -20,6 +20,7 @@ import { PortfolioQuickAdd } from "@/components/PortfolioQuickAdd";
 import { NavIcon } from "@/components/NavIcon";
 import { CheckupOffer, CHECKUP_MIN_ITEMS } from "@/components/CheckupOffer";
 import { FREE_PORTFOLIO_LIMIT } from "@/lib/free-limits";
+import { RegionLine } from "@/components/RegionLine";
 
 export const dynamic = "force-dynamic";
 
@@ -187,6 +188,7 @@ export default async function PortfolioPage() {
         </div>
       </div>
 
+      <RegionLine />
       <TitleAds />
 
       {/* The cards as a binder with pages that turn (owner, 2026-12-31), above the numbers. */}

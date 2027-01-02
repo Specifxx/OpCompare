@@ -9,6 +9,7 @@ import { getLibraryDecks } from "@/lib/data";
 import { libraryRows } from "@/lib/deck-library";
 import { pageOg } from "@/lib/og/meta";
 import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
+import { RegionLine } from "@/components/RegionLine";
 
 // Decks filed under one Leader (RiftCompare's /decks/legend/[legend]). ISR an
 // hour with an EMPTY generateStaticParams (no build-time database load);
@@ -51,6 +52,7 @@ export default async function LeaderDecksPage({ params }: { params: { leader: st
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
         Every published deck built around {name}, priced in your market: each card at its cheapest in-stock store, before postage.
       </p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-5">
         <DeckLibrary decks={rows} leaders={[]} colors={colors} />

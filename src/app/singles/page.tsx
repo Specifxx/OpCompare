@@ -12,6 +12,7 @@ import { int, money } from "@/lib/format";
 import { faqLd } from "@/lib/jsonld";
 import { pageOg } from "@/lib/og/meta";
 import { STORES } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 // /singles — the "One Piece singles" search intent (RiftCompare's /singles):
 // market-neutral, linked into every way of finding a card, with real counts
@@ -62,6 +63,7 @@ export default async function SinglesPage() {
         </Link>
         , or start from a set, a colour, a rarity or a printing below.
       </p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-6">
         <InShort>

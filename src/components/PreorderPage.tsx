@@ -22,6 +22,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { FamilyCluster } from "./FamilyCluster";
 import { CardGrid } from "@/components/blog/BlogBits";
 import { chaseOrder, setCards } from "@/lib/blog/posts/set-reveal-shared";
+import { RegionLine } from "@/components/RegionLine";
 
 /** Revealed cards shown on an upcoming set's pre-order page (the set-launch hubs plan, 2026-12-19). */
 const REVEALED_SHOWN = 9;
@@ -327,6 +328,7 @@ export async function PreorderPage({ cfg }: { cfg: PreorderConfig }) {
             : `${setName} is out, so its products are priced alongside every other set. Live prices are on the sealed page.`
           : `${L} is "${setName}", ${cfg.kindLine}${releaseIso ? `, out ${longDateOf(releaseIso)}` : ""}. Nothing has shipped yet, so every seller sets its own opening price. Each product below shows eBay's and TCGplayer's cheapest listing first, then every ${info.adjective} store taking pre-orders, cheapest first, in ${info.currency}.`}
       </p>
+      <RegionLine />
       <TitleAds />
 
       {summary && stillUpcoming && !released ? (
