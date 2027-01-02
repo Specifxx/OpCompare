@@ -20,6 +20,7 @@ import { giftGuide } from "./posts/gift-guide";
 import { crews } from "./posts/crews";
 import { fakeCards } from "./posts/fake-cards";
 import { marketNovember2026 } from "./posts/market-november-2026";
+import { chainStoresUk, chainStoresUs } from "./posts/chain-stores";
 import { whereToBuy } from "./posts/where-to-buy";
 import { whereToBuyEb05 } from "./posts/where-to-buy-eb05";
 import { opBoxCompare, opDoublePack } from "./posts/box-choice";
@@ -31,6 +32,8 @@ import type { Post } from "./types";
 // Newest first. Adding a post: write it in posts/, add it here — the blog
 // index, sitemap, RSS feed and share images follow.
 export const POSTS: Post[] = [
+  chainStoresUs,
+  chainStoresUk,
   ...EB06_LEADER_POSTS,
   preOrder2027,
   boxingDaySales,

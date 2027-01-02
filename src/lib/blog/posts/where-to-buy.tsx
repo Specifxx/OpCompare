@@ -93,7 +93,8 @@ export const whereToBuy: Post = {
             <p>
               TCGplayer is the largest One Piece marketplace in the US and usually has the widest choice, but individual hobby stores regularly undercut its
               cheapest listing on specific cards — and sell sealed product at or near retail. OP Compare shows TCGplayer&apos;s cheapest listing as one row
-              among the stores, so you can see when a store is cheaper.
+              among the stores, so you can see when a store is cheaper. The big chains sell packs too:{" "}
+              <Link href="/guides/one-piece-cards-at-target-walmart-gamestop">One Piece cards at Target, Walmart, GameStop and Best Buy</Link>.
             </p>
           ),
         },
@@ -105,7 +106,7 @@ export const whereToBuy: Post = {
               <p>
                 Outside the US, the cheapest card is usually at a local store: buying from the US adds international postage, and often import tax, to every
                 order. Prices on OP Compare stay in each market&apos;s own currency — A$, C$, £, € and S$ — and TCGplayer&apos;s US market price appears only as a
-                reference, marked ≈.
+                reference, marked ≈. In the UK, <Link href="/guides/one-piece-cards-at-hmv-smyths-uk">HMV, Smyths and Forbidden Planet</Link> sell packs on the high street.
               </p>
               <p>
                 The eurozone is one market: stores across the single market quote the same euro prices and ship without customs. Singapore has few stores

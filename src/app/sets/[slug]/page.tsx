@@ -173,6 +173,12 @@ export default async function SetPage({ params, searchParams }: Props) {
               Browse the {set.code} card gallery →
             </Link>
             <span className="text-slate-500"> every card on one page, with images</span>
+            <br />
+            {/* A file, so a plain link: no client-side navigation. */}
+            <a href={`/sets/${set.slug}/checklist.csv`} download className="font-semibold text-brand-400 underline-offset-2 hover:underline">
+              Download the {set.code} checklist
+            </a>
+            <span className="text-slate-500"> a spreadsheet to tick off</span>
           </p>
         ) : null}
       </div>
