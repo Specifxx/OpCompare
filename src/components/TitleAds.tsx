@@ -88,7 +88,7 @@ export function TitleAds({ about, className = "mt-5" }: { about?: AdAbout | null
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px] text-slate-200 group-hover:text-white">{t.name}</span>
               <span className="num block h-4 truncate text-xs font-bold leading-4 text-white">{t.price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "eBay" ? "border border-ink-700 text-white" : "bg-[#1f6fe5] text-[#ffffff]"}`}>{t.shop}</span>
+              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] bg-[#15803d] text-[#ffffff]`}>{t.shop}</span>
             </a>
           </li>
         ))}

@@ -87,8 +87,8 @@ export function EbayBuyCta({
           </span>
           <span className={`mt-0.5 block text-slate-400 ${compact ? "text-[11px]" : "text-xs sm:text-sm"}`}>{line}</span>
         </span>
-        <span className={`shrink-0 rounded-md bg-[#0064d2] font-bold text-[#ffffff] transition-colors group-hover:bg-[#0079e6] ${compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"}`}>
-          {preRelease || freeText ? "Search eBay →" : "Shop on eBay →"}
+        <span className={`shrink-0 rounded-md bg-[#15803d] font-bold text-[#ffffff] transition-colors group-hover:bg-[#166534] ${compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"}`}>
+          Check on eBay →
         </span>
       </a>
       <p className="mt-1.5 text-[11px] text-slate-500">As an eBay Partner Network affiliate, OP Compare earns from qualifying purchases.</p>

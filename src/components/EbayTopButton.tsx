@@ -57,7 +57,7 @@ export function EbayTopButton({
           </span>
           <span className="min-w-0">
             <span className="block truncate text-base font-extrabold leading-tight sm:text-lg">
-              {live ? `Buy on eBay from ${moneyCode(live.priceCents, live.currency)}` : `Shop ${name} on eBay`}
+              {live ? `eBay, from ${moneyCode(live.priceCents, live.currency)}` : `Shop ${name} on eBay`}
               <span className="sm:hidden"> →</span>
             </span>
             <span className="block truncate text-xs text-[#ffffff]/80">
@@ -66,7 +66,7 @@ export function EbayTopButton({
           </span>
         </span>
         <span className="hidden shrink-0 rounded-lg bg-[#ffffff] px-3 py-1.5 text-sm font-extrabold text-[#0064d2] transition group-hover:translate-x-0.5 sm:inline">
-          {live ? "View listing →" : "Search eBay →"}
+          {live ? "View deal →" : "Check on eBay →"}
         </span>
       </a>
       <p className="mt-1 text-[11px] leading-snug text-slate-500">

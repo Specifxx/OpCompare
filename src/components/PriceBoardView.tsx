@@ -9,6 +9,9 @@ import { BestPriceTag, BestPriceNote } from "./BestPriceTag";
 import { money } from "@/lib/format";
 import { StoreCodeChip } from "./StoreCodeChip";
 import { Ago } from "./Ago";
+import { MarketCheckRow } from "./MarketCheckRow";
+import { amazonFor, amazonSearchUrl } from "@/lib/amazon";
+import { DEAL_LABEL, buyButtonClass } from "@/lib/buy-button";
 import { StoreVote } from "./StoreVote";
 import { CartAddButton } from "./cart/CartAddButton";
 import { ReportPriceButton } from "./ReportPriceButton";
@@ -134,9 +137,8 @@ export function PriceBoardView({
           {tcgRef.url ? (
             <CartAddButton href={tcgRef.href} productUrl={tcgRef.url} storeName="TCGplayer" title={name ?? slug ?? "Item"} priceCents={tcgRef.marketUsd} currency="USD" image={image} className="pb-cart text-slate-300" />
           ) : null}
-          <a href={tcgRef.href} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="board_pinned" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-            <span className="hidden sm:inline">Buy on TCGplayer →</span>
-            <span className="sm:hidden">→</span>
+          <a href={tcgRef.href} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="board_pinned" className="btn-buy shrink-0 whitespace-nowrap px-3 sm:w-48">
+            {DEAL_LABEL}
           </a>
         </li>
       ) : null}
@@ -164,29 +166,12 @@ export function PriceBoardView({
           {staleTcg.host ? (
             <CartAddButton href={staleTcg.href} productUrl={staleTcg.productUrl} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail={staleTcg.condition ?? null} priceCents={staleTcg.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
           ) : null}
-          <a href={staleTcg.href} target="_blank" rel={outboundRel()} data-retailer={staleTcg.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-            Buy on TCGplayer →
+          <a href={staleTcg.href} target="_blank" rel={outboundRel()} data-retailer={staleTcg.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-buy shrink-0 whitespace-nowrap px-3 sm:w-48">
+            {DEAL_LABEL}
           </a>
         </li>
       ) : showTcgSearch ? (
-        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-          <span className="w-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">TCGplayer</span>
-              <StoreVote url="https://www.tcgplayer.com" name="TCGplayer" className="text-slate-400" />
-              <TcgSaleChip />
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              No TCGplayer price on file for this {noun}. See its current listings.{" "}
-              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
-            </p>
-          </div>
-          <CartAddButton href={tcgSearchHref} productUrl={tcgRef?.url ?? tcgSearchHref} storeName="TCGplayer" title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
-          <a href={tcgSearchHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={page} data-card={slug} data-surface="tcg_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-            {tcgRef?.href ? "Buy on TCGplayer →" : "Search TCGplayer →"}
-          </a>
-        </li>
+        <MarketCheckRow size="page" shop="tcgplayer" label="TCGplayer" note={`No TCGplayer price on file for this ${noun}. See its current listings.`} href={tcgSearchHref} productUrl={tcgRef?.url} country={country} title={name ?? slug ?? "Item"} image={image} retailer="tcgplayer" page={page} card={slug} surface="tcg_fallback" />
       ) : null}
     </Fragment>
   );
@@ -215,33 +200,35 @@ export function PriceBoardView({
           {staleEbay.host ? (
             <CartAddButton href={staleEbay.href} productUrl={staleEbay.productUrl} storeName={staleEbay.label} title={name ?? slug ?? "Item"} detail={staleEbay.condition ?? null} priceCents={staleEbay.priceCents} currency={c.currency} image={image} className="text-slate-300" />
           ) : null}
-          <a href={staleEbay.href} target="_blank" rel={outboundRel()} data-retailer={staleEbay.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-            Buy on eBay →
+          <a href={staleEbay.href} target="_blank" rel={outboundRel()} data-retailer={staleEbay.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-buy shrink-0 whitespace-nowrap px-3 sm:w-48">
+            {DEAL_LABEL}
           </a>
         </li>
       ) : (
-        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-          <span className="w-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{ebayLabel(country)}</span>
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              {preRelease
-                ? "Not released yet: eBay sellers set their own dispatch dates, so check each listing."
-                : `No ${ebayLabel(country)} price on file for this ${noun}. Search its current listings.`}{" "}
-              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
-            </p>
-          </div>
-          {/* Every price row has an Add to cart (owner, 2026-11-17), a search row too: its line opens this tagged search and says "See today's price". */}
-          <CartAddButton href={ebay} productUrl={ebay} storeName={ebayLabel(country)} title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
-          <a href={ebay} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={page} data-card={slug} data-surface="ebay_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-            Search eBay →
-          </a>
-        </li>
+        <MarketCheckRow
+          size="page"
+          shop="ebay"
+          label={ebayLabel(country)}
+          note={preRelease ? "Not released yet: eBay sellers set their own dispatch dates, so check each listing." : "See what eBay sellers ask now."}
+          href={ebay}
+          country={country}
+          title={name ?? slug ?? "Item"}
+          image={image}
+          retailer="ebay_no_listing"
+          page={page}
+          card={slug}
+          surface="ebay_fallback"
+        />
       )}
     </Fragment>
   );
+  // Amazon's row, third, always (owner, 2027-01-02): the sealed page passes its own, with Amazon's price where the API gives one; a card's is
+  // a tagged search. Singapore's Amazon has no Associates programme, so it has no row.
+  const amazon = amazonFor(country);
+  const amazonHref = amazonSearchUrl(country, `${name ?? slug ?? ""}`, `${page}-amazon`);
+  const amazonRow = thirdRow ?? (amazon && amazonHref ? (
+    <MarketCheckRow size="page" shop="amazon" label={amazon.label} note={`See what Amazon has for this ${noun}.`} href={amazonHref} country={country} title={name ?? slug ?? "Item"} image={image} retailer={`amazon_${country.toLowerCase()}`} page={page} card={slug} surface="amazon_check" />
+  ) : null);
   // The eBay row always exists on this board (a listing, else the pinned search row), and so does TCGplayer's.
   const hasMarketRows = { ebay: true, tcgplayer: true };
   // Long lists fold to the cheapest ten stores (owner, 2026-12-09; lib/row-filter.ts, RowFoldBoard): the pinned eBay and TCGplayer
@@ -270,7 +257,7 @@ export function PriceBoardView({
           {tcgStandIn}
           {ebayStandIn}
           {/* The slot's row (thirdRow) follows eBay's (lib/pinned-order.ts). With a live row of either shop the stand-ins are drawn in the list below. */}
-          {thirdRow}
+          {amazonRow}
         </ol>
       ) : null}
       {open.length ? (
@@ -338,17 +325,17 @@ export function PriceBoardView({
                 {o.host ? (
                   <CartAddButton href={o.href} productUrl={o.productUrl} storeName={o.label} title={name ?? slug ?? "Item"} detail={o.condition ?? null} priceCents={o.priceCents} currency={c.currency} image={image} className="pb-cart text-slate-300" />
                 ) : null}
-                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48`}>
-                  {tcg ? "Buy on TCGplayer →" : isEbay ? "Buy on eBay →" : "View deal →"}
+                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`${buyButtonClass(isEbay ? "ebay" : o.source)} hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48`}>
+                  {DEAL_LABEL}
                 </a>
-                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className="pb-go btn-ghost shrink-0 px-3 sm:hidden" aria-label={isEbay ? `Buy on ${o.label}` : `Buy at ${o.label}`}>
-                  →
+                <a href={o.href} target="_blank" rel={outboundRel()} data-retailer={o.retailer} data-page={page} data-card={slug} data-surface={surface} className={`pb-go ${buyButtonClass(isEbay ? "ebay" : o.source)} shrink-0 whitespace-nowrap px-3 sm:hidden`} aria-label={`View deal at ${o.label}`}>
+                  View deal
                 </a>
               </li>,
               // f1 (lib/fold-test.ts): the fold arm shows the paid rows and this first store, the rest behind "Compare N more stores".
               !pinned && at === pins.length && stores.length > 1 ? <F1BoardMore key="f1-more" others={stores.length - 1} /> : null,
               o === pinTcg ? ebayStandIn : null,
-              o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
+              o === pins[pins.length - 1] ? <Fragment key="third-row">{amazonRow}</Fragment> : null,
               ...(o === pins[pins.length - 1] ? fetchLis : []),
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
             ];
@@ -457,11 +444,11 @@ function fetchRowLis(f: BoardModel["fetch"], o: { country: Country; page: string
         {over > 0 ? <span className="num block text-xs text-slate-500">+{over}% vs cheapest</span> : null}
       </span>
       <CartAddButton href={href} productUrl={r.url} storeName="Fetch TCG" title={o.title ?? o.slug ?? "Item"} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[o.country].currency} image={o.image ?? null} className="pb-cart text-slate-300" />
-      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-ghost hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
-        View on Fetch TCG →
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-store hidden shrink-0 whitespace-nowrap sm:inline-flex sm:w-48">
+        {DEAL_LABEL}
       </a>
-      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-ghost shrink-0 px-3 sm:hidden" aria-label="View on Fetch TCG">
-        →
+      <a href={href} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={o.page} data-card={o.slug} data-surface={FETCH_PINNED ? "board_pinned" : "board_row"} className="btn-store shrink-0 whitespace-nowrap px-3 sm:hidden" aria-label="View deal at Fetch TCG">
+        View deal
       </a>
     </li>
   ) };

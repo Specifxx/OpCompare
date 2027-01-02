@@ -1,3 +1,4 @@
+import { buyButtonClass } from "@/lib/buy-button";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { COUNTRIES, type Country } from "@/lib/country";
@@ -62,7 +63,7 @@ export function PreorderProduct({
     href: string;
     retailer: string;
     surface: string;
-    btn: "btn-primary";
+    btn: "btn-buy whitespace-nowrap";
     wide: string;
     narrow: string;
     aria: string;
@@ -108,9 +109,9 @@ export function PreorderProduct({
         href: ebay.href,
         retailer: ebay.retailer,
         surface: "preorder_marketplace_ebay",
-        btn: "btn-primary",
-        wide: "Buy on eBay →",
-        narrow: "→",
+        btn: "btn-buy whitespace-nowrap",
+        wide: "View deal →",
+        narrow: "View deal",
         aria: `Buy on ${ebay.label}`,
       })
     : market({
@@ -121,9 +122,9 @@ export function PreorderProduct({
         href: ebaySearch,
         retailer: "ebay_search",
         surface: "preorder_marketplace_ebay",
-        btn: "btn-primary",
-        wide: "Search eBay →",
-        narrow: "Search",
+        btn: "btn-buy whitespace-nowrap",
+        wide: "Check on eBay →",
+        narrow: "Check on eBay",
         aria: `Search ${ebayLabel(country)} for ${s.name}`,
       });
 
@@ -136,9 +137,9 @@ export function PreorderProduct({
         href: tcgplayer.href,
         retailer: tcgplayer.retailer,
         surface: "preorder_marketplace_tcgplayer",
-        btn: "btn-primary",
-        wide: "Buy on TCGplayer →",
-        narrow: "→",
+        btn: "btn-buy whitespace-nowrap",
+        wide: "View deal →",
+        narrow: "View deal",
         aria: "Buy on TCGplayer",
       })
     : market({
@@ -150,9 +151,9 @@ export function PreorderProduct({
         href: tcgHref,
         retailer: "tcgplayer",
         surface: "preorder_marketplace_tcgplayer",
-        btn: "btn-primary",
-        wide: "See TCGplayer →",
-        narrow: "→",
+        btn: "btn-buy whitespace-nowrap",
+        wide: s.marketUsd ? "View deal →" : "Check on TCGplayer →",
+        narrow: s.marketUsd ? "View deal" : "Check on TCGplayer",
         aria: `See ${s.name} on TCGplayer`,
       });
 
@@ -177,11 +178,11 @@ export function PreorderProduct({
         data-page={page}
         data-card={s.slug}
         data-surface="preorder_row"
-        className="btn-primary shrink-0 px-3 sm:w-44 sm:px-4"
-        aria-label={`Pre-order at ${r.label}`}
+        className={`${buyButtonClass(r.ebay ? "ebay" : r.source)} shrink-0 whitespace-nowrap px-3 sm:w-44 sm:px-4`}
+        aria-label={`View deal at ${r.label}`}
       >
-        <span className="hidden sm:inline">Pre-order →</span>
-        <span className="sm:hidden">→</span>
+        <span className="hidden sm:inline">View deal →</span>
+        <span className="sm:hidden">View deal</span>
       </a>
     </li>
   ); };

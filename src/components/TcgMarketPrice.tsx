@@ -4,7 +4,7 @@ import { outboundRel } from "@/lib/affiliate";
 // TCGPLAYER MARKET PRICE · REFERENCE (RiftCompare's TcgMarketPrice): TCGplayer's
 // US market price (what the printing has recently sold for there), in US$, the
 // currency TCGplayer charges, in every market (owner, 2026-12-25), and an
-// affiliate "Buy on TCGplayer →" button. A reference, never a row in the
+// affiliate "View deal →" button. A reference, never a row in the
 // comparison: a US price must never sit among real local stores where it could
 // undercut them. Rendered under the board on the card and sealed pages, and
 // compact in the QuickView. No hooks, so it renders on the server (the card page
@@ -53,7 +53,7 @@ export function TcgMarketPrice({
           data-surface="tcg_reference"
           className={`btn-buy shrink-0 ${compact ? "min-h-10 px-3 text-xs" : ""}`}
         >
-          Buy on TCGplayer →
+          View deal →
         </a>
       ) : null}
     </div>

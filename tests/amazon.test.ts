@@ -32,12 +32,12 @@ test("the link: a tagged search on the market's Amazon, ascsubtag oc-<market>-<p
   assert.equal(AMAZON_REL, "sponsored nofollow noopener");
 });
 
-test("placed on sealed pages only, right after TCGplayer's and eBay's rows (owner, 2026-11-17, 2026-12-28); Amazon's own price only through the live slot", () => {
+test("on every sealed page, right after TCGplayer's and eBay's rows (owner, 2026-11-17, 2026-12-28); Amazon's own price only through the live slot", () => {
   const sealed = read("src/app/sealed/[slug]/page.tsx");
-  assert.match(sealed, /thirdRow=\{amazonCarriesSealed\(s\.kind\) \? <AmazonCheck country=\{country\} name=\{s\.name\} slug=\{s\.slug\} \/> : undefined\}/, "only kinds Amazon carries (2026-11-12)");
+  assert.match(sealed, /thirdRow=\{<AmazonCheck /, "always there (owner, 2027-01-02)");
   const view = read("src/components/PriceBoardView.tsx");
-  assert.match(view, /o === pins\[pins\.length - 1\] \? <Fragment key="third-row">\{thirdRow\}<\/Fragment>/, "right after the last affiliated row (owner, 2026-11-17)");
-  assert.match(view, /\{tcgStandIn\}\s+\{ebayStandIn\}[\s\S]{0,220}\{thirdRow\}/, "after TCGplayer's row and eBay's search row when neither has a live listing, and never twice");
+  assert.match(view, /o === pins\[pins\.length - 1\] \? <Fragment key="third-row">\{amazonRow\}<\/Fragment>/, "right after the last affiliated row (owner, 2026-11-17)");
+  assert.match(view, /\{tcgStandIn\}\s+\{ebayStandIn\}[\s\S]{0,220}\{amazonRow\}/, "after TCGplayer's row and eBay's search row when neither has a live listing, and never twice");
   const comp = read("src/components/AmazonCheck.tsx");
   assert.match(comp, /\{AMAZON_STATEMENT\}/);
   assert.match(comp, />Ad</, "labelled Ad");
@@ -49,13 +49,15 @@ test("placed on sealed pages only, right after TCGplayer's and eBay's rows (owne
   const relayed = (comp + slot).replace(/priceCents\?: number|live\.priceCents|priceCents=\{live\.priceCents\}/g, "");
   assert.doesNotMatch(relayed, /priceCents/, "priceCents only relayed to the cart");
   assert.match(slot, /\/api\/amazon\/sealed\//, "the price comes from the CDN-cached route (2026-11-05)");
-  for (const f of ["src/components/PriceBoard.tsx", "src/components/PriceBoardView.tsx", "src/lib/board-model.ts", "src/lib/alerts.ts", "src/lib/basket.ts"]) assert.doesNotMatch(read(f), /amazon/i, f);
+  for (const f of ["src/components/PriceBoard.tsx", "src/lib/board-model.ts", "src/lib/alerts.ts", "src/lib/basket.ts"]) assert.doesNotMatch(read(f), /amazon/i, f);
+  assert.doesNotMatch(view, /api\/amazon|amazon[^\n]*(priceCents|money\()/i, "the board itself only links a search");
   assert.ok(read("src/components/Footer.tsx").includes(AMAZON_STATEMENT));
 });
 
-test("the sealed quick view carries no Amazon row: Amazon shows only with a price, and the price stays on the sealed page (owner, 2026-11-12)", () => {
+test("the sealed quick view links Amazon third and claims no Amazon price (owner, 2027-01-02)", () => {
   const qv = readFileSync("src/components/SealedQuickView.tsx", "utf8");
-  assert.doesNotMatch(qv, /amazon/i);
+  assert.match(qv, /shop="Amazon"|shop=\{?"amazon"/i);
+  assert.doesNotMatch(qv, /api\/amazon|AmazonLiveSlot/);
 });
 
 test("Amazon's row only for sealed kinds Amazon carries (owner, 2026-11-12)", async () => {
