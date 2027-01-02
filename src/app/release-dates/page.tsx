@@ -43,6 +43,18 @@ export default async function ReleaseDates() {
     .sort((a, b) => b.releasedOn!.localeCompare(a.releasedOn!));
   // Announced by Bandai, not on TCGplayer yet: listed under the catalogue's own upcoming sets.
   const announced = announcedUpcoming(cat.sets, today);
+  // One timeline by month, soonest first (owner, 2027-01-02).
+  const ahead = [
+    ...upcoming.map((s) => ({ code: s.code, label: s.code, line: SET_KINDS[s.kind]?.label ?? "", name: s.name, href: `/sets/${s.slug}`, date: s.releasedOn!, preorder: preorderPageFor(s, today) })),
+    ...announced.map((a) => ({ code: a.code, label: printedCode(a.code), line: a.line, name: a.name, href: a.href, date: a.releasedOn, preorder: null })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const months: { label: string; items: typeof ahead }[] = [];
+  for (const x of ahead) {
+    const label = new Date(`${x.date}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    const last = months[months.length - 1];
+    if (last?.label === label) last.items.push(x);
+    else months.push({ label, items: [x] });
+  }
   const next = upcoming[0];
   // A set with a pre-order board links to it until its release day (preorderPageFor).
   const nextPreorder = next ? preorderPageFor(next, today) : null;
@@ -86,45 +98,33 @@ export default async function ReleaseDates() {
       {upcoming.length || announced.length ? (
         <section className="mt-8">
           <SectionHeader title="Coming up" />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((s) => {
-              const preorder = preorderPageFor(s, today);
-              return (
-                <div key={s.id} className="flex flex-col gap-1.5">
-                  <Link
-                    href={`/sets/${s.slug}`}
-                    className="card-surface flex-1 p-4 hover:border-ink-600"
-                  >
+          {months.map((m) => (
+            <div key={m.label} className="mt-5">
+              <h3 className="mb-3 text-base font-bold text-white">{m.label}</h3>
+              <ol className="tl text-brand-400">
+                {m.items.map((x) => (
+                  <li key={x.code} className="card-surface p-4">
                     <p className="rb-eyebrow text-slate-500">
-                      {s.code} · {SET_KINDS[s.kind]?.label}
+                      {x.label} · {x.line}
                     </p>
-                    <p className="mt-1 text-lg font-bold text-white">{s.name}</p>
-                    <p className="num mt-2 text-sm text-slate-300">
-                      {longDate(s.releasedOn)} · in{" "}
-                      {int(Math.max(0, daysUntil(s.releasedOn!)))} days
+                    <p className="mt-1 text-lg font-bold">
+                      <Link href={x.href} className="text-white hover:underline">
+                        {x.name}
+                      </Link>
                     </p>
-                  </Link>
-                  {/* A sibling link, not nested: the card above is itself a link. */}
-                  {preorder ? (
-                    <Link href={preorder} className="tap-link px-1 text-sm font-semibold text-amber-300 hover:underline">
-                      {s.code} pre-order prices from every tracked store →
-                    </Link>
-                  ) : null}
-                </div>
-              );
-            })}
-            {announced.map((a) => (
-              <Link key={a.code} href={a.href} className="card-surface p-4 hover:border-ink-600">
-                <p className="rb-eyebrow text-slate-500">
-                  {printedCode(a.code)} · {a.line}
-                </p>
-                <p className="mt-1 text-lg font-bold text-white">{a.name}</p>
-                <p className="num mt-2 text-sm text-slate-300">
-                  {longDate(a.releasedOn)} · in {int(Math.max(0, daysUntil(a.releasedOn)))} days
-                </p>
-              </Link>
-            ))}
-          </div>
+                    <p className="num mt-1 text-sm text-slate-300">
+                      <time dateTime={x.date}>{longDate(x.date)}</time> · in {int(Math.max(0, daysUntil(x.date)))} days
+                    </p>
+                    {x.preorder ? (
+                      <Link href={x.preorder} className="tap-link mt-1 inline-block text-sm font-semibold text-amber-300 hover:underline">
+                        {x.label} pre-order prices from every tracked store →
+                      </Link>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
         </section>
       ) : null}
       <section className="mt-10">
