@@ -2,6 +2,7 @@
 // Each is an unstable_cache tagged "prices" (purged by the import's POST
 // /api/revalidate), with a 6h TTL as the backstop. Never wrap these in another
 // unstable_cache and never call one inside an unstable_cache callback.
+import type { EventsFile } from "./events/kit";
 import { dearFirst, FEATURE_CARD_MIN_CENTS } from "./featured-floor";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -411,6 +412,21 @@ async function historyFile<T>(rel: string, refOf: () => Promise<string | null> =
   } catch {
     return null;
   }
+}
+
+// ── Local events (/events) ────────────────────────────────────────────────────
+// The shops' own event tickets, read once a day by Specifxx/tcgcompare onto its `events` branch. Read from there, not bundled: this site is
+// released once a week, and a list over seven days old is hidden (lib/events/kit.ts). Unreadable: no local list, the big events still show.
+const EVENTS_URL = process.env.EVENTS_URL || "https://raw.githubusercontent.com/Specifxx/tcgcompare/events/onepiece.json";
+export async function getLocalEvents(): Promise<EventsFile> {
+  try {
+    const r = await fetch(EVENTS_URL, { next: { revalidate: 21600 } });
+    const f = r.ok ? ((await r.json()) as EventsFile) : null;
+    if (f?.game === "onepiece" && f.shops && Array.isArray(f.events)) return f;
+  } catch {
+    // below
+  }
+  return { game: "onepiece", updated: "2027-01-01T00:00:00Z", shops: {}, events: [] };
 }
 
 /** One card's or sealed product's last year of prices, for its chart. */
