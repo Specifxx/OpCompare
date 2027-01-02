@@ -7499,3 +7499,12 @@ watchlist, shortlist, giveaway, trade, alerts, creators and the forum.
 
 - Each has `TitleAds` under its title, and the footer's ad zone is deleted with the feedback button's watch on it.
 - Pages with no strip (articles, legal, sign-in, forms, the plans) are listed in `tests/phone-tcg-ads.test.ts`, which fails on any new page that is on neither side.
+
+## 2027-01-02: A guide to what a complete set costs
+
+Rival sites answer "how much is a complete set" and we only had the master set's value (`one-piece-set-value-concentration`). New guide
+`/guides/what-a-complete-one-piece-set-costs`, worked out at each render by `lib/set-cost.ts` from TCGplayer's market prices.
+
+- One of each card NUMBER at its cheapest printing; a playset is four of each and one of each Leader; every printing is its own column.
+- A number counts only for its own set, by the whole code: a promo number (P-107) inside OP17's packs had made OP17 look seven times dearer than it is
+  (`tests/set-cost.test.ts`). Premium Boosters are left out, being nearly all reprints.

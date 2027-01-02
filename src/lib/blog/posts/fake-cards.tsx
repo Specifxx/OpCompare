@@ -42,6 +42,7 @@ export const fakeCards: Post = {
     { href: "/blog/most-expensive-one-piece-cards", label: "Most expensive cards" },
     { href: "/guides/one-piece-card-rarities-explained", label: "Rarities explained" },
     { href: "/stores", label: "Stores we track" },
+    { href: "/guides/what-a-complete-one-piece-set-costs", label: "What a complete set costs" },
   ],
   build: ({ cat, country, stats }) => {
     const pullable = packPullable(cat).filter((c) => c.marketUsd != null).sort(byMarketDesc);
