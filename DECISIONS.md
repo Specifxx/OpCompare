@@ -7509,6 +7509,19 @@ Rival sites answer "how much is a complete set" and we only had the master set's
 - A number counts only for its own set, by the whole code: a promo number (P-107) inside OP17's packs had made OP17 look seven times dearer than it is
   (`tests/set-cost.test.ts`). Premium Boosters are left out, being nearly all reprints.
 
+## 2027-01-02: 60 more UK and EU shops
+
+Owner: "can we get some more eu and UK stores on our websitre please?"
+
+OP Compare gains 24 UK and 36 EU shops (`src/lib/stores.ts`), from one sweep of about 1,500 shops for all the card sites. Each was asked through this site's own
+reader and had at least three products of ours in stock, in pounds or euros.
+
+- Left out: shops under three months old, under a year old with no second sign of life, with no contact details, that take crypto only, that only hand
+  over at a counter, or that are a second address of a shop we list. A shop that refused us was not asked again.
+- English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
+  site: our readers can't tell those from English ones. No matching rule was changed.
+- Their postage is "unmeasured" in `shipping-rates.json` until the probe reads it.
+
 ## 2027-01-02: The home page shows the rest of the site in moving tiles
 
 Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"
