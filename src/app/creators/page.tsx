@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/ui";
@@ -163,6 +164,7 @@ export default function CreatorsPage() {
           ))}
         </div>
       </header>
+      <TitleAds />
 
       {/* Featured creators */}
       <section id="featured" className="mt-10 scroll-mt-header">

@@ -68,16 +68,10 @@ test("one block per page, in the right place, never on an article", async () => 
   const sealed = read("src/app/sealed/[slug]/page.tsx");
   assert.ok(sealed.indexOf("<InlineAds") > sealed.indexOf("<PriceBoard"), "below the sealed page's price board");
   const layout = read("src/app/layout.tsx");
-  assert.ok(layout.indexOf("<FooterAds />") > layout.indexOf("{children}"), "the zone that places the block follows the page's content");
-  const { footerMiniAllowed } = await import("../src/components/FooterMiniChase");
-  for (const p of ["/", "/au", "/card/x", "/sealed/x", "/sets/x", "/browse", "/blog/x", "/guides/x", "/admin"]) assert.equal(footerMiniAllowed(p), false, p);
-  for (const p of ["/trade", "/tools/best-basket"]) assert.equal(footerMiniAllowed(p), true, p);
+  assert.doesNotMatch(layout, /FooterAds|<InlineAds/, "no block under the content (owner, 2027-01-02)");
 });
 
-test("the old footer leaderboards are gone: the footer zone holds only the one InlineAds block", () => {
+test("the old footer leaderboards and the footer's ad zone are gone", () => {
   const src = code("src/components/AffiliateAds.tsx");
-  assert.doesNotMatch(src, /AdBox|ebay_search|tcgplayer_footer|ebaySearchUrl|affiliateUrl/, "no eBay or TCGplayer leaderboard box in the footer zone");
-  assert.match(src, /<FooterMiniChase\b/, "the zone still places the block on pages that do not mount it");
-  assert.match(src, /BANNER_FREE/, "the policy and trust pages stay ad-free");
-  assert.match(src, /data-ad-placement="footer"/, "the footer zone still places the block");
+  assert.doesNotMatch(src, /AdBox|ebay_search|tcgplayer_footer|ebaySearchUrl|affiliateUrl|FooterAds|FooterMiniChase/);
 });

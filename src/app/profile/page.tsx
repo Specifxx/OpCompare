@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -59,6 +60,7 @@ export default async function ProfilePage() {
         premium={!!tier}
         actions={<SignOutButton className="btn-ghost" />}
       />
+      <TitleAds className="mt-4" />
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (

@@ -75,7 +75,6 @@ test("narrower windows get one strip right under the title, and no second block 
   assert.match(s, />Ad<\/span>/);
   assert.match(s, /rel=\{outboundRel\(\)\}/);
   assert.doesNotMatch(s, /amazon|\bfixed\b|sticky/i);
-  assert.match(code("src/components/FooterMiniChase.tsx"), /data-title-ads/);
   assert.doesNotMatch(code("src/app/layout.tsx"), /PhoneTopAd|<TitleAds/, "never above a title (owner, 2026-12-21)");
   const t = titleTiles([1, 2, 3, 4].map((i) => ({ ...item(i), imageUrl: i === 2 ? "" : `https://img/${i}.jpg` })) as never);
   assert.deepEqual(t.map((x) => x.name), ["Box 1", "Box 3", "Box 4"]);
@@ -89,4 +88,25 @@ test("narrower windows get one strip right under the title, and no second block 
     assert.ok(!c.includes("<InlineAds"), `${f}: one block a page`);
   }
   for (const f of ["sealed", "browse", "sets", "sets/[slug]", "price-guide", "movers", "market"]) assert.ok(withStrip.includes(`src/app/${f}/page.tsx`), f);
+});
+
+// 2 Jan 2027 (owner: "why is the tcgplayer ad still at the bottom for some pages"): a page without the strip fell back to the footer's
+// block (binder, watchlist, cart, giveaway, the forum). The fallback is gone, so a page says here if it has no strip.
+test("every page has the strip, its own block, or is on the no-ad list", () => {
+  const OWN = /^(page|(au|uk|ca|eu|sg)\/page|card\/\[slug\]\/page|sealed\/\[slug\]\/page|admin\/.*)\.tsx$/;
+  // The words come first: articles, legal and trust pages, sign-in, forms, unsubscribe pages, and the plans, which lead their own page.
+  const NO_AD = /^(blog\/\[slug\]|guides\/\[slug\]|about|authors|authors\/\[slug\]|methodology|how-we-pick-stores|our-sites|contact|support|feedback|editorial-policy|terms|privacy|advertise|stores\/partners|stores\/suggest|embed|login|login\/email|unsubscribe|newsletter\/unsubscribe|alerts\/(manage|action|release)|premium)\/page\.tsx$/;
+  const files = pages();
+  const strip = files.filter((f) => code(f).includes("<TitleAds")).map((f) => f.replace(/^.*\/|\.tsx$/g, ""));
+  const bare = files
+    .filter((f) => /^src\/app\/(.*\/)?page\.tsx$/.test(f))
+    .map((f) => f.slice("src/app/".length))
+    .filter((f) => !OWN.test(f) && !NO_AD.test(f))
+    .filter((f) => {
+      const c = code(`src/app/${f}`);
+      if (c.includes("<TitleAds") || /redirect\(/i.test(c)) return false;
+      if (/from "(\.\/|\.\.\/)view"/.test(c)) return false;
+      return !strip.some((n) => n !== "page" && c.includes(`<${n}`));
+    });
+  assert.deepEqual(bare, []);
 });

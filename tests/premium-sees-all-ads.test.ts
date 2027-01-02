@@ -21,11 +21,9 @@ test("ad-free is not sold as a Premium benefit: no ad-free copy on the premium p
   assert.doesNotMatch(src("src/lib/alerts-copy.ts"), /ad-free|adfree/i, "the FAQ does not sell ad removal");
 });
 
-test("no ad depends on who is visiting or which page: no route gate, and only admin is excluded from the in-page block", async () => {
+test("no ad depends on who is visiting: the layout draws its units on every page, and member pages have the strip", () => {
   const layout = src("src/app/layout.tsx");
   assert.doesNotMatch(layout, /AdRouteGate|adFreePath/, "the layout draws its ad units on every page");
-  for (const unit of ["<PhoneDockAds", "<FooterAds", "<GutterAds"]) assert.ok(layout.includes(unit), unit);
-  const { footerMiniAllowed } = await import("../src/components/FooterMiniChase");
-  for (const p of ["/premium", "/account", "/login", "/collection", "/watching", "/giveaway", "/trade"]) assert.equal(footerMiniAllowed(p), true, p);
-  assert.equal(footerMiniAllowed("/admin"), false);
+  for (const unit of ["<PhoneDockAds", "<GutterAds"]) assert.ok(layout.includes(unit), unit);
+  for (const p of ["dashboard", "profile", "portfolio", "watching", "giveaway", "trade"]) assert.match(src(`src/app/${p}/page.tsx`), /<TitleAds/, p);
 });

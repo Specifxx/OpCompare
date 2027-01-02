@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { CartListView } from "@/components/cart/CartListView";
 import { pageOg } from "@/lib/og/meta";
@@ -24,6 +25,7 @@ export default function CartPage() {
       <p className="mt-2 text-sm text-slate-400">
         Add store prices from any card or sealed page, then check out store by store. Your cart stays in this browser.
       </p>
+      <TitleAds className="mb-5 mt-4" />
       <CartListView />
     </div>
   );

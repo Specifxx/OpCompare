@@ -1,5 +1,6 @@
 "use client";
 
+import { TitleAds } from "@/components/TitleAds";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useCountry } from "../CountryProvider";
@@ -158,6 +159,7 @@ export function PublishedDeckView(props: {
           </Link>
         </div>
       </header>
+      <TitleAds />
 
       <ul className="card-surface mt-4 divide-y divide-ink-800 overflow-hidden">
         {priced.map(({ l, unit, swapped }) => {

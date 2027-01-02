@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
@@ -93,6 +94,7 @@ export default async function WatchingPage() {
         </ul>
       </div>
 
+      <TitleAds className="mb-5" />
       <Watchlist />
 
       {(member || lapsedSealed > 0) && (

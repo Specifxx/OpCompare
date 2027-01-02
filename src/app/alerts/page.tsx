@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, JsonLd } from "@/components/ui";
@@ -98,6 +99,8 @@ export default async function AlertsPage() {
       <div className="card-surface mt-4 border-l-2 border-l-brand-500 p-5">
         <p className="text-[15px] leading-relaxed text-slate-200">{alertsAnswer(emailOn)}</p>
       </div>
+
+      <TitleAds />
 
       <h2 className="mt-8 text-xl font-extrabold text-white">How to set one up</h2>
       <ol className="mt-3 space-y-4">

@@ -7489,3 +7489,13 @@ EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "even if the price is under the 
 
 "WE NEED TO BE ABLE TO QUICKLY NAVIGATE TO IT AS WELL LIKE IN RIFTCOMPARE". `/portfolio` already has RiftCompare's board; it lacked a way in on a
 computer. The header links "Binder" from 768px (phones have its tab in the bottom bar). Measured to fit from 768 to 1536px.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title page by page. A page not given it still fell back to the footer's block (`FooterMiniChase`): the binder, set checklists,
+watchlist, shortlist, giveaway, trade, alerts, creators and the forum.
+
+- Each has `TitleAds` under its title, and the footer's ad zone is deleted with the feedback button's watch on it.
+- Pages with no strip (articles, legal, sign-in, forms, the plans) are listed in `tests/phone-tcg-ads.test.ts`, which fails on any new page that is on neither side.
