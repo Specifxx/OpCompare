@@ -7521,3 +7521,13 @@ reader and had at least three products of ours in stock, in pounds or euros.
 - English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
   site: our readers can't tell those from English ones. No matching rule was changed.
 - Their postage is "unmeasured" in `shipping-rates.json` until the probe reads it.
+
+## 2027-01-02: The home page shows the rest of the site in moving tiles
+
+Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"
+Only the idea is taken (feature tiles whose pictures move as you scroll): no code, picture or wording of theirs.
+
+- `components/home/MovingTiles.tsx` (the same file on the eleven card sites) sits under the price story, low on the page: two drifting rows of real products, an
+  alert on a real box, a collection filling up, the same box in each country at its own price. Every picture and price is today's data.
+- The pictures follow the scroll (CSS view timelines, transform and opacity only), so a fast scroll plays them faster and skips none. Without support for that, or
+  under reduced motion, every tile simply stands finished. No words are ever hidden. `tests/moving-tiles.test.ts`.
