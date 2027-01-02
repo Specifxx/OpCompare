@@ -16,3 +16,11 @@ test("the small region switch reads the site's own region list, never a list of 
 test("it stands where prices are read", () => {
   for (const f of ["src/components/Footer.tsx", "src/components/ItemLayout.tsx", "src/components/QuickView.tsx", "src/components/SealedQuickView.tsx"]) assert.match(src(f), /<Region(Line|Select)\b/, f);
 });
+
+test("the footer stands inside CountryProvider: its region switch throws outside it, and the whole build fails", () => {
+  const layout = src("src/app/layout.tsx");
+  const open = layout.indexOf("<CountryProvider ");
+  const footer = layout.search(/<Footer\b/);
+  const close = layout.indexOf("</CountryProvider>");
+  assert.ok(open > 0 && footer > open && close > footer, "<Footer> is outside <CountryProvider>");
+});

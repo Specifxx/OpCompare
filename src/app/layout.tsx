@@ -257,8 +257,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* "Suggested for you", a tab at the side (owner, 2026-12-28): never Premium, never on the first page (lib/suggest-panel.ts). */}
           <SuggestedForYou />
           <PriceAlertModalGate />
-        </CountryProvider>
-        {/* The newsletter signup sits atop the footer; it renders nothing while email is off. */}
+        {/* The newsletter signup sits atop the footer; it renders nothing while email is off.
+            Inside CountryProvider: the footer holds a region switch, and outside it every page's build fails. */}
         <Footer
           newsletter={
             <EmailOnly>
@@ -266,6 +266,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </EmailOnly>
           }
         />
+        </CountryProvider>
         </PlanProvider>
         {/* Vercel Analytics behind the consent signal (RiftCompare's
             ConsentGatedAnalytics); GA4 with explicit page views. */}
