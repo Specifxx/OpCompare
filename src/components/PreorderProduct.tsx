@@ -15,10 +15,10 @@ const VISIBLE = 5;
  * One pre-order product (owner, 2026-10-16: "the eBay links stay at the very
  * top, alongside the TCGplayer ones, and everything else is priced in order"):
  *
- *   1. MARKETPLACES, pinned at the top in their own labelled block: eBay first
- *      (the cheapest real eBay listing productBoard holds, with its postage, else
- *      a search), then TCGplayer (its cheapest listing, else a link with the
- *      market price as a reference). Not numbered, not counted as stores, never
+ *   1. MARKETPLACES, pinned at the top in their own labelled block: TCGplayer
+ *      first (its cheapest listing, else a link with the market price as a
+ *      reference), then eBay (the cheapest real listing productBoard holds, with
+ *      its postage, else a search; order: owner, 2027-01-02). Not numbered, not counted as stores, never
  *      the "Cheapest" badge: they are outside the ranking, and say so.
  *   2. STORES, cheapest first: every open store pre-order by item price, numbered,
  *      "Cheapest store" on #1, the rest behind "N more"; then the stores that are
@@ -245,8 +245,8 @@ export function PreorderProduct({
           <span className="text-[11px] text-slate-500">individual sellers · not ranked with the stores · affiliate links</span>
         </div>
         <ul className="divide-y divide-ink-800/70">
-          {ebayLine}
           {tcgLine}
+          {ebayLine}
         </ul>
       </div>
 

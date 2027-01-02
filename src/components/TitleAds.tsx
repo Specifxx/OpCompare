@@ -1,7 +1,7 @@
 "use client";
 import { CaseTag } from "./CaseTag";
 import { ADS_ON } from "@/lib/traffic-gate";
-// eBay's and TCGplayer's listings, taking turns with eBay first (owner, 2026-12-30: "get more eBay ads more attention"), right under a
+// TCGplayer's and eBay's listings, taking turns with TCGplayer first (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay"), right under a
 // page's title (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They
 // should be higher up or on the sides"). From GUTTER_MIN up they stand down both sides (GutterAds); at every narrower width, phones,
 // tablets and laptops, this one compact strip leads the page, and the page has no second block below its content (FooterMiniChase looks
@@ -35,11 +35,11 @@ export function titleTiles(items: RailSealed[], country = "US") {
   return phoneTcgTiles(items, country).map((t, i) => ({ ...t, href: affiliateUrl(shown[i].tcgplayerUrl, "tcg_phone_top", "/phone-top"), retailer: "tcgplayer_phone_top" }));
 }
 
-/** eBay and TCGplayer take turns, eBay first: one product, one shop. Pure. */
+/** TCGplayer and eBay take turns, TCGplayer first: one product, one shop. Pure. */
 export function stripTiles(items: RailSealed[], held: HomePick[], country: Country): (TurnTile & { shop: "eBay" | "TCGplayer" })[] {
   const dealt = dealPairs(items.filter((s) => s.imageUrl && s.marketUsd > 0).slice(0, PHONE_TCG_MAX), held);
   const tcg = titleTiles(dealt, country);
-  return tcg.map((t, i) => (i % 2 === 0 ? { ...ebayTurn(dealt[i], held, country, "title"), shop: "eBay" } : { ...t, key: dealt[i].id, card: dealt[i].slug, shop: "TCGplayer" }));
+  return tcg.map((t, i) => (i % 2 === 1 ? { ...ebayTurn(dealt[i], held, country, "title"), shop: "eBay" } : { ...t, key: dealt[i].id, card: dealt[i].slug, shop: "TCGplayer" }));
 }
 
 export function TitleAds({ about, className = "mt-5" }: { about?: AdAbout | null; className?: string }) {
@@ -71,11 +71,11 @@ export function TitleAds({ about, className = "mt-5" }: { about?: AdAbout | null
   if (!items?.sealed) return <div data-title-ads="" className={box} style={{ height: TITLE_ADS_H }} aria-hidden="true" />;
   const pg = `phone-top${path.split("/").slice(0, 2).join("-") || ""}`;
   return (
-    <aside data-title-ads="" data-ad-placement="phone-tcg-top" aria-label="Ad: One Piece sealed on eBay and TCGplayer" className={`${box} card-surface flex min-w-0 flex-col overflow-hidden p-2`} style={{ height: TITLE_ADS_H }}>
+    <aside data-title-ads="" data-ad-placement="phone-tcg-top" aria-label="Ad: One Piece sealed on TCGplayer and eBay" className={`${box} card-surface flex min-w-0 flex-col overflow-hidden p-2`} style={{ height: TITLE_ADS_H }}>
       <div className="flex h-5 shrink-0 items-center gap-1.5">
         <span className="text-[10px] leading-3 text-slate-500">Ad</span>
         <span className="min-w-0 flex-1 truncate text-xs font-bold tracking-tight text-white">
-          {phoneTcgHeadline(items.sealed, about)} on eBay and TCGplayer
+          {phoneTcgHeadline(items.sealed, about)} on TCGplayer and eBay
         </span>
       </div>
       <ul role="list" className="mt-1.5 flex h-[120px] shrink-0 snap-x gap-2 overflow-x-auto overflow-y-hidden">
@@ -89,7 +89,7 @@ export function TitleAds({ about, className = "mt-5" }: { about?: AdAbout | null
               </span>
               <span className="mt-1 block h-[14px] truncate text-[10px] font-semibold leading-[14px] text-slate-200 group-hover:text-white">{t.name}</span>
               <span className="num block h-4 truncate text-xs font-bold leading-4 text-white">{t.price ?? "See price"}</span>
-              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "eBay" ? "bg-[#0064d2] text-[#ffffff]" : "border border-ink-700 text-white"}`}>{t.shop}</span>
+              <span className={`mt-0.5 block h-[14px] shrink-0 truncate rounded-sm text-center text-[10px] font-bold leading-[14px] ${t.shop === "eBay" ? "border border-ink-700 text-white" : "bg-[#1f6fe5] text-[#ffffff]"}`}>{t.shop}</span>
             </a>
           </li>
         ))}

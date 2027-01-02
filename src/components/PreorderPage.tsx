@@ -41,7 +41,7 @@ const CARD_LIST_POSTS: Record<string, string> = { EB05: "/blog/eb05-card-list", 
 // under the intro (stores checked in the visitor's market, how many are taking
 // pre-orders, the cheapest store box, days to release, and the all-market
 // total), then per product (components/PreorderProduct.tsx) a labelled
-// "Marketplaces" block pinned at the top, eBay then TCGplayer, OUTSIDE the
+// "Marketplaces" block pinned at the top, TCGplayer then eBay, OUTSIDE the
 // ranking (not numbered, never counted as a store, never "Cheapest"), and under
 // it the stores' open pre-orders cheapest first by ITEM price, then the sold-out
 // ones. The product's "From" price is still the cheapest open offer from anyone.
