@@ -27,6 +27,8 @@ export interface MemberInfo {
   billing: "month" | "year" | null;
   /** Checkout would accept this account (a pass holder). */
   canCheckout: boolean;
+  /** That checkout would start with the free days. */
+  trial?: boolean;
   canUpgradeGold: boolean;
   canSwitchAnnual: boolean;
   canManage: boolean;
@@ -83,6 +85,7 @@ export function useMemberInfo(given?: MemberInfo | null): MemberInfo | null {
     level,
     billing: sub?.interval ?? null,
     canCheckout: asked && !sub && me.source === "pass",
+    trial: asked && !sub && me.source === "pass" && !me.billing,
     canUpgradeGold: level === "silver" && paying,
     canSwitchAnnual: paying && sub.interval === "month" && !!sub.annualAvailable,
     canManage: !!sub,

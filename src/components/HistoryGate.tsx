@@ -3,9 +3,9 @@
 import { track } from "@vercel/analytics";
 import { useCallback, useState } from "react";
 import { isFreeRange, rangesFor, type HistoryRange } from "@/lib/history-access";
-import { firePlanClick } from "@/lib/nudge-surface";
 import { planCents, usd } from "@/lib/plans";
 import { SaleTail } from "@/components/plans/sale";
+import { TrialStart, useTrialOpen } from "@/components/plans/trial-start";
 import { useMe } from "@/lib/use-me";
 
 // The price chart's Premium half (owner, 2026-12-30): 30D, 3M and All carry a padlock for a visitor without a plan. Pressing one says
@@ -78,18 +78,17 @@ export function HistoryRanges({ recorded, value, member, onPress }: { recorded: 
 
 /** The offer a padlocked range opens under the buttons: quiet, in place, only after a press. */
 export function HistoryOffer({ since, onClose }: { since: string | null; onClose: () => void }) {
+  const trial = useTrialOpen();
   return (
     <div role="status" data-history-offer="" className="mb-3 flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-ink-700 px-3 py-2.5 text-sm">
       <span className="min-w-0 flex-1 basis-56">
         <strong className="font-semibold text-white">See the full price history{since ? ` since ${since}` : ""}.</strong>{" "}
         <span className="text-slate-400">
-          Part of Premium: 7 days free, then US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.<SaleTail />
+          Part of Premium: {trial ? "7 days free, then " : ""}US{usd(planCents("premium", "month"))} a month or US{usd(planCents("premium", "year"))} a year, cancel any time.<SaleTail />
         </span>
       </span>
-      <span className="flex items-center gap-3">
-        <a href="/premium?from=price_history" className="btn btn-ghost min-h-10 px-4 font-semibold" onClick={() => firePlanClick(SURFACE)}>
-          Get Premium
-        </a>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <TrialStart surface={SURFACE} href="/premium?from=price_history" className="btn btn-ghost min-h-10 px-4 font-semibold" />
         <button type="button" className="min-h-10 font-semibold text-slate-400 underline-offset-2 hover:underline" onClick={onClose}>
           Not now
         </button>
