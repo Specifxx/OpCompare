@@ -7439,3 +7439,12 @@ Owner: "we should probably have events on our individual compare websites ... ha
   file from there (`getLocalEvents`, six hours), because it is released once a week, and visits no shop. The publisher's event finder is linked, never copied.
 - Big events are typed by hand in `src/content/major-events.ts` with the page that says each date. A list over seven days old is hidden.
 - `lib/events/kit.ts` and `components/events/` are RiftCompare's, the same on every site but `adapter.tsx` and `look.ts`. The ops checks are on tcgcompare and TCGEmpire.
+
+## 2027-01-02: Fetch TCG is no priority row
+
+Owner: "don't make fetch TCG like a priority price row. It shouldn't be at the very top if it's not cheap."
+
+- `FETCH_PINNED` is false again (`lib/affiliate.ts`), reversing 2026-12-17: in Australia the Fetch TCG row sorts by price among the shops, in the price table
+  and the quick view. It reaches the top of the shop rows only when it is the cheapest. TCGplayer, eBay and Amazon stay first.
+- It keeps its small Ad tag, its referral link and its click count. The methodology page says it sits in price order.
+- Turn the pin back on only when the owner asks.

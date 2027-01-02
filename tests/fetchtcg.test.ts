@@ -56,9 +56,9 @@ test("a Fetch link carries our referral code BCOMPARE and the site's tag (owner,
   assert.equal(fetchAffiliateUrl("not a url"), "not a url");
 });
 
-test("the Fetch row is pinned again now that it earns (owner, 2026-12-17; unpinned 2026-12-16) and keeps its tag and link", async () => {
+test("the Fetch row is not pinned: it sorts by price among the stores (owner, 2027-01-02), with its Ad tag and referral link", async () => {
   const { FETCH_PINNED, fetchAffiliateUrl } = await import("../src/lib/affiliate");
-  assert.equal(FETCH_PINNED, true);
+  assert.equal(FETCH_PINNED, false);
   const u = new URL(fetchAffiliateUrl("https://www.fetchtcg.com/cards/x"));
   assert.equal(u.searchParams.get("invitedBy"), "BCOMPARE");
 });

@@ -13,7 +13,7 @@ test("Amazon draws a row only with a real price", () => {
   assert.doesNotMatch(read("SealedQuickView.tsx"), /data-amazon-row/);
 });
 
-test("Fetch TCG is a paid row (owner, 2026-12-14), unpinned until it earns (2026-12-16, FETCH_PINNED): Ad tag, referral link, never Cheapest", () => {
+test("Fetch TCG is a paid row (owner, 2026-12-14), not pinned since 2027-01-02 (FETCH_PINNED): Ad tag, referral link, never Cheapest", () => {
   const s = read("PriceBoardView.tsx");
   const m = s.match(/function fetchRowLis[\s\S]*$/);
   assert.ok(m);
