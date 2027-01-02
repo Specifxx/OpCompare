@@ -7428,3 +7428,14 @@ changes you need." This replaces every older "eBay first" and "cheaper of the tw
   left, eBay right).
 - Unchanged: shop rows stay sorted by price, the Best price tag stays on the real cheapest, paid rows keep their small Ad tag, and no Amazon
   in strips or pop-ups.
+
+## 2027-01-02: Local events near you (/events)
+
+Owner: "we should probably have events on our individual compare websites ... happening like locally within the region".
+
+- One page, `/events`: what local shops run, by region, state and day, with the price, the ticket link and a calendar file, then the big events where the
+  organiser has published dates. No page per city or event: those would be thin.
+- The list is the shops' own tickets, read once a day for every site by `Specifxx/tcgcompare` (`events.yml`, its `events` branch); this site reads its game's
+  file from there (`getLocalEvents`, six hours), because it is released once a week, and visits no shop. The publisher's event finder is linked, never copied.
+- Big events are typed by hand in `src/content/major-events.ts` with the page that says each date. A list over seven days old is hidden.
+- `lib/events/kit.ts` and `components/events/` are RiftCompare's, the same on every site but `adapter.tsx` and `look.ts`. The ops checks are on tcgcompare and TCGEmpire.

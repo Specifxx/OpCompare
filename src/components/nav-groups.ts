@@ -60,6 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       { href: "/guides", label: "Guides", keywords: ["guides", "how to", "tutorials", "explainers", "rarities", "where to buy"] },
       { href: "/blog", label: "Blog", keywords: ["blog", "news", "articles", "posts", "updates", "announcements", "analysis"] },
+      { href: "/events", label: "Events near you", keywords: ["events", "tournament", "tournaments", "locals", "store championship", "treasure cup", "regionals", "near me"] },
       { href: "/giveaway", label: "Giveaway", keywords: ["giveaway", "free", "win", "raffle", "prize", "contest", "op-18", "booster pack"] },
       { href: "/forum", label: "Community forum", keywords: ["forum", "community", "discussion", "talk", "questions"] },
       { href: "/keywords", label: "Keywords glossary", keywords: ["keywords", "glossary", "mechanics", "rules", "rush", "blocker", "banish", "trigger", "double attack", "on play", "what does"] },
@@ -251,7 +252,7 @@ const FOOTER_KEEP = new Set([
   "/browse", "/price-guide", "/sealed", "/market", "/movers", "/preorders",
   "/sets", "/leaders", "/cards", "/release-dates",
   "/tools/deal-finder", "/tools/best-basket", "/tools", "/decks",
-  "/guides", "/blog", "/about", "/methodology", "/how-we-pick-stores", "/contact",
+  "/guides", "/blog", "/events", "/about", "/methodology", "/how-we-pick-stores", "/contact",
 ]);
 const keep = (links: NavGroup["links"]) => links.filter((l) => FOOTER_KEEP.has(l.href));
 export const FOOTER_GROUPS: NavGroup[] = [
