@@ -6,6 +6,7 @@ import { pickStory, storyLine, storyRows, tryWords, type Story, type StoryOffer 
 import { isRealStore } from "@/lib/set-wording";
 import { SITE_NAME } from "@/lib/site";
 import { sourceLabel } from "@/lib/stores";
+import { MovingTiles, type TilePic } from "./MovingTiles";
 import { PriceStory } from "./PriceStory";
 
 /** Products read in a market before the scene settles for one whose price line never moved. */
@@ -50,6 +51,9 @@ async function storyOf(s: SealedLite, m: Country, all: SealedLite[], setName: Ma
   };
 }
 
+/** The products that drift past in the tiles: the ones people open most first. */
+const tilePics = (list: SealedLite[]): TilePic[] => list.slice(0, 18).map((s) => ({ name: plain(s.name), img: thumb(s)! }));
+
 /** The scroll story under the ads (owner, 2026-12-29): what the site does, on one real product a market. The page's own cached loaders only. */
 export async function HomeStory({ lockCountry }: { lockCountry?: Country }) {
   const { list, setName } = await wanted().catch(() => ({ list: [] as SealedLite[], setName: new Map<number, string>() }));
@@ -63,7 +67,19 @@ export async function HomeStory({ lockCountry }: { lockCountry?: Country }) {
   );
   const first = stories.US ? "US" : Object.keys(stories)[0];
   if (!first) return null;
-  return <PriceStory stories={stories} only={lockCountry} first={first} site={SITE_NAME} hint="Type a set, a box or a card. Matches show before you press Enter." />;
+  return (
+    <div>
+      <PriceStory stories={stories} only={lockCountry} first={first} site={SITE_NAME} hint="Type a set, a box or a card. Matches show before you press Enter." />
+      <MovingTiles
+        stories={stories}
+        only={lockCountry}
+        first={first}
+        pics={tilePics(list)}
+        browse={{ href: "/sealed", label: "Browse everything" }}
+        collection={{ href: "/portfolio", label: "Start a collection" }}
+      />
+    </div>
+  );
 }
 
 /** The searches to try under the hero's box: the two sets people open most, then a card and a kind of product. */
