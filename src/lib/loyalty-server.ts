@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { trialFor } from "./checkout-params";
 import { ourSubscription } from "./plan-subscription";
 import { isPremium } from "./premium";
 import { grantEarnedDays, premiumSourceFor } from "./premium-pass-server";
@@ -21,6 +22,8 @@ export interface MyLoyalty extends LoyaltyState {
   goal: PremiumDayGoal | null;
   /** While Premium that will simply end (an earned day, a pass) is on: when it ends, ISO. */
   premiumUntil: string | null;
+  /** What checkout would give them while a free day is on, or after one this week: the free days, a plain plan, or nothing. */
+  offer: "trial" | "plan" | null;
 }
 
 const taken = (e: unknown) => (e as { code?: string })?.code === "P2002";
@@ -49,9 +52,13 @@ export async function myLoyalty(user: LoyaltyMember, now = new Date()): Promise<
   // Who the bar is for, without asking Stripe on every view: active Premium on a Stripe customer that is not a pass's time is a plan.
   // Pressing Claim asks Stripe itself (redeemReward).
   const onPlan = !user.isAdmin && isPremium(user) && source === "subscription" && !!user.stripeCustomerId;
+  const goal = onPlan ? null : premiumDayGoal(state, today, !!thisWeek);
+  // Checkout's own rules (its pass holders, its free days), never a promise of ours.
+  const mayBuy = !!goal && !user.isAdmin && (active ? source === "pass" : !!goal.opens);
   return {
     ...state,
-    goal: onPlan ? null : premiumDayGoal(state, today, !!thisWeek),
+    goal,
+    offer: !mayBuy ? null : trialFor("premium", user.stripeCustomerId) ? "trial" : "plan",
     premiumUntil: active && !onPlan ? user.premiumUntil!.toISOString() : null,
   };
 }
