@@ -7455,3 +7455,11 @@ Owner, on mydextcg.com's search bar: "if you like search a set or a card number,
 
 - A set named without a card number ("OP13", "romance dawn") is a link to its page above the list; never while a visitor is choosing a card. Card numbers were already found.
   `tests/search-set-link.test.ts`.
+
+## 2027-01-02: List prices (MSRP) in the pack and starter deck guides
+
+From the study of tcgcompare.com (owner: "copy like how the SEO is doing and the strategy around that"): people ask for a product's MSRP by name.
+
+- The booster box guide already answers it for boxes, so there is no new page here: the pack guide and the starter deck guide got an MSRP column, an answer and a source.
+- `src/lib/blog/list-prices.ts` holds only prices Bandai prints on its own product pages, by TCGplayer product id. No printed price (ST-37): a dash. Never a guess or a conversion.
+- `tests/list-prices.test.ts`.

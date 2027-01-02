@@ -3,6 +3,7 @@ import { Callout, SimpleTable } from "@/components/blog/BlogBits";
 import { COUNTRIES } from "../../country";
 import { fixedShortDate, money } from "../../format";
 import { headline } from "../../price";
+import { LIST_PRICE_SOURCE, listPriceCents } from "../list-prices";
 import type { Post } from "../types";
 import { byMarketDesc, monthYear } from "../util";
 
@@ -10,9 +11,9 @@ import { byMarketDesc, monthYear } from "../util";
 // snapshot at render; a row prints only for a pack with a price.
 export const boosterPackPrices: Post = {
   slug: "one-piece-booster-pack-price",
-  title: ({ cat }) => `One Piece Booster Pack Price by Set (${monthYear(cat.pricesAt)})`,
+  title: ({ cat }) => `One Piece Booster Pack Price & MSRP by Set (${monthYear(cat.pricesAt)})`,
   description:
-    "What a One Piece booster pack costs in every set: the single-pack price beside the box's cost per pack, so you can see when buying the box is cheaper.",
+    "A One Piece booster pack has an MSRP of US$4.99. What each set's pack costs today beside that list price and the box's cost per pack.",
   tags: ["sealed", "booster pack", "prices"],
   date: "2026-10-23",
   category: "guide",
@@ -23,6 +24,10 @@ export const boosterPackPrices: Post = {
     { href: "/tools/box-ev", label: "Box EV calculator" },
   ],
   faq: [
+    {
+      q: "What is the MSRP of a One Piece booster pack?",
+      a: "US$4.99 on Bandai's English product pages for recent main sets and Extra Boosters, such as OP-18 and EB-05. Premium Booster Vol. 2 (PRB-02) is US$5.49.",
+    },
     {
       q: "Is it cheaper to buy One Piece packs or a booster box?",
       a: "Usually the box. A main-set box holds 24 packs, and its price divided by 24 is in most sets below the price of a single pack. The table on this page sets the two side by side for every set.",
@@ -53,6 +58,7 @@ export const boosterPackPrices: Post = {
         <Link key="n" href={`/sealed/${s.slug}`}>
           {set!.name} booster pack <span className="text-xs text-slate-500">{set!.code}</span>
         </Link>,
+        listPriceCents(s.id) ? money(listPriceCents(s.id), "US") : "—",
         money(s.marketUsd, "US"),
         perPack && box ? <Link key="b" href={`/sealed/${box.slug}`}>{money(perPack, "US")}</Link> : "—",
         h.kind === "listing" ? money(h.cents, country) : "—",
@@ -68,6 +74,7 @@ export const boosterPackPrices: Post = {
             <Link href={`/sealed/${dearest.s.slug}`}>{dearest.set!.name}</Link> at {money(dearest.s.marketUsd, "US")}, by TCGplayer&apos;s market price.
           </>
         ) : null,
+        <>Bandai&apos;s list price for a recent pack is US$4.99, so a pack above that is costing you more than it should unless its set has sold out.</>,
         withBox ? (
           <>
             In <strong>{boxWins} of {withBox}</strong> sets with a priced box, the box costs less per pack than buying packs one at a time.
@@ -87,8 +94,9 @@ export const boosterPackPrices: Post = {
           title: "One Piece booster pack prices, set by set",
           body: (
             <>
-              <p>“Box per pack” is the box&apos;s TCGplayer market price divided by its 24 packs, linked to that box&apos;s price comparison.</p>
-              <SimpleTable head={["Pack", "Market (US$)", "Box per pack", `Cheapest in ${c.code}`]} rows={tableRows} align={["l", "r", "r", "r"]} />
+              <p>“Box per pack” is the box&apos;s TCGplayer market price divided by its 24 packs, linked to that box&apos;s price comparison. MSRP is
+                the US list price on <a href={LIST_PRICE_SOURCE} rel="nofollow">Bandai&apos;s product pages</a>; a dash means we found none.</p>
+              <SimpleTable head={["Pack", "MSRP", "Market (US$)", "Box per pack", `Cheapest in ${c.code}`]} rows={tableRows} align={["l", "r", "r", "r", "r"]} />
             </>
           ),
         },
