@@ -98,7 +98,7 @@ test("the root layout reads no cookie, header or session, and mounts RiftCompare
   }
   assert.match(layout, /<NextTopLoader color="#ff6b6b" height=\{2\} showSpinner=\{false\} shadow=\{false\} zIndex=\{200\} \/>/);
   assert.match(layout, /<ConsentGatedAnalytics \/>/, "Vercel Analytics is consent-gated");
-  assert.doesNotMatch(layout, /<Analytics \/>/, "never the ungated tag");
+  assert.doesNotMatch(layout, /<(Human)?Analytics \/>/, "never the ungated tag");
 });
 
 test("GA4 sends page views from the tracker only, and never on /admin", () => {
