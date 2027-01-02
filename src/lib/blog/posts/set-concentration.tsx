@@ -30,6 +30,7 @@ export const setConcentration: Post = {
     { href: "/market", label: "OP Compare Index" },
     { href: "/tools/box-ev", label: "Box EV calculator" },
     { href: "/tools/deal-finder", label: "Deal Finder" },
+    { href: "/guides/what-a-complete-one-piece-set-costs", label: "What a complete set costs" },
   ],
   build: ({ cat }) => {
     const pool = packPullable(cat).filter((c) => c.marketUsd != null && c.marketUsd > 0);
