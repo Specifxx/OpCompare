@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -170,6 +171,7 @@ export default async function RisingSnapshotPage({ params }: { params: { token: 
         <span aria-hidden>📌</span>
         Frozen on {snapshotDateLabel(taken)} — prices have moved since
       </p>
+      <TitleAds />
 
       {data.picks.length === 0 ? (
         <div className="card-surface mt-6 grid place-items-center p-12 text-center text-sm text-slate-400">

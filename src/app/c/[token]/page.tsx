@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,6 +75,7 @@ export default async function SharedCollectionPage({ params }: { params: { token
         </p>
         <CopyPostButton text={post} label="Copy share post" />
       </header>
+      <TitleAds />
 
       {shared.holdings.length === 0 ? (
         <p className="rounded-xl border border-ink-800 bg-ink-950/60 p-6 text-center text-slate-400">

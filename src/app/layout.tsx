@@ -24,7 +24,6 @@ import "@/components/cart/cart-drawer.css";
 import "@/components/site-reviews/site-reviews.css";
 import { RateCard } from "@/components/site-reviews/RateCard";
 import dynamic from "next/dynamic";
-import { FooterAds } from "@/components/AffiliateAds";
 import { CountryProvider } from "@/components/CountryProvider";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { GAPageViewTracker } from "@/components/GAPageViewTracker";
@@ -81,7 +80,7 @@ const jetbrainsMono = localFont({ src: "./fonts/GeistMono-Variable.woff2", weigh
 // server (it needs /api/me or browser storage first), so ssr:false keeps their
 // JS off the first paint without changing the HTML.
 // The feedback launcher: never auto-opens, works signed out, hides over the
-// hero and the footer ad zone (#op-hero, #op-ad-zone).
+// hero (#op-hero).
 const FeedbackWidget = dynamic(() => import("@/components/FeedbackWidget").then((m) => m.FeedbackWidget), { ssr: false });
 
 // Headings: Geist since 2026-11-27 (design v2); before that Archivo, the heavy neutral grotesque the homepage introduced
@@ -226,8 +225,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <HolidayStrip />
                   <main id="main-content" className="container-app min-h-[100svh] min-w-0 py-6">
                     {children}
-                    {/* The one ad block sits below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-                    <FooterAds />
                     {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
                     <SponsorAds site="op" sealedIsProduct />
                   </main>

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -185,6 +186,8 @@ export default async function PortfolioPage() {
           )}
         </div>
       </div>
+
+      <TitleAds />
 
       {/* The cards as a binder with pages that turn (owner, 2026-12-31), above the numbers. */}
       <PortfolioBinder items={binder} total={portfolio.totalCents > 0 ? money(portfolio.totalCents, country) : null} site="OP Compare" />

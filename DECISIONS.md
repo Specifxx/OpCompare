@@ -7473,3 +7473,13 @@ Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want 
 - `/release-dates` shows what is coming as one timeline by month, the catalogue's sets and Bandai's announced ones together.
 - `/sets/<set>/checklist.csv`: the set to tick off in a spreadsheet, from the cached catalogue, kept a day by the CDN. It holds no prices.
 - The market page, movers and set value these sites are known for were already here.
+
+## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
+
+Owner: "why is the tcgplayer ad still at the bottom for some pages".
+
+Cause: on 30 December the strip went under the title page by page. A page not given it still fell back to the footer's block (`FooterMiniChase`): the binder, set checklists,
+watchlist, shortlist, giveaway, trade, alerts, creators and the forum.
+
+- Each has `TitleAds` under its title, and the footer's ad zone is deleted with the feedback button's watch on it.
+- Pages with no strip (articles, legal, sign-in, forms, the plans) are listed in `tests/phone-tcg-ads.test.ts`, which fails on any new page that is on neither side.

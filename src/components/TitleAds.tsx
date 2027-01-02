@@ -4,8 +4,7 @@ import { ADS_ON } from "@/lib/traffic-gate";
 // TCGplayer's and eBay's listings, taking turns with TCGplayer first (owner, 2027-01-02: "number 1 TCG Player, number 2 would be eBay"), right under a
 // page's title (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They
 // should be higher up or on the sides"). From GUTTER_MIN up they stand down both sides (GutterAds); at every narrower width, phones,
-// tablets and laptops, this one compact strip leads the page, and the page has no second block below its content (FooterMiniChase looks
-// for [data-title-ads]). Never above the title: the banner there went for good on 21 December.
+// tablets and laptops, this one compact strip leads the page, and the page has no second block below its content. Never above the title: the banner there went for good on 21 December.
 //
 //   • The rails' own sealed picks (/api/rail-sealed, the same shared request), most popular first, or the page's own set first (`about`).
 //   • Small "Ad" label, rel sponsored, tagged title_<market> and tcg_phone_top. TCGplayer's prices in US$; eBay's only from a stored
@@ -24,7 +23,7 @@ import { GUTTER_ADS_ON, GUTTER_MIN, loadSealed } from "./GutterAds";
 import { phoneTcgHeadline, phoneTcgHide, phoneTcgTiles, PHONE_TCG_MAX, type AdAbout } from "./InlineAds";
 import { dealPairs, ebayTurn, type TurnTile } from "./ebay-turn";
 
-/** The off switch: with it false the block below the content draws again. */
+/** The off switch. */
 export const TITLE_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 /** Padding 16 + head 20 + gap 6 + tiles 120. */
 export const TITLE_ADS_H = 162;

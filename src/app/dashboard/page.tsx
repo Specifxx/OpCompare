@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -94,6 +95,8 @@ export default async function DashboardPage() {
         {/* Only for an account with billing behind it. */}
         {stripeEnabled() && tier != null && user.stripeCustomerId && <ManageSubscriptionButton />}
       </div>
+
+      <TitleAds />
 
       <WelcomeChecklist />
 

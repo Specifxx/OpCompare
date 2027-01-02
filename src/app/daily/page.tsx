@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { dailyCards } from "@/lib/daily-data";
 import { pageOg } from "@/lib/og/meta";
@@ -29,6 +30,7 @@ export default async function DailyPage() {
       <p className="mt-2 text-sm leading-relaxed text-slate-400">
         Ten pairs of cards. Tap the one worth more at TCGplayer&apos;s US market price. A new puzzle every day at midnight UTC, the same for everyone, so you can compare scores with your crew.
       </p>
+      <TitleAds className="mb-5 mt-4" />
       {puzzles.length ? <DailyGame puzzles={puzzles} game="One Piece" /> : <p className="mt-6 text-slate-400">Today&apos;s puzzle isn&apos;t ready yet. Check back soon.</p>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { HubIntro } from "@/components/HubIntro";
 import { TradeCalculator } from "@/components/TradeCalculator";
@@ -55,6 +56,7 @@ export default function TradePage() {
         </p>
       </header>
       <HubIntro path="/trade" />
+      <TitleAds className="mb-5" />
       <TradeCalculator />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />
       <RelatedGuides guides={guidesForTool("/trade")} className="card-surface mt-8 p-5" />

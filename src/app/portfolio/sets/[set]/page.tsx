@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -68,6 +69,7 @@ export default async function SetChecklistPage({ params }: { params: { set: stri
             : `What your binder is missing from ${set.name} (${set.code}), and the cheapest listing for each card in ${info.place} (${info.currency}).`}
         </p>
       </div>
+      <TitleAds />
 
       {failed ? (
         <p role="alert" className="card-surface p-6 text-center text-sm text-amber-200">

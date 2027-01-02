@@ -1,5 +1,6 @@
 // One forum thread (docs/forum.md). A thread with no replies is noindex. A
 // thread newer than the page's cached copy is drawn by the browser (noindex).
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ForumApp } from "@/components/forum/Forum";
@@ -39,7 +40,7 @@ export default async function ThreadPage({ params }: { params: { thread: string 
   return (
     <div className="mx-auto max-w-6xl">
       {t && threadIndexable(t) && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(threadJsonLd(SITE_URL, FORUM_SITE, t)).replace(/</g, "\\u003c") }} />}
-      <ForumApp site={FORUM_SITE} initial={forum} threadId={id} now={Date.now()} />
+      <ForumApp site={FORUM_SITE} initial={forum} threadId={id} now={Date.now()} ad={<TitleAds className="my-4" />} />
     </div>
   );
 }

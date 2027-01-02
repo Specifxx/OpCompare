@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -67,6 +68,7 @@ export async function SaleSeasonPage({ slug, lead }: { slug: SaleSlug; lead?: Re
             {saleWhen(slug, y)}
           </p>
         </header>
+        <TitleAds className="" />
 
         <section className="flex flex-col gap-2">
           <h2 className="text-xl font-bold">Sealed under TCGplayer market today (US)</h2>

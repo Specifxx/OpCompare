@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs, JsonLd } from "@/components/ui";
@@ -40,6 +41,7 @@ export default async function GalleryHub() {
         </Link>{" "}
         lists every card in one table.
       </p>
+      <TitleAds />
       {kinds.map(([kind, info]) => {
         const group = sets.filter((s) => s.kind === kind);
         if (!group.length) return null;

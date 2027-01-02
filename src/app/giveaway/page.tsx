@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { pageOg } from "@/lib/og/meta";
 import {
@@ -85,6 +86,7 @@ export default function GiveawayPage() {
           </div>
         </div>
       </section>
+      <TitleAds />
 
       {/* The Winners spotlight: every closed round's winner by the name they chose (owner, 2026-12-03). */}
       <section id="winners" className="mt-10 scroll-mt-20" aria-labelledby="winners-h">
