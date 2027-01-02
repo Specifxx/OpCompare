@@ -7508,3 +7508,13 @@ Rival sites answer "how much is a complete set" and we only had the master set's
 - One of each card NUMBER at its cheapest printing; a playset is four of each and one of each Leader; every printing is its own column.
 - A number counts only for its own set, by the whole code: a promo number (P-107) inside OP17's packs had made OP17 look seven times dearer than it is
   (`tests/set-cost.test.ts`). Premium Boosters are left out, being nearly all reprints.
+
+## 2027-01-02: The home page shows the rest of the site in moving tiles
+
+Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"
+Only the idea is taken (feature tiles whose pictures move as you scroll): no code, picture or wording of theirs.
+
+- `components/home/MovingTiles.tsx` (the same file on the eleven card sites) sits under the price story, low on the page: two drifting rows of real products, an
+  alert on a real box, a collection filling up, the same box in each country at its own price. Every picture and price is today's data.
+- The pictures follow the scroll (CSS view timelines, transform and opacity only), so a fast scroll plays them faster and skips none. Without support for that, or
+  under reduced motion, every tile simply stands finished. No words are ever hidden. `tests/moving-tiles.test.ts`.
