@@ -60,9 +60,9 @@ export default function Terms() {
           credited.
         </li>
         <li>
-          Your price does not change during a period you have paid for. If we
-          change a plan&apos;s price, we will tell you before it applies to your
-          next renewal, and you can cancel before then.
+          The price you subscribe at does not rise for as long as your
+          subscription stays active. If it ends and you subscribe again later,
+          or you change plan or billing period, the price at that time applies.
         </li>
         <li>
           Fees already paid are non-refundable except where the law requires
