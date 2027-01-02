@@ -27,14 +27,14 @@ test("a set with two printings pairs each box with its own case, or none", () =>
   assert.equal(caseBuyFor(s(4, "Romance Dawn - Booster Box", "Booster Box", 1, 1), [w1, w2], {}, NOW), null);
 });
 
-test("on the page and in the quick view, under the history and above the rows; eBay first; a tagged ad for everyone", () => {
+test("on the page and in the quick view, under the history and above the rows; TCGplayer first; a tagged ad for everyone", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   const page = read("src/app/sealed/[slug]/page.tsx"), quick = read("src/components/SealedQuickView.tsx"), block = read("src/components/CaseBuy.tsx");
   assert.ok(page.indexOf("<ProductHistoryChart ") < page.indexOf("<CaseBuy ") && page.indexOf("<CaseBuy ") < page.indexOf("<PriceBoard"));
   assert.ok(quick.indexOf("<ProductHistoryChart ") < quick.indexOf("<CaseBuy ") && quick.indexOf("<CaseBuy ") < quick.indexOf(">Price comparison<"));
   assert.match(block, /data-ad="case-buy" data-tier="case"/);
   assert.match(block, /rel: outboundRel\(\)/);
-  assert.ok(block.indexOf("<span>eBay") < block.indexOf("<span>TCGplayer"));
+  assert.ok(block.indexOf("<span>TCGplayer") < block.indexOf("<span>eBay"));
   assert.doesNotMatch(block, /bx-only|amazon|className="[^"]*fixed/i);
 });
 

@@ -360,7 +360,7 @@ test("the product block: Marketplaces pinned first and outside the ranking, then
     return i;
   };
   assert.ok(at(">Marketplaces<") < at(">Stores, cheapest first<"), "the marketplaces come first");
-  assert.ok(at("{ebayLine}") < at("{tcgLine}"), "eBay, then TCGplayer");
+  assert.ok(at("{tcgLine}") < at("{ebayLine}"), "TCGplayer, then eBay (owner, 2027-01-02)");
   assert.ok(at("shown.map(row)") < at("board.soldOut.map(dead)"), "sold-out stores last");
   // Only the store ranking is numbered and badged, and it reads the stores alone.
   assert.match(card, /const shown = board\.stores\.slice\(0, VISIBLE\)/);

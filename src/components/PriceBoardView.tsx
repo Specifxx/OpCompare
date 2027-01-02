@@ -81,9 +81,7 @@ export function PriceBoardView({
   // row — but only where no live row of that source exists. A live eBay row makes a stale one redundant.
   const staleEbay = !hasEbayRow ? stale.find((o) => o.ebay) ?? null : null;
   const fetchItems = fetchRowLis(model.fetch, { country, page, slug, now, title: name, image, cheapestCents: model.rows[0] ? model.rows[0].deliveredCents ?? model.rows[0].priceCents : 0 });
-  // eBay and TCGplayer first (owner, 2026-10-27), each its cheapest row here,
-  // the cheaper of the two on top and TCGplayer on a tie (2026-10-27, DECISIONS:
-  // "The cheaper marketplace leads the pinned pair"); the rest by price. `rank`
+  // TCGplayer, then eBay (owner, 2027-01-02), each its cheapest row here; the rest by price. `rank`
   // stays the PRICE rank (open is cheapest first).
   const pinEbay = open.find((o) => o.ebay) ?? null;
   const pinTcg = open.find((o) => o.source === "tcgplayer") ?? null;
@@ -115,8 +113,8 @@ export function PriceBoardView({
   const showTcgSearch = !pinTcg && !showTcgRef && !staleTcg;
   const tcgSearchHref = tcgRef?.href || affiliateUrl(`https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${encodeURIComponent(name ?? slug ?? "")}`, "tcgplayer", page === "sealed" ? "/sealed" : "/card");
   // TCGplayer's row where this market has no live TCGplayer listing: its US$ price outside the US (owner, 2026-12-28: "it needs to be at the
-  // very, very top as well, because TCG Player does ship to Australia"), else its last price or its search. Always right after eBay's row,
-  // live or search. Display only: it is never in the model, so never ranked, the cheapest, an alert or JSON-LD.
+  // very, very top as well, because TCG Player does ship to Australia"), else its last price or its search. Always the first row, above eBay's.
+  // Display only: it is never in the model, so never ranked, the cheapest, an alert or JSON-LD.
   const tcgStandIn = pinTcg ? null : (
     <Fragment key="tcg-stand-in">
       {showTcgRef && tcgRef?.marketUsd != null ? (
@@ -195,6 +193,58 @@ export function PriceBoardView({
       ) : null}
     </Fragment>
   );
+  // eBay's row where this market has no live eBay listing: its last price or its tagged search, always right after TCGplayer's (owner, 2027-01-02).
+  const ebayStandIn = hasEbayRow ? null : (
+    <Fragment key="ebay-stand-in">
+      {staleEbay ? (
+        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          <span className="w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{staleEbay.label}</span>
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Last known price · checked <Ago at={staleEbay.updatedAt} now={now} />{" "}
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
+            </p>
+          </div>
+          <span className="shrink-0 text-right">
+            <span className="num block text-base font-bold text-white sm:text-lg">{money(staleEbay.deliveredCents ?? staleEbay.priceCents, country)}</span>
+            {staleEbay.deliveredCents != null && staleEbay.deliveredCents !== staleEbay.priceCents ? (
+              <span className="num block text-xs text-slate-500">{money(staleEbay.priceCents, country)} item + {money(staleEbay.deliveredCents - staleEbay.priceCents, country)} postage</span>
+            ) : null}
+          </span>
+          {staleEbay.host ? (
+            <CartAddButton href={staleEbay.href} productUrl={staleEbay.productUrl} storeName={staleEbay.label} title={name ?? slug ?? "Item"} detail={staleEbay.condition ?? null} priceCents={staleEbay.priceCents} currency={c.currency} image={image} className="text-slate-300" />
+          ) : null}
+          <a href={staleEbay.href} target="_blank" rel={outboundRel()} data-retailer={staleEbay.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
+            Buy on eBay →
+          </a>
+        </li>
+      ) : (
+        <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          <span className="w-5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{ebayLabel(country)}</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              {preRelease
+                ? "Not released yet: eBay sellers set their own dispatch dates, so check each listing."
+                : `No ${ebayLabel(country)} price on file for this ${noun}. Search its current listings.`}{" "}
+              <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
+            </p>
+          </div>
+          {/* Every price row has an Add to cart (owner, 2026-11-17), a search row too: its line opens this tagged search and says "See today's price". */}
+          <CartAddButton href={ebay} productUrl={ebay} storeName={ebayLabel(country)} title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
+          <a href={ebay} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={page} data-card={slug} data-surface="ebay_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
+            Search eBay →
+          </a>
+        </li>
+      )}
+    </Fragment>
+  );
   // The eBay row always exists on this board (a listing, else the pinned search row), and so does TCGplayer's.
   const hasMarketRows = { ebay: true, tcgplayer: true };
   // Long lists fold to the cheapest ten stores (owner, 2026-12-09; lib/row-filter.ts, RowFoldBoard): the pinned eBay and TCGplayer
@@ -218,58 +268,12 @@ export function PriceBoardView({
           </span>
         ) : null}
       </div>
-      {!hasEbayRow ? (
+      {!pins.length ? (
         <ol className="divide-y divide-ink-800 border-b border-ink-800">
-          {staleEbay ? (
-            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{staleEbay.label}</span>
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Stale price</span>
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Last known price · checked <Ago at={staleEbay.updatedAt} now={now} />{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">Paid link</span>
-                </p>
-              </div>
-              <span className="shrink-0 text-right">
-                <span className="num block text-base font-bold text-white sm:text-lg">{money(staleEbay.deliveredCents ?? staleEbay.priceCents, country)}</span>
-                {staleEbay.deliveredCents != null && staleEbay.deliveredCents !== staleEbay.priceCents ? (
-                  <span className="num block text-xs text-slate-500">{money(staleEbay.priceCents, country)} item + {money(staleEbay.deliveredCents - staleEbay.priceCents, country)} postage</span>
-                ) : null}
-              </span>
-              {staleEbay.host ? (
-                <CartAddButton href={staleEbay.href} productUrl={staleEbay.productUrl} storeName={staleEbay.label} title={name ?? slug ?? "Item"} detail={staleEbay.condition ?? null} priceCents={staleEbay.priceCents} currency={c.currency} image={image} className="text-slate-300" />
-              ) : null}
-              <a href={staleEbay.href} target="_blank" rel={outboundRel()} data-retailer={staleEbay.retailer} data-page={page} data-card={slug} data-surface="board_stale" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-                Buy on eBay →
-              </a>
-            </li>
-          ) : (
-            <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
-              <span className="w-5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-white">{ebayLabel(country)}</span>
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  {preRelease
-                    ? "Not released yet: eBay sellers set their own dispatch dates, so check each listing."
-                    : `No ${ebayLabel(country)} price on file for this ${noun}. Search its current listings.`}{" "}
-                  <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-slate-400">Paid link</span>
-                </p>
-              </div>
-              {/* Every price row has an Add to cart (owner, 2026-11-17), a search row too: its line opens this tagged search and says "See today's price". */}
-              <CartAddButton href={ebay} productUrl={ebay} storeName={ebayLabel(country)} title={name ?? slug ?? "Item"} detail="Search results" priceCents={0} currency={c.currency} image={image} className="text-slate-300" />
-              <a href={ebay} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={page} data-card={slug} data-surface="ebay_fallback" className="btn-ghost shrink-0 whitespace-nowrap px-3 sm:w-48">
-                Search eBay →
-              </a>
-            </li>
-          )}
           {tcgStandIn}
-          {/* The slot's row (thirdRow) follows TCGplayer's (lib/pinned-order.ts); under a live TCGplayer row it is drawn there instead. */}
-          {pins.length ? null : thirdRow}
+          {ebayStandIn}
+          {/* The slot's row (thirdRow) follows eBay's (lib/pinned-order.ts). With a live row of either shop the stand-ins are drawn in the list below. */}
+          {thirdRow}
         </ol>
       ) : null}
       {open.length ? (
@@ -288,6 +292,7 @@ export function PriceBoardView({
             const plainBest = best === "plain";
             return [
               ...(fetchBefore.get(at) ?? []),
+              o === pinEbay ? tcgStandIn : null,
               <li key={`${o.source}-${country}`} data-r={pinned ? undefined : at - pins.length} data-price-row="" data-cents={o.priceCents > 0 ? o.priceCents : undefined} data-paid={o.paid || o.ebay || tcg ? 1 : 0} className={`pb-row flex items-center gap-3 px-4 py-3 sm:px-5${!pinned && at > pins.length ? " f1-rest" : ""}`}>
                 <span className="pb-n num w-5 shrink-0 text-center text-sm text-slate-500">{pinned ? "" : at + 1 - pins.length}</span>
                 <div className="pb-info min-w-0 flex-1">
@@ -345,7 +350,7 @@ export function PriceBoardView({
               </li>,
               // f1 (lib/fold-test.ts): the fold arm shows the paid rows and this first store, the rest behind "Compare N more stores".
               !pinned && at === pins.length && stores.length > 1 ? <F1BoardMore key="f1-more" others={stores.length - 1} /> : null,
-              o === pinEbay ? tcgStandIn : null,
+              o === pinTcg ? ebayStandIn : null,
               o === pins[pins.length - 1] ? <Fragment key="third-row">{thirdRow}</Fragment> : null,
               ...(o === pins[pins.length - 1] ? fetchLis : []),
               o === pins[pins.length - 1] ? <RowFoldTools key="fold-tools" /> : null,
