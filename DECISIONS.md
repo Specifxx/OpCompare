@@ -7463,3 +7463,13 @@ From the study of tcgcompare.com (owner: "copy like how the SEO is doing and the
 - The booster box guide already answers it for boxes, so there is no new page here: the pack guide and the starter deck guide got an MSRP column, an answer and a source.
 - `src/lib/blog/list-prices.ts` holds only prices Bandai prints on its own product pages, by TCGplayer product id. No printed price (ST-37): a dash. Never a guess or a conversion.
 - `tests/list-prices.test.ts`.
+
+## 2027-01-02: Chain shop guides, a release timeline and set checklists
+
+Owner, on cardwatch.net, mydextcg.com, tcgcompare.com and pokeprice.gg: "I want you to implement all of these features in one pass and deploy it in one go."
+
+- **Two guides, one per country:** `one-piece-cards-at-target-walmart-gamestop` and `one-piece-cards-at-hmv-smyths-uk` (`lib/blog/posts/chain-stores.tsx`). Rules come from the
+  shops' own pages; a chain whose page could not be read says so or is left out.
+- `/release-dates` shows what is coming as one timeline by month, the catalogue's sets and Bandai's announced ones together.
+- `/sets/<set>/checklist.csv`: the set to tick off in a spreadsheet, from the cached catalogue, kept a day by the CDN. It holds no prices.
+- The market page, movers and set value these sites are known for were already here.
