@@ -7448,3 +7448,10 @@ Owner: "don't make fetch TCG like a priority price row. It shouldn't be at the v
   and the quick view. It reaches the top of the shop rows only when it is the cheapest. TCGplayer, eBay and Amazon stay first.
 - It keeps its small Ad tag, its referral link and its click count. The methodology page says it sits in price order.
 - Turn the pin back on only when the owner asks.
+
+## 2027-01-02: The search box finds sets and card numbers
+
+Owner, on mydextcg.com's search bar: "if you like search a set or a card number, like the search bar should also still work as well."
+
+- A set named without a card number ("OP13", "romance dawn") is a link to its page above the list; never while a visitor is choosing a card. Card numbers were already found.
+  `tests/search-set-link.test.ts`.

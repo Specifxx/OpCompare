@@ -89,7 +89,7 @@ export interface SearchCard {
 // sealed rows and "See all results" are left out.
 export function CardSearch({
   size = "md",
-  placeholder = "Search cards or sealed products",
+  placeholder = "Search a card, set, number or box",
   autoFocus = false,
   onPick,
 }: {
@@ -108,6 +108,8 @@ export function CardSearch({
   const [sealedLead, setSealedLead] = useState(0);
   const leadSeen = useRef(false);
   const [suggest, setSuggest] = useState<string[]>([]);
+  // The set the words name ("OP13"), drawn as a link to its page above the list; never while choosing a card (`onPick`).
+  const [setHit, setSetHit] = useState<{ code: string; name: string; href: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -155,6 +157,7 @@ export function CardSearch({
       setSealedFirst(false);
       setSealedLead(0);
       setSuggest([]);
+      setSetHit(null);
       setLoading(false);
       return;
     }
@@ -167,6 +170,7 @@ export function CardSearch({
           const data = await r.json();
           setHits(data.hits ?? []);
           setTotal(data.total ?? 0);
+          setSetHit(data.set ?? null);
           setSealedFirst(Boolean(data.sealedFirst));
           const lead = typeof data.sealedLead === "number" ? data.sealedLead : 0;
           setSealedLead(lead);
@@ -394,6 +398,21 @@ export function CardSearch({
 
       {show ? (
         <div className={`absolute left-0 right-0 z-dropdown mt-1 overflow-hidden rounded-lg border border-ink-700 bg-ink-900 text-left shadow-glow ${big ? "" : "xl:min-w-[26rem]"}`}>
+          {!zero && setHit && !onPick ? (
+            <Link
+              href={setHit.href}
+              prefetch={false}
+              onClick={close}
+              data-place="search-set"
+              className="flex min-h-11 items-center gap-3 border-b border-ink-800 px-3 py-2 text-sm hover:bg-ink-800"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded bg-ink-800 font-mono text-[10px] font-bold text-slate-300" aria-hidden="true">{setHit.code}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-white">{setHit.name}</span>
+                <span className="block text-xs text-slate-500">Set · every card with prices</span>
+              </span>
+            </Link>
+          ) : null}
           {zero ? (
             <div className="overflow-y-auto overscroll-contain" style={{ maxHeight: maxH }}>
               {recent.length ? (
