@@ -56,6 +56,11 @@ export function Navbar() {
           <Link href="/sealed" className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white lg:block lg:px-2.5 min-[1440px]:hidden [@media(pointer:coarse)]:py-3.5">
             Sealed
           </Link>
+          {/* My binder, one tap from every page (owner, 2027-01-02: "quickly navigate to it as well like in riftcompare"). Phones have its tab in the
+              bottom bar. */}
+          <Link href="/portfolio" className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white md:block lg:px-2.5 [@media(pointer:coarse)]:py-3.5">
+            Binder
+          </Link>
           <Link href="/blog" className="hidden rounded-lg px-2 py-2 text-sm font-medium text-slate-200 hover:bg-ink-800 hover:text-white lg:block lg:px-2.5 [@media(pointer:coarse)]:py-3.5">
             Blog
           </Link>

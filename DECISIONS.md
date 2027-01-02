@@ -7485,6 +7485,11 @@ EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "even if the price is under the 
 - One wording and two colours (`lib/buy-button.ts`): "View deal", green (`.btn-buy`) for the three, grey (`.btn-store`) for every other store, Fetch TCG included.
 - Amazon's row shows a number only when Amazon's API gives one. Singapore has no Amazon programme, so no row there.
 
+## 2027-01-02: My binder is in the header (owner)
+
+"WE NEED TO BE ABLE TO QUICKLY NAVIGATE TO IT AS WELL LIKE IN RIFTCOMPARE". `/portfolio` already has RiftCompare's board; it lacked a way in on a
+computer. The header links "Binder" from 768px (phones have its tab in the bottom bar). Measured to fit from 768 to 1536px.
+
 ## 2027-01-02: No page draws its TCGplayer and eBay strip at the bottom any more
 
 Owner: "why is the tcgplayer ad still at the bottom for some pages".
