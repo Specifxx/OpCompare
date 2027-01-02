@@ -7,8 +7,8 @@ import { mixStores } from "../src/lib/suggest-panel";
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const before = (s: string, a: string, b: string) => assert.ok(s.includes(a) && s.includes(b) && s.indexOf(a) < s.indexOf(b), `${a} comes before ${b}`);
 
-test("every eBay tile in the quick view and on the product page has a solid View on eBay button", () => {
-  assert.match(read("src/components/QuickAds.tsx"), /bg-\[#0064d2\][\s\S]*View on eBay/);
+test("every eBay tile in the quick view and on the product page has a solid green button", () => {
+  assert.match(read("src/components/QuickAds.tsx"), /#15803d[\s\S]*checkButtonLabel\("ebay"\)/);
 });
 
 test("TCGplayer comes first in the home page's ads and in Suggested for you, and the two take turns", () => {

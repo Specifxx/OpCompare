@@ -7463,3 +7463,14 @@ From the study of tcgcompare.com (owner: "copy like how the SEO is doing and the
 - The booster box guide already answers it for boxes, so there is no new page here: the pack guide and the starter deck guide got an MSRP column, an answer and a source.
 - `src/lib/blog/list-prices.ts` holds only prices Bandai prints on its own product pages, by TCGplayer product id. No printed price (ST-37): a dash. Never a guess or a conversion.
 - `tests/list-prices.test.ts`.
+
+## 2027-01-02: TCGplayer, eBay and Amazon always lead, one "View deal" button
+
+Owner: "where did all our ebay prices go ... even if there isnt any ebay price there should be a link - check on ebay"; "ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE
+EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN"; "even if the price is under the ebay barrier, we should still have some ebay ads and the ebay price row - just not using the API".
+
+- Cause: cards under the eBay search floor are never looked up, and an empty eBay block was not drawn since 30 December. Nothing was deleted.
+- Every price table and quick view opens with TCGplayer, eBay, Amazon (`components/MarketCheckRow.tsx` where there is no price: a tagged search, "Check on eBay", no number).
+  The quick view's eBay block shows tagged searches when no listing is stored (`ebaySearchTiles`, `components/QuickAds.tsx`). No API call was added.
+- One wording and two colours (`lib/buy-button.ts`): "View deal", green (`.btn-buy`) for the three, grey (`.btn-store`) for every other store, Fetch TCG included.
+- Amazon's row shows a number only when Amazon's API gives one. Singapore has no Amazon programme, so no row there.

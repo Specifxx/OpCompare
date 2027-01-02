@@ -52,9 +52,9 @@ test("both quick views: photo and TCGplayer on the left; eBay, then the history,
   }
 });
 
-test("the ad blocks draw nothing when empty, are labelled, sponsored and tagged, and never carry Amazon", () => {
+test("with nothing held, eBay shows searches and TCGplayer nothing; both are labelled, sponsored and tagged, and never carry Amazon", () => {
   const s = code("src/components/QuickAds.tsx");
-  assert.match(s, /if \(!listings\.length\) return null/);
+  assert.match(s, /checkButtonLabel\("ebay"\)/);
   assert.match(s, /if \(!ads\?\.tiles\.length\) return null/);
   assert.doesNotMatch(s, /amazon/i);
   assert.equal((s.match(/Ad · live listings/g) ?? []).length, 2);

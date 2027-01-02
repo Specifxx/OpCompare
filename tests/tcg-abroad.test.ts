@@ -35,15 +35,16 @@ const order = (html: string, ...xs: string[]) => {
 
 test("the board: TCGplayer in US$, then eBay, then the third row, then the stores", () => {
   const live = board([offer("ebay", 20000), offer("store:a", 15000), offer("store:b", 16000)]);
-  order(live, "US$ market price · check shipping at checkout", "US$1.00", "Buy on TCGplayer", "Buy on eBay", "THIRD", "View deal");
+  order(live, "US$ market price · check shipping at checkout", "US$1.00", "View deal", "THIRD");
+  assert.ok(live.lastIndexOf("View deal") > live.indexOf("THIRD"), "the stores follow");
   const none = board([offer("store:a", 15000)]);
-  order(none, "check shipping at checkout", "Search eBay", "THIRD", "View deal");
+  order(none, "check shipping at checkout", "Check on eBay", "THIRD");
   for (const h of [live, none]) assert.equal(h.split("THIRD").length, 2, "the third row is drawn once");
 });
 
 test("the TCGplayer row is not ranked: no mark, no place in the count, and none of it in the US", () => {
   const h = board([offer("ebay", 20000), offer("store:a", 15000)]);
-  const row = h.slice(h.indexOf("US$ market price") - 900, h.indexOf("Buy on TCGplayer"));
+  const row = h.slice(h.indexOf("US$ market price") - 900, h.indexOf("View deal", h.indexOf("US$ market price")));
   assert.doesNotMatch(row, /Best price|>Cheapest</);
   assert.match(h, />\(<!-- -->?2|\(2\)/, "two listings, not three");
   assert.doesNotMatch(board([offer("ebay", 20000, "USD", "US")], "US"), /check shipping at checkout/);
@@ -56,7 +57,7 @@ test("every surface passes the price, and only for display", () => {
   assert.match(read("src/components/QuickView.tsx"), /US\$ market price · check shipping at checkout/);
   const s = read("src/components/SealedQuickView.tsx");
   assert.match(s, /US\$ market price · check shipping at checkout/);
-  assert.match(s, /rows=\{\[tcgExtraRow, \.\.\.listings\.flatMap/, "the first row");
+  assert.match(s, /const head = \[/, "the three lead");
   assert.match(s, /const best = headlineOffer\(listings\)/, "the best price reads the listings only");
   assert.doesNotMatch(read("src/lib/board-model.ts"), /tcgRef/);
 });

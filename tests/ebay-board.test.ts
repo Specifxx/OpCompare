@@ -58,14 +58,14 @@ test("the board: eBay button, basis line, search strip relabel, disclosure on fi
   // The markup is PriceBoardView's; the rows are resolved in lib/board-model.ts.
   const src = fs.readFileSync(path.resolve(__dirname, "../src/components/PriceBoardView.tsx"), "utf8");
   const model = fs.readFileSync(path.resolve(__dirname, "../src/lib/board-model.ts"), "utf8");
-  // eBay's row wears the stores' red button (owner, 2026-11-01: "blend in").
-  assert.doesNotMatch(src, /isEbay \? "btn-ebay"/);
-  assert.match(src, /Buy on eBay →/);
+  // One button on every row: "View deal", green on eBay, TCGplayer and Amazon, grey on a store (owner, 2027-01-02).
+  assert.match(src, /buyButtonClass\(isEbay \? "ebay" : o\.source\)/);
+  assert.doesNotMatch(src, /Buy on (eBay|TCGplayer)/);
   assert.match(src, /Cheapest matching listing we found/);
   assert.match(src, /More listings on \$\{ebayLabel\(country\)\} →/);
   // eBay and TCGplayer lead the table (owner, 2026-12-02): the eBay search row sits above the store rows.
-  assert.match(src, /data-surface="ebay_fallback"[^>]*>\s*Search eBay →/);
-  assert.ok(src.indexOf('data-retailer="ebay_no_listing"') < src.indexOf("{ordered.map("), "the eBay search row sits above the store rows");
+  assert.match(src, /retailer="ebay_no_listing"/);
+  assert.ok(src.indexOf('retailer="ebay_no_listing"') < src.indexOf("{ordered.map("), "the eBay search row sits above the store rows");
   assert.match(model, /isPaidLink\(o\.url\)/);
   assert.match(src, /\{o\.paid \? <span[^>]*>Paid link<\/span> : null\}/);
   assert.match(src, /eBay Partner Network affiliate/);
@@ -83,7 +83,7 @@ test("the board leads with eBay and TCGplayer as ordinary rows, then the stores 
   assert.match(src, /const i = open\.indexOf\(o\);/);
   assert.doesNotMatch(src, /Shown ?first/i, "no wording about the order (owner, 2026-10-30)");
   assert.match(src, /% vs cheapest/);
-  assert.doesNotMatch(src, /TCGplayer may not ship|approximate rate|Check on TCGplayer/, "no reference wording (owner, 2026-11-12)");
+  assert.doesNotMatch(src, /TCGplayer may not ship|approximate rate/, "no reference wording (owner, 2026-11-12)");
 });
 
 test("JSON-LD: eBay offers carry seller eBay, shipping only when known", () => {

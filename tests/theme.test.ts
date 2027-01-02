@@ -208,8 +208,8 @@ test("the toggle writes the attribute, the cookie and the browser-chrome colour,
 });
 
 test("nothing that must stay white in both themes uses the themed `white` token", () => {
-  // "Shop on eBay" sits on eBay blue, a fixed fill in both themes. With the
+  // "Check on eBay" sits on the buy green, a fixed fill in both themes. With the
   // themed `text-white` it went dark-ink on #0064d2 in light (RiftCompare UI audit B2-08).
-  assert.match(read("src/components/EbayBuyCta.tsx"), /bg-\[#0064d2\][^"`]*text-\[#ffffff\]/);
-  assert.match(CSS, /\.btn-ebay \{\s*@apply btn bg-\[#0064d2\] text-\[#ffffff\]/);
+  assert.match(read("src/components/EbayBuyCta.tsx"), /bg-\[#15803d\][^"`]*text-\[#ffffff\]/);
+  assert.match(CSS, /\.btn-buy \{\s*@apply btn bg-\[#15803d\] text-\[#ffffff\]/);
 });

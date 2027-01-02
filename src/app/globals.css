@@ -369,48 +369,17 @@ html[data-f1="fold"] .f1-rest:not([data-open]):not([data-f1-open] *) {
   .btn-primary {
     @apply btn bg-brand-500 text-[#ffffff] hover:bg-brand-600;
   }
-  /* The Buy button of the movers lists, the Hot 100, the US box line, the TCGplayer price and the come-back line. Their markup came
-     from RiftCompare in November without this rule, so until 22 Dec 2026 every one of them was plain text. The site's red button. */
+  /* The one buy button (owner, 2027-01-02: "ALL OTHER VIEW DEALS SHOULD BE GREY - BUT THE EBAY AND TCG PLAYER AND AMAZON ONES ARE GREEN";
+     lib/buy-button.ts): green for those three, grey for every other store. Fixed hexes with white ink in both themes
+     (tests/theme.test.ts). Replaces Amazon's amber, eBay's and TCGplayer's blues and violet, and the red of the movers' buttons. */
   .btn-buy {
-    @apply btn bg-brand-500 text-[#ffffff] hover:bg-brand-600;
+    @apply btn bg-[#15803d] text-[#ffffff] hover:bg-[#166534];
   }
-  /* Amazon's own action (owner, 2026-11-18): a calm amber with DARK ink in both themes, so the Amazon row is never mistaken for the
-     red store button or the eBay and TCGplayer blues. Fixed hexes (the themed ink inverts in light); tests/amazon-button.test.ts. */
-  .btn-amazon {
-    @apply btn border border-[#B7791F] bg-[#F5A524] text-[#111111] hover:bg-[#DC8A0B];
-  }
-  /* TCGplayer's button (owner, 2026-11-12): a deeper blue than eBay's, white ink in both themes. */
-  .btn-tcg {
-    @apply btn bg-[#1d4ed8] text-[#ffffff] hover:bg-[#2563eb];
+  .btn-store {
+    @apply btn border border-ink-600 bg-ink-700 text-white hover:bg-ink-600;
   }
   .btn-ghost {
     @apply btn border border-ink-700 bg-ink-850 text-slate-200 hover:border-ink-600 hover:bg-ink-800;
-  }
-  /* eBay's own action (2026-09-26, "Pushing eBay clicks" in DECISIONS.md). eBay
-     is the site's main affiliate partner, so its buy buttons wear eBay blue
-     instead of the one green every other retailer shares. Position is never
-     touched: a comparison stays cheapest-first, this only changes the colour.
-     Fixed hexes in both themes — eBay blue takes white ink by eBay's brand rule,
-     and the themed `text-white` is near-black in light (tests/theme.test.ts). */
-  .btn-ebay {
-    @apply btn bg-[#0064d2] text-[#ffffff] hover:bg-[#0079e6];
-  }
-  /* The quiet version, for an eBay row inside a list whose other rows are
-     ghost buttons: the same weight as its neighbours, only the colour differs,
-     so a dearer paid row is never the one filled button in a neutral list.
-     sky-300 is palette-backed (darker in light), so it reads in both themes. */
-  .btn-ebay-ghost {
-    @apply btn border border-[#0064d2]/60 bg-[#0064d2]/10 text-sky-300 hover:border-[#0064d2] hover:bg-[#0064d2]/20;
-  }
-  /* TCGplayer's own action on the pre-order pages (owner, 2026-10-09: marketplace
-     buttons stand out from stores). Violet, so it is never mistaken for the
-     store red or eBay blue. Fixed hexes with white ink in both themes, like
-     .btn-ebay (tests/theme.test.ts). Colour only: rows stay cheapest-first. */
-  .btn-tcg {
-    @apply btn bg-[#6d3fd9] text-[#ffffff] hover:bg-[#7f55e6];
-  }
-  .btn-tcg-ghost {
-    @apply btn border border-[#6d3fd9]/60 bg-[#6d3fd9]/10 text-purple-300 hover:border-[#6d3fd9] hover:bg-[#6d3fd9]/20;
   }
   /* Secondary "bright" action: flat near-white panel button with dark ink text. */
   .btn-accent {
@@ -1249,6 +1218,7 @@ html[data-ad-dock] .above-bottombar {
   .pb-row .pb-name { grid-column: 2; grid-row: 1; align-self: baseline; }
   .pb-row > .pb-price { grid-column: 3 / 5; grid-row: 1; align-self: baseline; }
   .pb-row .pb-sub,
+  .pb-row [data-best-note],
   .pb-row .pb-meta { grid-column: 2; margin-top: 0; }
   .pb-row > .pb-cart { grid-column: 3; grid-row: 2 / span 2; justify-self: end; }
   .pb-row > .pb-go { grid-column: 4; grid-row: 2 / span 2; }
@@ -2089,7 +2059,7 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; 
 .card-surface { border-radius: 16px !important; background-image: linear-gradient(180deg, rgb(var(--show-edge) / 0.035), transparent 42%); box-shadow: var(--show-lift) !important; }
 main h1 { letter-spacing: -0.03em; }
 main h2 { letter-spacing: -0.022em; text-wrap: balance; }
-.btn-primary, .btn-buy { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 55%); box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 10px 18px -12px rgb(var(--show-1) / 0.9); }
+.btn-primary { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 55%); box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 10px 18px -12px rgb(var(--show-1) / 0.9); }
 
 /* A shop's photo sits on a plate lit from above, never a white square on a dark card. */
 .show-plate { background: radial-gradient(90% 70% at 50% 28%, #fff 30%, #eff1f6 74%, #dde1ea); }

@@ -10,8 +10,11 @@ import { StoreCodeChip } from "./StoreCodeChip";
 import { ago, money, usd } from "@/lib/format";
 import { cardImage } from "@/lib/images";
 import { cardDisplayName, type QuickViewPayload } from "@/lib/quick-view";
-import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor } from "./QuickAds";
+import { QUICK_SEARCH_LINK, QuickEbayListings, QuickEbayShimmer, QuickTcgListings, ebayListingsFor, ebaySearchTiles } from "./QuickAds";
 import { CartAddButton } from "./cart/CartAddButton";
+import { MarketCheckRow } from "./MarketCheckRow";
+import { amazonFor, amazonSearchUrl } from "@/lib/amazon";
+import { DEAL_LABEL, buyButtonClass } from "@/lib/buy-button";
 import { pushRecentCard } from "@/lib/recently-viewed";
 import { ColorDots, Delta, PrintingBadge, RarityBadge } from "./ui";
 import { useCountry } from "./CountryProvider";
@@ -237,6 +240,7 @@ export function QuickView({
             <>
               <QuickEbayListings
                 listings={ebayListings}
+                searches={ebaySearchTiles({ name: cardDisplayName(data), image: data.hasImage ? cardImage.thumb(data.id) : null, more: data.tcgAds?.tiles })}
                 country={country}
                 page={PAGE}
                 card={data.slug}
@@ -312,9 +316,9 @@ export function QuickView({
                           data-page={PAGE}
                           data-card={data.slug}
                           data-surface={pin ? "quickview_pinned" : "quickview_row"}
-                          className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"
+                          className={`${buyButtonClass(r.ebay ? "ebay" : r.source)} min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none`}
                         >
-                          {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
+                          {DEAL_LABEL}
                         </a>
                         </div>
                       </li>
@@ -344,9 +348,9 @@ export function QuickView({
                             data-page={PAGE}
                             data-card={data.slug}
                             data-surface="quickview_stale"
-                            className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none"
+                            className={`${buyButtonClass(r.ebay ? "ebay" : r.source)} min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none`}
                           >
-                            {r.source === "tcgplayer" ? "Buy on TCGplayer →" : r.ebay ? "Buy on eBay →" : "View deal →"}
+                            {DEAL_LABEL}
                           </a>
                         </div>
                       </li>
@@ -365,33 +369,25 @@ export function QuickView({
                         <span className="num shrink-0 text-sm font-bold text-white">{money(data.marketUsd, "US")}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                           <CartAddButton href={data.tcgHref} productUrl={data.tcgUrl} storeName="TCGplayer" title={cardDisplayName(data)} priceCents={data.marketUsd} currency="USD" image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-primary min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
-                            Buy on TCGplayer →
+                          <a href={data.tcgHref} target="_blank" rel={outboundRel()} data-retailer="tcgplayer" data-page={PAGE} data-card={data.slug} data-surface="quickview_pinned" className="btn-buy min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                            {DEAL_LABEL}
                           </a>
                         </div>
                       </li>
                     ) : null;
+                    // With no price the row is a tagged search, its button "Check on …" (owner, 2027-01-02).
+                    const check = { country, title: cardDisplayName(data), image: data.hasImage ? cardImage.thumb(data.id) : null, page: PAGE, card: data.slug } as const;
                     const ebaySearchRow = (
-                      <li key="ebay-search" data-ebay-search-row className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
-                        <div className="min-w-0 flex-1">
-                          <p className="flex min-w-0 flex-wrap items-center gap-1.5">
-                            <span className="truncate text-sm font-semibold text-white">{ebay}</span>
-                            <span className="rounded bg-ink-800 px-1 text-[10px] text-slate-400">Ad</span>
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {data.preRelease ? "This set hasn't released yet: eBay sellers set their own dispatch dates, so check each listing." : `No ${ebay} price on file for this card right now. Search its current listings.`}
-                          </p>
-                        </div>
-                        <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
-                          <CartAddButton href={m.ebaySearch} productUrl={m.ebaySearch} storeName={ebay} title={cardDisplayName(data)} detail="Search results" priceCents={0} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={m.ebaySearch} target="_blank" rel={outboundRel()} data-retailer="ebay_no_listing" data-page={PAGE} data-card={data.slug} data-surface="ebay_fallback" className="btn-primary min-h-10 px-3 py-1.5 text-xs sm:flex-none">
-                            Search eBay →
-                          </a>
-                        </div>
-                      </li>
+                      <MarketCheckRow key="ebay-search" {...check} shop="ebay" label={ebay} note={data.preRelease ? "Not released yet: eBay sellers set their own dispatch dates." : "See what eBay sellers ask now."} href={m.ebaySearch} retailer="ebay_no_listing" surface="ebay_fallback" />
                     );
+                    const tcgCheckRow = <MarketCheckRow key="tcg-check" {...check} shop="tcgplayer" label="TCGplayer" note="No TCGplayer price on file. See its listings." href={data.tcgHref} productUrl={data.tcgUrl} retailer="tcgplayer" surface="tcg_fallback" />;
+                    const amazon = amazonFor(country);
+                    const amazonHref = amazonSearchUrl(country, cardDisplayName(data), "quickview-amazon");
+                    const amazonRow = amazon && amazonHref ? (
+                      <MarketCheckRow key="amazon-check" {...check} shop="amazon" label={amazon.label} note="See what Amazon has for this card." href={amazonHref} retailer={`amazon_${country.toLowerCase()}`} surface="amazon_check" />
+                    ) : null;
                     const ebaySlot = ebayIdx >= 0 ? (ebayIdx < pinnedN ? renderRow(m.rows[ebayIdx], ebayIdx) : null) : ebayStale ? staleRow(ebayStale) : ebaySearchRow;
-                    const tcgSlot = tcgIdx >= 0 ? (tcgIdx < pinnedN ? renderRow(m.rows[tcgIdx], tcgIdx) : null) : tcgExtraRow ?? (tcgStale ? staleRow(tcgStale) : null);
+                    const tcgSlot = tcgIdx >= 0 ? (tcgIdx < pinnedN ? renderRow(m.rows[tcgIdx], tcgIdx) : null) : tcgExtraRow ?? (tcgStale ? staleRow(tcgStale) : tcgCheckRow);
                     const otherStale = (m.stale ?? []).filter((r) => !r.ebay && r.source !== "tcgplayer");
                     const fetchLi = (r: (typeof fetchHere)[number]) => { const fhref = affiliateUrl(r.url, "fetchtcg", "/card"); return (
                       <li key={`fetchtcg-${r.condition}-${r.priceCents}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2 sm:flex-nowrap">
@@ -405,8 +401,8 @@ export function QuickView({
                         <span className="num shrink-0 text-sm font-bold text-white">{money(r.priceCents, country)}</span>
                         <div className="order-last flex w-full basis-full items-stretch gap-2 sm:order-none sm:w-auto sm:basis-auto">
                           <CartAddButton href={fhref} productUrl={r.url} storeName="Fetch TCG" title={cardDisplayName(data)} detail={r.condition} priceCents={r.priceCents} currency={COUNTRIES[country].currency} image={data.hasImage ? cardImage.thumb(data.id) : null} className="text-slate-300" />
-                          <a href={fhref} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface={FETCH_PINNED ? "quickview_pinned" : "quickview"} className="btn-ghost min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
-                            View on Fetch TCG →
+                          <a href={fhref} target="_blank" rel={outboundRel()} data-retailer="fetchtcg" data-page={PAGE} data-card={data.slug} data-surface={FETCH_PINNED ? "quickview_pinned" : "quickview"} className="btn-store min-h-10 flex-1 px-3 py-1.5 text-xs sm:flex-none">
+                            {DEAL_LABEL}
                           </a>
                         </div>
                       </li>
@@ -416,7 +412,7 @@ export function QuickView({
                     const fetchEnd = FETCH_PINNED ? [] : fetchHere.filter((f) => !m.rows.some((x, j) => j >= pinnedN && x.priceCents > f.priceCents)).map(fetchLi);
                     // f1 (lib/fold-test.ts): the paid rows and the first store always show; in the fold arm the rest waits behind
                     // "Compare N more stores". The cheapest store is the first unpinned row (m.rows keeps the stores in price order).
-                    const paidHead = [tcgSlot, ebaySlot, ...(FETCH_PINNED ? fetchHere.map(fetchLi) : [])].filter(Boolean);
+                    const paidHead = [tcgSlot, ebaySlot, amazonRow, ...(FETCH_PINNED ? fetchHere.map(fetchLi) : [])].filter(Boolean);
                     const storeNodes = [...m.rows.flatMap((r, i) => [...fetchAt(i), i < pinnedN ? null : renderRow(r, i)]), ...fetchEnd].filter(Boolean);
                     return (
                       <F1FoldRows

@@ -10,19 +10,16 @@ import { PIN_OUTLINE } from "@/lib/pinned-order";
 // 2026-11-03 (owner: Amazon "up there with eBay and TCGplayer … the third row out of the three") it is a row OF the board,
 // passed in through PriceBoard's `thirdRow` slot and drawn right after the pinned eBay and TCGplayer rows (first when neither
 // is shown); until then it sat above the board, which put it first. Drawn like a store row, labelled "Ad", with no wording
-// about the order. Its button is amber (.btn-amazon, owner 2026-11-18, reversing the 2026-11-02 no-Amazon-colours rule) so it is never
-// mistaken for a store's button. Since 2026-11-06 (owner: eBay and Amazon rows "function exactly like a normal store price row … it just
-// sits on the very top. And it has a different colored outline") it is the second row, right under eBay, with an amber
-// outline, the store row's thumbs and, with a live price, its stock line and cart button; without one the row is not drawn (2026-11-12; it read "Also check
-// on Amazon"). Server component (the sealed page already knows the market); nothing renders where the market has no
+// about the order. Its button is the green one TCGplayer and eBay have (owner, 2027-01-02). Since 2026-11-06 (owner: eBay and Amazon rows "function exactly like a normal store price row … it just
+// sits on the very top. And it has a different colored outline") it has the store row's thumbs and, with a live price, its stock line and cart button; it is the third row. Server component (the sealed page already knows the market); nothing renders where the market has no
 // Amazon tag. The click is counted like every outbound link (a[data-retailer]: ConsentGatedAnalytics, GoogleAnalytics).
 export function AmazonCheck({ country, name, slug, page = "sealed", image = null }: { country: Country; name: string; slug: string; page?: string; image?: string | null }) {
   const a = amazonFor(country);
   const href = amazonSearchUrl(country, name, `${page}-amazon`);
   if (!a || !href) return null;
-  // Amazon only with a real price (owner, 2026-11-12): the slot marks the row priced, else the row stays hidden.
+  // Always drawn (owner, 2027-01-02, replacing the 2026-11-12 "only with a price"): with no API price its button says "Check on Amazon".
   return (
-    <li className={`flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5 [&:not(:has([data-amazon-priced]))]:hidden ${PIN_OUTLINE.amazon}`}>
+    <li className={`flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5 ${PIN_OUTLINE.amazon}`}>
       <span className="w-5 shrink-0" />
       {/* On a phone the words take the first line and the price and button the next: side by side the name was cut to "A…". */}
       <div className="min-w-0 basis-[calc(100%-2rem)] sm:flex-1 sm:basis-0">
@@ -32,7 +29,7 @@ export function AmazonCheck({ country, name, slug, page = "sealed", image = null
           <span className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">Ad</span>
         </p>
         <p className="mt-1 text-xs text-slate-400">
-          Amazon's own price and stock, not ranked with the stores.{" "}
+          See what Amazon has. Not ranked with the stores.{" "}
           <span className="hidden sm:inline">{AMAZON_STATEMENT}</span>
         </p>
       </div>

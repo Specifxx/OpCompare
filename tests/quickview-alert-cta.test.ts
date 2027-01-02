@@ -14,7 +14,7 @@ test("QuickView renders the compact alert with its own placement, after the eBay
   const qv = read("src/components/QuickView.tsx");
   assert.match(qv, /import \{ PriceDropAlertCta \} from "\.\/PriceDropAlertCta"/);
   assert.match(qv, /<PriceDropAlertCta\s+compact\s+placement="quickview_alert"/);
-  const ebay = qv.indexOf('data-surface="ebay_fallback"');
+  const ebay = qv.indexOf('retailer="ebay_no_listing"');
   const at = qv.indexOf("<PriceDropAlertCta");
   // The all-markets grid was removed from the quick view (owner, 2026-12-06: one market, no clutter), so the alert sits right after the buy path.
   assert.ok(ebay > 0 && at > ebay, "after the eBay buy path");

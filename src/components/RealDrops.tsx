@@ -1,3 +1,4 @@
+import { buyButtonClass } from "@/lib/buy-button";
 import { DiscordCta } from "@/components/DiscordCta";
 import Link from "next/link";
 import { ebaySearchUrl, outboundRel } from "@/lib/affiliate";
@@ -66,11 +67,11 @@ export async function RealDrops({ sealed, market, page, source }: { sealed: read
             </Link>
             <b className="tabular-nums text-lg">{fmt(r.buy.priceCents)}</b>
             <span className="flex shrink-0 gap-2">
-              <a href={r.buy.href} target="_blank" rel={outboundRel()} data-retailer={r.buy.retailer} data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} bg-brand-500 text-white hover:bg-brand-400`}>
+              <a href={r.buy.href} target="_blank" rel={outboundRel()} data-retailer={r.buy.retailer} data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} ${buyButtonClass(r.buy.source) === "btn-buy" ? "bg-[#15803d] text-[#ffffff] hover:bg-[#166534]" : "bg-ink-700 text-white hover:bg-ink-600"}`}>
                 View deal
               </a>
-              <a href={ebaySearchUrl(market, `One Piece ${r.name}`, `${source}-drops`)} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} bg-[#0064d2]/15 text-[#8ec5ff] hover:bg-[#0064d2]/30`}>
-                eBay
+              <a href={ebaySearchUrl(market, `One Piece ${r.name}`, `${source}-drops`)} target="_blank" rel={outboundRel()} data-retailer="ebay_search" data-page={page} data-card={r.s.slug} data-surface="bf_drops" className={`${BTN} bg-[#15803d] text-[#ffffff] hover:bg-[#166534]`}>
+                Check on eBay
               </a>
             </span>
           </li>
