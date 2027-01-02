@@ -35,10 +35,10 @@ export default async function Methodology() {
           <strong>Fetch TCG.</strong> The listing feed of{" "}
           <a href="https://www.fetchtcg.com/">Fetch TCG</a>, the Australian and
           New Zealand card marketplace, used with Fetch&apos;s permission. In
-          Australia a card Fetch lists shows its price as a row marked Ad near
-          the top of the board, linked to that listing on Fetch: Fetch pays us a
-          referral fee when someone new signs up through our link. It never
-          decides the order of the stores or which price is cheapest.
+          Australia a card Fetch lists shows its price as a row marked Ad, in
+          price order among the stores, linked to that listing on Fetch: Fetch pays us a
+          referral fee when someone new signs up through our link. The fee
+          never moves the row up or decides which price is cheapest.
         </li>
         {ebayLive ? (
           <li>

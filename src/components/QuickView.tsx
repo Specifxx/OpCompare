@@ -422,7 +422,7 @@ export function QuickView({
                       <F1FoldRows
                         rows={[
                           ...paidHead,
-                          // Fetch TCG pays us now (owner, 2026-12-14): pinned under the paid rows with the Ad tag, as on the card page.
+                          // The stores by price, Fetch TCG among them (not pinned since 2027-01-02, FETCH_PINNED).
                           ...storeNodes,
                           ...otherStale.map((r) => staleRow(r)),
                         ]}

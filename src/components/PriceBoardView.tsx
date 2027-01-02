@@ -91,11 +91,8 @@ export function PriceBoardView({
   const stores = open.filter((o) => o !== pinEbay && o !== pinTcg);
   const ordered = [...pins, ...stores];
   // Outside the US only: there the page's TcgMarketPrice block steps aside (CardMarket MarketReference).
-  // Fetch TCG pays us now (owner, 2026-12-14: "because we can now make money from fetch we should move it higher"; referral
-  // code BCOMPARE, lib/affiliate.ts fetchAffiliateUrl): in Australia its rows sit with the paid rows, right under the last pin
-  // (first when there is none), with the small Ad tag, outside the price order and never "Cheapest".
-  // Since 2026-12-16 (owner: not until it earns; FETCH_PINNED in lib/affiliate.ts) the rows sort by price among the stores: each goes
-  // before the first store row whose delivered total is higher, else after the last row.
+  // Fetch TCG (Australia only), a paid row with the small Ad tag and our referral link, never "Cheapest": not pinned since 2027-01-02 (FETCH_PINNED false, owner: "It shouldn't be at the very top if it's not cheap").
+  // Each row goes before the first store row whose delivered total is higher, else after the last row.
   const fetchLis = FETCH_PINNED ? fetchItems.map((f) => f.li) : [];
   const fetchBefore = new Map<number, ReactNode[]>();
   if (!FETCH_PINNED) {
