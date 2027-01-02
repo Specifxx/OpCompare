@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Analytics } from "@vercel/analytics/next";
+import { HumanAnalytics } from "@/components/HumanAnalytics";
 import { track } from "@vercel/analytics";
 import { buyClickProps, buyProductKey, clickContext, forVercel, networkOf, type ClickEl } from "@/lib/buy-click";
 import { useConsent } from "@/lib/use-consent";
@@ -88,7 +88,7 @@ export function ConsentGatedAnalytics() {
   if (!analytics) return null;
   return (
     <>
-      <Analytics beforeSend={dropScripted} />
+      <HumanAnalytics beforeSend={dropScripted} />
       <BuyClickEvents />
     </>
   );
