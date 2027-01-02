@@ -11,6 +11,7 @@ import { libraryRows } from "@/lib/deck-library";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { getLibraryDecks, type LibraryDeckRow } from "@/lib/data";
 import { pageOg } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 // The public deck library (RiftCompare's /decks). ISR: one render an hour, and
 // publishing revalidates it on demand. Filters and sort run client-side.
@@ -43,6 +44,7 @@ export default async function DecksPage() {
     <div>
       <Breadcrumbs trail={[{ name: "Decks" }]} />
       <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece decks</h1>
+      <RegionLine />
       <TitleAds />
       <HubIntro path="/decks" />
       <MetaStrip className="mt-4" />

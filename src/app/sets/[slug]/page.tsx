@@ -41,6 +41,7 @@ import { buildCollectionNarrative } from "@/lib/content/collection-narrative";
 import { setGuideFacts, setPriceGuideRows } from "@/lib/set-price-guide";
 import { SITE_URL } from "@/lib/site";
 import { googleOnly, setInGoogleCore } from "@/lib/google-core";
+import { RegionLine } from "@/components/RegionLine";
 
 type Props = { params: { slug: string }; searchParams: SearchParams };
 
@@ -155,6 +156,7 @@ export default async function SetPage({ params, searchParams }: Props) {
       </h1>
       {/* The two prices people ask a set for, first in the page: free AI answers read about 200 characters from the heading on. */}
       {answer ? <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-200">{answer}</p> : null}
+      <RegionLine />
       <TitleAds about={{ id: set.id, name: set.name }} />
       <ShareButton className="mt-3" name={`${set.name} card list & prices`} medium="set" path={`/sets/${set.slug}`} />
       <div className="mt-3 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">

@@ -11,6 +11,7 @@ import type { Facet } from "@/lib/facets";
 import { paginate } from "@/lib/facets";
 import { int, money } from "@/lib/format";
 import { median } from "@/lib/selectors";
+import { RegionLine } from "@/components/RegionLine";
 
 export const FACET_PER_PAGE = 48;
 
@@ -83,6 +84,7 @@ export function CardFacetPage({
         </div>
         <CardFan cards={slice} />
       </header>
+      <RegionLine />
       <TitleAds />
       <section className="mt-8">
         <SectionHeader title={`Every ${facet.label.toLowerCase()} printing`} sub={pages > 1 ? `page ${page} of ${pages}` : undefined} action={<WallView />} />

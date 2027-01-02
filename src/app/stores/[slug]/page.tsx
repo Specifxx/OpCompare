@@ -18,6 +18,7 @@ import { int, money } from "@/lib/format";
 import { pageOg } from "@/lib/og/meta";
 import { STORE_BY_KEY, STORES, type StoreInfo } from "@/lib/stores";
 import { googleOnly, pathInGoogleCore } from "@/lib/google-core";
+import { RegionLine } from "@/components/RegionLine";
 
 // /stores/[slug] — one tracked store (RiftCompare's per-store pages): what it
 // stocks in One Piece, how often it is the cheapest listing in its market, and
@@ -138,6 +139,7 @@ export default async function StorePage({ params }: Props) {
       <p className="mt-2 empty:hidden">
         <StoreCodeChip href={s.base} />
       </p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="In stock" value={st ? int(st.inStock) : "—"} sub={st ? `${int(st.offers)} listings matched` : "nothing matched yet"} />

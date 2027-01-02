@@ -13,6 +13,7 @@ import { PACKS_PER_BOX } from "@/lib/pack-composition";
 import { HubIntro } from "@/components/HubIntro";
 import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForTool } from "@/lib/content/tool-guides";
+import { RegionLine } from "@/components/RegionLine";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // /tools/box-ev — what is a sealed box actually worth if you open it?
@@ -175,6 +176,7 @@ export default async function BoxEvPage() {
           <span className="text-slate-300">Box EV Calculator</span>
         </nav>
         <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">One Piece Booster Box EV Calculator</h1>
+        <RegionLine />
         <TitleAds />
         <HubIntro path="/tools/box-ev" />
       </div>

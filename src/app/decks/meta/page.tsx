@@ -9,6 +9,7 @@ import { getLibraryDecks } from "@/lib/data";
 import { metaDeckRows, type MetaDeckRow } from "@/lib/deck-library";
 import { LIMITLESS_CREDIT_URL, META_PAGE_DAYS, META_PAGE_MIN } from "@/lib/meta-decks";
 import { pageOg } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 // WHAT THE META COSTS THIS WEEK (owner, 2026-12-21; lib/meta-decks.ts): the weekly guide that writes itself. Every tournament deck
 // the Monday import took in the last fortnight, cheapest first in the visitor's market, each with its whole-deck TCGplayer cart,
@@ -51,6 +52,7 @@ export default async function MetaDecksPage() {
         cheapest store in your market today. Each one opens as a full TCGplayer cart in one click, or card by card on its own page. Updated every
         Monday{rows.length ? `; last updated ${weekOf(rows)}` : ""}.
       </p>
+      <RegionLine />
       <TitleAds />
 
       {rows.length === 0 ? (

@@ -11,6 +11,7 @@ import { pageOg } from "@/lib/og/meta";
 import { median } from "@/lib/selectors";
 import { DATA_TABLE } from "@/components/prose";
 import { phoneTable } from "@/lib/phone-table";
+import { RegionLine } from "@/components/RegionLine";
 
 const PHONE = phoneTable(["Rarity", "Printings", "Median", "Most valuable"], 3);
 
@@ -42,6 +43,7 @@ export default async function RarityHub() {
         </Link>{" "}
         too.
       </p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-6">
         <InShort>Medians are TCGplayer market prices in US dollars across every printing of that rarity, so they read the same in every market.</InShort>

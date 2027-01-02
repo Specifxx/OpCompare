@@ -28,6 +28,7 @@ import { longDate } from "@/lib/format";
 import { movers, offHighs } from "@/lib/selectors";
 import { pageOgOwnImage } from "@/lib/og/meta";
 import { ShareButton } from "@/components/ShareButton";
+import { RegionLine } from "@/components/RegionLine";
 
 export const metadata: Metadata = {
   title: "One Piece Card Price Movers — This Week's Risers & Fallers",
@@ -80,6 +81,7 @@ export default async function MoversPage() {
         One Piece price movers — this week
       </h1>
       {answer ? <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 [font-feature-settings:'lnum'_1]" data-answer-line>{answer}</p> : null}
+      <RegionLine />
       <TitleAds />
       <ShareButton className="mt-3" name="One Piece price movers this week" medium="movers" path="/movers" />
       {/* Shop the top risers (boardroom 2026-11-20), in the first screen: MoversBuy.tsx. */}

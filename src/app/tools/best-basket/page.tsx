@@ -23,6 +23,7 @@ import { findOwnDeckWatch } from "@/lib/deck-watch";
 import { initialMinCondition, storedMinCondition } from "@/lib/basket-condition";
 import PlanButton from "@/components/PlanButton";
 import { formatMeasuredDate, marketHasZonePricing, marketMeasuredAt, marketMeasuredPlaces, regionFromGeo, regionOptionsFor } from "@/lib/shipping";
+import { RegionLine } from "@/components/RegionLine";
 
 export const dynamic = "force-dynamic";
 
@@ -185,6 +186,7 @@ export default async function BestBasketPage({ searchParams }: { searchParams: P
           <span className="text-slate-300">Best Basket</span>
         </nav>
         <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Best Basket Optimiser</h1>
+        <RegionLine />
         <TitleAds />
         <HubIntro path="/tools/best-basket" />
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">

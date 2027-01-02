@@ -18,6 +18,7 @@ import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { decodeList } from "@/lib/deck";
 import { getEmailStatus } from "@/lib/data";
+import { RegionLine } from "@/components/RegionLine";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +94,7 @@ export default async function DeckPage({ searchParams }: { searchParams: { list?
       <JsonLd data={faqLd(FAQS)} />
       <Breadcrumbs trail={[{ href: "/tools", name: "Tools" }, { name: "Deck Price Calculator" }]} />
       <h1 className="mb-3 text-2xl font-extrabold text-white">Deck Price Calculator</h1>
+      <RegionLine />
       <TitleAds />
       <MetaStrip className="mb-3" />
       <DeckBuilder initialList={readList(searchParams)} emailOn={emailOn} />

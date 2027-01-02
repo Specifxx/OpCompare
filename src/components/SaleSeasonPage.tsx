@@ -13,6 +13,7 @@ import { underMarket } from "@/lib/black-friday";
 import { listRegions, saleAbout, saleHeading, saleWhen, saleYear, SALE_SEASONS, type SaleSlug, saleIndexable } from "@/lib/sale-seasons";
 import type { Country } from "@/lib/country";
 import { phoneTable } from "@/lib/phone-table";
+import { RegionLine } from "@/components/RegionLine";
 
 // The seasonal sale pages, /boxing-day, /january-sales and /lunar-new-year (DECISIONS.md, "Seasonal sale pages",
 // 2026-11-02): one URL each kept every year, like /black-friday, and the same real rows: sealed under TCGplayer's
@@ -68,6 +69,7 @@ export async function SaleSeasonPage({ slug, lead }: { slug: SaleSlug; lead?: Re
             {saleWhen(slug, y)}
           </p>
         </header>
+        <RegionLine />
         <TitleAds className="" />
 
         <section className="flex flex-col gap-2">

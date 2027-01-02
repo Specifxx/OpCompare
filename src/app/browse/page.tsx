@@ -39,6 +39,7 @@ import { suggestNames } from "@/lib/search";
 import { tileCard } from "@/lib/tile-card";
 import { COLORS, COLOR_KEYS } from "@/lib/constants";
 import { SearchOutcome } from "@/components/SearchOutcome";
+import { RegionLine } from "@/components/RegionLine";
 
 const BROWSE_TITLE = "One Piece Card List — Every Card, Live Prices";
 
@@ -136,6 +137,7 @@ export default async function BrowsePage({
         </div>
         {filtered || page > 1 ? null : <CardFan cards={items} />}
       </header>
+      <RegionLine />
       <TitleAds />
       <FilterDeck q={q} sets={cat.sets} country={country} />
       <div>

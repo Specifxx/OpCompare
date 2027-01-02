@@ -7,6 +7,7 @@ import { RelatedGuides } from "@/components/RelatedGuides";
 import { guidesForTool } from "@/lib/content/tool-guides";
 import { pageOg } from "@/lib/og/meta";
 import { SITE_URL } from "@/lib/site";
+import { RegionLine } from "@/components/RegionLine";
 
 // /trade — RiftCompare's trade calculator, for One Piece. Every claim in the
 // description, intro and JSON-LD is what components/TradeCalculator.tsx does:
@@ -56,6 +57,7 @@ export default function TradePage() {
         </p>
       </header>
       <HubIntro path="/trade" />
+      <RegionLine />
       <TitleAds className="mb-5" />
       <TradeCalculator />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }} />

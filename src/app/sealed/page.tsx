@@ -28,6 +28,7 @@ import { newestBoosterSet } from "@/lib/selectors";
 import { pageOg } from "@/lib/og/meta";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { storesIn } from "@/lib/stores";
+import { RegionLine } from "@/components/RegionLine";
 
 const SHORT_PLACE: Record<Country, string> = { AU: "Australia", US: "the US", UK: "the UK", SG: "Singapore", CA: "Canada", EU: "Europe" };
 
@@ -138,6 +139,7 @@ export default async function SealedPage({ searchParams }: { searchParams: Recor
         </div>
         <BoxFan srcs={shown.filter((x) => x.kind === "Booster Box").map((x) => x.imageUrl)} />
       </header>
+      <RegionLine />
       <TitleAds />
 
       {preorderLinks.length || newest ? (

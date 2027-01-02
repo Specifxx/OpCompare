@@ -16,6 +16,7 @@ import { pageSuffix } from "@/lib/facets";
 import { tileCard } from "@/lib/tile-card";
 import { CardFan } from "@/components/list/CardFan";
 import { WallView } from "@/components/list/WallView";
+import { RegionLine } from "@/components/RegionLine";
 
 type Props = { params: { color: string }; searchParams: { page?: string } };
 const keyOf = (slug: string): ColorKey | undefined =>
@@ -91,6 +92,7 @@ export default async function ColorPage({ params, searchParams }: Props) {
         </div>
         <CardFan cards={cards.slice((page - 1) * PER)} />
       </header>
+      <RegionLine />
       <TitleAds />
       <section className="mt-8">
         <SectionHeader

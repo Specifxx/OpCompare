@@ -15,6 +15,7 @@ import { getCountry } from "@/lib/get-country";
 import { faqLd } from "@/lib/jsonld";
 import { KEYWORD_BY_SLUG, KEYWORDS } from "@/lib/keywords";
 import { pageOg } from "@/lib/og/meta";
+import { RegionLine } from "@/components/RegionLine";
 
 // /keywords/[slug] — one keyword: what it does and every card whose printed
 // text has it (lib/keywords.ts reads Card.effect through the cached
@@ -54,6 +55,7 @@ export default async function KeywordPage({ params, searchParams }: Props) {
       <Breadcrumbs trail={[{ href: "/keywords", name: "Keywords" }, { name: k.name }]} />
       <h1 className="text-2xl font-extrabold text-white sm:text-3xl">[{k.name}]</h1>
       <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-200">{k.summary}</p>
+      <RegionLine />
       <TitleAds />
       <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-300">
         {k.body.map((p, i) => (

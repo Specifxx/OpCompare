@@ -20,6 +20,7 @@ import { TcgplayerSaleBlock } from "@/components/TcgplayerSaleBlock";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { affiliateUrl } from "@/lib/affiliate";
 import { DEFAULT_COUNTRY } from "@/lib/country";
+import { RegionLine } from "@/components/RegionLine";
 
 // The Black Friday and Cyber Monday pages, /black-friday (DECISIONS.md, "Black Friday page", 2026-11-02) and
 // /cyber-monday (2026-11-06, "Black Friday and Cyber Monday price watch pages"): one URL each, kept every year,
@@ -75,6 +76,7 @@ export async function HolidaySalePage({ event }: { event: SaleEvent }) {
         </p>
         <p className="text-xs text-slate-400">Store buttons and eBay links are paid links: we may earn a commission, at no cost to you.</p>
       </header>
+      <RegionLine />
       <TitleAds />
 
       <SaleNav

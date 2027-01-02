@@ -10,6 +10,7 @@ import { outboundRel } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { changeSincePublished, totalFor, type MarketTotals, type PricedCard } from "@/lib/published-decks";
 import { LIMITLESS_CREDIT_URL } from "@/lib/meta-decks";
+import { RegionLine } from "@/components/RegionLine";
 
 export interface BestStore {
   source: string;
@@ -159,6 +160,7 @@ export function PublishedDeckView(props: {
           </Link>
         </div>
       </header>
+      <RegionLine />
       <TitleAds />
 
       <ul className="card-surface mt-4 divide-y divide-ink-800 overflow-hidden">
