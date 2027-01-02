@@ -7570,3 +7570,10 @@ buy-click events that are showing through Versal analytics?" Vercel bills every 
   `COUNT_PAGE_VIEWS` is false: page views and visitors are no longer counted. Turning it on counts people who did something again.
 - A server-side `track()` would skip that gate, so there is none (`tests/human-analytics.test.ts`).
 - What stops: visitor and page view numbers, A/B test results (they need the "seen" event), visit steps, page speed, AI referrals, search words, ad views.
+
+## 2027-01-02: The footer sits inside CountryProvider
+
+The release of 2 Jan (13:54 UTC) failed on every page: "useCountry outside CountryProvider". The region switch added to the footer that day (#585) reads the
+visitor's region, and the footer was drawn just after the provider closed. Typecheck, lint and the tests all passed, because only a build draws the pages.
+The provider now closes after the footer (`tests/region-line.test.ts`). The owner's urgent release of the visitor counting fix ("make urgent releases just in
+case our other sites get flooded tomorrow") goes out with this fix.
